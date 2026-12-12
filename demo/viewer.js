@@ -1,0 +1,437 @@
+// The 3D viewer: one renderer for the page's life, one avatar at a time,
+// loaded and freed through the rocketbox-three library.
+
+import { loadAvatar } from 'rocketbox-three';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { TALK_SEQUENCE, groupMorphs, morphLabel, snippet } from './avatars.js';
+
+const $ = (id) => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const wide = matchMedia('(min-width: 861px)');
+
+const LIGHTING = {
+  studio: { bg: 0x23272c, ground: 0x363b42, key: [0xfff1e0, 2.2], rim: [0xc8dcff, 1.4], hemi: [0xdde6ff, 0x3a3229, 0.4], env: 0.55 },
+  warm: { bg: 0x2b2420, ground: 0x41372f, key: [0xffd2a1, 2.4], rim: [0xffb27a, 0.9], hemi: [0xffe6cc, 0x3a2a1c, 0.45], env: 0.5 },
+  cool: { bg: 0x1d242d, ground: 0x2f3946, key: [0xe4efff, 2.1], rim: [0x8fc0ff, 1.8], hemi: [0xcfe0ff, 0x1f2a36, 0.45], env: 0.6 },
+  dusk: { bg: 0x17151f, ground: 0x28243a, key: [0xffb08a, 1.5], rim: [0x7f8cff, 2.2], hemi: [0x8f8fd0, 0x1a1420, 0.3], env: 0.3 },
+};
+
+const fmtMB = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
+const fmtInt = (n) => Math.round(n).toLocaleString('en-GB');
+
+/**
+ * Creates the viewer. `avatars` are the gallery's records, `navigate(href)`
+ * changes the URL and re-routes, `avatarTags(a)` makes the tag chips.
+ */
+export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
+  const params = new URLSearchParams(location.search);
+  const canvas = $('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  room.dispose();
+  pmrem.dispose();
+
+  const key = new THREE.DirectionalLight();
+  key.position.set(1.5, 3, 2.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = key.shadow.camera.bottom = -1.5;
+  key.shadow.camera.right = key.shadow.camera.top = 1.5;
+  key.shadow.bias = -0.0005;
+  key.shadow.normalBias = 0.02;
+  const rim = new THREE.DirectionalLight();
+  rim.position.set(-2, 2.5, -2.5);
+  const hemi = new THREE.HemisphereLight();
+  scene.add(key, rim, hemi);
+
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(1.6, 64), new THREE.MeshStandardMaterial({ roughness: 0.9 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  function setLighting(name) {
+    const p = LIGHTING[name] ?? LIGHTING.studio;
+    scene.background.setHex(p.bg);
+    ground.material.color.setHex(p.ground);
+    key.color.setHex(p.key[0]);
+    key.intensity = p.key[1];
+    rim.color.setHex(p.rim[0]);
+    rim.intensity = p.rim[1];
+    hemi.color.setHex(p.hemi[0]);
+    hemi.groundColor.setHex(p.hemi[1]);
+    hemi.intensity = p.hemi[2];
+    scene.environmentIntensity = p.env;
+  }
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.minDistance = 0.4;
+  controls.maxDistance = 8;
+  controls.autoRotateSpeed = 1.2;
+
+  function resize() {
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas);
+
+  // ---------- state ----------
+
+  let current = null; // { avatar, record, lod }
+  let shown = null; // { record, lod } last asked for
+  let loadToken = 0;
+  let morphNames = [];
+  const weights = new Map(); // face slider values, kept across avatars
+  for (const [k, v] of params) if (/^(AK|AA_VI|AU|SR|HB)_/.test(k)) weights.set(k, Number(v) || 0);
+  let talking = false;
+  let talkStart = 0;
+  const seconds = () => performance.now() / 1000;
+
+  // ---------- face ----------
+
+  function applyWeights() {
+    if (!current) return;
+    current.avatar.resetMorphs();
+    for (const [name, w] of weights) current.avatar.setMorph(name, w);
+  }
+
+  function buildSliders() {
+    const groups = groupMorphs(morphNames);
+    const box = $('morphs');
+    box.replaceChildren();
+    groups.forEach((group) => {
+      const details = document.createElement('details');
+      details.className = 'morph-group';
+      // Visemes open; the 52 ARKit shapes too where there is room for them.
+      details.open = group.key === 'visemes' || (group.key === 'arkit' && wide.matches);
+      const summary = document.createElement('summary');
+      summary.textContent = `${group.label} `;
+      const count = document.createElement('span');
+      count.className = 'muted';
+      count.textContent = `(${group.names.length})`;
+      summary.append(count);
+      const list = document.createElement('div');
+      list.className = 'morph-list';
+      for (const name of group.names) {
+        const id = `m-${name}`;
+        const row = document.createElement('div');
+        row.className = 'morph';
+        const label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = morphLabel(name);
+        label.title = name;
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.id = id;
+        input.min = '0';
+        input.max = '1';
+        input.step = '0.01';
+        input.value = String(weights.get(name) ?? 0);
+        input.dataset.morph = name;
+        const out = document.createElement('output');
+        out.htmlFor = id;
+        out.textContent = Number(input.value).toFixed(2);
+        input.addEventListener('input', () => {
+          const w = Number(input.value);
+          if (w === 0) weights.delete(name);
+          else weights.set(name, w);
+          out.textContent = w.toFixed(2);
+          current?.avatar.setMorph(name, w);
+        });
+        row.append(label, input, out);
+        list.append(row);
+      }
+      details.append(summary, list);
+      box.append(details);
+    });
+    $('face-card').hidden = groups.length === 0;
+  }
+
+  function resetFace() {
+    weights.clear();
+    for (const input of document.querySelectorAll('#morphs input')) {
+      input.value = '0';
+      input.nextElementSibling.textContent = '0.00';
+    }
+    applyWeights();
+  }
+
+  // Fake lip sync: step through visemes, easing each in and out.
+  const STEP = 0.11; // seconds per viseme
+  function talkFrame(now) {
+    if (!current) return;
+    const visemes = morphNames.filter((n) => n.startsWith('AA_VI_'));
+    const t = (now - talkStart) / STEP;
+    const i = Math.floor(t);
+    const f = t - i;
+    const a = TALK_SEQUENCE[i % TALK_SEQUENCE.length];
+    const b = TALK_SEQUENCE[(i + 1) % TALK_SEQUENCE.length];
+    const ease = f * f * (3 - 2 * f);
+    for (const name of visemes) {
+      let w = 0;
+      if (name === a) w += 1 - ease;
+      if (name === b) w += ease;
+      current.avatar.setMorph(name, name === 'AA_VI_00_Sil' ? 0 : w * 0.85);
+    }
+  }
+
+  function setTalking(on) {
+    talking = on && morphNames.some((n) => n.startsWith('AA_VI_'));
+    $('talk').setAttribute('aria-pressed', String(talking));
+    $('talk').textContent = talking ? 'Stop talking' : 'Talk';
+    talkStart = seconds();
+    if (!talking) applyWeights();
+  }
+
+  // ---------- panel ----------
+
+  function showStats(record, lod, avatar, ms) {
+    let tris = 0;
+    avatar.scene.traverse((o) => {
+      if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    });
+    const s = record.report.lods[lod];
+    const tex = s.textures?.[0];
+    const rows = [
+      ['File', s.file],
+      ['Download', `${fmtMB(s.bytes)} (${fmtMB(s.gzipBytes)} gzipped)`],
+      ['Textures', tex ? `${s.textures.length} × ${tex.width} px ${tex.mimeType.split('/')[1]}, ${fmtMB(s.textureBytes)}` : fmtMB(s.textureBytes)],
+      ['Geometry', fmtMB(s.otherBytes)],
+      ['Triangles', fmtInt(tris)],
+      ['Bones', fmtInt(s.bones)],
+      ['Face shapes', fmtInt(s.morphTargets)],
+      ['Load time', `${fmtInt(ms)} ms`],
+    ];
+    $('stats').replaceChildren(
+      ...rows.flatMap(([k, v]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = k;
+        const dd = document.createElement('dd');
+        dd.textContent = v;
+        return [dt, dd];
+      }),
+    );
+  }
+
+  function buildHeader(record, lod) {
+    $('viewer-title').textContent = record.name;
+    $('viewer-tags').replaceChildren(...avatarTags(record));
+    const seg = $('lods');
+    const hadFocus = seg.contains(document.activeElement);
+    seg.replaceChildren();
+    for (const l of record.lods) {
+      const s = record.report.lods[l];
+      const id = `lod-${l}`;
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'lod';
+      input.id = id;
+      input.value = l;
+      input.checked = l === lod;
+      const label = document.createElement('label');
+      label.htmlFor = id;
+      const name = document.createElement('span');
+      name.className = 'seg-name';
+      name.textContent = l;
+      const size = document.createElement('span');
+      size.className = 'seg-size';
+      size.textContent = fmtMB(s.bytes);
+      label.append(name, size);
+      input.addEventListener('change', () => {
+        if (input.checked) navigate(viewerHref(record.id, l), { replace: true });
+      });
+      seg.append(input, label);
+    }
+    if (hadFocus) seg.querySelector('input:checked')?.focus();
+    const i = avatars.indexOf(record);
+    const prev = avatars[(i - 1 + avatars.length) % avatars.length];
+    const next = avatars[(i + 1) % avatars.length];
+    $('prev').href = viewerHref(prev.id, lod);
+    $('prev').setAttribute('aria-label', `Previous avatar: ${prev.name}`);
+    $('next').href = viewerHref(next.id, lod);
+    $('next').setAttribute('aria-label', `Next avatar: ${next.name}`);
+    $('snippet').textContent = snippet(record.id, lod);
+  }
+
+  // ---------- loading ----------
+
+  function setLoading(fraction) {
+    const box = $('loading');
+    if (fraction === null) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const pct = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
+    $('progress').setAttribute('aria-valuenow', String(pct));
+    $('progress-bar').style.width = `${pct}%`;
+    $('progress-text').textContent = pct > 0 ? `Loading… ${pct}%` : 'Loading…';
+  }
+
+  function frame(root) {
+    const box = new THREE.Box3().setFromObject(root);
+    const top = box.max.y;
+    const view = params.get('view');
+    if (view === 'face') {
+      controls.target.set(0, top - 0.12, 0);
+      camera.position.set(0.12, top - 0.08, 0.72);
+    } else if (view === 'back') {
+      controls.target.set(0, top - 0.15, 0);
+      camera.position.set(-0.35, top + 0.05, -0.85);
+    } else {
+      // Fit the whole body: further back on narrow (portrait) canvases.
+      const fit = Math.max(1, 0.62 / Math.max(0.3, camera.aspect));
+      controls.target.set(0, top * 0.53, 0);
+      camera.position.set(0.9 * Math.min(fit, 1.4), top * 0.72, 3.9 * Math.min(fit, 1.4));
+    }
+    controls.update();
+  }
+
+  async function load(record, lod) {
+    const token = ++loadToken;
+    document.body.dataset.ready = '';
+    $('error').hidden = true;
+    setLoading(0);
+    const t0 = performance.now();
+    const size = record.report.lods[lod].bytes;
+    let avatar;
+    try {
+      avatar = await loadAvatar(
+        { id: record.id, lod, baseUrl: './' },
+        {
+          castShadow: true,
+          receiveShadow: true,
+          onProgress: (e) => {
+            if (token === loadToken) setLoading(e.loaded / (e.lengthComputable ? e.total : size));
+          },
+        },
+      );
+    } catch (err) {
+      if (token !== loadToken) return;
+      shown = null; // so asking again retries
+      setLoading(null);
+      const box = $('error');
+      box.textContent = `Could not load ${record.id} (${lod}): ${err.message ?? err}`;
+      box.hidden = false;
+      document.body.dataset.ready = 'error';
+      throw err;
+    }
+    if (token !== loadToken) {
+      // A newer load started while this one ran: free it at once.
+      avatar.dispose();
+      return;
+    }
+    // A level change on the same avatar keeps the camera where it is.
+    const sameAvatar = current?.record === record;
+    if (current) current.avatar.dispose();
+    avatar.scene.traverse((o) => {
+      if (!o.isMesh || !o.material.transparent) return;
+      // Hair cards and lashes (alpha blend; GLTFLoader leaves depthWrite off):
+      // drop the fully clear texels and draw them after the opaque body.
+      o.material.alphaTest = 0.02;
+      o.renderOrder = 1;
+    });
+    scene.add(avatar.scene);
+    current = { avatar, record, lod };
+    morphNames = [...avatar.morphs.keys()];
+    if (!sameAvatar) frame(avatar.scene);
+    buildSliders();
+    applyWeights();
+    if (talking) setTalking(true);
+    showStats(record, lod, avatar, performance.now() - t0);
+    renderer.compile(scene, camera);
+    setLoading(null);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (token === loadToken) document.body.dataset.ready = record.id;
+      }),
+    );
+  }
+
+  // ---------- loop ----------
+
+  function tick() {
+    const now = seconds();
+    if (talking) talkFrame(now);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // ---------- wiring ----------
+
+  setLighting('studio');
+  $('lighting').addEventListener('change', (e) => setLighting(e.target.value));
+  $('reset').addEventListener('click', resetFace);
+  $('talk').addEventListener('click', () => setTalking(!talking));
+  $('rotate').addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    $('rotate').setAttribute('aria-pressed', String(controls.autoRotate));
+  });
+  for (const id of ['prev', 'next']) {
+    $(id).addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      navigate($(id).getAttribute('href'));
+    });
+  }
+  $('copy').addEventListener('click', async () => {
+    const text = $('snippet').textContent;
+    const button = $('copy');
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($('snippet'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      button.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1600);
+  });
+  // Keyboard: arrows step through avatars when the canvas has focus.
+  canvas.tabIndex = 0;
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      navigate($(e.key === 'ArrowLeft' ? 'prev' : 'next').getAttribute('href'));
+    }
+  });
+
+  // For the headless leak check and screenshots.
+  window.rocketboxDemo = {
+    memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length ?? 0 }),
+    current: () => (current ? { id: current.record.id, lod: current.lod } : null),
+  };
+
+  return {
+    async show(record, lod) {
+      resize();
+      renderer.setAnimationLoop(tick);
+      if (!params.has('shot') && reducedMotion.matches) controls.autoRotate = false;
+      buildHeader(record, lod);
+      if (shown && shown.record === record && shown.lod === lod && current) return;
+      shown = { record, lod };
+      await load(record, lod);
+    },
+    hide() {
+      renderer.setAnimationLoop(null);
+      if (talking) setTalking(false);
+    },
+  };
+}
