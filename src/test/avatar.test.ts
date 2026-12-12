@@ -1,4 +1,4 @@
-import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene, type SkinnedMesh } from 'three';
+import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene, type SkinnedMesh, Texture } from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
 import { avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
@@ -141,6 +141,23 @@ describe('Avatar', () => {
     expect(extraFreed).toHaveBeenCalledOnce();
     expect(scene.children).toHaveLength(0);
     copy.dispose(); // twice is safe
+  });
+
+  it('closes image bitmaps when the last user lets go', async () => {
+    const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new Loader().parseAsync(buildFixtureGlb(), '');
+    const close = vi.fn();
+    const bitmap = { width: 1, height: 1, close };
+    gltf.scene.traverse((object) => {
+      const mesh = object as Mesh;
+      if (mesh.isMesh) (mesh.material as MeshStandardMaterial).map = new Texture(bitmap as unknown as ImageBitmap);
+    });
+    const owner = avatarFromGltf(gltf);
+    const copy = owner.clone();
+    owner.dispose();
+    expect(close).not.toHaveBeenCalled();
+    copy.dispose();
+    expect(close).toHaveBeenCalled();
   });
 
   it('two handles on one scene share its resources', async () => {
