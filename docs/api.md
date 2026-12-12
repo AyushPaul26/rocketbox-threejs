@@ -1,8 +1,6 @@
 # API reference
 
-The `rocketbox-threejs` package (source in `src/lib/`) loads the converted
-Rocketbox avatars into three.js, drives their face shapes, plays clips on
-their Biped skeleton and switches between detail levels.
+The `rocketbox-threejs` package (source in `src/lib/`) loads the converted Rocketbox avatars into three.js, drives their face shapes, plays clips on their Biped skeleton and switches between detail levels.
 
 ```ts
 import {
@@ -17,11 +15,9 @@ import {
 } from 'rocketbox-threejs';
 ```
 
-`three` (r160 or later) is a peer dependency. The package is ES modules only
-and has no side effects on import.
+`three` (r160 or later) is a peer dependency. The package is ES modules only and has no side effects on import.
 
-- [Loading](#loading): `loadAvatar`, `avatarFromGltf`, `avatarUrl`,
-  `defaultAvatarLoader`
+- [Loading](#loading): `loadAvatar`, `avatarFromGltf`, `avatarUrl`, `defaultAvatarLoader`
 - [`Avatar`](#avatar)
 - [`AvatarAnimator`](#avataranimator)
 - [`avatarLod`](#avatarlod)
@@ -38,16 +34,10 @@ function loadAvatar(source: string | AvatarRef, options?: LoadAvatarOptions): Pr
 
 Loads an avatar file and wraps it in an [`Avatar`](#avatar).
 
-- `source`: a URL, or an [`AvatarRef`](#avatarref) (`{ id, lod?, baseUrl? }`)
-  that resolves through [`avatarUrl`](#avatarurlref).
-- `options.loader`: a `GLTFLoader` of your own, for example one with a
-  `LoadingManager`. It must have the meshopt decoder set
-  (`loader.setMeshoptDecoder(MeshoptDecoder)`), because every converted file
-  uses `EXT_meshopt_compression`. When left out,
-  [`defaultAvatarLoader()`](#defaultavatarloader) is used.
+- `source`: a URL, or an [`AvatarRef`](#avatarref) (`{ id, lod?, baseUrl? }`) that resolves through [`avatarUrl`](#avatarurlref).
+- `options.loader`: a `GLTFLoader` of your own, for example one with a `LoadingManager`. It must have the meshopt decoder set (`loader.setMeshoptDecoder(MeshoptDecoder)`), because every converted file uses `EXT_meshopt_compression`. When left out, [`defaultAvatarLoader()`](#defaultavatarloader) is used.
 - `options.onProgress`: passed to `GLTFLoader.loadAsync`.
-- `options.castShadow`, `options.receiveShadow`, `options.hair`: see
-  [`AvatarOptions`](#avataroptions).
+- `options.castShadow`, `options.receiveShadow`, `options.hair`: see [`AvatarOptions`](#avataroptions).
 
 The promise rejects with the loader's error when the file cannot be loaded.
 
@@ -71,16 +61,9 @@ function avatarFromGltf(
 ): Avatar;
 ```
 
-Wraps a glTF you loaded yourself (or anything with a `scene`). It takes
-ownership: from then on the returned `Avatar` owns the scene's geometries,
-materials and textures and frees them in `dispose()`. A second handle on the same scene shares them with
-the first: they are freed when the last handle or clone is disposed.
+Wraps a glTF you loaded yourself (or anything with a `scene`). It takes ownership: from then on the returned `Avatar` owns the scene's geometries, materials and textures and frees them in `dispose()`. A second handle on the same scene shares them with the first: they are freed when the last handle or clone is disposed.
 
-Wrap only a glTF that nothing else holds on to. A loader cache such as
-drei's `useGLTF` hands the same scene to every caller, and the avatar's
-`dispose()` would free textures and geometry that the cache, and everything
-else that took the scene from it, still use. Load with `loadAvatar` (or a
-`GLTFLoader` of your own) instead, and share copies with `clone()`.
+Wrap only a glTF that nothing else holds on to. A loader cache such as drei's `useGLTF` hands the same scene to every caller, and the avatar's `dispose()` would free textures and geometry that the cache, and everything else that took the scene from it, still use. Load with `loadAvatar` (or a `GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 ### `avatarUrl(ref)`
 
@@ -88,11 +71,7 @@ else that took the scene from it, still use. Load with `loadAvatar` (or a
 function avatarUrl(ref: AvatarRef): string;
 ```
 
-The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to
-`mid`, and any other value than `high`, `mid`, `low` or `full` throws (so
-`loadAvatar` rejects before loading anything); the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
-file name; a slash is added between `baseUrl` and the file only when
-`baseUrl` does not already end with one.
+The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to `mid`, and any other value than `high`, `mid`, `low` or `full` throws (so `loadAvatar` rejects before loading anything); the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative file name; a slash is added between `baseUrl` and the file only when `baseUrl` does not already end with one.
 
 ```ts
 avatarUrl({ id: 'Male_Adult_01' }); // 'Male_Adult_01.mid.glb'
@@ -106,14 +85,11 @@ avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: 'https://cdn.example.com/r
 function defaultAvatarLoader(): GLTFLoader;
 ```
 
-The loader `loadAvatar` uses when none is given: one shared `GLTFLoader` with
-three's `MeshoptDecoder` set. It is created on first use.
+The loader `loadAvatar` uses when none is given: one shared `GLTFLoader` with three's `MeshoptDecoder` set. It is created on first use.
 
 ## `Avatar`
 
-One avatar in the scene. Create it with `loadAvatar` or `avatarFromGltf`, or
-copy one with `clone()`; the constructor is protected and throws when called
-any other way.
+One avatar in the scene. Create it with `loadAvatar` or `avatarFromGltf`, or copy one with `clone()`; the constructor is protected and throws when called any other way.
 
 | Property | Type | |
 |---|---|---|
@@ -130,19 +106,12 @@ any other way.
 getBone(name: string): Bone | undefined;
 ```
 
-The bone of that name, matched through [`boneKey`](#bonekey): spaces,
-underscores and dashes count alike, case is ignored, and a `prefix:` or
-`prefix|` is dropped. `avatar.getBone('Bip01 Head')` finds the node GLTFLoader
-names `Bip01_Head`.
+The bone of that name, matched through [`boneKey`](#bonekey): spaces, underscores and dashes count alike, case is ignored, and a `prefix:` or `prefix|` is dropped. `avatar.getBone('Bip01 Head')` finds the node GLTFLoader names `Bip01_Head`.
 
-It returns `undefined` when the rig has no such bone. Not every rig has the
-face bones: Female_Adult_16 has 53 bones and no face bones, Police_Female_01
-and Police_Male_02 have 64 and no `Bip01 MNose`; the other 112 avatars have
+It returns `undefined` when the rig has no such bone. Not every rig has the face bones: Female_Adult_16 has 53 bones and no face bones, Police_Female_01 and Police_Male_02 have 64 and no `Bip01 MNose`; the other 112 avatars have
 80. Check the result before using it.
 
-`getBone('Bip01')` returns `undefined` on every converted avatar: `Bip01` is
-the root node of the file, a plain `Object3D`, not a bone (the bones start at
-`Bip01 Pelvis`). Get the root with `avatar.scene.getObjectByName('Bip01')`.
+`getBone('Bip01')` returns `undefined` on every converted avatar: `Bip01` is the root node of the file, a plain `Object3D`, not a bone (the bones start at `Bip01 Pelvis`). Get the root with `avatar.scene.getObjectByName('Bip01')`.
 
 ### `setMorph(name, weight)`
 
@@ -150,10 +119,7 @@ the root node of the file, a plain `Object3D`, not a bone (the bones start at
 setMorph(name: string, weight: number): boolean;
 ```
 
-Sets a face shape on every mesh that has it (head, hair/eyelashes, …). Returns
-`false` when no mesh has a shape of that name, or the avatar is disposed.
-Names are the file's own, such as `AK_25_JawOpen` or `AA_VI_13_O`; the list
-is `[...avatar.morphs.keys()]`.
+Sets a face shape on every mesh that has it (head, hair/eyelashes, …). Returns `false` when no mesh has a shape of that name, or the avatar is disposed. Names are the file's own, such as `AK_25_JawOpen` or `AA_VI_13_O`; the list is `[...avatar.morphs.keys()]`.
 
 ### `getMorph(name)`
 
@@ -161,8 +127,7 @@ is `[...avatar.morphs.keys()]`.
 getMorph(name: string): number | undefined;
 ```
 
-A face shape's weight, read from the first mesh that has it, or `undefined`
-when there is no such shape.
+A face shape's weight, read from the first mesh that has it, or `undefined` when there is no such shape.
 
 ### `resetMorphs()`
 
@@ -178,10 +143,7 @@ Sets every face shape to 0.
 clone(): Avatar;
 ```
 
-A second copy with its own bones and face weights (three's
-`SkeletonUtils.clone`). Geometries, materials and textures are shared and
-reference counted: they are freed when the last copy is disposed. Throws when
-the avatar is already disposed.
+A second copy with its own bones and face weights (three's `SkeletonUtils.clone`). Geometries, materials and textures are shared and reference counted: they are freed when the last copy is disposed. Throws when the avatar is already disposed.
 
 ### `dispose()`
 
@@ -189,15 +151,11 @@ the avatar is already disposed.
 dispose(): void;
 ```
 
-Removes `scene` from its parent and disposes the skeletons' bone textures.
-The geometries, materials and textures are disposed too, unless a clone still
-uses them. Calling it twice does nothing.
+Removes `scene` from its parent and disposes the skeletons' bone textures. The geometries, materials and textures are disposed too, unless a clone still uses them. Calling it twice does nothing.
 
 ## `AvatarAnimator`
 
-Plays clips on one avatar with crossfades. Tracks are matched to bones by
-[`boneKey`](#bonekey), so a clip whose tracks say `Bip01 L Thigh` (3ds Max,
-FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
+Plays clips on one avatar with crossfades. Tracks are matched to bones by [`boneKey`](#bonekey), so a clip whose tracks say `Bip01 L Thigh` (3ds Max, FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
 
 ```ts
 new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
@@ -205,16 +163,7 @@ new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
 
 `target` is an `Avatar` or any object whose descendants are the bones.
 
-Quaternion tracks set a bone's rotation outright; they are not added to the
-rest pose. A hand-made clip must therefore start from the bones' rest
-quaternions and turn them from there (for example
-`bone.quaternion.clone().multiply(turn)`, read before anything plays), or
-the bones snap to the identity rotation, which on a Biped rig twists the
-limbs. Clips converted from the Rocketbox animation files already hold
-full rotations. A rig
-that lacks some bones (the face bones on Female_Adult_16, Police_Female_01 and
-Police_Male_02) works too: tracks for the missing bones are dropped (see
-`bind`), and a `rootBone` the rig does not have is ignored.
+Quaternion tracks set a bone's rotation outright; they are not added to the rest pose. A hand-made clip must therefore start from the bones' rest quaternions and turn them from there (for example `bone.quaternion.clone().multiply(turn)`, read before anything plays), or the bones snap to the identity rotation, which on a Biped rig twists the limbs. Clips converted from the Rocketbox animation files already hold full rotations. A rig that lacks some bones (the face bones on Female_Adult_16, Police_Female_01 and Police_Male_02) works too: tracks for the missing bones are dropped (see `bind`), and a `rootBone` the rig does not have is ignored.
 
 [`AvatarAnimatorOptions`](#avataranimatoroptions):
 
@@ -237,11 +186,7 @@ Police_Male_02) works too: tracks for the missing bones are dropped (see
 play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
 ```
 
-Binds the clip (see `bind`) and plays it, crossfading from what plays now.
-The animator runs the crossfades itself, in `update`: each action fades from
-the weight it has at that moment, so a crossfade that interrupts another does
-not snap, and a clip that is still fading out is taken back where it is,
-without starting over. Actions are stopped once they have faded out.
+Binds the clip (see `bind`) and plays it, crossfading from what plays now. The animator runs the crossfades itself, in `update`: each action fades from the weight it has at that moment, so a crossfade that interrupts another does not snap, and a clip that is still fading out is taken back where it is, without starting over. Actions are stopped once they have faded out.
 
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
@@ -257,18 +202,7 @@ without starting over. Actions are stopped once they have faded out.
 bind(clip: AnimationClip, inPlace?: boolean): AnimationClip;
 ```
 
-The clip rewritten for this avatar: track names point at its bones (by uuid
-when a bone's name holds a character track paths reserve, `[ ] . : /`), tracks for
-bones it lacks are dropped (a track for a non-bone node is kept when a node of
-that name exists, such as a face-shape track on a mesh), position tracks stay
-only on the root nodes unless `rootPositionOnly` is `false`, and with
-`inPlace` the root's horizontal travel is held at the first frame. Tracks
-without a node name (`.morphTargetInfluences[…]`) are kept as they are. The
-rewritten tracks share the source clip's keyframe arrays; only an in-place
-root position track gets values of its own. "Up" for `inPlace` is taken from
-the pose the avatar is in when the animator is made, its rest pose on a
-freshly loaded avatar. The result is cached per clip and per `inPlace` value;
-the source clip is not changed.
+The clip rewritten for this avatar: track names point at its bones (by uuid when a bone's name holds a character track paths reserve, `[ ] . : /`), tracks for bones it lacks are dropped (a track for a non-bone node is kept when a node of that name exists, such as a face-shape track on a mesh), position tracks stay only on the root nodes unless `rootPositionOnly` is `false`, and with `inPlace` the root's horizontal travel is held at the first frame. Tracks without a node name (`.morphTargetInfluences[…]`) are kept as they are. The rewritten tracks share the source clip's keyframe arrays; only an in-place root position track gets values of its own. "Up" for `inPlace` is taken from the pose the avatar is in when the animator is made, its rest pose on a freshly loaded avatar. The result is cached per clip and per `inPlace` value; the source clip is not changed.
 
 ### `stop(fade?)`
 
@@ -276,8 +210,7 @@ the source clip is not changed.
 stop(fade?: number): void;
 ```
 
-Fades the current action out over `fade` seconds (the animator's `fade` when
-left out), or stops it at once with `0`.
+Fades the current action out over `fade` seconds (the animator's `fade` when left out), or stops it at once with `0`.
 
 ### `update(delta)`
 
@@ -285,9 +218,7 @@ left out), or stops it at once with `0`.
 update(delta: number): void;
 ```
 
-Runs the crossfades and advances the mixer. Call it once per frame with the
-seconds since the last. three's `Timer` measures them (`Clock` is deprecated
-since r187):
+Runs the crossfades and advances the mixer. Call it once per frame with the seconds since the last. three's `Timer` measures them (`Clock` is deprecated since r187):
 
 ```ts
 import { Timer } from 'three';
@@ -307,8 +238,7 @@ renderer.setAnimationLoop((time) => {
 dispose(): void;
 ```
 
-Stops every action and uncaches the mixer's bindings. The avatar is not
-touched.
+Stops every action and uncaches the mixer's bindings. The avatar is not touched.
 
 ## `avatarLod`
 
@@ -321,26 +251,14 @@ function avatarLod(
 ): 'mid' | 'low';
 ```
 
-Shows the `mid` or the `low` copy of an avatar by its distance to the camera
-and hides the other (it sets `visible`). Call it each frame, or less often. It
-returns the level that is showing. It always switches between the two copies
-it is given; the near copy may be any level (`high` or `full`, say) passed as
-`mid`.
+Shows the `mid` or the `low` copy of an avatar by its distance to the camera and hides the other (it sets `visible`). Call it each frame, or less often. It returns the level that is showing. It always switches between the two copies it is given; the near copy may be any level (`high` or `full`, say) passed as `mid`.
 
-- `avatar`: what the distance is measured to, usually the group both copies
-  sit in, or the `mid` copy.
-- `distances`: the distance beyond which `low` shows (world units; the avatars
-  are in metres), or [`AvatarLodDistances`](#avatarloddistances)
-  `{ low, hysteresis? }`. `hysteresis` (default `0.1`) is a band around `low`,
-  as a fraction of it, inside which the level does not change, so an avatar at
-  the threshold does not flicker.
+- `avatar`: what the distance is measured to, usually the group both copies sit in, or the `mid` copy.
+- `distances`: the distance beyond which `low` shows (world units; the avatars are in metres), or [`AvatarLodDistances`](#avatarloddistances) `{ low, hysteresis? }`. `hysteresis` (default `0.1`) is a band around `low`, as a fraction of it, inside which the level does not change, so an avatar at the threshold does not flicker.
 
 Each copy keeps its own skeleton: animate both, or the one showing.
 
-`avatarLod` sets `visible` on both copies on every call, so to hide the
-avatar, hide the group they sit in, not the copies. A negative or NaN
-distance throws a `RangeError` (`Infinity` keeps the `mid` copy), and
-`hysteresis` is clamped to 0 to 0.9.
+`avatarLod` sets `visible` on both copies on every call, so to hide the avatar, hide the group they sit in, not the copies. A negative or NaN distance throws a `RangeError` (`Infinity` keeps the `mid` copy), and `hysteresis` is clamped to 0 to 0.9.
 
 ## `boneKey`
 
@@ -348,9 +266,7 @@ distance throws a `RangeError` (`Infinity` keeps the `mid` copy), and
 function boneKey(name: string): string;
 ```
 
-One key for a bone name, whatever wrote it. Drops a prefix up to the last `|`
-or `:` (`mixamorig:Hips`, `Armature|Bip01 Pelvis`), trims, lowercases, and
-turns runs of spaces, underscores and dashes into one space.
+One key for a bone name, whatever wrote it. Drops a prefix up to the last `|` or `:` (`mixamorig:Hips`, `Armature|Bip01 Pelvis`), trims, lowercases, and turns runs of spaces, underscores and dashes into one space.
 
 ```ts
 boneKey('Bip01_L_Thigh'); // 'bip01 l thigh'
@@ -401,12 +317,7 @@ interface HairOptions {
 }
 ```
 
-`hair` sets up the alpha-blended materials (hair cards, eyelashes, glasses)
-when the avatar is wrapped: each gets `material.alphaTest` (the clear texels
-are cut, so they no longer hide what is behind), and each mesh that uses one
-gets `renderOrder` (drawn after the opaque body). It is on by default; pass
-`hair: false` to keep the files' own settings, or other values. Clones share
-the materials, so changing `alphaTest` on one copy later changes it on all.
+`hair` sets up the alpha-blended materials (hair cards, eyelashes, glasses) when the avatar is wrapped: each gets `material.alphaTest` (the clear texels are cut, so they no longer hide what is behind), and each mesh that uses one gets `renderOrder` (drawn after the opaque body). It is on by default; pass `hair: false` to keep the files' own settings, or other values. Clones share the materials, so changing `alphaTest` on one copy later changes it on all.
 
 ### `LoadAvatarOptions`
 
@@ -460,8 +371,7 @@ interface AvatarLodDistances {
 
 ## Clip sets
 
-The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB
-per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
+The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
 
 ```ts
 import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
@@ -475,9 +385,7 @@ new AvatarAnimator(avatar).play(clips.clipFor('idle', avatar)!);
 
 ### `loadClipSet(url, options?)`
 
-Loads a clip file and returns a `ClipSet`. `options.loader` is your own
-GLTFLoader (it needs the meshopt decoder); one with it is made when left out.
-`clipSetFromGltf(gltf)` does the same for a file you loaded yourself.
+Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoader (it needs the meshopt decoder); one with it is made when left out. `clipSetFromGltf(gltf)` does the same for a file you loaded yourself.
 
 ### `clipSetUrl(skeleton, baseUrl?)`
 
@@ -485,10 +393,7 @@ GLTFLoader (it needs the meshopt decoder); one with it is made when left out.
 
 ### `clipSkeletonFor(avatar)`
 
-`'female'` or `'male'` when the avatar is built on that clip set's skeleton
-(leg length within 0.5 % of the reference rig's), else `null` (children:
-choose by gender). Four women use the male skeleton (`Police_Female_01`,
-`Fire_Female_01` to `03`).
+`'female'` or `'male'` when the avatar is built on that clip set's skeleton (leg length within 0.5 % of the reference rig's), else `null` (children: choose by gender). Four women use the male skeleton (`Police_Female_01`, `Fire_Female_01` to `03`).
 
 ### `ClipSet`
 
@@ -503,18 +408,12 @@ choose by gender). Four women use the male skeleton (`Police_Female_01`,
 
 ### `clipInfo(clip)`
 
-What the build stored on a clip (`clip.userData`): `category`, `loop`,
-`rootMotion` (`'none'`, `'xy'` or `'xyz'`), `speed` (m/s, `xy` clips) and
-`source`. Null for a clip from elsewhere.
+What the build stored on a clip (`clip.userData`): `category`, `loop`, `rootMotion` (`'none'`, `'xy'` or `'xyz'`), `speed` (m/s, `xy` clips) and `source`. Null for a clip from elsewhere.
 
 ### `restMeasures(avatar)`
 
-`{ legLength, hipHeight }` of the bind pose, in metres, read from the skin
-(unchanged while the avatar plays), or null without `Bip01 Pelvis`,
-`Bip01 L Foot` and `Bip01 L Toe0`.
+`{ legLength, hipHeight }` of the bind pose, in metres, read from the skin (unchanged while the avatar plays), or null without `Bip01 Pelvis`, `Bip01 L Foot` and `Bip01 L Toe0`.
 
 ### `scaleRootMotion(clip, scale)`
 
-A copy of the clip with the `Bip01 Pelvis` translation (and `speed`) scaled.
-Only that track is new: the copy shares every other track, and the key times,
-with the source.
+A copy of the clip with the `Bip01 Pelvis` translation (and `speed`) scaled. Only that track is new: the copy shares every other track, and the key times, with the source.

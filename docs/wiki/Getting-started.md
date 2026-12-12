@@ -1,14 +1,10 @@
 # Getting started
 
-This page takes you from nothing to an animated avatar with face shapes and
-two levels of detail. Every call here is part of the `rocketbox-threejs`
-package; the full reference is
-[docs/api.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md).
+This page takes you from nothing to an animated avatar with face shapes and two levels of detail. Every call here is part of the `rocketbox-threejs` package; the full reference is [docs/api.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md).
 
 ## 1. Install the loader
 
-The loader is not on npm yet. Until it is, build it from the repository and
-depend on its `src/` folder:
+The loader is not on npm yet. Until it is, build it from the repository and depend on its `src/` folder:
 
 ```bash
 git clone https://github.com/ch-bas/rocketbox-threejs.git
@@ -17,14 +13,9 @@ npm install
 npm run build:lib   # writes src/dist/
 ```
 
-A fresh checkout has no `src/dist/`: run `npm run build:lib` before using
-the library, and again after pulling changes. Then, in your app, add it as a
-local dependency (for example `npm install ../rocketbox-threejs/src`, or a
-`file:` or workspace dependency).
+A fresh checkout has no `src/dist/`: run `npm run build:lib` before using the library, and again after pulling changes. Then, in your app, add it as a local dependency (for example `npm install ../rocketbox-threejs/src`, or a `file:` or workspace dependency).
 
-A linked install like this can resolve a second copy of three.js, the one in
-the repository's own `node_modules`, and two copies break `instanceof`
-checks and shared state. With Vite, dedupe it in `vite.config.js`:
+A linked install like this can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it in `vite.config.js`:
 
 ```js
 export default { resolve: { dedupe: ['three'] } };
@@ -36,16 +27,11 @@ Once it is published, this will be:
 npm install rocketbox-threejs three
 ```
 
-`three` is a peer dependency (r160 or later). The package is ES modules only
-and has no side effects on import. It imports `GLTFLoader`,
-`MeshoptDecoder` and `SkeletonUtils` from `three/addons/`.
+`three` is a peer dependency (r160 or later). The package is ES modules only and has no side effects on import. It imports `GLTFLoader`, `MeshoptDecoder` and `SkeletonUtils` from `three/addons/`.
 
 ## 2. Get the avatar files
 
-The `.glb` files are not in git. They come with the GitHub release `v0.1.0`
-(to be published on the
-[releases page](https://github.com/ch-bas/rocketbox-threejs/releases)), one
-zip per level with all 115 avatars (MB of 2^20 bytes):
+The `.glb` files are not in git. They come with the GitHub release `v0.1.0` (to be published on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)), one zip per level with all 115 avatars (MB of 2^20 bytes):
 
 | File | Content | Size |
 | --- | --- | --: |
@@ -57,14 +43,9 @@ zip per level with all 115 avatars (MB of 2^20 bytes):
 | `rocketbox-threejs-animations.zip` | the 25 shared clips: `rocketbox-anims-female.glb`, `rocketbox-anims-male.glb` and their `index.json` | 1.7 MB |
 | `index.json` | every avatar's metadata, and each file's size and sha256 | |
 
-Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`; ship the
-licence with the files. The avatar zips hold the release's `index.json`; the
-animations zip holds the clips' own `index.json` instead. Unzip the
-animations zip into its own folder, for example `/animations/`. You can also build them yourself (see
-[[Building from source]]).
+Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`; ship the licence with the files. The avatar zips hold the release's `index.json`; the animations zip holds the clips' own `index.json` instead. Unzip the animations zip into its own folder, for example `/animations/`. You can also build them yourself (see [[Building from source]]).
 
-Unzip the files you need into your app and serve them, for example from
-`/avatars/`:
+Unzip the files you need into your app and serve them, for example from `/avatars/`:
 
 ```
 public/avatars/Female_Adult_01.mid.glb
@@ -72,8 +53,7 @@ public/avatars/Female_Adult_01.low.glb
 public/avatars/Female_Adult_01.full.glb
 ```
 
-File names are always `<Name>.<level>.glb`. See
-[[Levels of detail and file sizes]] for what each level holds.
+File names are always `<Name>.<level>.glb`. See [[Levels of detail and file sizes]] for what each level holds.
 
 ## 3. Load an avatar
 
@@ -87,17 +67,10 @@ const avatar = await loadAvatar(
 scene.add(avatar.scene);
 ```
 
-- The first argument is either an `AvatarRef` (`{ id, lod?, baseUrl? }`) or a
-  plain URL. `lod` is `'high'`, `'mid'`, `'low'` or `'full'`, and defaults to
-  `'mid'`: `loadAvatar({ id: 'Female_Adult_01', lod: 'full', baseUrl:
-  '/avatars' })` loads `/avatars/Female_Adult_01.full.glb`.
-- `avatarUrl(ref)` gives you the URL without loading:
-  `avatarUrl({ id: 'Male_Adult_01' })` is `'Male_Adult_01.mid.glb'`.
-- Options: `castShadow` and `receiveShadow` (set on every mesh), `onProgress`
-  (passed to `GLTFLoader.loadAsync`) and `loader`.
-- To use your own `GLTFLoader` (with a `LoadingManager`, say), set the meshopt
-  decoder on it first, because every converted file uses
-  `EXT_meshopt_compression`:
+- The first argument is either an `AvatarRef` (`{ id, lod?, baseUrl? }`) or a plain URL. `lod` is `'high'`, `'mid'`, `'low'` or `'full'`, and defaults to `'mid'`: `loadAvatar({ id: 'Female_Adult_01', lod: 'full', baseUrl: '/avatars' })` loads `/avatars/Female_Adult_01.full.glb`.
+- `avatarUrl(ref)` gives you the URL without loading: `avatarUrl({ id: 'Male_Adult_01' })` is `'Male_Adult_01.mid.glb'`.
+- Options: `castShadow` and `receiveShadow` (set on every mesh), `onProgress` (passed to `GLTFLoader.loadAsync`) and `loader`.
+- To use your own `GLTFLoader` (with a `LoadingManager`, say), set the meshopt decoder on it first, because every converted file uses `EXT_meshopt_compression`:
 
 ```ts
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -108,15 +81,9 @@ const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
 const avatar = await loadAvatar({ id: 'Male_Adult_01' }, { loader });
 ```
 
-If you already loaded the glTF yourself, wrap it with `avatarFromGltf(gltf)`.
-It takes ownership: the returned `Avatar` then owns the scene's geometries,
-materials and textures and frees them in `dispose()`.
+If you already loaded the glTF yourself, wrap it with `avatarFromGltf(gltf)`. It takes ownership: the returned `Avatar` then owns the scene's geometries, materials and textures and frees them in `dispose()`.
 
-Wrap only a glTF that nothing else holds on to. A loader cache such as
-drei's `useGLTF` hands the same scene to every caller, and the avatar's
-`dispose()` would free textures and geometry that the cache, and everything
-else that took the scene from it, still use. Load with `loadAvatar` (or a
-`GLTFLoader` of your own) instead, and share copies with `clone()`.
+Wrap only a glTF that nothing else holds on to. A loader cache such as drei's `useGLTF` hands the same scene to every caller, and the avatar's `dispose()` would free textures and geometry that the cache, and everything else that took the scene from it, still use. Load with `loadAvatar` (or a `GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 The avatar is in metres, stands with its feet on y = 0 and faces +Z.
 
@@ -132,18 +99,11 @@ console.log([...avatar.morphs.keys()]); // every shape in this file
 avatar.resetMorphs(); // all back to 0
 ```
 
-`setMorph` sets the shape on every mesh that carries it (the head and the
-eyelashes) and returns `false` when the file has no shape of that name. The
-default files carry the 52 ARKit shapes (`AK_…`) and 15 visemes (`AA_VI_…`);
-`full` carries all 175. See [Face shapes](Face-shapes).
+`setMorph` sets the shape on every mesh that carries it (the head and the eyelashes) and returns `false` when the file has no shape of that name. The default files carry the 52 ARKit shapes (`AK_…`) and 15 visemes (`AA_VI_…`); `full` carries all 175. See [Face shapes](Face-shapes).
 
 ## 5. Play an animation
 
-The avatar files carry no clips (`avatar.animations` is empty). The 25
-shared clips come in two separate files, one per skeleton:
-`rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`, in the
-release's `rocketbox-threejs-animations.zip`. Serve them from your app, for
-example from `/animations/`. `AvatarAnimator` plays them with crossfades.
+The avatar files carry no clips (`avatar.animations` is empty). The 25 shared clips come in two separate files, one per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`, in the release's `rocketbox-threejs-animations.zip`. Serve them from your app, for example from `/animations/`. `AvatarAnimator` plays them with crossfades.
 
 ```ts
 import { Timer } from 'three';
@@ -169,21 +129,13 @@ renderer.setAnimationLoop((time) => {
 });
 ```
 
-`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
-`AvatarAnimator` also plays any other `AnimationClip` whose tracks use the
-Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). See
-[[Rig and animation]] for the clip list, why `clipFor` scales the hips, and
-which avatars use which set.
+`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning). `AvatarAnimator` also plays any other `AnimationClip` whose tracks use the Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). See [[Rig and animation]] for the clip list, why `clipFor` scales the hips, and which avatars use which set.
 
-`play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false`
-plays once and holds the last frame), `inPlace`, `timeScale` and `restart`.
-`animator.stop(fade?)` fades the current clip out; `animator.current` is the
-action playing now.
+`play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false` plays once and holds the last frame), `inPlace`, `timeScale` and `restart`. `animator.stop(fade?)` fades the current clip out; `animator.current` is the action playing now.
 
 ## 6. Switch levels of detail
 
-Load both levels, put them in one group, and let `avatarLod` show one of them
-each frame:
+Load both levels, put them in one group, and let `avatarLod` show one of them each frame:
 
 ```ts
 import { Group } from 'three';
@@ -204,15 +156,9 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-`avatarLod` sets `visible` on the two copies and returns `'mid'` or `'low'`.
-It always switches between the two copies it is given; the near one may be
-another level, such as `high`, passed as `mid`.
-The distance can also be a plain number (`avatarLod(camera, person, { mid,
-low }, 12)`, hysteresis `0.1`). The 12 m above is an example, not a measured
-recommendation.
+`avatarLod` sets `visible` on the two copies and returns `'mid'` or `'low'`. It always switches between the two copies it is given; the near one may be another level, such as `high`, passed as `mid`. The distance can also be a plain number (`avatarLod(camera, person, { mid, low }, 12)`, hysteresis `0.1`). The 12 m above is an example, not a measured recommendation.
 
-Each copy has its own skeleton. Give each its own `AvatarAnimator`, or
-animate only the one showing.
+Each copy has its own skeleton. Give each its own `AvatarAnimator`, or animate only the one showing.
 
 ## 7. Copies and clean-up
 
@@ -226,10 +172,7 @@ avatar.dispose(); // last user: geometries, materials and textures are freed
 animator.dispose(); // stops the mixer; does not touch the avatar
 ```
 
-`dispose()` removes the avatar's scene from its parent, frees its skeletons'
-bone textures and, when no clone still uses them, its geometries, materials
-and textures. Calling it twice does nothing. `clone()` on a disposed avatar
-throws.
+`dispose()` removes the avatar's scene from its parent, frees its skeletons' bone textures and, when no clone still uses them, its geometries, materials and textures. Calling it twice does nothing. `clone()` on a disposed avatar throws.
 
 ## Without the loader
 
@@ -251,18 +194,12 @@ gltf.scene.traverse((object) => {
 
 Things to know:
 
-- GLTFLoader replaces spaces in node names with underscores: `Bip01 L Thigh`
-  becomes `Bip01_L_Thigh` (the original is kept in `userData.name`).
-- The hair and eyelash material is alpha-blended; see
-  [[Materials and rendering tips]].
-- The body is a separate mesh without morph targets; the head and hair carry
-  the face shapes.
+- GLTFLoader replaces spaces in node names with underscores: `Bip01 L Thigh` becomes `Bip01_L_Thigh` (the original is kept in `userData.name`).
+- The hair and eyelash material is alpha-blended; see [[Materials and rendering tips]].
+- The body is a separate mesh without morph targets; the head and hair carry the face shapes.
 
 ## Next
 
-- The [examples](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples) to copy from: a single HTML file
-  with no build step, the loader with Vite (a crowd of 20 with two levels),
-  React Three Fiber, and MediaPipe face tracking.
+- The [examples](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples) to copy from: a single HTML file with no build step, the loader with Vite (a crowd of 20 with two levels), React Three Fiber, and MediaPipe face tracking.
 - [[Materials and rendering tips]] before you ship.
-- The [demo](https://github.com/ch-bas/rocketbox-threejs/tree/main/demo)
-  (`npm run demo`) shows the loader in a gallery and a viewer.
+- The [demo](https://github.com/ch-bas/rocketbox-threejs/tree/main/demo) (`npm run demo`) shows the loader in a gallery and a viewer.

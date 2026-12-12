@@ -1,7 +1,6 @@
 # Examples
 
-Small, self-contained examples to copy from. Each folder runs on its own and
-has its own README.
+Small, self-contained examples to copy from. Each folder runs on its own and has its own README.
 
 | Example | Shows | Build step |
 | --- | --- | --- |
@@ -19,35 +18,25 @@ has its own README.
 
 ## The avatar files
 
-The `.glb` files are not in git. Every example loads them from a base URL
-that defaults to a local `./avatars/` folder:
+The `.glb` files are not in git. Every example loads them from a base URL that defaults to a local `./avatars/` folder:
 
 - `plain-html/avatars/` and `face-tracking/avatars/`, next to `index.html`;
-- `vite-library/public/avatars/` and `react-three-fiber/public/avatars/`
-  (Vite serves `public/` at the root).
+- `vite-library/public/avatars/` and `react-three-fiber/public/avatars/` (Vite serves `public/` at the root).
 
-Copy the files each example names from a build's `out/` folder (see
-"Building from source" in the main README). Those `avatars/` folders are
-ignored by git.
+Copy the files each example names from a build's `out/` folder (see "Building from source" in the main README). Those `avatars/` folders are ignored by git.
 
-To load from somewhere else, add `?base=<url>` to the page URL, or set
-`VITE_AVATAR_BASE` when building the two Vite examples. The files will be
-downloadable from the project's GitHub releases and GitHub Pages; once that
-URL exists, it can be used as the base (the server must allow cross-origin
-requests).
+To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the two Vite examples. The files will be downloadable from the project's GitHub releases and GitHub Pages; once that URL exists, it can be used as the base (the server must allow cross-origin requests).
 
 ## Running them
 
-The two HTML examples need any static server, because module scripts do not
-load from `file://`:
+The two HTML examples need any static server, because module scripts do not load from `file://`:
 
 ```bash
 cd examples/plain-html      # or examples/face-tracking
 npx serve .
 ```
 
-The two Vite examples depend on the loader through `file:../../src` until it
-is published on npm, so build the loader first:
+The two Vite examples depend on the loader through `file:../../src` until it is published on npm, so build the loader first:
 
 ```bash
 npm install && npm run build:lib    # at the repository root: writes src/dist/
@@ -56,8 +45,7 @@ npm install
 npm run dev                         # or: npm run build && npm run preview
 ```
 
-Each example installs into its own `node_modules/`; neither those nor `dist/`
-are committed.
+Each example installs into its own `node_modules/`; neither those nor `dist/` are committed.
 
 ## Versions
 
@@ -65,16 +53,9 @@ Pinned in each example:
 
 - three.js 0.187.0 (CDN import maps and `package.json`)
 - Vite 8.4.2
-- React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2,
-  `@vitejs/plugin-react` 6.3.1
-- `@mediapipe/tasks-vision` 1.4.0 (jsDelivr), with the `float16/1` Face
-  Landmarker model
+- React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2, `@vitejs/plugin-react` 6.3.1
+- `@mediapipe/tasks-vision` 1.4.0 (jsDelivr), with the `float16/1` Face Landmarker model
 
 ## How they were checked
 
-Each example was run in headless Chromium against the converted files:
-the screenshots above are from those runs. The Vite and React Three Fiber
-examples were built, and their clean-up was checked through
-`renderer.info.memory` (geometries back to 0 after disposing). The face
-tracking example was checked with its fake input only; the camera path needs
-a real camera.
+Each example was run in headless Chromium against the converted files: the screenshots above are from those runs. The Vite and React Three Fiber examples were built, and their clean-up was checked through `renderer.info.memory` (geometries back to 0 after disposing). The face tracking example was checked with its fake input only; the camera path needs a real camera.

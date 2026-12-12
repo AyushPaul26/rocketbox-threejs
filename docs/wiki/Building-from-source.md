@@ -1,24 +1,14 @@
 # Building from source
 
-You only need this to change the pipeline or to build other selections of
-face shapes. The finished files for all 115 avatars come as zips with the
-GitHub release `v0.1.0` (see [[Getting started]]).
+You only need this to change the pipeline or to build other selections of face shapes. The finished files for all 115 avatars come as zips with the GitHub release `v0.1.0` (see [[Getting started]]).
 
 ## Requirements
 
-- **Node 22.12 or later** (the repository's `engines` field), for every
-  script, including `pipeline/catalog.mjs`. The catalogue script also needs
-  an authenticated `gh` CLI; you only need it to refresh `avatars.json` and
-  `animations.json`.
-- **Blender 4.2 or later**, tested with 5.3.1 (glTF exporter 5.3.43). It runs
-  without its window. Set `BLENDER` to its executable if it is not at
-  `/Applications/Blender.app/Contents/MacOS/Blender`.
-- Disk space: 10.24 GB for the sources (GB of 2^30 bytes; 37 MB to 230 MB per
-  avatar, median 90 MB), and about 6 GB for the build output, 4.7 GB of
-  it in `out/raw/` (Blender's exports, logs and roughness maps).
+- **Node 22.12 or later** (the repository's `engines` field), for every script, including `pipeline/catalog.mjs`. The catalogue script also needs an authenticated `gh` CLI; you only need it to refresh `avatars.json` and `animations.json`.
+- **Blender 4.2 or later**, tested with 5.3.1 (glTF exporter 5.3.43). It runs without its window. Set `BLENDER` to its executable if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`.
+- Disk space: 10.24 GB for the sources (GB of 2^30 bytes; 37 MB to 230 MB per avatar, median 90 MB), and about 6 GB for the build output, 4.7 GB of it in `out/raw/` (Blender's exports, logs and roughness maps).
 
-The Node tools (glTF-Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.6) come
-with `npm install`.
+The Node tools (glTF-Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.6) come with `npm install`.
 
 ## Setup
 
@@ -38,27 +28,13 @@ node pipeline/download.mjs --jobs 6                   # parallel downloads (defa
 node pipeline/download.mjs --check                    # verify cache/, download nothing
 ```
 
-The downloader takes the files listed in `pipeline/avatars.json` from
-[microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-at the pinned commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`
-(`pipeline/upstream.json`): each avatar's body and facial FBX, its TGA
-textures and its PNG preview. The animations are not downloaded; they have
-their own downloader (see [Build the animation clips](#build-the-animation-clips)).
+The downloader takes the files listed in `pipeline/avatars.json` from [microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) at the pinned commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9` (`pipeline/upstream.json`): each avatar's body and facial FBX, its TGA textures and its PNG preview. The animations are not downloaded; they have their own downloader (see [Build the animation clips](#build-the-animation-clips)).
 
-Every file is checked against the catalogue by size and by content hash: the
-git blob sha1 that `catalog.mjs` read from the tree listing, or the sha256 of
-a file stored in Git LFS. A download is written to `<file>.part`, checked,
-then renamed. A file already in `cache/` is skipped when it matches and
-downloaded again when it does not, so the downloader can be stopped and run
-again at any time. Failed requests are retried with backoff, from
-raw.githubusercontent.com and then media.githubusercontent.com. The whole
-download took about 24 minutes in phase 2; `--check` over all 1,331 files
-found every one matching.
+Every file is checked against the catalogue by size and by content hash: the git blob sha1 that `catalog.mjs` read from the tree listing, or the sha256 of a file stored in Git LFS. A download is written to `<file>.part`, checked, then renamed. A file already in `cache/` is skipped when it matches and downloaded again when it does not, so the downloader can be stopped and run again at any time. Failed requests are retried with backoff, from raw.githubusercontent.com and then media.githubusercontent.com. The whole download took about 24 minutes in phase 2; `--check` over all 1,331 files found every one matching.
 
 ### The cache layout
 
-The files land in `cache/`, laid out as the upstream repository's
-`Assets/Avatars/` folder:
+The files land in `cache/`, laid out as the upstream repository's `Assets/Avatars/` folder:
 
 ```
 cache/
@@ -95,24 +71,13 @@ node pipeline/build.mjs --skip-blender                # optimise again from out/
 node pipeline/build.mjs --morphs arkit,visemes,facs   # other face-shape sets (see Face shapes)
 ```
 
-The build takes the whole catalogue, `pipeline/avatars.json`; `--only` and
-`--category` pick from it. Each avatar runs Blender in its own process, then
-the optimisation in a Node process of its own, `--jobs` at a time.
+The build takes the whole catalogue, `pipeline/avatars.json`; `--only` and `--category` pick from it. Each avatar runs Blender in its own process, then the optimisation in a Node process of its own, `--jobs` at a time.
 
-- `--resume` skips each step whose outputs are newer than its inputs:
-  Blender's export against the FBX and TGA files and `convert.py`; the levels
-  and the thumbnail against the export, the PNG preview and `build.mjs`. A
-  missing output always counts as out of date.
-- `--morphs` takes `all` or a comma-separated list of `arkit`, `visemes`,
-  `facs`, `sranipal` and `extras`.
-- One failing avatar does not stop the run. It is listed under `failed` in
-  `out/report.json`, its old files are deleted, and the run exits with
-  status 1. A run that succeeds while the report still lists failures from
-  earlier runs prints a warning.
+- `--resume` skips each step whose outputs are newer than its inputs: Blender's export against the FBX and TGA files and `convert.py`; the levels and the thumbnail against the export, the PNG preview and `build.mjs`. A missing output always counts as out of date.
+- `--morphs` takes `all` or a comma-separated list of `arkit`, `visemes`, `facs`, `sranipal` and `extras`.
+- One failing avatar does not stop the run. It is listed under `failed` in `out/report.json`, its old files are deleted, and the run exits with status 1. A run that succeeds while the report still lists failures from earlier runs prints a warning.
 
-On an Apple M3 Pro (12 cores, 18 GB), a clean build of all 115 avatars with
-`--jobs 4` took 216 s of wall time (1,961 s of CPU), with at most 5.5 GB
-resident.
+On an Apple M3 Pro (12 cores, 18 GB), a clean build of all 115 avatars with `--jobs 4` took 216 s of wall time (1,961 s of CPU), with at most 5.5 GB resident.
 
 ### What gets written
 
@@ -134,15 +99,11 @@ out/
   CREDITS.md
 ```
 
-The build prints the totals per level at the end, and a size table when it
-built six avatars or fewer. See [[How the conversion works]] for each step.
+The build prints the totals per level at the end, and a size table when it built six avatars or fewer. See [[How the conversion works]] for each step.
 
 ## Build the animation clips
 
-The 25 shared clips (`pipeline/clips.json`) have their own two steps. Each
-clip is transferred onto the rig of a reference avatar, so the FBX files of
-`Female_Adult_01` and `Male_Adult_01` must be in `cache/` first. A full
-`npm run download` has them; otherwise:
+The 25 shared clips (`pipeline/clips.json`) have their own two steps. Each clip is transferred onto the rig of a reference avatar, so the FBX files of `Female_Adult_01` and `Male_Adult_01` must be in `cache/` first. A full `npm run download` has them; otherwise:
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -151,12 +112,7 @@ node pipeline/download-anims.mjs     # 50 FBX clips, 133.8 MB, into cache/Animat
 node pipeline/build-anims.mjs        # Blender, 4 at a time, then packing: out/animations/
 ```
 
-`download-anims.mjs` checks each file's size against
-`pipeline/animations.json` and skips the files it already has
-(`--only <clip>`, `--jobs <n>`). `build-anims.mjs` skips the clips whose
-output is newer than the source; `--force` converts all of them again,
-`--only <clip>` converts one, `--jobs <n>` sets the number of Blender
-processes (default 4). It writes:
+`download-anims.mjs` checks each file's size against `pipeline/animations.json` and skips the files it already has (`--only <clip>`, `--jobs <n>`). `build-anims.mjs` skips the clips whose output is newer than the source; `--force` converts all of them again, `--only <clip>` converts one, `--jobs <n>` sets the number of Blender processes (default 4). It writes:
 
 ```
 out/animations/rocketbox-anims-female.glb   the 25 female clips, 1.32 MB
@@ -165,8 +121,7 @@ out/animations/index.json                   each clip's category, loop, root mot
 out/animations/raw/<skeleton>/              Blender's export of each clip
 ```
 
-The whole set takes about 2 minutes on an Apple M3 Pro. How the transfer
-works: [docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
+The whole set takes about 2 minutes on an Apple M3 Pro. How the transfer works: [docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
 
 ## Package a release
 
@@ -187,31 +142,13 @@ node pipeline/package.mjs --allow-partial
 | `rocketbox-threejs-animations.zip` | the two clip files and their own `index.json`, from `out/animations/` | 1.7 MB |
 | `index.json` | the manifest | |
 
-Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`, and every zip
-but the animations zip holds the manifest as `index.json`. The clip sets
-go in a zip of their own, not as loose release files, so the licence
-travels with them and their `index.json` does not clash with the
-manifest's name. Unzipped into `animations/`, the zip gives the layout the
-demo and `clipSetUrl` expect.
-The manifest lists each avatar's id, category, gender, age, profession and
-bone count and, per level, the file name, size, gzip size, sha256, triangles,
-vertices, face-shape count and map count, and, under `animations`, the clip
-names and each clip file's size and sha256; the copy next to the zips adds
-each archive's size and sha256. The zips are deterministic: fixed timestamps and
-sorted entries.
+Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`, and every zip but the animations zip holds the manifest as `index.json`. The clip sets go in a zip of their own, not as loose release files, so the licence travels with them and their `index.json` does not clash with the manifest's name. Unzipped into `animations/`, the zip gives the layout the demo and `clipSetUrl` expect. The manifest lists each avatar's id, category, gender, age, profession and bone count and, per level, the file name, size, gzip size, sha256, triangles, vertices, face-shape count and map count, and, under `animations`, the clip names and each clip file's size and sha256; the copy next to the zips adds each archive's size and sha256. The zips are deterministic: fixed timestamps and sorted entries.
 
-The script refuses (exit 1) to package an incomplete build: when
-`report.json` lists failures, when its avatars differ from
-`pipeline/avatars.json`, when they were built with different `--morphs`
-sets, or when a clip file is missing or `out/animations/index.json` does
-not match the files or `pipeline/clips.json`. `--allow-partial` packages
-what is there, with warnings (and leaves the animations zip out when the
-clips are not usable).
+The script refuses (exit 1) to package an incomplete build: when `report.json` lists failures, when its avatars differ from `pipeline/avatars.json`, when they were built with different `--morphs` sets, or when a clip file is missing or `out/animations/index.json` does not match the files or `pipeline/clips.json`. `--allow-partial` packages what is there, with warnings (and leaves the animations zip out when the clips are not usable).
 
 ## One avatar by hand in Blender
 
-`convert.py` has options that `build.mjs` does not pass: `--alpha` and
-`--no-roughness` are only available this way.
+`convert.py` has options that `build.mjs` does not pass: `--alpha` and `--no-roughness` are only available this way.
 
 ```bash
 "$BLENDER" -b --python-exit-code 1 -P pipeline/convert.py -- \
@@ -223,14 +160,10 @@ clips are not usable).
   --no-roughness
 ```
 
-- `--alpha blend|clip`: the hair and eyelash material as `BLEND` (default) or
-  `MASK` with a cutoff of 0.5.
-- `--no-roughness`: skip the specular-to-roughness maps; roughness is a flat
-  0.7.
-- `--report`: write what was found in the FBX. `build.mjs --skip-blender`
-  needs this file next to the GLB.
-- `--python-exit-code 1`: without it, a Python error still exits Blender with
-  status 0.
+- `--alpha blend|clip`: the hair and eyelash material as `BLEND` (default) or `MASK` with a cutoff of 0.5.
+- `--no-roughness`: skip the specular-to-roughness maps; roughness is a flat 0.7.
+- `--report`: write what was found in the FBX. `build.mjs --skip-blender` needs this file next to the GLB.
+- `--python-exit-code 1`: without it, a Python error still exits Blender with status 0.
 
 Then optimise without running Blender again:
 
@@ -244,10 +177,7 @@ node pipeline/build.mjs --skip-blender --only Male_Adult_01
 node pipeline/catalog.mjs   # needs Node 22.12+ and an authenticated gh
 ```
 
-It reads one recursive git tree listing at the pinned commit through the
-GitHub API, downloads no asset, and writes `pipeline/avatars.json` (with each
-file's size and content hash) and `pipeline/animations.json`. See
-[[The avatar library]].
+It reads one recursive git tree listing at the pinned commit through the GitHub API, downloads no asset, and writes `pipeline/avatars.json` (with each file's size and content hash) and `pipeline/animations.json`. See [[The avatar library]].
 
 ## The demo
 
@@ -256,9 +186,7 @@ npm run demo          # Vite on http://localhost:5173, serves out/
 npm run screenshots   # headless screenshots of each avatar into docs/phase1/
 ```
 
-The demo lists the avatars in `out/report.json` with the catalogue's
-metadata. The viewer's animation picker loads the clip sets from
-`out/animations/`.
+The demo lists the avatars in `out/report.json` with the catalogue's metadata. The viewer's animation picker loads the clip sets from `out/animations/`.
 
 ## The loader library
 
@@ -269,8 +197,7 @@ npm test            # Vitest, no browser or GPU needed
 npm run build:lib   # writes src/dist/
 ```
 
-CI runs lint, typecheck, test and the library build on every push and pull
-request. It does not run Blender or the conversion.
+CI runs lint, typecheck, test and the library build on every push and pull request. It does not run Blender or the conversion.
 
 ## Troubleshooting
 
