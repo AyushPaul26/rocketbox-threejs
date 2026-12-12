@@ -155,7 +155,7 @@ Berkas FBX sumber dari klip-klip ini berukuran 133.8 MB, sehingga berkas glTF-ny
 
 ## Mulai cepat
 
-Contoh siap jalan yang dapat Anda salin tersedia di [`examples/`](examples/): satu berkas HTML tanpa langkah build, loader dengan Vite (kerumunan dengan dua level detail), React Three Fiber, face tracking dengan MediaPipe, dan tabel avatar yang dibuat dengan FrontFamily di samping penampil three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
+Contoh siap jalan yang dapat Anda salin tersedia di [`examples/`](examples/): satu berkas HTML tanpa langkah build, loader dengan Vite (kerumunan dengan dua level detail), React Three Fiber, face tracking dengan MediaPipe, dan tabel avatar yang dibuat dengan FrontFamily di samping penampil three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)). Anda juga dapat [mencobanya langsung di situs demo](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Instal loader dari npm; three.js adalah peer dependency:
 

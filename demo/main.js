@@ -258,6 +258,13 @@ async function init() {
       if (document.body.dataset.view !== 'gallery') navigate(location.pathname);
     });
   }
+  // The header's Examples link: from the viewer, back to the gallery without a reload.
+  $('examples-link').addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || document.body.dataset.view === 'gallery') return;
+    e.preventDefault();
+    lastCardId = null; // land on the examples, not on the card that opened the viewer
+    navigate(`${location.pathname}#examples`).then(() => $('examples').scrollIntoView());
+  });
   addEventListener('popstate', route);
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.dataset.view !== 'viewer' || e.defaultPrevented) return;

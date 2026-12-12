@@ -155,7 +155,7 @@ Rocketbox のアニメーションは、女性用と男性用の 2 つのスケ�
 
 ## クイックスタート
 
-そのまま動かせるサンプルが [`examples/`](examples/) にあります：ビルド不要の単一 HTML ファイル、Vite を使ったローダー（2 段階の詳細レベルを持つ群衆）、React Three Fiber、MediaPipe によるフェイストラッキング、そして FrontFamily で作ったアバター一覧表と three.js ビューア（[`examples/react-avatar-table/`](examples/react-avatar-table/)）です。
+そのまま動かせるサンプルが [`examples/`](examples/) にあります：ビルド不要の単一 HTML ファイル、Vite を使ったローダー（2 段階の詳細レベルを持つ群衆）、React Three Fiber、MediaPipe によるフェイストラッキング、そして FrontFamily で作ったアバター一覧表と three.js ビューア（[`examples/react-avatar-table/`](examples/react-avatar-table/)）です。[デモサイトでそのまま試すこともできます](https://ch-bas.github.io/rocketbox-threejs/#examples)。
 
 ローダーは npm からインストールします。three.js は peer dependency です：
 

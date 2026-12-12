@@ -155,7 +155,7 @@ Bu kliplerin kaynak FBX dosyaları 133.8 MB tutar; yani glTF dosyaları 48 kat d
 
 ## Hızlı başlangıç
 
-Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber, MediaPipe ile yüz takibi ve bir three.js görüntüleyicinin yanında FrontFamily ile yapılmış bir avatar tablosu ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
+Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber, MediaPipe ile yüz takibi ve bir three.js görüntüleyicinin yanında FrontFamily ile yapılmış bir avatar tablosu ([`examples/react-avatar-table/`](examples/react-avatar-table/)). Ayrıca [demo sitesinde canlı olarak deneyebilirsiniz](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Yükleyiciyi npm'den kurun; three.js bir peer bağımlılığıdır:
 

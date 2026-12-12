@@ -157,7 +157,7 @@ Los archivos FBX fuente de estos clips ocupan 133.8 MB, así que los archivos gl
 
 ## Inicio rápido
 
-En [`examples/`](examples/) tienes ejemplos ejecutables para copiar: un único archivo HTML sin paso de build, el cargador con Vite (una multitud con dos niveles de detalle), React Three Fiber, seguimiento facial con MediaPipe y una tabla de avatares hecha con FrontFamily junto a un visor de three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
+En [`examples/`](examples/) tienes ejemplos ejecutables para copiar: un único archivo HTML sin paso de build, el cargador con Vite (una multitud con dos niveles de detalle), React Three Fiber, seguimiento facial con MediaPipe y una tabla de avatares hecha con FrontFamily junto a un visor de three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)). También puedes [probarlos en vivo en el sitio de demostración](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Instala el cargador desde npm; three.js es una dependencia peer:
 

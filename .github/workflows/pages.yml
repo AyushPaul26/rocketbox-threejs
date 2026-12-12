@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - 'demo/**'
+      - 'examples/**'
       - 'src/lib/**'
       - 'pipeline/avatars.json'
       - 'pipeline/clips.json'
@@ -98,6 +99,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            examples/*/package-lock.json
 
       - name: Install
         run: npm ci --no-audit --no-fund
@@ -176,6 +180,37 @@ jobs:
           npx vite build demo --base "$BASE_PATH/"
           # The image the Open Graph and Twitter tags point at.
           cp docs/social/social-preview.png dist/
+
+      # The examples, live under examples/<name>/. They load the site's own
+      # files: the .glb files, thumbs/ and animations/ at the site root. The
+      # two plain HTML examples take it from ?base=../../ (the home page's
+      # links carry it); the Vite ones are built with VITE_AVATAR_BASE.
+      - name: Build the examples
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          for name in plain-html face-tracking; do
+            mkdir -p "dist/examples/$name"
+            cp -R "examples/$name/." "dist/examples/$name/"
+          done
+          for name in vite-library react-three-fiber react-avatar-table; do
+            (
+              cd "examples/$name"
+              npm ci --no-audit --no-fund
+              VITE_AVATAR_BASE="$BASE_PATH/" npx vite build --base ./
+            )
+            mkdir -p "dist/examples/$name"
+            cp -R "examples/$name/dist/." "dist/examples/$name/"
+          done
+          # The avatar table lists the avatars from the release manifest,
+          # index.json, next to the .glb files: keep only the deployed levels.
+          jq -c --arg levels "$DEMO_LEVELS" '
+            ($levels | split(" ") | map(select(. != ""))) as $keep
+            | def only: with_entries(select(.key as $k | $keep | index($k)));
+              .levels |= only
+            | .avatars |= map(.levels |= ((. // {}) | only))
+          ' release-assets/index.json > dist/index.json
+          echo "dist/index.json: $(jq '.avatars | length' dist/index.json) avatars, levels $(jq -r '.levels | keys | join(" ")' dist/index.json)"
 
       - name: Check the site size
         env:

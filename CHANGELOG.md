@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The demo's home page lists the five examples, each with a screenshot, Open live and Source, and the header links to them. The Pages workflow builds the examples and hosts them under `examples/<name>/`, on the avatars and clips the site already serves; the READMEs link to them.
+
 ### Changed
 
 - Posed thumbnails: the 256 × 144 thumbnails are rendered from the converted avatars instead of the upstream A-pose previews. Every avatar stands in the `idle_breathe` clip (the clip set of its skeleton, by gender for children), seen three-quarter on from head to toe, in the studio light of the README pictures with a soft contact shadow, on a transparent background, all at one scale, so children stand smaller (`node scripts/readme-images.mjs thumbs`, into `out/thumbs-posed/`). Same file names, size and aspect, so the demo, `index.json` and the examples work unchanged. `npm run package` packs them when they are there and refuses a set that lacks one, and takes `--out <dir>`; the demo serves them in development and copies them into its build; the React avatar table crops a child's thumbnail lower.

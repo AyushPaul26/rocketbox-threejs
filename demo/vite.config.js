@@ -88,7 +88,7 @@ function copyAvatars() {
 }
 
 // In development the licence files are served from the repository root, and
-// /thumbs/ from thumbsDir().
+// /thumbs/ from thumbsDir(), and the example screenshots from examples/.
 function serveNotices() {
   return {
     name: 'serve-notices',
@@ -101,6 +101,15 @@ function serveNotices() {
           const file = join(thumbsDir(), thumb[1]);
           if (!existsSync(file)) return next();
           res.setHeader('Content-Type', 'image/webp');
+          return createReadStream(file).pipe(res);
+        }
+        // The home page's example screenshots (../examples/<name>/screenshot.jpg,
+        // which a build bundles into assets/).
+        const shot = /^examples\/([a-z0-9-]+)\/screenshot\.jpg$/.exec(name);
+        if (shot) {
+          const file = join(root, 'examples', shot[1], 'screenshot.jpg');
+          if (!existsSync(file)) return next();
+          res.setHeader('Content-Type', 'image/jpeg');
           return createReadStream(file).pipe(res);
         }
         if (!NOTICES.includes(name)) return next();
