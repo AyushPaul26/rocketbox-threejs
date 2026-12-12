@@ -42,9 +42,15 @@ export interface MorphBinding {
   readonly index: number;
 }
 
-/** The URL of an avatar file. */
+const LEVELS: readonly AvatarLodLevel[] = ['high', 'mid', 'low', 'full'];
+
+/** The URL of an avatar file. Throws on a level the pipeline does not write (plain JavaScript can pass anything). */
 export function avatarUrl(ref: AvatarRef): string {
-  const file = `${encodeURIComponent(ref.id)}.${ref.lod ?? 'mid'}.glb`;
+  const lod = ref.lod ?? 'mid';
+  if (!LEVELS.includes(lod)) {
+    throw new Error(`rocketbox-threejs: unknown level ${JSON.stringify(lod)}; expected ${LEVELS.join(', ')}`);
+  }
+  const file = `${encodeURIComponent(ref.id)}.${lod}.glb`;
   const base = ref.baseUrl ?? '';
   if (base === '') return file;
   return base.endsWith('/') ? base + file : `${base}/${file}`;

@@ -83,7 +83,8 @@ function avatarUrl(ref: AvatarRef): string;
 ```
 
 The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to
-`mid`; the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
+`mid`, and any other value than `high`, `mid`, `low` or `full` throws (so
+`loadAvatar` rejects before loading anything); the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
 file name; a slash is added between `baseUrl` and the file only when
 `baseUrl` does not already end with one.
 

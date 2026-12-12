@@ -1,7 +1,7 @@
 import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene, type SkinnedMesh, Texture } from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
-import { avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
+import { type AvatarLodLevel, avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
 import { buildFixtureGlb, FIXTURE_BONES, loadFixture } from './fixture.js';
 
 describe('avatarUrl', () => {
@@ -10,6 +10,7 @@ describe('avatarUrl', () => {
     expect(avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: '/avatars' })).toBe('/avatars/Male_Adult_01.low.glb');
     expect(avatarUrl({ id: 'A b', lod: 'mid', baseUrl: 'https://x.test/a/' })).toBe('https://x.test/a/A%20b.mid.glb');
     expect(avatarUrl({ id: 'Male_Adult_01', lod: 'full' })).toBe('Male_Adult_01.full.glb');
+    expect(() => avatarUrl({ id: 'Male_Adult_01', lod: 'medium' as AvatarLodLevel })).toThrow(/unknown level "medium"/);
     expect(avatarUrl({ id: 'Male_Adult_01', lod: 'high', baseUrl: '/a' })).toBe('/a/Male_Adult_01.high.glb');
   });
 });
@@ -34,6 +35,13 @@ describe('loadAvatar', () => {
     );
     expect(loadAsync.mock.calls[0]?.[0]).toBe('assets/Female_Adult_01.low.glb');
     expect(avatar.skinnedMeshes.every((m) => m.castShadow)).toBe(true);
+  });
+
+  it('rejects an unknown level before loading', async () => {
+    const loadAsync = vi.fn();
+    const loader = { loadAsync } as unknown as GLTFLoader;
+    await expect(loadAvatar({ id: 'Male_Adult_01', lod: 'tiny' as AvatarLodLevel }, { loader })).rejects.toThrow();
+    expect(loadAsync).not.toHaveBeenCalled();
   });
 });
 
