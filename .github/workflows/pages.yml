@@ -1,8 +1,8 @@
 name: Pages
 
+# Manual until Pages is turned on (Settings > Pages > Source: GitHub Actions);
+# then add back: push: branches: [main]
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
