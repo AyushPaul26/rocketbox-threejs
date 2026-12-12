@@ -54,10 +54,13 @@ zip per level with all 115 avatars (MB of 2^20 bytes):
 | `rocketbox-threejs-high.zip` | `<Name>.high.glb`, 2048 px textures | 331.3 MB |
 | `rocketbox-threejs-full.zip` | `<Name>.full.glb`, all 175 face shapes | 117.6 MB |
 | `rocketbox-threejs-thumbs.zip` | `<Name>.webp`, 256 px previews | 0.5 MB |
+| `rocketbox-threejs-animations.zip` | the 25 shared clips: `rocketbox-anims-female.glb`, `rocketbox-anims-male.glb` and their `index.json` | 1.7 MB |
 | `index.json` | every avatar's metadata, and each file's size and sha256 | |
 
-Each zip also holds `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`;
-ship the licence with the files. You can also build them yourself (see
+Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`; ship the
+licence with the files. The avatar zips hold the release's `index.json`; the
+animations zip holds the clips' own `index.json` instead. Unzip the
+animations zip into its own folder, for example `/animations/`. You can also build them yourself (see
 [[Building from source]]).
 
 Unzip the files you need into your app and serve them, for example from

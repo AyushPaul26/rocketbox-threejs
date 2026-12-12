@@ -66,8 +66,9 @@ From the GitHub release `v0.1.0` (to be published on the
 [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)): one
 zip per level with all 115 avatars, `rocketbox-threejs-mid.zip` (102.4 MB),
 `-low.zip` (38.0 MB), `-high.zip` (331.3 MB) and `-full.zip` (117.6 MB), plus
-`rocketbox-threejs-thumbs.zip` and an `index.json` with each file's sha256
-(MB of 2^20 bytes). See [[Getting started]]. Or build them yourself (see
+`rocketbox-threejs-thumbs.zip`, `rocketbox-threejs-animations.zip` (the
+shared clips, 1.7 MB) and an `index.json` with each file's sha256 (MB of
+2^20 bytes). See [[Getting started]]. Or build them yourself (see
 [[Building from source]]). They are not on npm: every npm install would
 otherwise pull every avatar.
 
