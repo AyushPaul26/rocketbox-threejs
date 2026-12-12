@@ -22,7 +22,13 @@
     <meta name="twitter:image" content="https://ch-bas.github.io/rocketbox-threejs/social-preview.png" />
     <meta name="twitter:image:alt" content="Eight Rocketbox avatars in a row under the project name" />
     <link rel="stylesheet" href="./style.css" />
-    <!-- Visit counter: GoatCounter, no cookies, no personal data. -->
+    <!-- Visit counter: GoatCounter, no cookies, no personal data. A first load of
+         the examples view (#examples, which GoatCounter would not see) counts as "examples". -->
+    <script>
+      window.goatcounter = {
+        path: (p) => (location.hash.toLowerCase() === '#examples' && !new URLSearchParams(location.search).has('avatar') ? 'examples' : p),
+      };
+    </script>
     <script data-goatcounter="https://rocketbox-three.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   </head>
   <body>
@@ -44,18 +50,51 @@
     <main id="main" tabindex="-1">
       <section id="gallery" aria-labelledby="gallery-title">
         <div class="intro">
-          <h1 id="gallery-title">Rocketbox avatars for three.js</h1>
-          <p class="lede">
-            Rigged human avatars from the Microsoft Rocketbox library, converted to optimised glTF with
-            ARKit and viseme face shapes. Pick one to inspect it, move its face and copy the code to load it.
+          <h1 id="gallery-title" tabindex="-1">Rocketbox avatars for three.js</h1>
+          <p class="lede">Rigged human avatars from Microsoft Rocketbox, as optimised glTF with face shapes, ready for three.js.</p>
+          <p class="hello">
+            New here? Click any avatar to try it, or
+            <a href="./#examples" id="examples-intro-link" data-goatcounter-click="examples-intro">see 5 code examples <span aria-hidden="true">→</span></a>
           </p>
         </div>
 
-        <section class="examples" id="examples" aria-labelledby="examples-title">
-          <div class="examples-head">
-            <h2 id="examples-title">Examples</h2>
-            <p>Small projects to copy from, running on the avatars of this site. <a href="https://github.com/ch-bas/rocketbox-threejs/tree/main/examples">All examples on GitHub</a></p>
+        <form class="filters" id="filters" role="search" aria-label="Filter avatars">
+          <div class="field field-search">
+            <label for="q">Search</label>
+            <input id="q" name="q" type="search" placeholder="Name, profession…" autocomplete="off" spellcheck="false" />
           </div>
+          <div class="field">
+            <label for="f-age">Age</label>
+            <select id="f-age" name="age"><option value="">All</option></select>
+          </div>
+          <div class="field">
+            <label for="f-gender">Gender</label>
+            <select id="f-gender" name="gender"><option value="">All</option></select>
+          </div>
+          <div class="field field-profession">
+            <label for="f-profession">Profession</label>
+            <select id="f-profession" name="profession"><option value="">All</option></select>
+          </div>
+          <button class="btn btn-ghost" type="reset" id="clear-filters">Clear</button>
+        </form>
+
+        <p class="count" id="count" role="status" aria-live="polite"></p>
+        <ul class="grid" id="grid"></ul>
+        <div class="empty" id="empty" hidden>
+          <p>No avatar matches these filters.</p>
+          <button class="btn" type="button" id="empty-clear">Clear filters</button>
+        </div>
+      </section>
+
+      <section class="examples" id="examples" aria-labelledby="examples-title" hidden>
+        <p class="back-line"><a href="./" id="examples-back"><span aria-hidden="true">←</span> All avatars</a></p>
+        <div class="intro">
+          <h1 id="examples-title" tabindex="-1">Examples</h1>
+          <p class="lede">
+            Small projects to copy from, each running live on the avatars of this site.
+            <a href="https://github.com/ch-bas/rocketbox-threejs/tree/main/examples">All examples on GitHub</a>
+          </p>
+        </div>
           <ul class="examples-list">
             <li class="example">
               <img class="example-shot" src="../examples/plain-html/screenshot.jpg" alt="" width="320" height="200" loading="lazy" decoding="async" />
@@ -114,34 +153,6 @@
               </div>
             </li>
           </ul>
-        </section>
-
-        <form class="filters" id="filters" role="search" aria-label="Filter avatars">
-          <div class="field field-search">
-            <label for="q">Search</label>
-            <input id="q" name="q" type="search" placeholder="Name, profession…" autocomplete="off" spellcheck="false" />
-          </div>
-          <div class="field">
-            <label for="f-age">Age</label>
-            <select id="f-age" name="age"><option value="">All</option></select>
-          </div>
-          <div class="field">
-            <label for="f-gender">Gender</label>
-            <select id="f-gender" name="gender"><option value="">All</option></select>
-          </div>
-          <div class="field">
-            <label for="f-profession">Profession</label>
-            <select id="f-profession" name="profession"><option value="">All</option></select>
-          </div>
-          <button class="btn btn-ghost" type="reset" id="clear-filters">Clear</button>
-        </form>
-
-        <p class="count" id="count" role="status" aria-live="polite"></p>
-        <ul class="grid" id="grid"></ul>
-        <div class="empty" id="empty" hidden>
-          <p>No avatar matches these filters.</p>
-          <button class="btn" type="button" id="empty-clear">Clear filters</button>
-        </div>
       </section>
 
       <section id="viewer" aria-labelledby="viewer-title" hidden>

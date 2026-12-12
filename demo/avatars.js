@@ -69,6 +69,16 @@ export function resolveRequest(avatars, avatarParam, lodParam) {
   return { avatar, lod };
 }
 
+// The page's views: the gallery, the examples (#examples) and the viewer
+// (?avatar=…). An avatar in the query wins over the hash.
+export const EXAMPLES_HASH = '#examples';
+
+/** The view a URL's query and hash ask for: 'viewer', 'examples' or 'gallery'. */
+export function viewFor(search, hash) {
+  if (new URLSearchParams(search).has('avatar')) return 'viewer';
+  return typeof hash === 'string' && hash.toLowerCase() === EXAMPLES_HASH ? 'examples' : 'gallery';
+}
+
 /** True for a switch parameter that says off: 0, false, off or no (any case). */
 export const paramOff = (value) => typeof value === 'string' && /^(0|false|off|no)$/i.test(value.trim());
 
