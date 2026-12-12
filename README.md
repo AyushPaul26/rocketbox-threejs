@@ -186,7 +186,7 @@ names (`Bip01 Pelvis` or `Bip01_Pelvis`, …), with crossfades. Converted
 shared clips are planned for phase 3; until then, bring your own.
 
 ```ts
-import { Clock } from 'three';
+import { Timer } from 'three';
 import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
@@ -194,12 +194,16 @@ animator.play(idleClip);
 // later: crossfade to a walk that stays in place
 animator.play(walkClip, { inPlace: true, fade: 0.5 });
 
-const clock = new Clock();
-renderer.setAnimationLoop(() => {
-  animator.update(clock.getDelta());
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
   renderer.render(scene, camera);
 });
 ```
+
+`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
 ### Switch detail levels
 

@@ -158,8 +158,10 @@ while your code moves the avatar:
 ```ts
 animator.play(walkClip, { inPlace: true });
 
-renderer.setAnimationLoop(() => {
-  const delta = clock.getDelta();
+const timer = new Timer(); // from 'three'; Clock is deprecated since r187
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  const delta = timer.getDelta();
   avatar.scene.position.addScaledVector(direction, speed * delta); // your path
   animator.update(delta);
   renderer.render(scene, camera);

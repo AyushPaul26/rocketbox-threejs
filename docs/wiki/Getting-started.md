@@ -126,7 +126,7 @@ clips are planned for phase 3, so for now you bring your own clip. See
 [[Rig and animation]] for what that means.
 
 ```ts
-import { Clock } from 'three';
+import { Timer } from 'three';
 import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
@@ -135,12 +135,16 @@ animator.play(idleClip);
 // later: crossfade over 0.5 s to a walk that stays in place
 animator.play(walkClip, { inPlace: true, fade: 0.5 });
 
-const clock = new Clock();
-renderer.setAnimationLoop(() => {
-  animator.update(clock.getDelta());
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
   renderer.render(scene, camera);
 });
 ```
+
+`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
 `play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false`
 plays once and holds the last frame), `inPlace`, `timeScale` and `restart`.

@@ -272,7 +272,20 @@ update(delta: number): void;
 ```
 
 Runs the crossfades and advances the mixer. Call it once per frame with the
-seconds since the last.
+seconds since the last. three's `Timer` measures them (`Clock` is deprecated
+since r187):
+
+```ts
+import { Timer } from 'three';
+
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
+  renderer.render(scene, camera);
+});
+```
 
 ### `dispose()`
 
