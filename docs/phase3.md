@@ -77,9 +77,10 @@ exporter are the ones the avatars went through, so the tracks bind by name
 with nothing to convert: `Bip01_Pelvis.position`,
 `Bip01_L_Thigh.quaternion`, and so on.
 
-The animation rigs are the reference avatars' skeletons. Standing, the clip's
-pelvis is at 0.918 m (female) and 0.894 m (male). The reference rigs have
-0.923 m and 0.895 m at rest.
+The animation rigs are the reference avatars' skeletons. Standing (`idle`),
+the clip's pelvis is at 0.9194 m (female) and 0.8952 m (male); walking, it
+starts at 0.9167 m and 0.8979 m. The reference rigs have 0.9233 m and
+0.8952 m at rest.
 
 ### Packing (`pipeline/build-anims.mjs`)
 
@@ -91,6 +92,8 @@ tree (names and rest transforms), then each clip as one animation:
   bone keeps the avatar's own length, and there is no `Bip01` track, so
   nothing lifts the avatar off the ground;
 - **no scale tracks**;
+- **looping clips closed**: the seam between the last frame and the first is
+  spread over the last 4 frames (see Loop seams below);
 - **face bones only when they move**, more than 0.5° from their first key: 0
   to 8 per clip (eyes, jaw, eyelids in the yawn, the talk and the seated
   idles), 97 in all for the female set;
@@ -147,8 +150,26 @@ f / m: the female and the male clip. Size is what the clip adds to its GLB
 | `knock_door` | action | no | none | 3.2 / 8.0 s |  | 25 / 50 KB | `knock_door` |
 | `work_table` | action | yes | none | 28.3 / 11.3 s |  | 123 / 63 KB | `work_table` |
 
-Every looping clip closes: on every bone, the last key equals the first
-(0.0°). The names, categories and loop flags are in `pipeline/clips.json`.
+**Loop seams.** Rocketbox's loops do not close exactly: on some bone, the
+last frame is a little away from the first, and a loop would jump there once
+per cycle. The build measures the seam of each looping clip (the largest over
+the kept rotation tracks) and spreads the correction over the last 4 frames:
+each of them turns by a growing share (¼, ½, ¾, all) of the rotation from the
+last key to the first, so the last key is the first again and the motion
+before it is the clip's own. Pelvis position closes the same way (its height
+only for `walk` and `stroll`, whose travel is the point); it was already within
+0.01 mm. Both numbers are in `index.json` (`loopSeamDeg`, `loopSeamMm`), and
+the build fails if a packed loop is still more than 0.05° off.
+
+| Seam (largest bone) | Female, source | Male, source | Packed |
+| --- | --: | --: | --: |
+| `walk` | 1.38° (pelvis) | 0.87° (R UpperArm) | 0.00° |
+| `idle_look_around` | 0.06° | 0.97° (LEye) | 0.00° |
+| `sit_chair_idle` | 0.06° | 0.62° (L UpperArm) | 0.00° |
+| `phone_text` | 0.00° | 0.22° | 0.00° |
+| the other 10 loops | under 0.10° | under 0.06° | 0.00° |
+
+The names, categories and loop flags are in `pipeline/clips.json`.
 
 ## Checked on several bodies
 
@@ -263,8 +284,11 @@ The library adds `src/lib/clips.ts` (exported from the index):
   measures, and `scaleRootMotion(clip, scale)` scales the pelvis track by
   hand.
 
-`AvatarAnimator` is unchanged. `clipFor` caches each fitted clip, so the
-animator's per-clip cache still holds.
+`AvatarAnimator` was reworked for the clip sets: it binds a clip once per
+avatar and shares the keyframe arrays, takes the in-place up axis from the
+rest pose, and crossfades from the current weights, stopping the actions
+that faded out. `clipFor` caches each fitted clip, so that per-clip binding
+cache holds across calls.
 
 ```ts
 import { type Camera, type Scene, Timer, Vector3, type WebGLRenderer } from 'three';
