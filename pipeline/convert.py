@@ -41,8 +41,10 @@ import os
 import re
 import sys
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils import kdtree
 from mathutils import Matrix, Vector
 
 
@@ -198,6 +200,40 @@ def rig_facts(arm, meshes):
         "facingFrom": facing,
         "noseForwardBlenderY": round(front.y - back.y, 3),
     }
+
+
+def fix_unweighted(meshes):
+    """Vertices without skin weights make the glTF exporter add a `neutral_bone`
+    joint, and they would not follow the skeleton. Upstream, these are loose
+    points outside any face (2 to 5 in Female_Adult_04, Female_Party_02,
+    Construction_Male_07/08, Sports_Female_01): delete loose vertices, then
+    give any unweighted vertex left the weights of its nearest weighted one."""
+    removed = copied = 0
+    for o in meshes:
+        m = o.data
+        bm = bmesh.new()
+        bm.from_mesh(m)  # keeps the shape keys
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+            bm.to_mesh(m)
+            removed += len(loose)
+        bm.free()
+        weighted = [v for v in m.vertices if any(g.weight > 0 for g in v.groups)]
+        bare = [v for v in m.vertices if not any(g.weight > 0 for g in v.groups)]
+        if bare and weighted:
+            tree = kdtree.KDTree(len(weighted))
+            for i, v in enumerate(weighted):
+                tree.insert(v.co, i)
+            tree.balance()
+            for v in bare:
+                _, i, _ = tree.find(v.co)
+                for g in weighted[i].groups:
+                    o.vertex_groups[g.group].add([v.index], g.weight, "REPLACE")
+            copied += len(bare)
+    if removed or copied:
+        log(f"removed {removed} loose vertices, copied weights to {copied} unweighted vertices")
+    return {"looseVerticesRemoved": removed, "unweightedVerticesFixed": copied}
 
 
 def limit_weights(meshes):
@@ -441,6 +477,7 @@ def main():
 
     report["restPoseMaxError"] = clean_rig(arm, meshes)
     report["rig"] = rig_facts(arm, meshes)
+    report["skinFixes"] = fix_unweighted(meshes)
     report["maxInfluencesBefore"] = limit_weights(meshes)
 
     report["materialTextures"] = {}
