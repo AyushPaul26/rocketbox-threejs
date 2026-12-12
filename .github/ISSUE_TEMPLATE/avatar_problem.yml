@@ -1,0 +1,54 @@
+name: Avatar problem
+description: One converted avatar looks or behaves wrong.
+labels: [avatar]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For example a missing or wrong texture, a broken face shape, hair drawn in the wrong order, or a bad simplification at `low`.
+  - type: input
+    id: avatar
+    attributes:
+      label: Avatar id
+      description: The file name without the level, as in `<id>.<level>.glb`.
+      placeholder: Business_Female_01
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      multiple: true
+      options:
+        - mid
+        - low
+        - full
+        - high
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What you see and what you expected. Name the face shape or bone if one is involved (such as `AK_25_JawOpen`).
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: A screenshot from the demo or your app, and if you can one of the original avatar for comparison.
+  - type: input
+    id: source
+    attributes:
+      label: Where the file came from
+      description: A release (which one), or your own build (commit and Blender version).
+      placeholder: release v0.2.0, or built at commit abc1234 with Blender 5.3.1
+    validations:
+      required: true
+  - type: input
+    id: viewer
+    attributes:
+      label: Viewer
+      description: three.js version and browser, or another glTF viewer.
+      placeholder: three r187, Firefox 140
