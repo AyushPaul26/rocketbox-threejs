@@ -1,7 +1,10 @@
 {
-  "name": "rocketbox-three",
+  "name": "rocketbox-three-repo",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "src"
+  ],
   "description": "The Microsoft Rocketbox avatars, converted to optimised glTF for three.js",
   "license": "MIT",
   "type": "module",
@@ -9,7 +12,10 @@
     "build": "node pipeline/build.mjs",
     "demo": "vite demo",
     "demo:build": "vite build demo",
-    "screenshots": "node demo/screenshots.mjs"
+    "screenshots": "node demo/screenshots.mjs",
+    "typecheck": "npm run typecheck --workspace rocketbox-three",
+    "test": "npm run test --workspace rocketbox-three",
+    "build:lib": "npm run build --workspace rocketbox-three"
   },
   "engines": {
     "node": ">=20"
