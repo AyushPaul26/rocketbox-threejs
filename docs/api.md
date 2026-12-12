@@ -220,7 +220,11 @@ Police_Male_02) works too: tracks for the missing bones are dropped (see
 play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
 ```
 
-Binds the clip (see `bind`) and plays it, crossfading from the current action.
+Binds the clip (see `bind`) and plays it, crossfading from what plays now.
+The animator runs the crossfades itself, in `update`: each action fades from
+the weight it has at that moment, so a crossfade that interrupts another does
+not snap, and a clip that is still fading out is taken back where it is,
+without starting over. Actions are stopped once they have faded out.
 
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
@@ -228,7 +232,7 @@ Binds the clip (see `bind`) and plays it, crossfading from the current action.
 | `loop` | `true` | `false` plays once and holds the last frame. |
 | `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
 | `timeScale` | `1` | Playback speed. |
-| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing. |
+| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
 
 ### `bind(clip, inPlace?)`
 
@@ -236,12 +240,18 @@ Binds the clip (see `bind`) and plays it, crossfading from the current action.
 bind(clip: AnimationClip, inPlace?: boolean): AnimationClip;
 ```
 
-The clip rewritten for this avatar: track names point at its bones, tracks for
+The clip rewritten for this avatar: track names point at its bones (by uuid
+when a bone's name holds a character track paths reserve, `[ ] . : /`), tracks for
 bones it lacks are dropped (a track for a non-bone node is kept when a node of
 that name exists, such as a face-shape track on a mesh), position tracks stay
 only on the root nodes unless `rootPositionOnly` is `false`, and with
-`inPlace` the root's horizontal travel is held at the first frame. The result
-is cached per clip and per `inPlace` value; the source clip is not changed.
+`inPlace` the root's horizontal travel is held at the first frame. Tracks
+without a node name (`.morphTargetInfluences[…]`) are kept as they are. The
+rewritten tracks share the source clip's keyframe arrays; only an in-place
+root position track gets values of its own. "Up" for `inPlace` is taken from
+the pose the avatar is in when the animator is made, its rest pose on a
+freshly loaded avatar. The result is cached per clip and per `inPlace` value;
+the source clip is not changed.
 
 ### `stop(fade?)`
 
@@ -258,7 +268,8 @@ left out), or stops it at once with `0`.
 update(delta: number): void;
 ```
 
-Advances the mixer. Call it once per frame with the seconds since the last.
+Runs the crossfades and advances the mixer. Call it once per frame with the
+seconds since the last.
 
 ### `dispose()`
 

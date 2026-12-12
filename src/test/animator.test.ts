@@ -2,6 +2,7 @@ import {
   AnimationClip,
   Bone,
   Group,
+  LoopRepeat,
   NumberKeyframeTrack,
   Quaternion,
   QuaternionKeyframeTrack,
@@ -265,5 +266,68 @@ describe('AvatarAnimator in place, review fixes', () => {
     const later = [...(animator.bind(walk(), true).tracks[0]?.values ?? [])];
     expect(later.map((v) => v.toFixed(6))).toEqual(fresh.map((v) => v.toFixed(6)));
     expect(fresh.map((v) => Math.round(v * 1e6) / 1e6 + 0)).toEqual([0, 0, 1, 0, 0, 1.2]);
+  });
+});
+
+describe('AvatarAnimator crossfades, review fixes', () => {
+  const hold = (name: string, angle: number, duration = 9) =>
+    new AnimationClip(name, duration, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, duration], [...q(angle), ...q(angle)]),
+    ]);
+
+  it('a crossfade that interrupts a crossfade does not snap', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.3 });
+    animator.play(hold('A', 0), { fade: 0 });
+    animator.update(1);
+    animator.play(hold('B', 1));
+    animator.update(0.1);
+    const spine = avatar.getBone('Bip01 Spine');
+    const before = spine?.quaternion.clone();
+    animator.play(hold('C', 1));
+    animator.update(1e-6);
+    expect(before && spine ? before.angleTo(spine.quaternion) : NaN).toBeLessThan(0.01);
+    animator.update(0.3);
+    expect(spine?.quaternion.z).toBeCloseTo(Math.sin(0.5), 5);
+  });
+
+  it('takes back a clip that is fading out where it is', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.4 });
+    const A = new AnimationClip('A', 10, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 10], [...q(0), ...q(1)]),
+    ]);
+    const a = animator.play(A, { fade: 0 });
+    animator.update(2);
+    animator.play(hold('B', -1, 10));
+    animator.update(0.2);
+    const spine = avatar.getBone('Bip01 Spine');
+    const before = spine?.quaternion.clone();
+    expect(animator.play(A)).toBe(a);
+    animator.update(1e-6);
+    expect(a.time).toBeGreaterThan(2);
+    expect(before && spine ? before.angleTo(spine.quaternion) : NaN).toBeLessThan(0.01);
+    animator.update(0.4);
+    expect(a.getEffectiveWeight()).toBe(1);
+  });
+
+  it('replaying the running clip changes nothing, not even loop or speed', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = hold('A', 1, 5);
+    const action = animator.play(clip);
+    animator.update(1);
+    animator.play(clip, { timeScale: 0, loop: false });
+    expect(action.timeScale).toBe(1);
+    expect(action.loop).toBe(LoopRepeat);
+    expect(action.isRunning()).toBe(true);
+  });
+
+  it('stops actions once they have faded out', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.1 });
+    for (let i = 0; i < 20; i++) {
+      animator.play(hold(`c${i}`, i / 20));
+      animator.update(0.5);
+    }
+    expect(animator.mixer.stats.actions.inUse).toBe(1);
   });
 });

@@ -52,6 +52,13 @@ interface Bound {
   inPlace?: AnimationClip;
 }
 
+interface Ramp {
+  from: number;
+  to: number;
+  duration: number;
+  elapsed: number;
+}
+
 type TrackConstructor = new (
   name: string,
   times: ArrayLike<number>,
@@ -93,6 +100,8 @@ export class AvatarAnimator {
   /** Each motion node's "up", in its parent's space, captured at rest in the constructor. */
   private readonly restUp = new Map<Object3D, Vector3>();
   private readonly bound = new WeakMap<AnimationClip, Bound>();
+  /** Weight ramps run by `update`: crossfades and fade-outs. */
+  private readonly ramps = new Map<AnimationAction, Ramp>();
   private active: AnimationAction | null = null;
 
   constructor(target: Avatar | Object3D, options: AvatarAnimatorOptions = {}) {
@@ -191,26 +200,40 @@ export class AvatarAnimator {
     return out;
   }
 
-  /** Plays a clip, crossfading from the one playing now. */
+  /**
+   * Plays a clip, crossfading from what plays now. A crossfade that
+   * interrupts another starts from the weights each action has at that
+   * moment, so nothing snaps; a clip that is still fading out is taken back
+   * where it is, without starting over. Playing the clip that is already
+   * playing changes nothing (not even `loop` or `timeScale`) unless
+   * `restart` is set.
+   */
   play(clip: AnimationClip, options: PlayOptions = {}): AnimationAction {
-    const fade = options.fade ?? this.options.fade;
+    const fade = Math.max(0, options.fade ?? this.options.fade);
     const action = this.mixer.clipAction(this.bind(clip, options.inPlace ?? this.options.inPlace));
+    const previous = this.active;
+    if (previous === action && action.isRunning() && !options.restart) return action;
+
     const loop = options.loop ?? true;
     action.setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
     action.clampWhenFinished = !loop;
     action.timeScale = options.timeScale ?? 1;
 
-    const previous = this.active;
-    if (previous === action && action.isRunning() && !options.restart) return action;
-
-    action.reset();
-    if (previous && previous !== action && fade > 0) {
+    // Taken back while fading out: keep its time and weight.
+    const takeBack = !options.restart && this.ramps.has(action) && action.isRunning();
+    const others = [...this.playing()].filter((a) => a !== action);
+    if (!takeBack) {
+      action.reset();
+      action.setEffectiveWeight(fade > 0 && others.length ? 0 : 1);
       action.play();
-      previous.crossFadeTo(action, fade, false);
+    }
+    if (fade > 0) {
+      this.rampTo(action, 1, fade);
+      for (const other of others) this.rampTo(other, 0, fade);
     } else {
-      if (previous && previous !== action) previous.stop();
+      this.ramps.delete(action);
       action.setEffectiveWeight(1);
-      action.play();
+      for (const other of others) this.halt(other);
     }
     this.active = action;
     return action;
@@ -221,20 +244,51 @@ export class AvatarAnimator {
     const action = this.active;
     this.active = null;
     if (!action) return;
-    if (fade > 0) action.fadeOut(fade);
-    else action.stop();
+    if (fade > 0) this.rampTo(action, 0, fade);
+    else this.halt(action);
   }
 
-  /** Advances the animation; call once per frame with seconds since the last. */
+  /**
+   * Advances the animation; call once per frame with seconds since the last.
+   * Runs the crossfades too, and stops an action once it has faded out.
+   */
   update(delta: number): void {
+    for (const [action, ramp] of this.ramps) {
+      ramp.elapsed += delta;
+      const t = ramp.duration > 0 ? Math.min(1, ramp.elapsed / ramp.duration) : 1;
+      action.setEffectiveWeight(ramp.from + (ramp.to - ramp.from) * t);
+      if (t < 1) continue;
+      this.ramps.delete(action);
+      if (ramp.to === 0) this.halt(action);
+    }
     this.mixer.update(delta);
   }
 
   /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
   dispose(): void {
+    this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.active = null;
+  }
+
+  /** Actions that contribute to the pose now. */
+  private *playing(): Iterable<AnimationAction> {
+    const seen = new Set<AnimationAction>();
+    if (this.active) seen.add(this.active);
+    for (const action of this.ramps.keys()) seen.add(action);
+    for (const action of seen) if (action.isScheduled() && action.getEffectiveWeight() > 0) yield action;
+  }
+
+  private rampTo(action: AnimationAction, to: number, duration: number): void {
+    action.stopFading();
+    this.ramps.set(action, { from: action.getEffectiveWeight(), to, duration, elapsed: 0 });
+  }
+
+  private halt(action: AnimationAction): void {
+    this.ramps.delete(action);
+    action.setEffectiveWeight(0);
+    action.stop();
   }
 
   /**
