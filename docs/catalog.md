@@ -71,29 +71,23 @@ Per avatar: 3 to 24 maps (median 7). Ordinary avatars have body, head and
 opacity (hair, lashes) materials, each with colour, normal and specular maps;
 professions add helmets, equipment, tools, weapons, masks and so on.
 
-## Converted size estimate
+## Converted size
 
-Assumptions:
+Measured in phase 2 on all 115 avatars ([phase2.md](phase2.md)); this replaces
+the estimate made from the catalogue alone (250–500 MB at 1024), which assumed
+1–2 MB of mesh per avatar. The mesh with the 67 default face shapes is about
+0.4 MB; the textures make the rest.
 
-- every texture is kept, fitted inside 1024×1024 (aspect kept, never enlarged),
-  as `pipeline/build.mjs` does for the mid level; the specular map becomes a
-  roughness map, so the map count does not change;
-- a 1024×1024 WebP weighs 150–300 KB; smaller outputs scale with their pixel
-  count (a 1024×512 map is 75–150 KB);
-- the mesh (skinned, with facial blendshapes, before any simplification) is
-  1–2 MB per avatar inside the `.glb`;
-- no texture is shared between avatars.
+| Level | Textures | Total | gzip | Per avatar |
+| ----- | -------- | ----: | ---: | ---------: |
+| high  | 2048     | 358.5 MB | 331.2 MB | 3.12 MB |
+| mid   | 1024     | 129.1 MB | 102.4 MB | 1.12 MB |
+| low   | 512, half the triangles | 59.0 MB | 37.9 MB | 0.51 MB |
+| full  | 1024, all 175 face shapes | 185.3 MB | 117.6 MB | 1.61 MB |
 
-| Part        | Per avatar (average) | All 115 avatars |
-| ----------- | -------------------: | --------------: |
-| Textures    |         1.2–2.3 MB   |      133–266 MB |
-| Mesh        |           1–2 MB     |      115–230 MB |
-| **Total**   |       **2.2–4.3 MB** |  **≈ 250–500 MB** |
-
-The output is 907 "1024² equivalents" of texture. A typical avatar (7 maps) comes
-to about 2–4 MB; the heaviest professions (24 maps) to 4.5–9 MB. Compared with
-the 10.2 GB of FBX and TGA sources this is a 20–40× reduction. A low level at
-512² would cut the texture share to a quarter (33–67 MB for all avatars).
+At `mid` one avatar is 0.37 MB (Female_Adult_16) to 2.15 MB
+(Police_Female_01), median 1.10 MB: from 10.2 GB of FBX and TGA sources, a
+79× reduction.
 
 ## Animations
 

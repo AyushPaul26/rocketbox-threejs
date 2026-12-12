@@ -15,11 +15,15 @@ facial blendshapes) is used when present, else the plain `<Name>.fbx`.
 What the script does to the 3ds Max export:
 
 * materials are rebuilt from the textures on disk (the FBX points at
-  `D:/temp/...` paths): colour, normal map, and the specular map turned into
-  a roughness map; the base colour factor is white, so the texture is not
-  multiplied by the diffuse colour Max stored;
-* the hair/eyelash material (`*_opacity`) takes its alpha from the opacity
-  texture, is double-sided and fully rough, so it does not shine like glass;
+  `D:/temp/...` paths; the file names it gives are looked up in `Textures/`,
+  then `<material>_<map>[_<variant>].tga`): colour, normal map, and the
+  specular map turned into a roughness map; the base colour factor is white,
+  so the texture is not multiplied by the diffuse colour Max stored. A
+  material without a colour map is listed in the report (`missingColor`),
+  and build.mjs fails the avatar;
+* the hair/eyelash material (`*_opacity`) and any material whose colour map
+  is an `*_opacity_color` map (glasses) take their alpha from it, are
+  double-sided (hair is also fully rough, so it does not shine like glass);
   body and head are opaque with alpha 1, so nothing fades out;
 * the armature object's 0.01 scale and -90 degree turn and the mesh's parent
   offset are applied, so the root is an identity node in metres, the avatar
@@ -34,10 +38,13 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils import kdtree
 from mathutils import Matrix, Vector
 
 
@@ -176,16 +183,57 @@ def rig_facts(arm, meshes):
 
     ua, fa = head("Bip01 L UpperArm"), head("Bip01 L Forearm")
     arm_angle = math.degrees(math.atan2(ua.z - fa.z, math.hypot(fa.x - ua.x, fa.y - ua.y)))
-    nose, neck = head("Bip01 MNose"), head("Bip01 Neck")
+    # The facing direction from the nose; Female_Adult_16's 53-bone rig has no
+    # face bones, so there it comes from the foot to the toe.
+    if "Bip01 MNose" in b:
+        front, back, facing = head("Bip01 MNose"), head("Bip01 Neck"), "nose"
+    else:
+        front, back, facing = head("Bip01 L Toe0"), head("Bip01 L Foot"), "toe"
     pts = np.concatenate([rest_vertices(o) for o in meshes])
     return {
+        "bones": len(b),
         "upperArmBelowHorizontalDeg": round(arm_angle, 1),
         "pelvisHeight": round(head("Bip01 Pelvis").z, 3),
         "height": round(float(pts[:, 2].max()), 3),
         "minZ": round(float(pts[:, 2].min()), 3),
         # Blender -Y is glTF +Z: a negative value means the face points to +Z.
-        "noseForwardBlenderY": round(nose.y - neck.y, 3),
+        "facingFrom": facing,
+        "noseForwardBlenderY": round(front.y - back.y, 3),
     }
+
+
+def fix_unweighted(meshes):
+    """Vertices without skin weights make the glTF exporter add a `neutral_bone`
+    joint, and they would not follow the skeleton. Upstream, these are loose
+    points outside any face (2 to 5 in Female_Adult_04, Female_Party_02,
+    Construction_Male_07/08, Sports_Female_01): delete loose vertices, then
+    give any unweighted vertex left the weights of its nearest weighted one."""
+    removed = copied = 0
+    for o in meshes:
+        m = o.data
+        bm = bmesh.new()
+        bm.from_mesh(m)  # keeps the shape keys
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+            bm.to_mesh(m)
+            removed += len(loose)
+        bm.free()
+        weighted = [v for v in m.vertices if any(g.weight > 0 for g in v.groups)]
+        bare = [v for v in m.vertices if not any(g.weight > 0 for g in v.groups)]
+        if bare and weighted:
+            tree = kdtree.KDTree(len(weighted))
+            for i, v in enumerate(weighted):
+                tree.insert(v.co, i)
+            tree.balance()
+            for v in bare:
+                _, i, _ = tree.find(v.co)
+                for g in weighted[i].groups:
+                    o.vertex_groups[g.group].add([v.index], g.weight, "REPLACE")
+            copied += len(bare)
+    if removed or copied:
+        log(f"removed {removed} loose vertices, copied weights to {copied} unweighted vertices")
+    return {"looseVerticesRemoved": removed, "unweightedVerticesFixed": copied}
 
 
 def limit_weights(meshes):
@@ -215,7 +263,9 @@ def load_image(path, colorspace):
 def roughness_from_specular(spec_path, name, tmpdir):
     """The specular map holds specular reflectance (mean ~0.04, like F0).
     Turn it into roughness: matte where it is dark, glossier where it is bright
-    (lips, eyes, nails). Stored in G of a metallicRoughness texture, B = 0."""
+    (lips, eyes, nails). Stored in G of a metallicRoughness texture. The
+    exporter writes B (metalness) as 255, but the material's metallicFactor is
+    0, so it is ignored."""
     out = os.path.join(tmpdir, f"{name}_roughness.png")
     src = bpy.data.images.load(spec_path)
     w, h = src.size
@@ -238,10 +288,68 @@ def roughness_from_specular(spec_path, name, tmpdir):
     return img
 
 
+MAP_KINDS = ("color", "normal", "specular")
+WRINKLE = re.compile(r"wrinkle|- wr", re.I)
+
+
+def map_kind(fname):
+    """color, normal or specular from a texture file name (None for wrinkle maps)."""
+    stem = os.path.splitext(fname)[0].lower()
+    if WRINKLE.search(stem):
+        return None
+    for kind in ("normal", "specular", "color"):
+        if f"_{kind}" in stem:
+            return kind
+    return None
+
+
+def referenced_textures(mat):
+    """The texture file names the FBX material points at (D:/temp/... paths)."""
+    names = []
+    if mat.node_tree:
+        for n in mat.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image:
+                names.append(n.image.filepath.replace("\\", "/").split("/")[-1])
+    return names
+
+
+def find_textures(mat, texdir):
+    """Map each of colour, normal and specular to a file in Textures/.
+
+    First the files the FBX names (Max kept the right names, only the folder
+    is wrong), then <material>_<map>.tga, then <material>_<map>_<variant>.tga
+    (Military *_color_acu, Medical *_color_blue, Chef *_color_a) and the
+    hair-like <material>_opacity_color.tga (glasses). Wrinkle normal maps are
+    never used. Names are compared without case."""
+    on_disk = {f.lower(): f for f in os.listdir(texdir)} if os.path.isdir(texdir) else {}
+    found = {}
+    for ref in referenced_textures(mat):
+        kind = map_kind(ref)
+        if kind and kind not in found and ref.lower() in on_disk:
+            found[kind] = on_disk[ref.lower()]
+    base = mat.name.lower()
+    for kind in MAP_KINDS:
+        if kind in found:
+            continue
+        exact = f"{base}_{kind}.tga"
+        if exact in on_disk:
+            found[kind] = on_disk[exact]
+            continue
+        pattern = re.compile(rf"^{re.escape(base)}_(opacity_)?{kind}(_[\w ]+)?\.tga$")
+        matches = sorted(f for f in on_disk if pattern.match(f) and not WRINKLE.search(f))
+        if matches:
+            found[kind] = on_disk[matches[0]]
+    return found
+
+
 def rebuild_material(mat, texdir, tmpdir, alpha_mode, use_roughness):
-    """<id>_body / <id>_head: opaque skin and clothes; <id>_opacity: hair, lashes."""
+    """<id>_body / <id>_head (and helmets, tools, ...): opaque; <id>_opacity
+    (hair, lashes) and any material whose colour map is an *_opacity_color map
+    (glasses): colour plus alpha. Returns what was used and what is missing."""
     base = mat.name  # e.g. f001_body
-    kind = base.rsplit("_", 1)[-1]
+    refs = sorted(set(referenced_textures(mat)))  # read before the nodes are cleared
+    files = find_textures(mat, texdir)
+    transparent = base.lower().endswith("_opacity") or "opacity" in files.get("color", "").lower()
     nt = mat.node_tree
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
@@ -252,28 +360,25 @@ def rebuild_material(mat, texdir, tmpdir, alpha_mode, use_roughness):
     bsdf.inputs["Alpha"].default_value = 1.0
     bsdf.inputs["Specular IOR Level"].default_value = 0.5  # glTF default F0 0.04
     bsdf.inputs["Emission Strength"].default_value = 0.0
-    used = []
+    used = {}
 
-    def tex(fname, colorspace):
-        path = os.path.join(texdir, fname)
-        if not os.path.exists(path):
+    def tex(kind, colorspace):
+        fname = files.get(kind)
+        if not fname:
             return None
         node = nt.nodes.new("ShaderNodeTexImage")
-        node.image = load_image(path, colorspace)
+        node.image = load_image(os.path.join(texdir, fname), colorspace)
         node.image.name = os.path.splitext(fname)[0]  # the glTF image name
-        used.append(fname)
+        used[kind] = fname
         return node
 
-    color = tex(f"{base}_color.tga", "sRGB")
+    color = tex("color", "sRGB")
     if color:
         nt.links.new(color.outputs["Color"], bsdf.inputs["Base Color"])
-    else:
-        log(f"warning: no colour texture for {base}")
 
-    if kind == "opacity":
+    if transparent:
         if color:
             nt.links.new(color.outputs["Alpha"], bsdf.inputs["Alpha"])
-        bsdf.inputs["Roughness"].default_value = 1.0
         mat.use_backface_culling = False
         mat.surface_render_method = "BLENDED" if alpha_mode == "blend" else "DITHERED"
         if alpha_mode == "clip" and color:
@@ -290,22 +395,31 @@ def rebuild_material(mat, texdir, tmpdir, alpha_mode, use_roughness):
     else:
         mat.use_backface_culling = True
         mat.surface_render_method = "DITHERED"
-        normal = tex(f"{base}_normal.tga", "Non-Color")
-        if normal:
-            nm = nt.nodes.new("ShaderNodeNormalMap")
-            nt.links.new(normal.outputs["Color"], nm.inputs["Color"])
-            nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
-        spec_path = os.path.join(texdir, f"{base}_specular.tga")
-        if use_roughness and os.path.exists(spec_path):
-            node = nt.nodes.new("ShaderNodeTexImage")
-            node.image = roughness_from_specular(spec_path, base, tmpdir)
-            sep = nt.nodes.new("ShaderNodeSeparateColor")
-            nt.links.new(node.outputs["Color"], sep.inputs["Color"])
-            nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
-            used.append(f"{base}_specular.tga -> roughness")
-        else:
-            bsdf.inputs["Roughness"].default_value = 0.7
-    return used
+
+    normal = tex("normal", "Non-Color")
+    if normal:
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(normal.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+    spec = files.get("specular")
+    if use_roughness and spec:
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = roughness_from_specular(os.path.join(texdir, spec), base, tmpdir)
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(node.outputs["Color"], sep.inputs["Color"])
+        nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+        used["specular"] = f"{spec} -> roughness"
+    else:
+        # Hair cards (no specular map) are fully rough, so they do not shine like glass.
+        bsdf.inputs["Roughness"].default_value = 1.0 if transparent else 0.7
+
+    # Hair cards carry colour and alpha only; anything else should have all three maps.
+    expected = ("color",) if transparent and base.lower().endswith("_opacity") else MAP_KINDS
+    missing = [k for k in expected if k not in files]
+    for k in missing:
+        log(f"warning: material {base} has no {k} texture")
+    return {"transparent": transparent, "used": used, "missing": missing,
+            "fbxReferences": refs}
 
 
 # --------------------------------------------------------------------------- export
@@ -363,12 +477,18 @@ def main():
 
     report["restPoseMaxError"] = clean_rig(arm, meshes)
     report["rig"] = rig_facts(arm, meshes)
+    report["skinFixes"] = fix_unweighted(meshes)
     report["maxInfluencesBefore"] = limit_weights(meshes)
 
     report["materialTextures"] = {}
-    for mat in {s.material for o in meshes for s in o.material_slots if s.material}:
+    mats = sorted({s.material for o in meshes for s in o.material_slots if s.material},
+                  key=lambda m: m.name)
+    for mat in mats:
         report["materialTextures"][mat.name] = rebuild_material(
             mat, texdir, tmpdir, args.alpha, not args.no_roughness)
+    # build.mjs fails an avatar with a material that would render white.
+    report["missingColor"] = [n for n, m in report["materialTextures"].items() if "color" in m["missing"]]
+    report["missingMaps"] = {n: m["missing"] for n, m in report["materialTextures"].items() if m["missing"]}
 
     export(args.output)
     log(f"wrote {args.output}")

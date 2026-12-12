@@ -9,7 +9,9 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "download": "node pipeline/download.mjs",
     "build": "node pipeline/build.mjs",
+    "package": "node pipeline/package.mjs",
     "demo": "vite demo",
     "demo:build": "vite build demo",
     "screenshots": "node demo/screenshots.mjs",
