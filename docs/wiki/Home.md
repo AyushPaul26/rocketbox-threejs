@@ -4,10 +4,11 @@ The [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
 avatars, converted to optimised glTF for three.js, with a small loader for
 face shapes, animation and levels of detail.
 
+![All 115 avatars at the mid level](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase2/contact-sheet.jpg)
+
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Female_Adult_01.mid.jpg" alt="Female_Adult_01 at the mid level" width="260">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Male_Adult_01.mid-face.jpg" alt="Male_Adult_01's face with a smile and raised brows" width="260">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Business_Female_01.mid.jpg" alt="Business_Female_01 at the mid level" width="260">
+  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/demo/gallery-desktop.jpg" alt="The demo's gallery" width="400">
+  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/demo/viewer-desktop.jpg" alt="The demo's viewer" width="400">
 </p>
 
 ## What it is
@@ -15,13 +16,14 @@ face shapes, animation and levels of detail.
 Microsoft Rocketbox is a library of 115 rigged, MIT-licensed human avatars
 with facial blendshapes, made for research and VR. The upstream repository is
 archived. Its sources are 3ds Max FBX files and uncompressed TGA textures,
-about 10 GB in all, and one avatar's sources run from 37 MB to 230 MB.
+10.24 GB in all (GB of 2^30 bytes), and one avatar's sources run from 37 MB
+to 230 MB.
 
 This project does two things:
 
 - **A conversion pipeline** (Blender, then glTF-Transform) that turns each
-  avatar into small `.glb` files: about 1.1 MB at the default `mid` level and
-  0.5 MB at `low`, measured on three trial avatars.
+  avatar into small `.glb` files: 1.12 MB on average at the default `mid`
+  level and 0.51 MB at `low`, measured on all 115 avatars (MB of 2^20 bytes).
 - **A loader library**, `rocketbox-threejs` (TypeScript, no dependencies beyond
   three.js), that loads an avatar by name, sets face shapes by name, plays
   clips with crossfades and in-place walking, switches detail levels by
@@ -39,10 +41,12 @@ helps.
 
 ## Status
 
-Phase 1 is done: three trial avatars (`Female_Adult_01`, `Male_Adult_01`,
-`Business_Female_01`) convert with their skin and face shapes, and the loader
-library is written and tested. The whole library of 115 avatars and the
-release downloads are coming in phase 2. The loader is not on npm yet. See
+Phases 1 and 2 are done: all 115 avatars convert, 0 fail, in four levels
+(`high`, `mid`, `low`, `full`), and the loader library is written and tested.
+The files are packaged as one zip per level for the GitHub release `v0.1.0`
+(to be published on the
+[releases page](https://github.com/ch-bas/rocketbox-threejs/releases)).
+Phase 3, shared animation clips, is next. The loader is not on npm yet. See
 [[Roadmap]].
 
 ## Where to go next

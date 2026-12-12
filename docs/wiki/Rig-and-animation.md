@@ -2,8 +2,8 @@
 
 ## The Biped skeleton
 
-Every Rocketbox avatar is rigged with a 3ds Max Biped: 80 bones with the same
-names on every avatar.
+Every Rocketbox avatar is rigged with a 3ds Max Biped, with the same bone
+names on every avatar. 112 of the 115 have the full rig of 80 bones:
 
 | Part | Bones |
 | --- | --: |
@@ -16,6 +16,27 @@ names on every avatar.
 Side bones are named `Bip01 L …` and `Bip01 R …`; the face bones use `L`, `R`
 and `M` (middle) run into the name (`Bip01 LEye`, `Bip01 MJaw`). Each vertex
 has at most 4 bone weights.
+
+### Rigs without face bones
+
+Three avatars have fewer bones:
+
+| Avatar | Bones | Missing |
+| --- | --: | --- |
+| Female_Adult_16 | 53 | the face bones (no eye, jaw or nose bones) |
+| Police_Female_01 | 64 | 16 mouth and cheek bones, `Bip01 MNose` among them; `Bip01 MJaw` and the eye and brow bones are there |
+| Police_Male_02 | 64 | as Police_Female_01 |
+
+All three still carry the usual face shapes, so `setMorph` works on them. Code
+that looks up face bones must allow for their absence: `avatar.getBone(name)`
+returns `undefined` for a bone the rig lacks, and `AvatarAnimator` drops the
+tracks of a clip that animate missing bones and plays the rest (the loader's
+tests cover this).
+
+```ts
+const jaw = avatar.getBone('Bip01 MJaw');
+if (jaw) jaw.rotation.z += 0.1; // undefined on Female_Adult_16
+```
 
 ### `Bip01` is a node, not a bone
 
@@ -73,9 +94,9 @@ avatar facing +Z, and an identity root.
 
 ## The rest pose
 
-The rest (bind) pose is the Biped A-pose. The upper arms hang 42 to 44
-degrees below horizontal: 42.3 for both trial women, 43.9 for the man. Bone
-lengths also differ from body to body.
+The rest (bind) pose is the Biped A-pose. The upper arms hang 40.9 to 43.9
+degrees below horizontal across the 115 avatars (`upperArmBelowHorizontalDeg`
+in `out/raw/<Name>.json`). Bone lengths also differ from body to body.
 
 So clips should be applied as local bone rotations, as the Rocketbox clips
 are, and not by forcing every avatar into one common rest pose. That is what
@@ -107,7 +128,8 @@ What it does to a clip (`animator.bind(clip)`, cached per clip and per
 1. **Retargets by name.** Each track's node name is matched to the avatar's
    bones with `boneKey`, so `Bip01 L Thigh.quaternion` (3ds Max, FBXLoader)
    plays on the `Bip01_L_Thigh` node. Tracks for bones the avatar lacks are
-   dropped. A track for a non-bone node is kept when a node of that name
+   dropped, so one clip plays on the 80-bone rig and on the 53- and 64-bone
+   ones. A track for a non-bone node is kept when a node of that name
    exists (a face-shape track on a mesh, for example).
 2. **Keeps this avatar's proportions.** With `rootPositionOnly` (the default),
    position tracks stay only on the root nodes: the `rootBone` node (`Bip01`)

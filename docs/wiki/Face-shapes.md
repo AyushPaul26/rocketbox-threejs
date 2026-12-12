@@ -35,7 +35,9 @@ SRanipal and the Headbox extras for research and VR face trackers.
 
 ## Where the shapes live
 
-The shapes move only the head and the eyelashes; the body never moves. In
+Every avatar carries the same 175 shapes, including the three whose rigs
+lack face bones (Female_Adult_16, Police_Female_01, Police_Male_02). The
+shapes move only the head and the eyelashes; the body never moves. In
 three.js:
 
 - the head and the hair/eyelash material are two primitives of one glTF mesh,
@@ -44,7 +46,10 @@ three.js:
 - the body is a separate mesh with no morph targets, which keeps the GPU morph
   data small (see [[How the conversion works]]).
 
-So one shape name can live on two meshes. `avatar.morphs` maps each name to
+On other avatars the split differs: Female_Adult_16's single material makes
+one mesh that carries the shapes, and Police_Female_01's helmet primitive
+carries face shapes of its own. So one shape name can live on several
+meshes. `avatar.morphs` maps each name to
 every `{ mesh, index }` that has it, and `setMorph` sets them all.
 
 ```ts
@@ -168,5 +173,7 @@ Set names: `arkit` (`AK_`), `visemes` (`AA_VI_`), `facs` (`AU_`),
 list, stops the build with an error. `_Neutral` is only kept with `all`.
 
 Fewer shapes mean a smaller file and less GPU morph data: going from 175 to
-67 shapes took the geometry of a `mid` file from about 0.85 MB to 0.39 MB.
+67 shapes took the geometry of a trial avatar's `mid` file from about 0.85 MB
+to 0.39 MB; over the whole library, the geometry is 46.7 MB at `mid` (67
+shapes) against 102.9 MB at `full` (175).
 See [[Building from source]].

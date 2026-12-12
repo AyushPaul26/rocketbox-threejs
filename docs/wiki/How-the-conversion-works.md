@@ -6,11 +6,13 @@ The pipeline has two programs:
    one avatar's FBX and TGA files into a raw GLB.
 2. `pipeline/build.mjs` runs in Node. It calls Blender for each avatar, then
    optimises the raw GLB into the four levels with glTF-Transform,
-   meshoptimizer and sharp, and writes a size report.
+   meshoptimizer and sharp, makes a 256 px WebP thumbnail and writes a size
+   report. It builds every avatar in `pipeline/avatars.json`, several at once.
 
-This page describes the pipeline as it is on `main`, where it builds the three
-trial avatars listed in `pipeline/upstream.json`. Building the whole library
-and packaging release downloads are coming in phase 2.
+Around them, `pipeline/download.mjs` fetches the sources and
+`pipeline/package.mjs` zips the result for a release (see
+[[Building from source]]). This page covers the conversion itself, as it
+built all 115 avatars in phase 2.
 
 ```mermaid
 flowchart TD
@@ -36,7 +38,7 @@ flowchart TD
         G3["Split the body into a mesh without morph targets"]
         G4["low only: weld, simplify"]
         G5["Resize textures, encode WebP"]
-        G6["meshopt: reorder, quantise, compress"]
+        G6["meshopt: reorder, quantise (morph normals stay float), compress"]
         G1 --> G2 --> G3 --> G4 --> G5 --> G6
     end
 
@@ -76,15 +78,23 @@ is rebuilt from the textures on disk:
 
 | Problem in the FBX | What the script does | Why |
 | --- | --- | --- |
-| Texture paths point at `D:/temp/Humans/with_opacity_version/…` | Loads `<material>_color.tga`, `_normal.tga`, `_specular.tga` from the avatar's `Textures/` folder by name | The importer finds nothing at those paths |
+| Texture paths point at `D:/temp/Humans/with_opacity_version/…` | Looks up the file names the FBX references in the avatar's `Textures/` folder, then `<material>_<map>[_<variant>].tga` | The importer finds nothing at those paths, but the names are right; some differ from the material name (`*_color_acu`, `*_body_color_blue`, Police_Male_03's material `m172_equpiment` with maps `m172_equipment_*`) |
 | The colour map is multiplied by the diffuse colour Max stored | Base colour factor is white | Otherwise every texture comes out tinted |
 | Hair cards shine like glass | The `_opacity` material takes colour and alpha from its RGBA map, is double-sided, metallic 0 and roughness 1 | Hair cards and lashes should be matte |
+| Glasses use an `*_opacity_color` map | The material takes its alpha from that map and keeps its normal and roughness maps | Business_Female_02's glasses are see-through |
 | Body and head use "fade" settings and go transparent | Body and head are opaque with alpha 1; the colour map's alpha is never wired | Nothing on the body should fade out |
 | No roughness map | Specular map turned into roughness (below) | Matte skin and cloth, glossier lips and eyes |
 
+**Missing maps.** A material without a colour map would render white, so it
+is listed in the report (`missingColor`) and the build fails the avatar.
+Other missing maps are logged (`missingMaps`); on the whole library the only
+one is Medical_Male_03's stethoscope specular map, which upstream lacks.
+
 **Hair alpha.** The `_opacity` material is `BLEND` by default. With
-`--alpha clip` (a `convert.py` option) it becomes `MASK` with a cutoff of 0.5.
-See [[Materials and rendering tips]] for the trade-off.
+`--alpha clip` it becomes `MASK` with a cutoff of 0.5. That option exists
+only on `convert.py`: `build.mjs` does not pass it, so run `convert.py` by
+hand and then `build.mjs --skip-blender` (see [[Building from source]]). See
+[[Materials and rendering tips]] for the trade-off.
 
 **Normal maps** are wired as tangent-space normal maps. They are OpenGL Y+,
 as glTF expects, so no flip is needed. No tangents are exported: three.js
@@ -100,8 +110,9 @@ roughness = clamp(0.85 - 1.1 × specular, 0.3, 0.9)
 
 written to the G channel of a metallicRoughness map per material (B, the
 metallic channel, is 0). It costs 14 to 28 KB per map at 1024 px. The formula
-is a heuristic tuned by eye on three avatars. `--no-roughness` skips it and
-sets a flat roughness of 0.7 instead.
+is a heuristic tuned by eye on the three trial avatars. `--no-roughness`
+(again a `convert.py` option only) skips it and sets a flat roughness of 0.7
+instead.
 
 Specular stays at the glTF default. Lowering it through
 `KHR_materials_specular` would turn the material into a
@@ -123,9 +134,16 @@ about Z, and an offset at the pelvis height. The script:
    this.
 
 The root node is then an identity transform, units are metres, the feet are on
-y = 0 and the avatar faces +Z in glTF. The skin weights are limited to 4 per
-vertex and normalised, and the two unused vertex-colour layers Max exports are
-removed.
+y = 0 and the avatar faces +Z in glTF. The facing is checked from the nose
+bone; Female_Adult_16, Police_Female_01 and Police_Male_02 have no
+`Bip01 MNose`, so for them it comes from the foot to the toe.
+
+Loose vertices (outside any face, without skin weights; 2 to 5 on five
+avatars) are deleted, because Blender's exporter would bind them to an extra
+`neutral_bone` joint; an unweighted vertex left on a face would take the
+weights of its nearest weighted neighbour. The skin weights are limited to 4
+per vertex and normalised, and the two unused vertex-colour layers Max exports
+are removed.
 
 ## 4. GLB export
 
@@ -139,9 +157,13 @@ Blender's glTF exporter writes the GLB with:
 - no animations, cameras, lights or tangents;
 - the textures as 2048 px PNG.
 
-This raw file is 35.85 to 40.69 MB for the trial avatars. A JSON file next to
-it records what was found in the FBX and the rig facts (arm angle, height,
-facing).
+This raw file is 15.84 to 81.93 MB per avatar (MB of 2^20 bytes). A JSON file
+next to it records what was found in the FBX, the materials and their maps,
+and the rig facts (arm angle, height, facing).
+
+`build.mjs` runs Blender with `--python-exit-code 1`, because otherwise a
+Python error still exits with status 0, and deletes the previous export
+first, so a failed conversion can never reuse a stale file.
 
 ## 5. glTF-Transform, per level
 
@@ -174,9 +196,10 @@ the head and the hair/lashes with face shapes, and `…_static` holds the body.
 
 ### `weld` and `simplify` (`low` only)
 
-meshoptimizer simplification with a ratio of 0.5 and an error of 0.002. On the
-trial avatars it removed 41% of the triangles. Skin weights and morph targets
-follow. Upstream has no lower mesh levels to use instead.
+meshoptimizer simplification with a ratio of 0.5 and an error of 0.002. It
+stops at the error bound and at UV and material seams, so `low` keeps 50 to
+75% of the triangles, 62% over the whole library. Skin weights and morph
+targets follow. Upstream has no lower mesh levels to use instead.
 
 ### WebP textures
 
@@ -186,19 +209,31 @@ Why WebP and not KTX2 is in the [[FAQ]].
 
 ### meshopt and quantisation
 
-`meshopt` (level `medium`) reorders the geometry, quantises it and compresses
-it with `EXT_meshopt_compression`:
+The last step is glTF-Transform's `meshopt()` with one change. At level
+`medium`, `meshopt()` also quantises the morph-target normals, as normalised
+integers, which clamps their deltas to [-1, 1]; the raw deltas reach about 2
+(a normal that flips), which bent jaw and eyelid normals by up to 60 degrees.
+So the build runs the same steps itself:
 
-| Attribute | Bits |
-| --- | --: |
-| positions | 14 (in 16-bit integers) |
-| normals | 10 (in 16-bit integers) |
-| UVs | 12 |
-| skin weights | 8 |
+1. round the morph normal deltas to a grid of 2^-10 and zero deltas shorter
+   than 1e-3 (export noise), so the floats compress well;
+2. `reorder` the geometry for size;
+3. `quantize` every attribute and the morph positions and UVs, leaving the
+   morph normals as floats:
 
-Morph targets are quantised too, and glTF-Transform compensates in the node
-and skin transforms. The file declares `KHR_mesh_quantization`. UVs outside
-[0, 1] stay float. A final `prune` removes what the steps left unused.
+   | Attribute | Bits |
+   | --- | --: |
+   | positions | 14 (in 16-bit integers) |
+   | normals | 10 (in 16-bit integers) |
+   | UVs | 12 |
+   | skin weights | 8 |
+
+4. compress with `EXT_meshopt_compression`.
+
+glTF-Transform compensates for the quantisation in the node and skin
+transforms, and the file declares `KHR_mesh_quantization`. Measured against
+Blender's export, the worst morph normal error at weight 1 is 0.13 degrees.
+A final `prune` removes what the steps left unused.
 
 Sparse accessors were tried for the mostly-zero morph targets and dropped:
 they made the uncompressed file bigger (11.2 MB against 8.8 MB, because the
@@ -219,11 +254,16 @@ for the raw file and each level:
 - every texture with its name, format, size in pixels and bytes;
 - the glTF extensions used.
 
-The build also prints the same numbers as a table. With `--only`, the other
-avatars' entries are kept from the last run. Measured sizes are on
+Each entry also has the avatar's category, gender, age and profession, its
+thumbnail, the face-shape sets it was built with and the seconds each step
+took. The report lists every avatar with a current entry on disk, so a run
+with `--only` or `--category` keeps the others, and it lists failed avatars
+under `failed`. The build prints the totals per level. Measured sizes are on
 [[Levels of detail and file sizes]].
 
 ## Time
 
-About 5 s of Blender and 1 to 2 s of optimisation per avatar and level, on an
-Apple M3 Pro.
+Per avatar, from `out/report.json` (the last run of each step, on an Apple M3
+Pro): Blender 6.8 s on average (at most 13.5 s), and 4.9 s (at most 8.7 s)
+to optimise all four levels, make the thumbnail and measure the gzip sizes. A
+clean build of all 115 avatars with `--jobs 4` took 216 s of wall time.
