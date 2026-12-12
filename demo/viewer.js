@@ -270,10 +270,13 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
 
   function buildAnimPanel(set) {
     names = set.names;
-    buildChips($('anim-cats'), 'anim-cat', CATEGORIES.filter((c) => names.some((n) => set.info(n)?.category === c)),
+    const categories = $('anim-cats');
+    buildChips(categories, 'anim-cat', CATEGORIES.filter((c) => names.some((n) => set.info(n)?.category === c)),
       anim.category, (c) => c[0].toUpperCase() + c.slice(1), (c) => {
+        const hadFocus = categories.contains(document.activeElement);
         anim.category = c;
         buildAnimPanel(set);
+        if (hadFocus) categories.querySelector('input:checked')?.focus();
         const first = names.find((n) => set.info(n)?.category === c);
         if (first) pickClip(first);
       });
