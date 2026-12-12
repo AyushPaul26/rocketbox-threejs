@@ -1,4 +1,4 @@
-// Tests for the showcase helpers: node --test demo/
+// Tests for the showcase helpers: node --test demo/avatars.test.mjs
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
