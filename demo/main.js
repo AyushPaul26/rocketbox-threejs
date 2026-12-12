@@ -134,7 +134,8 @@ async function ensureViewer() {
 
 // Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
 // the first page load itself; every later view is counted here: the gallery,
-// each avatar at each level. Buttons, filters and face sliders count as events.
+// each avatar at each level. Buttons, filters, face sliders and animation
+// picks (`anim:<clip>`) count as events.
 // Free text (the search box) is never sent, only that a search happened.
 let countedPath = null;
 function countVisit(avatar, lod) {
@@ -148,7 +149,17 @@ function countEvent(name) {
   window.goatcounter?.count?.({ path: name, title: name, event: true });
 }
 
-const EVENT_BUTTONS = { talk: 'talk', rotate: 'auto-rotate', reset: 'reset-face', copy: 'copy-code', prev: 'previous', next: 'next' };
+const EVENT_BUTTONS = {
+  talk: 'talk',
+  rotate: 'auto-rotate',
+  reset: 'reset-face',
+  copy: 'copy-code',
+  prev: 'previous',
+  next: 'next',
+  'anim-loop': 'anim-loop',
+  'anim-inplace': 'anim-in-place',
+  'anim-pause': 'anim-pause',
+};
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button[id], a[id]');
   if (el && Object.hasOwn(EVENT_BUTTONS, el.id)) countEvent(EVENT_BUTTONS[el.id]);
@@ -156,6 +167,8 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.id === 'lighting') countEvent(`lighting:${el.value}`);
+  else if (el.name === 'clip') countEvent(`anim:${el.value}`);
+  else if (el.id === 'anim-fade') countEvent(`anim-fade:${el.value}`);
   else if (el.dataset.morph) countEvent(`face:${el.dataset.morph}`);
   else if (el.closest('#filters')) countEvent(el.name === 'q' ? 'search' : `filter:${el.name}:${el.value || 'all'}`);
 });

@@ -229,6 +229,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
 .card[open] > summary { border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
 .card > :not(summary) { margin-left: 14px; margin-right: 14px; }
 
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px !important; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips label {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 13px; cursor: pointer;
+}
+.chips label:hover { background: var(--surface-3); }
+.chips input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chips input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+.chips-clips label { font-family: var(--mono); font-size: 12px; }
+.anim-controls { margin-top: 12px !important; }
+.anim-controls .inline-select { flex: 1 1 100%; }
+
 .stats { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 14px 14px; font-size: 13px; }
 .stats dt { color: var(--muted); }
 .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

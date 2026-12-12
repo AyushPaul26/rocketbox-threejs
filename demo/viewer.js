@@ -1,7 +1,7 @@
 // The 3D viewer: one renderer for the page's life, one avatar at a time,
 // loaded and freed through the rocketbox-threejs library.
 
-import { loadAvatar } from 'rocketbox-threejs';
+import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadAvatar, loadClipSet } from 'rocketbox-threejs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -17,6 +17,8 @@ const LIGHTING = {
   cool: { bg: 0x1d242d, ground: 0x2f3946, key: [0xe4efff, 2.1], rim: [0x8fc0ff, 1.8], hemi: [0xcfe0ff, 0x1f2a36, 0.45], env: 0.6 },
   dusk: { bg: 0x17151f, ground: 0x28243a, key: [0xffb08a, 1.5], rim: [0x7f8cff, 2.2], hemi: [0x8f8fd0, 0x1a1420, 0.3], env: 0.3 },
 };
+
+const CATEGORIES = ['idle', 'walk', 'sit', 'gesture', 'action'];
 
 const fmtMB = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
 const fmtInt = (n) => Math.round(n).toLocaleString('en-GB');
@@ -101,6 +103,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   let talking = false;
   let talkStart = 0;
   const seconds = () => performance.now() / 1000;
+  let lastTick = seconds();
 
   // ---------- face ----------
 
@@ -198,6 +201,111 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     if (!talking) applyWeights();
   }
 
+  // ---------- animation ----------
+
+  // The clips: one set per skeleton (female, male), loaded once each. An
+  // avatar gets the set made on its own skeleton; children and anything else
+  // get the set of their gender, with the pelvis track scaled to the body.
+  const clipSets = new Map(); // skeleton -> Promise<ClipSet>
+  const clipSet = (skeleton) => {
+    if (!clipSets.has(skeleton)) {
+      const p = loadClipSet(clipSetUrl(skeleton, './animations/'));
+      p.catch(() => clipSets.delete(skeleton)); // so the next avatar retries
+      clipSets.set(skeleton, p);
+    }
+    return clipSets.get(skeleton);
+  };
+  const anim = {
+    category: 'idle',
+    clip: params.get('anim') ?? 'idle',
+    loop: true,
+    inPlace: params.get('inplace') !== '0',
+    paused: false,
+    fade: 0.3,
+  };
+  let names = []; // clip names of the loaded set, in file order
+
+  function animNote(record, set, skeleton, own) {
+    const info = set.info(anim.clip);
+    const parts = [];
+    const scale = current ? set.scaleFor(current.avatar) : 1;
+    if (own) parts.push(`${skeleton === 'female' ? 'Female' : 'Male'} clips, made on this skeleton.`);
+    else if (record.age === 'child') parts.push(`No child clips: the ${skeleton} set, hips scaled to ${Math.round(scale * 100)} %.`);
+    else parts.push(`The ${skeleton} set, hips scaled to ${Math.round(scale * 100)} %.`);
+    if (info?.speed) parts.push(`Walks at ${(info.speed * scale).toFixed(2)} m/s.`);
+    if (info?.rootMotion === 'xyz') parts.push('Moves the hips in height too.');
+    $('anim-note').textContent = parts.join(' ');
+  }
+
+  function buildChips(box, name, values, checked, label, onPick) {
+    box.replaceChildren();
+    for (const value of values) {
+      const id = `${name}-${value}`;
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = name;
+      input.id = id;
+      input.value = value;
+      input.checked = value === checked;
+      input.addEventListener('change', () => input.checked && onPick(value));
+      const l = document.createElement('label');
+      l.htmlFor = id;
+      l.textContent = label(value);
+      box.append(input, l);
+    }
+  }
+
+  function buildAnimPanel(set) {
+    names = set.names;
+    buildChips($('anim-cats'), 'anim-cat', CATEGORIES.filter((c) => names.some((n) => set.info(n)?.category === c)),
+      anim.category, (c) => c[0].toUpperCase() + c.slice(1), (c) => {
+        anim.category = c;
+        buildAnimPanel(set);
+        const first = names.find((n) => set.info(n)?.category === c);
+        if (first) pickClip(first);
+      });
+    buildChips($('anim-clips'), 'clip', names.filter((n) => set.info(n)?.category === anim.category),
+      anim.clip, (n) => n, (n) => pickClip(n));
+  }
+
+  /** Plays the chosen clip on the current avatar (crossfading from the last one). */
+  async function playClip({ fade = anim.fade, restart = false } = {}) {
+    if (!current?.animator) return;
+    const { avatar, animator, set } = current;
+    const clip = set.clipFor(anim.clip, avatar) ?? set.clipFor('idle', avatar);
+    if (!clip) return;
+    const action = animator.play(clip, { fade, loop: anim.loop, inPlace: anim.inPlace, restart });
+    action.paused = anim.paused;
+    animNote(current.record, set, current.skeleton, current.ownSkeleton);
+  }
+
+  function pickClip(name) {
+    if (!current?.set) return;
+    anim.clip = name;
+    const info = current.set.info(name);
+    anim.category = info?.category ?? anim.category;
+    anim.loop = info?.loop ?? true;
+    $('anim-loop').setAttribute('aria-pressed', String(anim.loop));
+    const radio = document.getElementById(`clip-${name}`);
+    if (radio && !radio.checked) radio.checked = true;
+    playClip({ restart: true });
+  }
+
+  /** Sets up the clips for a freshly loaded avatar. */
+  async function attachAnimator(record, avatar, keepClip) {
+    const own = clipSkeletonFor(avatar);
+    const skeleton = own ?? (record.gender === 'male' ? 'male' : 'female');
+    const set = await clipSet(skeleton);
+    const animator = new AvatarAnimator(avatar, { fade: anim.fade });
+    if (!keepClip && !params.has('anim')) anim.clip = 'idle';
+    if (!set.get(anim.clip)) anim.clip = 'idle';
+    const info = set.info(anim.clip);
+    anim.category = info?.category ?? 'idle';
+    anim.loop = info?.loop ?? true;
+    $('anim-loop').setAttribute('aria-pressed', String(anim.loop));
+    return { animator, set, skeleton, ownSkeleton: own !== null };
+  }
+
   // ---------- panel ----------
 
   function showStats(record, lod, avatar, ms) {
@@ -293,6 +401,10 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     } else if (view === 'back') {
       controls.target.set(0, top - 0.15, 0);
       camera.position.set(-0.35, top + 0.05, -0.85);
+    } else if (view === 'side') {
+      // Profile, for checking animation (sitting, stepping).
+      controls.target.set(0, top * 0.5, 0);
+      camera.position.set(4.2, top * 0.62, 0.35);
     } else {
       // Fit the whole body: further back on narrow (portrait) canvases.
       const fit = Math.max(1, 0.62 / Math.max(0.3, camera.aspect));
@@ -338,7 +450,6 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     }
     // A level change on the same avatar keeps the camera where it is.
     const sameAvatar = current?.record === record;
-    if (current) current.avatar.dispose();
     avatar.scene.traverse((o) => {
       if (!o.isMesh || !o.material.transparent) return;
       // Hair cards and lashes (alpha blend; GLTFLoader leaves depthWrite off):
@@ -346,8 +457,34 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
       o.material.alphaTest = 0.02;
       o.renderOrder = 1;
     });
+    let clips = null;
+    try {
+      clips = await attachAnimator(record, avatar, sameAvatar);
+    } catch (err) {
+      console.error('animations:', err);
+    }
+    if (token !== loadToken) {
+      clips?.animator.dispose();
+      avatar.dispose();
+      return;
+    }
+    if (current) {
+      current.animator?.dispose();
+      current.avatar.dispose();
+    }
     scene.add(avatar.scene);
-    current = { avatar, record, lod };
+    current = { avatar, record, lod, ...clips };
+    $('anim-card').hidden = !clips;
+    if (clips) {
+      buildAnimPanel(clips.set);
+      await playClip({ fade: 0 });
+      const t = Number(params.get('animTime'));
+      if (params.has('animTime') && Number.isFinite(t)) {
+        // screenshots: one frozen frame
+        clips.animator.mixer.setTime(t);
+        clips.animator.current.paused = true;
+      }
+    }
     morphNames = [...avatar.morphs.keys()];
     if (!sameAvatar) frame(avatar.scene);
     buildSliders();
@@ -367,6 +504,8 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
 
   function tick() {
     const now = seconds();
+    current?.animator?.update(Math.min(0.1, now - lastTick));
+    lastTick = now;
     if (talking) talkFrame(now);
     controls.update();
     renderer.render(scene, camera);
@@ -377,6 +516,23 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   setLighting('studio');
   $('lighting').addEventListener('change', (e) => setLighting(e.target.value));
   $('reset').addEventListener('click', resetFace);
+  $('anim-loop').addEventListener('click', () => {
+    anim.loop = !anim.loop;
+    $('anim-loop').setAttribute('aria-pressed', String(anim.loop));
+    playClip({ restart: true });
+  });
+  $('anim-inplace').addEventListener('click', () => {
+    anim.inPlace = !anim.inPlace;
+    $('anim-inplace').setAttribute('aria-pressed', String(anim.inPlace));
+    playClip({ restart: true });
+  });
+  $('anim-pause').addEventListener('click', () => {
+    anim.paused = !anim.paused;
+    $('anim-pause').setAttribute('aria-pressed', String(anim.paused));
+    if (current?.animator?.current) current.animator.current.paused = anim.paused;
+  });
+  $('anim-fade').addEventListener('change', (e) => (anim.fade = Number(e.target.value)));
+  $('anim-inplace').setAttribute('aria-pressed', String(anim.inPlace));
   $('talk').addEventListener('click', () => setTalking(!talking));
   $('rotate').addEventListener('click', () => {
     controls.autoRotate = !controls.autoRotate;
@@ -417,6 +573,10 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   window.rocketboxDemo = {
     memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length ?? 0 }),
     current: () => (current ? { id: current.record.id, lod: current.lod } : null),
+    animation: () =>
+      current?.animator?.current
+        ? { clip: anim.clip, skeleton: current.skeleton, time: current.animator.current.time, scale: current.set.scaleFor(current.avatar) }
+        : null,
   };
 
   return {

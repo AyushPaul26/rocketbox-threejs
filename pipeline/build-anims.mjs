@@ -1,0 +1,386 @@
+#!/usr/bin/env node
+// Build the shared animation clips: convert each shortlisted Rocketbox
+// animation FBX with Blender (pipeline/convert-anim.py), then pack all the
+// clips of one skeleton into one GLB.
+//
+//   node pipeline/build-anims.mjs [--jobs 4] [--force] [--only walk]
+//
+// Needs the FBX files (node pipeline/download-anims.mjs) and the two reference
+// avatars' FBX (Female_Adult_01, Male_Adult_01; node pipeline/download.mjs
+// --only <name>). Blender is found as in build.mjs: $BLENDER, else the usual
+// install paths.
+//
+// Output:
+//   out/animations/raw/<skeleton>/<clip>.glb|json   Blender's export and facts
+//   out/animations/rocketbox-anims-female.glb       every female clip, no mesh
+//   out/animations/rocketbox-anims-male.glb         every male clip
+//   out/animations/index.json                       clip list, sizes, speeds
+//
+// What the packing does to each clip:
+//   - keeps a rotation track for every body bone (sampled, one key per frame
+//     at 30 fps, as Blender baked it);
+//   - keeps a translation track on `Bip01 Pelvis` only (the travel; every
+//     other bone keeps the avatar's own length) and drops every scale track;
+//   - drops a face bone's rotation unless it moves (more than 0.5 degrees from
+//     its first key), so the avatar's own face rest pose stays;
+//   - writes EXT_meshopt_compression with its filters: rotations as 16-bit
+//     quaternions, the pelvis translation with a 12-bit exponential filter;
+//     key times stay float.
+// Clip metadata (category, loop, root motion, speed) is in each animation's
+// extras, which GLTFLoader copies to `clip.userData`, and in the scene's
+// extras (`rocketbox`), next to the reference rig's rest pelvis height.
+
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { Document, NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { animationFiles } from './download-anims.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'out', 'animations');
+const SCRIPT = join(ROOT, 'pipeline', 'convert-anim.py');
+const shortlist = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'clips.json'), 'utf8'));
+
+/** The avatar whose rig each skeleton's clips are transferred onto. */
+export const REFERENCE_RIGS = {
+  female: 'Adults/Female_Adult_01',
+  male: 'Adults/Male_Adult_01',
+};
+const FACE_MOVES_DEG = 0.5;
+const PELVIS = 'Bip01 Pelvis';
+const HEAD = 'Bip01 Head';
+
+function parseArgs(argv) {
+  const args = { jobs: 4, force: false, only: null };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--jobs') args.jobs = Math.max(1, Math.min(4, Number(argv[++i]) || 1));
+    else if (argv[i] === '--force') args.force = true;
+    else if (argv[i] === '--only') args.only = argv[++i];
+    else throw new Error(`unknown argument ${argv[i]}`);
+  }
+  return args;
+}
+
+function findBlender() {
+  const candidates = [
+    process.env.BLENDER,
+    '/Applications/Blender.app/Contents/MacOS/Blender',
+    '/usr/bin/blender',
+    '/usr/local/bin/blender',
+    '/snap/bin/blender',
+  ].filter(Boolean);
+  const found = candidates.find((p) => existsSync(p));
+  if (!found) throw new Error('Blender not found: set BLENDER to its executable');
+  return found;
+}
+
+function rigFbx(skeleton) {
+  const rel = REFERENCE_RIGS[skeleton];
+  const name = rel.split('/').pop();
+  const path = join(ROOT, 'cache', rel, 'Export', `${name}.fbx`);
+  if (!existsSync(path)) throw new Error(`missing ${path}: node pipeline/download.mjs --only ${name}`);
+  return path;
+}
+
+function run(cmd, args) {
+  return new Promise((ok, fail) => {
+    const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let log = '';
+    child.stdout.on('data', (d) => (log += d));
+    child.stderr.on('data', (d) => (log += d));
+    child.on('close', (code) => {
+      // Blender exits 0 after a Python error: the traceback is the tell.
+      if (code !== 0 || /Traceback \(most recent call last\)/.test(log)) fail(new Error(log.slice(-3000)));
+      else ok(log);
+    });
+  });
+}
+
+async function mapLimit(items, limit, fn) {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+}
+
+const newer = (a, b) => statSync(a).mtimeMs >= statSync(b).mtimeMs;
+
+async function convertAll(files, args) {
+  const blender = findBlender();
+  let done = 0;
+  await mapLimit(files, args.jobs, async (file) => {
+    const base = join(OUT, 'raw', file.skeleton, file.clip.name);
+    const glb = `${base}.glb`;
+    const json = `${base}.json`;
+    if (!existsSync(file.local)) throw new Error(`missing ${file.local}: node pipeline/download-anims.mjs`);
+    const fresh =
+      !args.force && existsSync(glb) && existsSync(json) && newer(glb, file.local) && newer(glb, SCRIPT);
+    if (!fresh) {
+      mkdirSync(dirname(glb), { recursive: true });
+      const t0 = Date.now();
+      await run(blender, ['-b', '--factory-startup', '-P', SCRIPT, '--', '--input', file.local,
+        '--rig', rigFbx(file.skeleton), '--name', file.clip.name, '--output', glb, '--report', json]);
+      console.log(`  ${file.skeleton} ${file.clip.name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    }
+    done++;
+  });
+  return done;
+}
+
+// --------------------------------------------------------------------------- packing
+
+const angleBetween = (a, b) => {
+  const dot = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]);
+  return (2 * Math.acos(Math.min(1, dot)) * 180) / Math.PI;
+};
+
+/** Largest rotation (degrees) of a quaternion track away from its first key. */
+function rotationRange(values) {
+  const first = Array.from(values.slice(0, 4));
+  let worst = 0;
+  for (let i = 4; i < values.length; i += 4) {
+    worst = Math.max(worst, angleBetween(first, Array.from(values.slice(i, i + 4))));
+  }
+  return worst;
+}
+
+/** Names of the bones below `Bip01 Head` (the face) in a raw clip's node tree. */
+function faceBones(doc) {
+  const head = doc.getRoot().listNodes().find((n) => n.getName() === HEAD);
+  const out = new Set();
+  const walk = (n) => {
+    for (const c of n.listChildren()) {
+      out.add(c.getName());
+      walk(c);
+    }
+  };
+  if (head) walk(head);
+  return out;
+}
+
+/** Copies the reference rig's node tree (names, rest TRS) into `doc`; returns nodes by name. */
+function copyRig(source, doc) {
+  const byName = new Map();
+  const copy = (node) => {
+    const n = doc
+      .createNode(node.getName())
+      .setTranslation(node.getTranslation())
+      .setRotation(node.getRotation())
+      .setScale(node.getScale());
+    byName.set(node.getName(), n);
+    for (const child of node.listChildren()) n.addChild(copy(child));
+    return n;
+  };
+  const scene = doc.createScene('rig');
+  for (const root of source.getRoot().listScenes()[0].listChildren()) scene.addChild(copy(root));
+  doc.getRoot().setDefaultScene(scene);
+  return { scene, byName };
+}
+
+/**
+ * Adds one raw clip to `doc` as a filtered animation; returns what was kept.
+ */
+function addClip(doc, buffer, nodes, raw, meta) {
+  const [anim] = raw.getRoot().listAnimations();
+  if (!anim) throw new Error(`${meta.name}: no animation in the raw export`);
+  const face = faceBones(raw);
+  const out = doc.createAnimation(meta.name).setExtras(meta.extras);
+  let input = null;
+  const kept = { rotation: 0, translation: 0, faceKept: [], faceDropped: 0, keys: 0 };
+  for (const channel of anim.listChannels()) {
+    const name = channel.getTargetNode()?.getName();
+    const path = channel.getTargetPath();
+    const target = name && nodes.get(name);
+    if (!target) continue;
+    const sampler = channel.getSampler();
+    const values = sampler.getOutput().getArray();
+    if (path === 'scale') continue;
+    if (path === 'translation' && name !== PELVIS) continue;
+    if (path === 'rotation' && face.has(name)) {
+      if (rotationRange(values) <= FACE_MOVES_DEG) {
+        kept.faceDropped++;
+        continue;
+      }
+      kept.faceKept.push(name);
+    }
+    if (path !== 'rotation' && path !== 'translation') continue;
+    if (!input) {
+      const times = sampler.getInput().getArray();
+      input = doc.createAccessor().setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buffer);
+      kept.keys = times.length;
+    }
+    const output = doc
+      .createAccessor()
+      .setType(path === 'rotation' ? 'VEC4' : 'VEC3')
+      .setArray(new Float32Array(values))
+      .setBuffer(buffer);
+    const s = doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
+    out.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(target).setTargetPath(path).setSampler(s));
+    kept[path]++;
+  }
+  return kept;
+}
+
+function emptyDoc(rawFirst) {
+  const doc = new Document();
+  const buffer = doc.createBuffer();
+  const { scene, byName } = copyRig(rawFirst, doc);
+  return { doc, buffer, scene, nodes: byName };
+}
+
+async function writeCompressed(io, doc, path) {
+  doc
+    .createExtension(EXTMeshoptCompression)
+    .setRequired(true)
+    .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  const bytes = await io.writeBinary(doc);
+  if (path) writeFileSync(path, bytes);
+  return bytes;
+}
+
+/** Pelvis to left ankle in the rig's rest pose: what the runtime compares bodies by. */
+function legLength(doc) {
+  const at = (name) => doc.getRoot().listNodes().find((n) => n.getName() === name).getWorldTranslation();
+  const [a, b] = [at(PELVIS), at('Bip01 L Foot')];
+  return round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), 4);
+}
+
+const round = (v, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
+
+/** Ground-plane speed of a clip whose root travels (m/s), from its first and last frame. */
+function speedOf(report, rootMotion) {
+  if (rootMotion === 'none' || report.duration <= 0) return null;
+  return round(report.travel / report.duration, 3);
+}
+
+async function pack(io, skeleton, entries) {
+  const raws = [];
+  for (const e of entries) {
+    const base = join(OUT, 'raw', skeleton, e.clip.name);
+    raws.push({
+      ...e,
+      raw: await io.read(`${base}.glb`),
+      report: JSON.parse(readFileSync(`${base}.json`, 'utf8')),
+    });
+  }
+  const restPelvisHeight = raws[0].report.restPelvisHeight;
+  const meta = (r) => {
+    const rootMotion = r.variant === 'static' ? 'none' : r.variant;
+    return {
+      name: r.clip.name,
+      extras: {
+        category: r.clip.category,
+        loop: r.clip.loop,
+        rootMotion,
+        speed: rootMotion === 'xy' ? speedOf(r.report, rootMotion) : null,
+        source: r.report.source.replace(/\.max\.fbx$/, ''),
+      },
+    };
+  };
+
+  // Each clip alone, to measure what it adds to the file.
+  const bare = emptyDoc(raws[0].raw);
+  const bareBytes = (await writeCompressed(io, bare.doc)).byteLength;
+  const clips = [];
+  for (const r of raws) {
+    const one = emptyDoc(r.raw);
+    const m = meta(r);
+    const kept = addClip(one.doc, one.buffer, one.nodes, r.raw, m);
+    const bytes = (await writeCompressed(io, one.doc)).byteLength - bareBytes;
+    clips.push({ ...m.extras, name: m.name, duration: r.report.duration, frames: r.report.frames, kept, bytes, report: r.report });
+  }
+
+  const all = emptyDoc(raws[0].raw);
+  for (const r of raws) addClip(all.doc, all.buffer, all.nodes, r.raw, meta(r));
+  all.scene.setExtras({
+    rocketbox: {
+      skeleton,
+      rig: REFERENCE_RIGS[skeleton].split('/').pop(),
+      restPelvisHeight,
+      legLength: legLength(raws[0].raw),
+      fps: shortlist.fps,
+    },
+  });
+  const file = `rocketbox-anims-${skeleton}.glb`;
+  const bytes = await writeCompressed(io, all.doc, join(OUT, file));
+  return { file, bytes: bytes.byteLength, gzipBytes: gzipSync(bytes).byteLength, restPelvisHeight, legLength: legLength(raws[0].raw), clips };
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const clips = shortlist.clips.filter((c) => !args.only || c.name === args.only);
+  if (!clips.length) throw new Error('no clip matches --only');
+  const files = animationFiles(clips);
+  mkdirSync(OUT, { recursive: true });
+
+  const t0 = Date.now();
+  console.log(`converting ${files.length} clips with up to ${args.jobs} Blender processes`);
+  await convertAll(files, args);
+  console.log(`converted in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  if (args.only) return; // a partial build only refreshes the raw clips
+
+  await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+  const io = new NodeIO()
+    .registerExtensions(ALL_EXTENSIONS)
+    .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+
+  const sets = {};
+  for (const skeleton of Object.keys(REFERENCE_RIGS)) {
+    sets[skeleton] = await pack(io, skeleton, files.filter((f) => f.skeleton === skeleton));
+    const s = sets[skeleton];
+    console.log(`${s.file}: ${s.clips.length} clips, ${(s.bytes / 1e6).toFixed(2)} MB (${(s.gzipBytes / 1e6).toFixed(2)} MB gzipped)`);
+  }
+
+  const sourceBytes = files.reduce((n, f) => n + f.size, 0);
+  const index = {
+    note: 'Rocketbox animation clips converted for the rocketbox-threejs avatars; see docs/phase3.md',
+    fps: shortlist.fps,
+    sourceBytes,
+    skeletons: Object.fromEntries(
+      Object.entries(sets).map(([k, s]) => [
+        k,
+        { file: s.file, bytes: s.bytes, gzipBytes: s.gzipBytes, rig: REFERENCE_RIGS[k].split('/').pop(), restPelvisHeight: s.restPelvisHeight, legLength: s.legLength },
+      ]),
+    ),
+    clips: clips.map((c) => {
+      const per = (k) => sets[k].clips.find((x) => x.name === c.name);
+      const f = per('female');
+      const m = per('male');
+      return {
+        name: c.name,
+        category: c.category,
+        loop: c.loop,
+        source: { female: f.source, male: m.source },
+        rootMotion: { female: f.rootMotion, male: m.rootMotion },
+        duration: { female: f.duration, male: m.duration },
+        speed: f.speed !== null || m.speed !== null ? { female: f.speed, male: m.speed } : null,
+        bytes: { female: f.bytes, male: m.bytes },
+        tracks: {
+          female: { rotation: f.kept.rotation, translation: f.kept.translation, face: f.kept.faceKept.length },
+          male: { rotation: m.kept.rotation, translation: m.kept.translation, face: m.kept.faceKept.length },
+        },
+        pelvis: {
+          female: { start: f.report.pelvisStart, end: f.report.pelvisEnd, min: f.report.pelvisMinHeight, max: f.report.pelvisMaxHeight },
+          male: { start: m.report.pelvisStart, end: m.report.pelvisEnd, min: m.report.pelvisMinHeight, max: m.report.pelvisMaxHeight },
+        },
+      };
+    }),
+  };
+  writeFileSync(join(OUT, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
+  console.log(`wrote ${join(OUT, 'index.json')}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
