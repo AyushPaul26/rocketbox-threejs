@@ -24,7 +24,24 @@ const CONCURRENCY = 6;
 const LFS_POINTER_MAX = 1024; // pointer files are ~130 bytes
 const ASSET_EXT = /\.(fbx|tga|png|max|jpg|jpeg)$/i;
 
-async function gh(path) {
+// Every API call goes through one limiter, so nested walks never multiply the
+// concurrency.
+let active = 0;
+const waiting = [];
+async function limited(fn) {
+  if (active >= CONCURRENCY) await new Promise((resolve) => waiting.push(resolve));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
+const gh = (path) => limited(() => ghCall(path));
+
+async function ghCall(path) {
   for (let attempt = 0; ; attempt++) {
     try {
       const { stdout } = await run('gh', ['api', '-H', 'Accept: application/vnd.github+json', path], {
@@ -80,7 +97,7 @@ async function listAssets() {
       if (e.type === 'blob') blobs.push({ ...e, path });
       else if (e.type === 'tree') dirs.push([e.sha, path]);
     }
-    await mapLimit(dirs, CONCURRENCY, ([s, p]) => walk(s, p));
+    await Promise.all(dirs.map(([s, p]) => walk(s, p)));
   };
   const assets = (await gh(`repos/${repo}/git/trees/${commit}`)).tree.find((e) => e.path === 'Assets');
   await walk(assets.sha, 'Assets');
@@ -275,7 +292,9 @@ await writeFile(
 );
 await writeFile(join(here, 'animations.json'), `${JSON.stringify({ ...header, variants }, null, 2)}\n`);
 
-const byCat = Object.groupBy(avatars, (a) => a.category);
+// Object.groupBy needs Node 21; package.json allows Node 20.
+const byCat = {};
+for (const a of avatars) (byCat[a.category] ??= []).push(a);
 console.log(
   `avatars: ${avatars.length} (${Object.entries(byCat).map(([k, v]) => `${k} ${v.length}`).join(', ')}), ` +
     `anomalies: ${anomalies.length}, LFS pointers: ${lfsCount}`,
