@@ -38,5 +38,8 @@ jobs:
       - name: Test
         run: npm run test --workspace rocketbox-threejs
 
+      - name: Pipeline tests
+        run: node --test 'pipeline/*.test.mjs'
+
       - name: Build
         run: npm run build --workspace rocketbox-threejs
