@@ -7,33 +7,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
+The first release: all 115 Microsoft Rocketbox avatars as optimised glTF,
+in four levels, and a loader for three.js.
+
 ### Added
 
 - Conversion pipeline: Blender turns the Rocketbox FBX files into glTF with
   rebuilt materials (untinted colour maps, matte hair cards, opaque body and
   head, roughness from the specular maps), a clean rest pose in metres and
-  the facial shape keys as morph targets (`pipeline/convert.py`).
-- Optimisation into levels of detail with glTF-Transform: `mid` (1024 px
-  WebP textures), `low` (512 px, mesh simplified to about 60% of the
-  triangles), `high` (2048 px, on request) and `full` (all 175 face shapes);
-  meshopt compression, the body split into a mesh without morph targets, and
-  a size report (`pipeline/build.mjs`).
+  the facial shape keys as morph targets (`pipeline/convert.py`). Texture
+  maps are found by the file names the FBX references, so variant names
+  (`*_color_acu`, `*_body_color_blue`) and a misspelt material
+  (`m172_equpiment`) convert; a material without a colour map fails the
+  avatar. Loose vertices are deleted, and rigs without a nose bone take
+  their facing from the feet.
+- Optimisation into four levels with glTF-Transform, for every avatar:
+  `high` (2048 px WebP textures), `mid` (1024 px), `low` (512 px, mesh
+  simplified to 50 to 75% of the triangles) and `full` (1024 px, all 175 face
+  shapes); meshopt compression with morph normals kept as floats, the body
+  split into a mesh without morph targets, 256 px WebP thumbnails, and a
+  size report (`pipeline/build.mjs`). Several avatars build at once
+  (`--jobs`), `--resume` skips what is up to date, `--category` and `--only`
+  pick from the whole catalogue, and a failing avatar is reported without
+  stopping the others.
 - Face-shape sets: the default files keep the ARKit shapes (52) and the
   visemes (15); `--morphs` builds other selections.
-- Phase 1: three trial avatars (`Female_Adult_01`, `Male_Adult_01`,
-  `Business_Female_01`) converted and measured, about 1.1 MB each at `mid`
-  and 0.5 MB at `low` ([docs/phase1.md](docs/phase1.md)).
 - A catalogue of the upstream avatars and animations, read from the GitHub
-  API without downloading assets ([docs/catalog.md](docs/catalog.md)).
+  API without downloading assets, with each file's content hash
+  ([docs/catalog.md](docs/catalog.md)).
+- A downloader for the sources at the pinned commit (`npm run download`):
+  1,331 files, 10.24 GB, each checked against its size and git blob hash,
+  resumable, with `--check` to verify `cache/`.
+- Release packaging (`npm run package`): one deterministic zip per level
+  (`rocketbox-threejs-<level>.zip`), a thumbnails zip and `index.json` with
+  each avatar's metadata, sizes and sha256. It refuses an incomplete set
+  unless given `--allow-partial`.
+- Phase 1: three trial avatars converted and measured
+  ([docs/phase1.md](docs/phase1.md)). Phase 2: all 115 avatars, 0 failures;
+  129.1 MB at `mid` and 59.0 MB at `low` for all of them
+  ([docs/phase2.md](docs/phase2.md)).
 - The `rocketbox-threejs` loader for three.js: `loadAvatar` by URL or by name
-  and level, `Avatar` with face shapes by name, bone lookup and reference
-  counted disposal of shared GPU resources, `AvatarAnimator` with
-  crossfades, in-place root motion and bone-name matching across tools, and
+  and level (`high`, `mid`, `low`, `full`), `Avatar` with face shapes by
+  name, bone lookup and reference-counted disposal of shared GPU resources,
+  `AvatarAnimator` with crossfades, in-place root motion and bone-name
+  matching across tools (tracks for bones a rig lacks are dropped), and
   `avatarLod` for distance-based level switching with hysteresis
   ([docs/api.md](docs/api.md)).
-- A demo page to browse the converted avatars, with detail and face-shape
-  controls and headless screenshots.
+- A demo page to browse the converted avatars: a gallery filtered by
+  category, gender, age and profession, and a viewer with level switching,
+  face-shape sliders, lighting presets and a copyable code snippet; headless
+  screenshots and a leak check. Visits are counted with GoatCounter, without
+  cookies or personal data.
+- Documentation: the README, the API reference and the wiki pages
+  (`docs/wiki/`).
 - CI for the loader (lint, typecheck, tests, build) and a GitHub Pages
   workflow for the demo.
 
-[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/commits/main
+[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.0
