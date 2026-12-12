@@ -6,14 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Fixed
-
-- Looping clips close: their last frame matched the first only within 1.4° (female `walk`, at the pelvis). The build spreads the seam over the last 4 frames and records it in the clips' `index.json` (`loopSeamDeg`).
-- `scaleRootMotion` (and so `clipFor` on a body of another size) shares every track but the pelvis position instead of copying the whole clip.
-- The animation download checks each file's content hash, and its paths.
-- Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the avatar they open, not to every later one; `inplace` takes 0, false, off or no; a finished play-once clip replays on a second click.
-- Samples fall back to the child's gender for the clip set.
-
 ## [0.1.0] - 2026-12-12
 
 The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in four levels, 25 shared animation clips, and a loader for three.js.
@@ -34,6 +26,14 @@ The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in fou
 - Examples (`examples/`): a single HTML file with no build step, the loader with Vite (a crowd of 20 with two levels of detail), React Three Fiber, and MediaPipe face tracking.
 - Documentation: the README, the API reference and the wiki pages (`docs/wiki/`).
 - CI for the loader (lint, typecheck, tests, build) and a GitHub Pages workflow for the demo, which deploys the clip sets from the release too.
+
+### Fixed
+
+- Looping clips close: their last frame matched the first only within 1.4° (female `walk`, at the pelvis). The build spreads the seam over the last 4 frames and records it in the clips' `index.json` (`loopSeamDeg`).
+- `scaleRootMotion` (and so `clipFor` on a body of another size) shares every track but the pelvis position instead of copying the whole clip.
+- The animation download checks each file's content hash, and its paths.
+- Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the avatar they open, not to every later one; `inplace` takes 0, false, off or no; a finished play-once clip replays on a second click.
+- Samples fall back to the child's gender for the clip set.
 
 [Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.0
