@@ -521,7 +521,8 @@ async function main() {
         });
       }
       timings[avatar.name] = t;
-      console.log(`[${++finished}/${selected.length}] ${avatar.name}: blender ${t.blender} s, optimise ${t.optimise} s`);
+      const ran = t.blender > 0 || t.optimise > 0;
+      console.log(`[${++finished}/${selected.length}] ${avatar.name}: ${ran ? `blender ${t.blender} s, optimise ${t.optimise} s` : 'up to date'}`);
     } catch (err) {
       const error = String(err.message ?? err);
       failed.push({ name: avatar.name, stage, error });
@@ -538,9 +539,14 @@ async function main() {
     .map((a) => join(RAW, `${a.name}.entry.json`))
     .filter(existsSync)
     .map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  // A step skipped by --resume keeps the time recorded when it last ran.
   for (const e of entries) {
-    if (timings[e.name]) e.buildSeconds = timings[e.name];
-    else if (previous.avatars) e.buildSeconds = previous.avatars.find((p) => p.name === e.name)?.buildSeconds;
+    const before = previous.avatars?.find((p) => p.name === e.name)?.buildSeconds ?? {};
+    const now = timings[e.name] ?? {};
+    e.buildSeconds = {
+      blender: now.blender || before.blender || 0,
+      optimise: now.optimise || before.optimise || 0,
+    };
   }
   const selectedNames = new Set(selected.map((a) => a.name));
   const keptFailures = (previous.failed ?? [])
