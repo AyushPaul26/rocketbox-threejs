@@ -1,0 +1,17 @@
+{
+  "name": "rocketbox-example-vite-library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "rocketbox-threejs": "file:../../src",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}
