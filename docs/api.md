@@ -46,7 +46,7 @@ Loads an avatar file and wraps it in an [`Avatar`](#avatar).
   uses `EXT_meshopt_compression`. When left out,
   [`defaultAvatarLoader()`](#defaultavatarloader) is used.
 - `options.onProgress`: passed to `GLTFLoader.loadAsync`.
-- `options.castShadow`, `options.receiveShadow`: see
+- `options.castShadow`, `options.receiveShadow`, `options.hair`: see
   [`AvatarOptions`](#avataroptions).
 
 The promise rejects with the loader's error when the file cannot be loaded.
@@ -365,8 +365,21 @@ interface AvatarRef {
 interface AvatarOptions {
   castShadow?: boolean; // set on every mesh; left as loaded when undefined
   receiveShadow?: boolean; // set on every mesh; left as loaded when undefined
+  hair?: HairOptions | false; // see below; false leaves the materials as loaded
+}
+
+interface HairOptions {
+  alphaTest?: number; // default 0.02
+  renderOrder?: number; // default 1
 }
 ```
+
+`hair` sets up the alpha-blended materials (hair cards, eyelashes, glasses)
+when the avatar is wrapped: each gets `material.alphaTest` (the clear texels
+are cut, so they no longer hide what is behind), and each mesh that uses one
+gets `renderOrder` (drawn after the opaque body). It is on by default; pass
+`hair: false` to keep the files' own settings, or other values. Clones share
+the materials, so changing `alphaTest` on one copy later changes it on all.
 
 ### `LoadAvatarOptions`
 
