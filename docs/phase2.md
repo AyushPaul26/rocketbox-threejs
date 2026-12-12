@@ -10,22 +10,29 @@ All 115 at `mid`, rendered by the demo (headless Chromium on the GPU, ANGLE
 Metal, Apple M3 Pro).
 
 ```bash
-npm run download                     # node pipeline/download.mjs: 1,331 files, 10.99 GB into cache/
+npm run download                     # node pipeline/download.mjs: 1,331 files, 10.24 GB into cache/
+node pipeline/download.mjs --check   # verify the size and hash of every file in cache/
 npm run build                        # node pipeline/build.mjs --jobs 4: out/, out/report.json
 npm run package                      # node pipeline/package.mjs: out/release/
 node pipeline/build.mjs --resume     # only what changed; also --only <Name>, --category <cat>
 ```
 
-**Result: 115 converted, 0 failed.** Tools as in phase 1 (Blender 5.3.1,
-Node 24, glTF-Transform 4.5.1, meshoptimizer 1.3.0, sharp 0.35.6, three.js r187).
+**Result: 115 converted, 0 failed.** Tools as in phase 1: Blender 5.3.1,
+Node 24 (22.12 or later is enough), glTF-Transform 4.5.1, meshoptimizer
+1.3.0, sharp 0.35.6, three.js r187.
+
+Units: MB and GB in this report are binary, 2^20 and 2^30 bytes (MiB and
+GiB), as the scripts print them.
 
 ## Sizes
 
-MB here is 2^20 bytes. "gzip" is what a server that compresses `.glb` sends
-(level 9). Every level keeps all of an avatar's maps (3 to 24); `high` has
-2048 textures, `mid` and `full` 1024, `low` 512 with the mesh simplified to
-about half the triangles. `high`, `mid` and `low` keep the 67 ARKit and viseme
-face shapes, `full` all 175.
+"gzip" is what a server that compresses `.glb` sends (level 9). Every level
+keeps all of an avatar's maps (3 to 24); `high` has 2048 textures, `mid` and
+`full` 1024, `low` 512 with the mesh simplified. The simplifier aims at half
+the triangles but stops at its error bound and at UV and material seams, so
+`low` keeps 50 to 75% of them (Female_Adult_16 50%, Police_Female_01 75%),
+62% over all 115 avatars. `high`, `mid` and `low` keep the 67 ARKit and
+viseme face shapes, `full` all 175.
 
 | Level | Avatars | Total | gzip | Average | Average gzip | Textures | Geometry + JSON |
 |---|--:|--:|--:|--:|--:|--:|--:|
@@ -57,39 +64,66 @@ The five largest at `mid` are all armed professions: Police_Female_01
 79 at 1024 x 512, 36 at 512 x 512, the rest smaller.
 
 From 10.19 GB of FBX and TGA sources (4.17 GB as Blender's PNG export), `mid`
-is 129 MB and `low` 59 MB, close to the phase 1 estimate (130 and 60 MB).
+is 129 MB and `low` 59 MB, close to the phase 1 estimate (130 and 60 MB),
+and `full` 185 MB against an estimated 180 MB.
 `docs/catalog.md`'s earlier range (250 to 500 MB at 1024) assumed 1 to 2 MB of
 mesh per avatar; the measured geometry is about 0.4 MB.
 
-The release (`out/release/`, 590 MB) holds one zip per level, each with every
-avatar's `.glb`, `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`
-(high 331 MB, mid 102 MB, low 38 MB, full 118 MB), a zip of the 256 px WebP
-previews (0.5 MB), and `index.json`: each avatar's id, category, gender, age,
+The release (`out/release/`, 590 MB, to be published as the GitHub release
+`v0.1.0`) holds one zip per level, each with every avatar's `.glb`,
+`index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`, a zip of the 256 px
+WebP previews, and `index.json`:
+
+| File | Size | Files |
+|---|--:|--:|
+| `rocketbox-threejs-high.zip` | 331.3 MB | 115 `.glb` |
+| `rocketbox-threejs-mid.zip` | 102.4 MB | 115 `.glb` |
+| `rocketbox-threejs-low.zip` | 38.0 MB | 115 `.glb` |
+| `rocketbox-threejs-full.zip` | 117.6 MB | 115 `.glb` |
+| `rocketbox-threejs-thumbs.zip` | 0.5 MB | 115 `.webp` |
+
+`index.json` lists each avatar's id, category, gender, age,
 profession, bone count, and per level the file name, size, gzip size, sha256,
 triangles, vertices, face-shape count and map count, plus the archives' sizes
 and sha256. Every `.glb` carries `asset.copyright` = "Copyright (c) 2020
 Microsoft. Microsoft Rocketbox, MIT License". Extensions used:
 `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization`.
 
+`npm run package` refuses to write a release (exit 1) when `report.json`
+lists failures, when its avatars differ from `pipeline/avatars.json`, or when
+they were built with different `--morphs` sets; `--allow-partial` packages
+anyway. Every sha256 in `index.json` was checked against the files, and
+`unzip -t` passes on every zip.
+
 ## Build time
 
-On an M3 Pro (12 cores, 18 GB), the full clean build with `--jobs 4` took
-**216 s** of wall time for all 115 avatars and four levels (1,961 s of CPU).
-Per avatar: Blender 7.1 s on average (at most 14.1 s), the optimisation of
-the four levels plus the thumbnail and the gzip measurement 6.6 s (at most
-12.6 s). The Blender and Node processes together peaked at 5.5 GB resident,
-with at least 4.9 GB left available, so four jobs are safe on this machine.
+On an M3 Pro (12 cores, 18 GB), the clean build of everything with
+`--jobs 4` took **216 s** of wall time for all 115 avatars and four levels
+(1,961 s of CPU), measured on that run. The Blender and Node processes
+together peaked at 5.5 GB resident, with at least 4.9 GB left available, so
+four jobs are safe on this machine.
 
-The download took 24 minutes (10.99 GB, about 7.8 MB/s, 6 connections), with
-no retries needed. The downloader checks every file's size against
-`avatars.json`, so a second run downloads nothing.
+Per avatar, `out/report.json` keeps the time of each step's last run
+(`buildSeconds`; later `--resume` runs redid some steps): Blender 6.8 s on
+average (at most 13.5 s), the optimisation of the four levels plus the
+thumbnail and the gzip measurement 4.9 s (at most 8.7 s).
+
+The download took 24 minutes (10.24 GB, about 7 MB/s, 6 connections), with
+no retries needed. The downloader checks every file's size and content hash
+against `avatars.json` (the git blob sha1 that `catalog.mjs` reads from the
+tree listing, or the LFS oid for a file in Git LFS): on the `.part` file
+before it is renamed, and on a file already in `cache/` before it is skipped.
+`node pipeline/download.mjs --check` hashed all 1,331 cached files in 5 s:
+all match.
 
 ## Failures and fixes
 
 - **Female_Adult_16 failed** in Blender on the first run: `convert.py` reads
   the facing from the `Bip01 MNose` bone, and this avatar's 53-bone rig has
   no face bones. It now uses the foot-to-toe direction when there is no nose
-  bone.
+  bone. Three avatars take that path (`rig.facingFrom` is `toe` in
+  `out/raw/<Name>.json`): Female_Adult_16 (53 bones), Police_Female_01 and
+  Police_Male_02 (64 bones each).
 - **An extra `neutral_bone` joint** on five avatars (Female_Adult_04,
   Female_Party_02, Construction_Male_07, Construction_Male_08,
   Sports_Female_01): their meshes hold 2 to 5 loose vertices, outside any
@@ -102,7 +136,10 @@ no retries needed. The downloader checks every file's size against
   `f110_head_*_a`. `convert.py` used to load `<material>_<map>.tga` only, so
   these materials would have rendered white. It now uses the file names the
   FBX itself references (Max kept the right names, only the folder
-  `D:/temp/...` is wrong), then `<material>_<map>[_<variant>].tga`. A
+  `D:/temp/...` is wrong), then `<material>_<map>[_<variant>].tga`. The
+  references also cover a typo: Police_Male_03's material is named
+  `m172_equpiment`, its maps `m172_equipment_*.tga`, so a lookup by material
+  name finds nothing, and the FBX's own file names find all three maps. A
   material without a colour map is listed in the report (`missingColor`) and
   fails the avatar; every missing map is listed (`missingMaps`). After the
   fix only one map is missing (see below).
@@ -146,7 +183,9 @@ Kept as they are unless noted:
    there). Their helmet primitive carries face shapes of its own.
 4. **Loose vertices** in five meshes (fixed, see above).
 5. **Texture names** with variant suffixes (fixed, see above).
-   `m003_head_normal - wr.tga` (Male_Adult_02) has spaces in its name.
+   `m003_head_normal - wr.tga` (Male_Adult_02) has spaces in its name, and
+   Police_Male_03's `m172_equpiment` material is misspelt against its
+   `m172_equipment_*` maps (handled, see above).
 6. **Medical_Male_03**: the FBX references `m153_stetoskop_specular.tga`,
    which is not in the repository; the stethoscope gets a constant roughness
    of 0.7. Logged as the only missing map.
@@ -211,9 +250,10 @@ screenshots, so the maps stay lossy; near-lossless could be an option for
 
 ## Problems left
 
-- The loader and the demo assume 80 bones with face bones; 3 avatars have 53
-  or 64. Both render fine in the demo, but any bone lookup should allow for
-  the missing ones.
+- 3 avatars have 53 or 64 bones instead of 80. The loader allows for it:
+  `getBone` returns `undefined` for a missing bone, and `AvatarAnimator`
+  drops the tracks of bones a rig lacks (covered by a test). Code of your own
+  that looks up face bones must check the result.
 - Hair shells (above) and BLEND hair sorting (phase 1) are left as they are.
 - `low` simplification was checked at face and body distance on 8 avatars,
   not with extreme face shapes on all of them.
