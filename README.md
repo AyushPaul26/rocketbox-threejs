@@ -299,7 +299,8 @@ Things to know:
   `userData.name`).
 - The hair and eyelash material is alpha-blended. Setting
   `material.alphaTest = 0.02` and drawing the hair after the body
-  (`renderOrder`) avoids most sorting artefacts.
+  (`renderOrder`) avoids most sorting artefacts; the loader does this by
+  default (its `hair` option).
 - The body is a separate mesh without morph targets, which keeps the GPU
   morph data small; the head and hair carry the face shapes.
 

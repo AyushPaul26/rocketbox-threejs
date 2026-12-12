@@ -203,7 +203,15 @@ FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
 new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
 ```
 
-`target` is an `Avatar` or any object whose descendants are the bones. A rig
+`target` is an `Avatar` or any object whose descendants are the bones.
+
+Quaternion tracks set a bone's rotation outright; they are not added to the
+rest pose. A hand-made clip must therefore start from the bones' rest
+quaternions and turn them from there (for example
+`bone.quaternion.clone().multiply(turn)`, read before anything plays), or
+the bones snap to the identity rotation, which on a Biped rig twists the
+limbs. Clips converted from the Rocketbox animation files already hold
+full rotations. A rig
 that lacks some bones (the face bones on Female_Adult_16, Police_Female_01 and
 Police_Male_02) works too: tracks for the missing bones are dropped (see
 `bind`), and a `rootBone` the rig does not have is ignored.
