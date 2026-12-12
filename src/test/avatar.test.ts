@@ -87,6 +87,20 @@ describe('Avatar', () => {
     expect(copy.skinnedMeshes[0]?.geometry).toBe(avatar.skinnedMeshes[0]?.geometry);
   });
 
+  it('clone keeps one skeleton per source skeleton', async () => {
+    const avatar = await loadFixture();
+    const skeletons = (a: typeof avatar) => new Set(a.skinnedMeshes.map((m) => m.skeleton));
+    expect(skeletons(avatar).size).toBe(1);
+    const copy = avatar.clone();
+    expect(skeletons(copy).size).toBe(1);
+    expect(copy.skeleton).not.toBe(avatar.skeleton);
+    expect(copy.skeleton?.bones[1]).toBe(copy.getBone('Bip01 Pelvis'));
+    // the meshes keep their own bind matrices
+    for (const [i, mesh] of copy.skinnedMeshes.entries()) {
+      expect(mesh.bindMatrix.equals(avatar.skinnedMeshes[i]?.bindMatrix ?? mesh.bindMatrix)).toBe(true);
+    }
+  });
+
   it('dispose frees geometries, materials and textures, after the last clone', async () => {
     // edit the loaded scene before a handle collects what it owns
     const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');

@@ -66,6 +66,33 @@ export async function loadAvatar(source: string | AvatarRef, options: LoadAvatar
   return avatarFromGltf(gltf, options);
 }
 
+/**
+ * SkeletonUtils.clone, then one skeleton per source skeleton: SkeletonUtils
+ * gives every skinned mesh a skeleton of its own, which multiplies the bone
+ * matrix updates (Police_Female_01's 2 skeletons became 8 per clone).
+ */
+function cloneScene(source: Object3D): Object3D {
+  const clone = cloneSkinned(source);
+  const sourceMeshes: SkinnedMesh[] = [];
+  const clonedMeshes: SkinnedMesh[] = [];
+  source.traverse((o) => {
+    if ((o as SkinnedMesh).isSkinnedMesh) sourceMeshes.push(o as SkinnedMesh);
+  });
+  clone.traverse((o) => {
+    if ((o as SkinnedMesh).isSkinnedMesh) clonedMeshes.push(o as SkinnedMesh);
+  });
+  if (sourceMeshes.length !== clonedMeshes.length) return clone;
+  const shared = new Map<Skeleton, Skeleton>();
+  sourceMeshes.forEach((sourceMesh, i) => {
+    const mesh = clonedMeshes[i];
+    if (!mesh) return;
+    const skeleton = shared.get(sourceMesh.skeleton);
+    if (skeleton) mesh.bind(skeleton, mesh.bindMatrix);
+    else shared.set(sourceMesh.skeleton, mesh.skeleton);
+  });
+  return clone;
+}
+
 /** The resources of every scene a handle was made for, so two handles on one scene share one count. */
 const owners = new WeakMap<Object3D, SharedResources>();
 
@@ -189,7 +216,7 @@ export class Avatar {
    */
   clone(): Avatar {
     if (this.released) throw new Error('rocketbox-threejs: cannot clone a disposed avatar');
-    return new Avatar(cloneSkinned(this.scene), this.animations, this.resources.retain());
+    return new Avatar(cloneScene(this.scene), this.animations, this.resources.retain());
   }
 
   /**
