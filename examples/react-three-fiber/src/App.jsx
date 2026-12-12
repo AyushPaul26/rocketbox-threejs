@@ -25,13 +25,8 @@ function useAvatarTemplate(id) {
     loadAvatar({ id, lod: 'mid', baseUrl: AVATAR_BASE })
       .then((avatar) => {
         if (cancelled) return avatar.dispose(); // unmounted while loading
-        // Hair and lashes are alpha-blended; the materials are shared by every clone.
-        avatar.scene.traverse((object) => {
-          if (object.isMesh && object.material.transparent) {
-            object.material.alphaTest = 0.02;
-            object.renderOrder = 1;
-          }
-        });
+        // The alpha-blended hair and lashes are already set up by loadAvatar
+        // (its `hair` option, on by default); every clone shares them.
         loaded = avatar;
         setTemplate(avatar);
       })
