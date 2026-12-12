@@ -6,7 +6,10 @@
 // Changed: the columns and rows (avatars instead of FamilyNode), a search
 // field in the toolbar, one selected row (clicking a row shows that avatar)
 // in place of the checkboxes, bulk delete and cell editing, and the colours
-// of the dark theme of the rocketbox-threejs demo.
+// of the dark theme of the rocketbox-threejs demo. The table reports its
+// order (search and sort applied) so the viewer's previous / next buttons
+// step through the rows as shown, and it turns to the page of a row that
+// was selected from outside (previous / next, the avatar palette).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { type AvatarRow, cap, EVERYDAY, formatBytes } from './avatars';
@@ -21,9 +24,11 @@ export interface DataGridProps {
   uiState: 'default' | 'error' | 'loading';
   selectedId: string | null;
   onSelect: (row: AvatarRow) => void;
+  /** The ids in the order shown (search and sort applied). */
+  onOrderChange?: (ids: string[]) => void;
 }
 
-export default function DataGridPattern({ data, uiState, selectedId, onSelect }: DataGridProps) {
+export default function DataGridPattern({ data, uiState, selectedId, onSelect, onOrderChange }: DataGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState('');
@@ -66,6 +71,18 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
     return copy;
   }, [rows, sortKey, sortDir]);
 
+  useEffect(() => {
+    onOrderChange?.(sorted.map((r) => r.id));
+  }, [sorted, onOrderChange]);
+
+  // A row selected from outside (or the first one, from the URL): turn to its page.
+  const sortedRef = useRef(sorted);
+  sortedRef.current = sorted;
+  useEffect(() => {
+    const index = sortedRef.current.findIndex((r) => r.id === selectedId);
+    if (index >= 0) setPage(Math.floor(index / ROWS_PER_PAGE));
+  }, [selectedId, data]);
+
   const totalPages = Math.max(1, Math.ceil(sorted.length / ROWS_PER_PAGE));
   const pageRows = sorted.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE);
 
@@ -84,15 +101,15 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
   const accentInk = '#1b1305';
   const accentSoft = 'rgba(243,176,74,0.14)';
   const shimmer = 'rgba(255,255,255,0.05)';
-  const cellPad = '8px 12px';
+  const cellPad = '8px 10px';
   const fontSize = '14px';
 
   const columns: { key: SortKey; label: string; width?: string; align?: 'right' }[] = [
     { key: 'name', label: 'Name' },
-    { key: 'gender', label: 'Gender', width: '90px' },
-    { key: 'age', label: 'Age', width: '80px' },
-    { key: 'profession', label: 'Profession', width: '120px' },
-    { key: 'midBytes', label: 'Mid size', width: '96px', align: 'right' },
+    { key: 'gender', label: 'Gender', width: '78px' },
+    { key: 'age', label: 'Age', width: '64px' },
+    { key: 'profession', label: 'Profession', width: '112px' },
+    { key: 'midBytes', label: 'Mid size', width: '84px', align: 'right' },
   ];
 
   if (uiState === 'error') {
@@ -176,7 +193,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
           <table aria-label="Rocketbox avatars" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ padding: cellPad, width: '64px', borderBottom: `2px solid ${borderColor}` }}>
+                <th style={{ padding: cellPad, width: '60px', borderBottom: `2px solid ${borderColor}` }}>
                   <span className="ff-visually-hidden">Preview</span>
                 </th>
                 {columns.map((col) => (
@@ -227,7 +244,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
                       transition: 'background 0.15s',
                     }}
                   >
-                    <td style={{ padding: '6px 12px' }}>
+                    <td style={{ padding: '6px 10px' }}>
                       {/* The 256 × 144 full-body preview, cropped to head and shoulders. The posed
                           thumbnails share one scale, so a child's head sits lower in the picture. */}
                       <span style={{ display: 'block', position: 'relative', width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', background: '#283039' }}>
@@ -316,7 +333,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
           <span>
             {sorted.length > 0 ? `${page * ROWS_PER_PAGE + 1}–${Math.min((page + 1) * ROWS_PER_PAGE, sorted.length)} of ${sorted.length}` : '0 results'}
           </span>
-          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
@@ -339,11 +356,11 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
                 aria-current={page === i ? 'page' : undefined}
                 className="ff-page"
                 style={{
-                  padding: '5px 10px', borderRadius: '6px', border: 'none',
+                  padding: '5px 6px', borderRadius: '6px', border: 'none',
                   background: page === i ? accent : 'transparent',
                   color: page === i ? accentInk : textSecondary,
                   cursor: 'pointer', fontSize: '12px', fontWeight: 600,
-                  minWidth: '32px',
+                  minWidth: '28px',
                 }}
               >
                 {i + 1}

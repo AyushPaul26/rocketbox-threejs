@@ -23,7 +23,20 @@ function manifest() {
     age: a.age,
     profession: a.profession,
     thumbnail: { file: a.thumbnail },
-    levels: Object.fromEntries(Object.entries(a.lods).map(([lod, l]) => [lod, { file: l.file, bytes: l.bytes }])),
+    bones: a.lods.mid?.bones ?? Object.values(a.lods)[0]?.bones,
+    levels: Object.fromEntries(
+      Object.entries(a.lods).map(([lod, l]) => [
+        lod,
+        {
+          file: l.file,
+          bytes: l.bytes,
+          gzipBytes: l.gzipBytes,
+          triangles: l.triangles,
+          morphTargets: l.morphTargets,
+          textures: l.textures?.length,
+        },
+      ]),
+    ),
   }));
   return JSON.stringify({ avatars });
 }

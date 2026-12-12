@@ -8,7 +8,7 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 | [`vite-library/`](vite-library/) | The `rocketbox-threejs` loader: `loadAvatar`, `setMorph`, `AvatarAnimator`, `avatarLod` with two levels, a crowd of 20 from `clone()`, `dispose()` | Vite |
 | [`react-three-fiber/`](react-three-fiber/) | React Three Fiber: load once, clone per instance, face shapes from React state, clean disposal under StrictMode | Vite |
 | [`face-tracking/`](face-tracking/) | MediaPipe Face Landmarker blendshapes mapped to the avatar's `AK_…` shapes, from a webcam or a fake input | none |
-| [`react-avatar-table/`](react-avatar-table/) | All 115 avatars in a searchable, sortable, paged table built with [FrontFamily](https://frontfamily.com), next to a three.js viewer playing idle, wave, talk and walk; the previous avatar is disposed on every switch | Vite |
+| [`react-avatar-table/`](react-avatar-table/) | All 115 avatars in a searchable, sortable, paged table built with [FrontFamily](https://frontfamily.com), next to a three.js viewer with every control of the demo's: levels of detail, lip sync, lighting, all the clips, face shapes, stats and the code to copy; the previous avatar is disposed on every switch | Vite |
 
 <p>
   <img src="plain-html/screenshot.jpg" alt="plain-html" width="240">
