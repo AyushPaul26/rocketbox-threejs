@@ -93,7 +93,7 @@ out/
   <Name>.mid.glb
   <Name>.low.glb
   <Name>.full.glb
-  thumbs/<Name>.webp    the upstream preview, 256 px
+  thumbs/<Name>.webp    the upstream preview, 256 x 144 (A-pose)
   report.json           sizes, triangles, bones, face shapes, textures, build times, failures
   LICENSE-ROCKETBOX.md  the avatars' licence, shipped next to the files
   CREDITS.md
@@ -123,14 +123,23 @@ out/animations/raw/<skeleton>/              Blender's export of each clip
 
 The whole set takes about 2 minutes on an Apple M3 Pro. How the transfer works: [docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
 
+## Render the thumbnails
+
+```bash
+node scripts/readme-images.mjs thumbs   # out/thumbs-posed/<Name>.webp
+```
+
+The release's thumbnails are rendered, not the upstream previews: every avatar in the `idle_breathe` clip (the clip set of its skeleton, by gender for children), a three-quarter view head to toe, the studio light of the README pictures and a soft contact shadow, on a transparent background. One camera and one scale for all, so children stand smaller, and every figure stays inside the middle 144 x 144 square that the demo's cards show; the script fails if one leaves it. 256 x 144 WebP, like the previews they replace. It runs headless Chromium with the GPU (Playwright) and needs `out/` and `out/animations/`; all 115 take about 20 s. The demo serves `out/thumbs-posed/` in place of `out/thumbs/` when it is there.
+
 ## Package a release
 
 ```bash
 npm run package                      # out/release/
+node pipeline/package.mjs --out /tmp/release   # somewhere else
 node pipeline/package.mjs --allow-partial
 ```
 
-`pipeline/package.mjs` writes `out/release/`:
+`pipeline/package.mjs` writes `out/release/`, or the folder given with `--out` (it empties it first, and refuses a folder that holds something other than a release):
 
 | File | Content | Size |
 | --- | --- | --: |
@@ -138,13 +147,13 @@ node pipeline/package.mjs --allow-partial
 | `rocketbox-threejs-mid.zip` | every avatar's `.mid.glb` | 102.4 MB |
 | `rocketbox-threejs-low.zip` | every avatar's `.low.glb` | 38.0 MB |
 | `rocketbox-threejs-full.zip` | every avatar's `.full.glb` | 117.6 MB |
-| `rocketbox-threejs-thumbs.zip` | the 256 px WebP previews | 0.5 MB |
+| `rocketbox-threejs-thumbs.zip` | the 256 x 144 WebP thumbnails: `out/thumbs-posed/`, else the upstream previews | 0.5 MB |
 | `rocketbox-threejs-animations.zip` | the two clip files and their own `index.json`, from `out/animations/` | 1.7 MB |
 | `index.json` | the manifest | |
 
 Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`, and every zip but the animations zip holds the manifest as `index.json`. The clip sets go in a zip of their own, not as loose release files, so the licence travels with them and their `index.json` does not clash with the manifest's name. Unzipped into `animations/`, the zip gives the layout the demo and `clipSetUrl` expect. The manifest lists each avatar's id, category, gender, age, profession and bone count and, per level, the file name, size, gzip size, sha256, triangles, vertices, face-shape count and map count, and, under `animations`, the clip names and each clip file's size and sha256; the copy next to the zips adds each archive's size and sha256. The zips are deterministic: fixed timestamps and sorted entries.
 
-The script refuses (exit 1) to package an incomplete build: when `report.json` lists failures, when its avatars differ from `pipeline/avatars.json`, when they were built with different `--morphs` sets, or when a clip file is missing or `out/animations/index.json` does not match the files or `pipeline/clips.json`. `--allow-partial` packages what is there, with warnings (and leaves the animations zip out when the clips are not usable).
+The script refuses (exit 1) to package an incomplete build: when `report.json` lists failures, when its avatars differ from `pipeline/avatars.json`, when they were built with different `--morphs` sets, when a clip file is missing or `out/animations/index.json` does not match the files or `pipeline/clips.json`, or when `out/thumbs-posed/` lacks an avatar (a release never mixes posed and A-pose thumbnails). Without `out/thumbs-posed/` it packs the upstream previews and warns. `--allow-partial` packages what is there, with warnings (and leaves the animations zip out when the clips are not usable).
 
 ## One avatar by hand in Blender
 

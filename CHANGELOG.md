@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Posed thumbnails: the 256 × 144 thumbnails are rendered from the converted avatars instead of the upstream A-pose previews. Every avatar stands in the `idle_breathe` clip (the clip set of its skeleton, by gender for children), seen three-quarter on from head to toe, in the studio light of the README pictures with a soft contact shadow, on a transparent background, all at one scale, so children stand smaller (`node scripts/readme-images.mjs thumbs`, into `out/thumbs-posed/`). Same file names, size and aspect, so the demo, `index.json` and the examples work unchanged. `npm run package` packs them when they are there and refuses a set that lacks one, and takes `--out <dir>`; the demo serves them in development and copies them into its build; the React avatar table crops a child's thumbnail lower.
+
 ## [0.1.0] - 2026-12-12
 
 The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in four levels, 25 shared animation clips, and a loader for three.js.

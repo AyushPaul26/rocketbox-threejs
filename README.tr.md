@@ -59,7 +59,7 @@ Dönüştürülmüş dosyalar, [sürümler sayfasında](https://github.com/ch-ba
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-Thumbs zip'i her avatar için 256 px boyutunda bir WebP önizleme içerir. Animasyon zip'i iki klip dosyasını ve bunlara ait `index.json` dosyasını içerir (bkz. [Animasyonlar](#animasyonlar)); bunu bir `animations/` klasörüne açın. Zip'lerin yanındaki `index.json` kopyası da onların boyutlarını ve sha256 değerlerini listeler. Buradaki MB, 2^20 bayttır. Tek bir avatarı kullanmak için bir seviyenin zip'ini açın ve ilgili `.glb` dosyalarını uygulamanıza kopyalayın.
+Thumbs zip'i her avatar için şeffaf arka planlı, 256 × 144 px boyutunda bir WebP küçük resim içerir. v0.1.0'dan sonraki sürümlerde bunlar pozludur: ortak kliplerden rahat bir bekleme pozu, baştan ayağa üç çeyrek açıdan, en üstteki görselin stüdyo ışığıyla ve hepsi aynı ölçekte, bu yüzden çocuklar daha küçük görünür. v0.1.0, upstream'in A pozundaki önizlemelerini içerir. Animasyon zip'i iki klip dosyasını ve bunlara ait `index.json` dosyasını içerir (bkz. [Animasyonlar](#animasyonlar)); bunu bir `animations/` klasörüne açın. Zip'lerin yanındaki `index.json` kopyası da onların boyutlarını ve sha256 değerlerini listeler. Buradaki MB, 2^20 bayttır. Tek bir avatarı kullanmak için bir seviyenin zip'ini açın ve ilgili `.glb` dosyalarını uygulamanıza kopyalayın.
 
 ## İçindekiler
 
@@ -351,10 +351,12 @@ Yazdığı dosyalar:
 
 ```
 out/<Name>.<level>.glb    high, mid, low ve full
-out/thumbs/<Name>.webp    upstream önizlemesi, 256 px
+out/thumbs/<Name>.webp    upstream önizlemesi, 256 x 144 (A pozu)
 out/raw/                  Blender dışa aktarımı, convert.py'nin bulguları, loglar
 out/report.json           boyutlar, üçgenler, kemikler, yüz şekilleri, dokular, hatalar
 ```
+
+Sürümün küçük resimleri pozludur: `node scripts/readme-images.mjs thumbs` her avatarı `idle_breathe` klibiyle görünmez bir tarayıcıda işler (Playwright ve GPU, 115'inin tamamı için yaklaşık 20 s) ve `out/thumbs-posed/<Name>.webp` olarak, yerini aldığı önizlemeler gibi 256 x 144 boyutunda yazar. `npm run package` bunlar varsa bunları paketler, bir avatar eksikse reddeder; demo da bunları gösterir.
 
 Ardından `npm run package` (`pipeline/package.mjs`), `out/release/` klasörünü yazar: seviye başına bir zip, küçük resim zip'i, animasyon zip'i ve `index.json` (bkz. [Dosyaları indirme](#dosyaları-indirme)). Eksik bir seti paketlemeyi reddeder: hata içeren bir rapor, `pipeline/avatars.json` dosyasındakinden farklı sayıda avatar, farklı `--morphs` setleriyle derlenmiş avatarlar ya da eksik olan veya `out/animations/index.json` ile eşleşmeyen klip dosyaları (aşağıdaki animasyon adımlarına bakın). `--allow-partial` yine de paketler.
 

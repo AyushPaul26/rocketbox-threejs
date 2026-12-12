@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Package the built avatars for a release.
 //
-//   node pipeline/package.mjs [--allow-partial]
+//   node pipeline/package.mjs [--allow-partial] [--out <dir>]
 //
 // Reads out/report.json and out/<Name>.<lod>.glb (from `npm run build`) and
-// writes out/release/:
+// writes out/release/ (or `--out <dir>`):
 //
 //   rocketbox-threejs-<lod>.zip   one per level: every avatar's .glb at that
 //                               level, index.json, LICENSE-ROCKETBOX.md, CREDITS.md
-//   rocketbox-threejs-thumbs.zip  the 256 px WebP previews, with the same notices
+//   rocketbox-threejs-thumbs.zip  the 256 x 144 WebP thumbnails, with the same notices:
+//                               the posed ones in out/thumbs-posed/ (from
+//                               `node scripts/readme-images.mjs thumbs`), else
+//                               the upstream A-pose previews in out/thumbs/
 //   rocketbox-threejs-animations.zip
 //                               the clip sets from pipeline/build-anims.mjs:
 //                               rocketbox-anims-female.glb, -male.glb and
@@ -25,7 +28,8 @@
 // lists failures, when its avatars differ from pipeline/avatars.json, when
 // they were built with different face-shape sets, or when out/animations/ is
 // missing a clip file or its index.json does not match the files and
-// pipeline/clips.json. `--allow-partial` packages anyway, with warnings (and
+// pipeline/clips.json, or when out/thumbs-posed/ lacks an avatar (a release
+// never mixes posed and A-pose thumbnails). `--allow-partial` packages anyway, with warnings (and
 // without the animations when they are not usable).
 //
 // The clip sets go in a zip of their own, not as loose release files: the
@@ -35,7 +39,7 @@
 // clipSetUrl() expect.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
@@ -43,11 +47,11 @@ import { checkId, inside } from './paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'out');
-const RELEASE = join(OUT, 'release');
 const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
 const PREFIX = 'rocketbox-threejs';
 const ANIMATIONS = join(OUT, 'animations');
 const SKELETONS = ['female', 'male'];
+const POSED_THUMBS = join(OUT, 'thumbs-posed');
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -129,6 +133,24 @@ function incomplete(report, catalogue) {
   return problems;
 }
 
+// Where each avatar's thumbnail comes from: out/thumbs-posed/<Name>.webp when
+// that folder exists, else the build's out/<thumbnail>. In the zip and in
+// index.json it is thumbs/<Name>.webp either way. { source, problems }.
+function thumbnails(report) {
+  if (!existsSync(POSED_THUMBS)) {
+    return {
+      source: (a) => (a.thumbnail ? inside(OUT, a.thumbnail) : null),
+      problems: ['no out/thumbs-posed/: the thumbnails are the upstream A-pose previews (run `node scripts/readme-images.mjs thumbs`)'],
+    };
+  }
+  const posed = (a) => inside(POSED_THUMBS, `${a.name}.webp`);
+  const missing = report.avatars.filter((a) => !existsSync(posed(a))).map((a) => a.name);
+  return {
+    source: (a) => (existsSync(posed(a)) ? posed(a) : null),
+    problems: missing.length ? [`out/thumbs-posed/ has no thumbnail for ${missing.join(', ')}`] : [],
+  };
+}
+
 // The clip sets in out/animations/, checked against their index.json and
 // pipeline/clips.json: { files, info, problems }. files is null when a
 // problem makes them unusable.
@@ -193,16 +215,27 @@ function animations() {
   return { files, info, problems };
 }
 
+function parseArgs(argv) {
+  const args = { allowPartial: false, release: join(OUT, 'release') };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--allow-partial') args.allowPartial = true;
+    else if (argv[i] === '--out' && argv[i + 1]) args.release = resolve(argv[++i]);
+    else throw new Error(`unknown argument ${argv[i]}`);
+  }
+  return args;
+}
+
 function main() {
-  const allowPartial = process.argv.slice(2).includes('--allow-partial');
-  const unknown = process.argv.slice(2).filter((a) => a !== '--allow-partial');
-  if (unknown.length) throw new Error(`unknown argument ${unknown[0]}`);
+  const { allowPartial, release: RELEASE } = parseArgs(process.argv.slice(2));
   const reportFile = join(OUT, 'report.json');
   if (!existsSync(reportFile)) throw new Error('no out/report.json: run `npm run build` first');
   const report = JSON.parse(readFileSync(reportFile, 'utf8'));
   const catalogue = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'avatars.json'), 'utf8'));
   const anims = animations();
+  const thumbs = thumbnails(report);
   const problems = [...incomplete(report, catalogue), ...anims.problems];
+  if (existsSync(POSED_THUMBS)) problems.push(...thumbs.problems);
+  else for (const p of thumbs.problems) console.warn(`warning: ${p}`);
   if (problems.length) {
     for (const p of problems) console.error(`${allowPartial ? 'warning' : 'error'}: ${p}`);
     if (!allowPartial) {
@@ -232,7 +265,7 @@ function main() {
   };
 
   const files = Object.fromEntries(levels.map((lod) => [lod, []]));
-  const thumbs = [];
+  const thumbEntries = [];
   for (const a of report.avatars) {
     checkId(a.name);
     const entry = {
@@ -245,10 +278,12 @@ function main() {
       thumbnail: null,
       levels: {},
     };
-    if (a.thumbnail && existsSync(inside(OUT, a.thumbnail))) {
-      const data = readFileSync(inside(OUT, a.thumbnail));
-      entry.thumbnail = { file: a.thumbnail, bytes: data.length, sha256: sha256(data) };
-      thumbs.push({ name: a.thumbnail, data });
+    const thumb = thumbs.source(a);
+    if (thumb && existsSync(thumb)) {
+      const data = readFileSync(thumb);
+      const file = `thumbs/${a.name}.webp`;
+      entry.thumbnail = { file, bytes: data.length, sha256: sha256(data) };
+      thumbEntries.push({ name: file, data });
     }
     for (const lod of levels) {
       const s = a.lods[lod];
@@ -269,13 +304,17 @@ function main() {
     index.avatars.push(entry);
   }
 
+  // The folder is emptied first: never one that holds something else.
+  if (existsSync(RELEASE) && readdirSync(RELEASE).length && !existsSync(join(RELEASE, 'index.json'))) {
+    throw new Error(`${RELEASE} is not empty and holds no release (index.json): not emptying it`);
+  }
   rmSync(RELEASE, { recursive: true, force: true });
   mkdirSync(RELEASE, { recursive: true });
   // The manifest inside each zip lists the avatars; archive sizes and hashes
   // are only in the copy next to the zips (a zip can't hash itself).
   const inner = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);
   const archives = {};
-  const parts = [...Object.entries(files), ['thumbs', thumbs]];
+  const parts = [...Object.entries(files), ['thumbs', thumbEntries]];
   if (anims.files) parts.push(['animations', anims.files]);
   for (const [lod, entries] of parts) {
     const name = `${PREFIX}-${lod}.zip`;
@@ -292,7 +331,7 @@ function main() {
   writeFileSync(join(RELEASE, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
   for (const n of notices) writeFileSync(join(RELEASE, n.name), n.data);
   const clipNote = anims.info ? `, ${anims.info.clips.length} clips per skeleton` : ', no animations';
-  console.log(`wrote out/release/ (${index.avatars.length} avatars, levels ${levels.join(', ')}${clipNote})`);
+  console.log(`wrote ${RELEASE.startsWith(ROOT) ? RELEASE.slice(ROOT.length + 1) : RELEASE}/ (${index.avatars.length} avatars, levels ${levels.join(', ')}${clipNote})`);
 }
 
 main();

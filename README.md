@@ -59,7 +59,7 @@ The converted files are published as zips on the [releases page](https://github.
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-The thumbs zip holds a 256 px WebP preview of each avatar. The animations zip holds the two clip files and their own `index.json` (see [Animations](#animations)); unzip it into an `animations/` folder. A copy of `index.json` next to the zips also lists their sizes and sha256. MB here is 2^20 bytes. To use one avatar, unzip a level and copy its `.glb` files to your app.
+The thumbs zip holds a 256 × 144 WebP thumbnail of each avatar, on a transparent background. After v0.1.0 they are posed: a relaxed idle from the shared clips, a three-quarter view head to toe and the studio light of the picture at the top, all at one scale, so children stand smaller. v0.1.0 has the upstream A-pose previews. The animations zip holds the two clip files and their own `index.json` (see [Animations](#animations)); unzip it into an `animations/` folder. A copy of `index.json` next to the zips also lists their sizes and sha256. MB here is 2^20 bytes. To use one avatar, unzip a level and copy its `.glb` files to your app.
 
 ## Contents
 
@@ -351,12 +351,14 @@ What it writes:
 
 ```
 out/<Name>.<level>.glb    high, mid, low and full
-out/thumbs/<Name>.webp    the upstream preview, 256 px
+out/thumbs/<Name>.webp    the upstream preview, 256 x 144 (A-pose)
 out/raw/                  Blender's export, what convert.py found, logs
 out/report.json           sizes, triangles, bones, face shapes, textures, failures
 ```
 
-`npm run package` (`pipeline/package.mjs`) then writes `out/release/`: one zip per level, the thumbnails zip, the animations zip and `index.json` (see [Download](#download)). It refuses an incomplete set: a report with failures, a different number of avatars than `pipeline/avatars.json`, avatars built with different `--morphs` sets, or clip files that are missing or do not match `out/animations/index.json` (see the animation steps below). `--allow-partial` packages anyway.
+The release's thumbnails are posed instead: `node scripts/readme-images.mjs thumbs` renders every avatar headless in the `idle_breathe` clip (Playwright and a GPU, about 20 s for all 115) to `out/thumbs-posed/<Name>.webp`, 256 x 144 like the previews they replace. The demo serves them when they are there.
+
+`npm run package` (`pipeline/package.mjs`) then writes `out/release/` (or `--out <dir>`): one zip per level, the thumbnails zip, the animations zip and `index.json` (see [Download](#download)). It refuses an incomplete set: a report with failures, a different number of avatars than `pipeline/avatars.json`, avatars built with different `--morphs` sets, clip files that are missing or do not match `out/animations/index.json` (see the animation steps below), or an `out/thumbs-posed/` that lacks an avatar. Without `out/thumbs-posed/` it packs the upstream previews and warns. `--allow-partial` packages anyway.
 
 One avatar by hand in Blender, for the options only `convert.py` has (`--alpha clip` for alpha-clipped hair, `--no-roughness` for a flat roughness); then optimise it with `--skip-blender`:
 

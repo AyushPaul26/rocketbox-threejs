@@ -59,7 +59,7 @@ Os arquivos convertidos são publicados como zips na [página de releases](https
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-O zip de thumbs contém uma prévia WebP de 256 px de cada avatar. O zip de animações contém os dois arquivos de clipes e o `index.json` deles (veja [Animações](#animações)); descompacte-o em uma pasta `animations/`. Uma cópia do `index.json` ao lado dos zips também lista os tamanhos e o sha256 deles. Aqui, MB equivale a 2^20 bytes. Para usar um avatar, descompacte um nível e copie os arquivos `.glb` dele para o seu app.
+O zip de thumbs contém uma miniatura WebP de 256 × 144 px de cada avatar, com fundo transparente. Depois da v0.1.0 elas são posadas: uma pose de repouso relaxada dos clipes compartilhados, vista de três quartos da cabeça aos pés, com a luz de estúdio da imagem do topo, todas na mesma escala, então as crianças aparecem menores. A v0.1.0 tem as prévias do upstream em pose A. O zip de animações contém os dois arquivos de clipes e o `index.json` deles (veja [Animações](#animações)); descompacte-o em uma pasta `animations/`. Uma cópia do `index.json` ao lado dos zips também lista os tamanhos e o sha256 deles. Aqui, MB equivale a 2^20 bytes. Para usar um avatar, descompacte um nível e copie os arquivos `.glb` dele para o seu app.
 
 ## Sumário
 
@@ -351,10 +351,12 @@ O que ele gera:
 
 ```
 out/<Name>.<level>.glb    high, mid, low e full
-out/thumbs/<Name>.webp    a prévia do upstream, 256 px
+out/thumbs/<Name>.webp    a prévia do upstream, 256 x 144 (pose A)
 out/raw/                  a exportação do Blender, o que o convert.py encontrou, logs
 out/report.json           tamanhos, triângulos, ossos, formas faciais, texturas, falhas
 ```
+
+As miniaturas da release são posadas: `node scripts/readme-images.mjs thumbs` renderiza cada avatar sem janela no clipe `idle_breathe` (Playwright e uma GPU, cerca de 20 s para os 115) em `out/thumbs-posed/<Name>.webp`, em 256 x 144 como as prévias que substituem. O `npm run package` as empacota quando existem e recusa se faltar um avatar; a demo também as mostra.
 
 Em seguida, `npm run package` (`pipeline/package.mjs`) gera `out/release/`: um zip por nível, o zip de miniaturas, o zip de animações e o `index.json` (veja [Download](#download)). Ele se recusa a empacotar um conjunto incompleto: um relatório com falhas, um número de avatares diferente do de `pipeline/avatars.json`, avatares gerados com conjuntos de `--morphs` diferentes, ou arquivos de clipes ausentes ou que não batem com `out/animations/index.json` (veja as etapas de animação abaixo). `--allow-partial` empacota mesmo assim.
 

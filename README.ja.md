@@ -59,7 +59,7 @@ Microsoft Rocketbox のアバターを、three.js 向けに最適化した glTF 
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-thumbs の zip には、各アバターの 256 px の WebP プレビューが入っています。animations の zip には 2 つのクリップファイルと、それ専用の `index.json` が入っています（[アニメーション](#アニメーション)を参照）。`animations/` フォルダに展開してください。zip と並べて置かれた `index.json` のコピーにも、各 zip のサイズと sha256 が記載されています。ここでの MB は 2^20 バイトです。特定のアバターだけを使う場合は、レベルの zip を展開し、その `.glb` ファイルをアプリにコピーしてください。
+thumbs の zip には、各アバターの 256 × 144 px の WebP サムネイルが透明な背景で入っています。v0.1.0 より後のリリースでは、共有クリップのリラックスした待機ポーズを、斜め前から頭から足先まで、冒頭の画像と同じスタジオライトで撮っています。縮尺はすべて同じなので、子どもは小さく写ります。v0.1.0 には上流の A ポーズのプレビューが入っています。animations の zip には 2 つのクリップファイルと、それ専用の `index.json` が入っています（[アニメーション](#アニメーション)を参照）。`animations/` フォルダに展開してください。zip と並べて置かれた `index.json` のコピーにも、各 zip のサイズと sha256 が記載されています。ここでの MB は 2^20 バイトです。特定のアバターだけを使う場合は、レベルの zip を展開し、その `.glb` ファイルをアプリにコピーしてください。
 
 ## 目次
 
@@ -351,10 +351,12 @@ npm run build -- --morphs arkit,visemes,facs   # セット：arkit、visemes、f
 
 ```
 out/<Name>.<level>.glb    high、mid、low、full
-out/thumbs/<Name>.webp    上流のプレビュー、256 px
+out/thumbs/<Name>.webp    上流のプレビュー、256 x 144（A ポーズ）
 out/raw/                  Blender のエクスポート、convert.py の検出結果、ログ
 out/report.json           サイズ、トライアングル、ボーン、フェイスシェイプ、テクスチャ、失敗
 ```
+
+リリースのサムネイルはポーズ付きです。`node scripts/readme-images.mjs thumbs` が各アバターを `idle_breathe` クリップでヘッドレスにレンダリングし（Playwright と GPU、115 体で約 20 秒）、置き換え前のプレビューと同じ 256 x 144 で `out/thumbs-posed/<Name>.webp` に書き出します。`npm run package` はこれがあればこちらを梱包し、欠けているアバターがあれば中止します。デモもこちらを表示します。
 
 続いて `npm run package`（`pipeline/package.mjs`）が `out/release/` を出力します。レベルごとの zip、サムネイルの zip、アニメーションの zip、そして `index.json` です（[ダウンロード](#ダウンロード)を参照）。不完全なセットは拒否します。具体的には、失敗を含むレポート、`pipeline/avatars.json` とアバター数が異なる場合、異なる `--morphs` セットでビルドされたアバターが混在する場合、クリップファイルが欠けている、または `out/animations/index.json` と一致しない場合です（後述のアニメーションの手順を参照）。`--allow-partial` を付けると、それでもパッケージ化します。
 

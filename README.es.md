@@ -59,7 +59,7 @@ Los archivos convertidos se publican como zips en la [página de releases](https
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-El zip de thumbs contiene una vista previa WebP de 256 px de cada avatar. El zip de animaciones contiene los dos archivos de clips y su propio `index.json` (consulta [Animaciones](#animaciones)); descomprímelo en una carpeta `animations/`. Una copia de `index.json` junto a los zips también indica sus tamaños y sha256. Aquí, MB equivale a 2^20 bytes. Para usar un avatar, descomprime un nivel y copia sus archivos `.glb` en tu aplicación.
+El zip de thumbs contiene una miniatura WebP de 256 × 144 px de cada avatar, con fondo transparente. Después de v0.1.0 están en pose: una pose de reposo relajada de los clips compartidos, vista de tres cuartos de la cabeza a los pies, con la luz de estudio de la imagen del principio, todas a la misma escala, así que los niños se ven más pequeños. v0.1.0 tiene las vistas previas en pose A de upstream. El zip de animaciones contiene los dos archivos de clips y su propio `index.json` (consulta [Animaciones](#animaciones)); descomprímelo en una carpeta `animations/`. Una copia de `index.json` junto a los zips también indica sus tamaños y sha256. Aquí, MB equivale a 2^20 bytes. Para usar un avatar, descomprime un nivel y copia sus archivos `.glb` en tu aplicación.
 
 ## Contenido
 
@@ -353,10 +353,12 @@ Lo que escribe:
 
 ```
 out/<Name>.<level>.glb    high, mid, low y full
-out/thumbs/<Name>.webp    la vista previa de upstream, 256 px
+out/thumbs/<Name>.webp    la vista previa de upstream, 256 x 144 (pose A)
 out/raw/                  la exportación de Blender, lo que encontró convert.py, logs
 out/report.json           tamaños, triángulos, huesos, blendshapes, texturas, fallos
 ```
+
+Las miniaturas de la release están en pose: `node scripts/readme-images.mjs thumbs` renderiza cada avatar sin ventana con el clip `idle_breathe` (Playwright y una GPU, unos 20 s para los 115) en `out/thumbs-posed/<Name>.webp`, a 256 x 144 como las vistas previas que sustituyen. `npm run package` las empaqueta cuando existen y se niega si falta un avatar; la demo también las muestra.
 
 `npm run package` (`pipeline/package.mjs`) escribe después `out/release/`: un zip por nivel, el zip de miniaturas, el zip de animaciones e `index.json` (consulta [Descarga](#descarga)). Rechaza un conjunto incompleto: un informe con fallos, un número de avatares distinto al de `pipeline/avatars.json`, avatares compilados con conjuntos `--morphs` diferentes, o archivos de clips que faltan o no coinciden con `out/animations/index.json` (consulta los pasos de animación más abajo). `--allow-partial` empaqueta de todos modos.
 

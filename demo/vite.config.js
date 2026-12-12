@@ -13,6 +13,14 @@ const dist = resolve(root, 'dist');
 const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
 const noticePath = (name) => (existsSync(join(out, name)) ? join(out, name) : join(root, name));
 
+// The thumbnails: the posed ones (out/thumbs-posed/, `node scripts/readme-images.mjs
+// thumbs`) when they are there, else the build's upstream previews (out/thumbs/).
+// The page asks for ./thumbs/<Name>.webp either way.
+const thumbsDir = () => {
+  const posed = join(out, 'thumbs-posed');
+  return existsSync(posed) && statSync(posed).isDirectory() ? posed : join(out, 'thumbs');
+};
+
 // The gallery's metadata (category, gender, age, profession) comes from the
 // pipeline's catalogue, slimmed to what the page shows: `virtual:catalog`.
 function catalog() {
@@ -67,7 +75,7 @@ function copyAvatars() {
           }
         }
       }
-      const thumbs = join(out, 'thumbs');
+      const thumbs = thumbsDir();
       if (existsSync(thumbs) && statSync(thumbs).isDirectory()) {
         mkdirSync(join(dist, 'thumbs'), { recursive: true });
         for (const name of readdirSync(thumbs)) {
@@ -79,7 +87,8 @@ function copyAvatars() {
   };
 }
 
-// In development the licence files are served from the repository root.
+// In development the licence files are served from the repository root, and
+// /thumbs/ from thumbsDir().
 function serveNotices() {
   return {
     name: 'serve-notices',
@@ -87,6 +96,13 @@ function serveNotices() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const name = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\//, '');
+        const thumb = /^thumbs\/([A-Za-z0-9_]+\.webp)$/.exec(name);
+        if (thumb) {
+          const file = join(thumbsDir(), thumb[1]);
+          if (!existsSync(file)) return next();
+          res.setHeader('Content-Type', 'image/webp');
+          return createReadStream(file).pipe(res);
+        }
         if (!NOTICES.includes(name)) return next();
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
         createReadStream(noticePath(name)).pipe(res);

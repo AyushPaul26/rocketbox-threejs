@@ -10,6 +10,7 @@
 //   clips      docs/images/clips.webp        an animated loop of five clips
 //   avatars    docs/images/avatars.webp      all 115 avatars, labelled
 //   social     docs/social/social-preview.png   the repository's social preview
+//   thumbs     out/thumbs-posed/<Name>.webp  the release's 256 x 144 thumbnails, posed
 //
 // Needs out/ (npm run build) and out/animations/ (node pipeline/build-anims.mjs).
 // Headless Chromium only (Playwright): nothing opens on screen.
@@ -24,6 +25,7 @@ import { createServer } from 'vite';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const IMAGES = process.env.IMAGES_DIR ?? join(ROOT, 'docs', 'images');
 const SOCIAL = process.env.SOCIAL_DIR ?? join(ROOT, 'docs', 'social');
+const THUMBS = process.env.THUMBS_DIR ?? join(ROOT, 'out', 'thumbs-posed');
 const SCALE = 2; // render at 2x, then downscale
 const report = JSON.parse(readFileSync(join(ROOT, 'out', 'report.json'), 'utf8'));
 
@@ -234,6 +236,44 @@ async function social() {
   if (statSync(file).size > 1024 * 1024) throw new Error(`${file}: over 1 MB`);
 }
 
+// The thumbnails: every avatar in the same relaxed idle pose, the same
+// three-quarter camera and the hero's lighting, on a transparent background,
+// 256 x 144 like the upstream previews they replace (out/thumbs/, from
+// pipeline/build.mjs). One scale for all, so children stand smaller; the
+// figure stays in the middle 144 x 144 square the demo's cards show.
+const THUMB = { W: 256, H: 144, clip: 'idle_breathe', at: 0.6, turn: 22 };
+
+async function thumbs() {
+  const { W, H } = THUMB;
+  mkdirSync(THUMBS, { recursive: true });
+  const page = await openStage(W, H, { plain: true, floorShadow: 0 });
+  await page.evaluate(() => window.stage.setCamera({ position: [0.25, 1.15, 12.2], target: [0, 0.94, 0], fov: 10 }));
+  const worst = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity, feet: 0 };
+  for (const a of report.avatars) {
+    await page.evaluate(
+      ([id, t]) => window.stage.setCast([{ id, lod: 'mid', clip: t.clip, at: t.at, turn: t.turn }]),
+      [a.name, THUMB],
+    );
+    await page.evaluate(() => window.stage.pose(0));
+    const [b] = await page.evaluate(() => window.stage.bounds());
+    worst.left = Math.min(worst.left, b.x0);
+    worst.right = Math.max(worst.right, b.x1);
+    worst.top = Math.min(worst.top, b.y0);
+    worst.bottom = Math.max(worst.bottom, b.y1);
+    worst.feet = Math.max(worst.feet, Math.abs(b.minY));
+    const file = join(THUMBS, `${a.name}.webp`);
+    await sharp(await shoot(page)).resize(W, H).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(file);
+  }
+  await page.close();
+  console.log(
+    `${report.avatars.length} thumbnails in ${THUMBS.slice(ROOT.length + 1)}: x ${worst.left.toFixed(1)} to ${worst.right.toFixed(1)}, ` +
+      `y ${worst.top.toFixed(1)} to ${worst.bottom.toFixed(1)} of ${W} x ${H}, lowest point ${worst.feet.toFixed(3)} m off the floor at most`,
+  );
+  if (worst.left < (W - H) / 2 || worst.right > (W + H) / 2 || worst.top < 1 || worst.bottom > H - 1) {
+    throw new Error('a figure leaves the middle square of its thumbnail: move the camera');
+  }
+}
+
 try {
   mkdirSync(IMAGES, { recursive: true });
   mkdirSync(SOCIAL, { recursive: true });
@@ -241,6 +281,7 @@ try {
   if (wants('clips')) await clips();
   if (wants('avatars')) await avatars();
   if (wants('social')) await social();
+  if (wants('thumbs')) await thumbs();
 } finally {
   await browser.close();
   await server.close();

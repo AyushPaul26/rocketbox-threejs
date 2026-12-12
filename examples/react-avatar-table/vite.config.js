@@ -48,7 +48,9 @@ function serveOut() {
           res.setHeader('Content-Type', TYPES['.json']);
           return res.end(manifest());
         }
-        const file = resolve(out, name);
+        // The posed thumbnails (out/thumbs-posed/) win over the build's upstream previews.
+        const posed = /^thumbs\/[A-Za-z0-9_]+\.webp$/.test(name) ? resolve(out, name.replace('thumbs/', 'thumbs-posed/')) : null;
+        const file = posed && existsSync(posed) ? posed : resolve(out, name);
         const type = TYPES[file.slice(file.lastIndexOf('.'))];
         if (!type || !file.startsWith(out + sep) || !existsSync(file) || !statSync(file).isFile()) return next();
         res.setHeader('Content-Type', type);

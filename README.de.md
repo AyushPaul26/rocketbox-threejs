@@ -59,7 +59,7 @@ Die konvertierten Dateien werden ab Release `v0.1.0` als ZIP-Archive auf der [Re
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-Das Thumbs-Archiv enthält für jeden Avatar eine WebP-Vorschau mit 256 px. Das Animations-Archiv enthält die beiden Clip-Dateien und eine eigene `index.json` (siehe [Animationen](#animationen)); entpacken Sie es in einen Ordner `animations/`. Eine Kopie von `index.json` neben den Archiven listet auch deren Größen und sha256 auf. MB steht hier für 2^20 Bytes. Um einen Avatar zu verwenden, entpacken Sie eine Stufe und kopieren die `.glb`-Dateien in Ihre App.
+Das Thumbs-Archiv enthält für jeden Avatar ein WebP-Vorschaubild mit 256 × 144 px auf transparentem Hintergrund. Nach v0.1.0 sind sie posiert: eine entspannte Ruhepose aus den gemeinsamen Clips, von schräg vorn und von Kopf bis Fuß, im Studiolicht des Bildes ganz oben, alle im selben Maßstab, sodass Kinder kleiner dastehen. v0.1.0 enthält die A-Pose-Vorschauen von Upstream. Das Animations-Archiv enthält die beiden Clip-Dateien und eine eigene `index.json` (siehe [Animationen](#animationen)); entpacken Sie es in einen Ordner `animations/`. Eine Kopie von `index.json` neben den Archiven listet auch deren Größen und sha256 auf. MB steht hier für 2^20 Bytes. Um einen Avatar zu verwenden, entpacken Sie eine Stufe und kopieren die `.glb`-Dateien in Ihre App.
 
 ## Inhalt
 
@@ -351,10 +351,12 @@ Was er schreibt:
 
 ```
 out/<Name>.<level>.glb    high, mid, low und full
-out/thumbs/<Name>.webp    die Upstream-Vorschau, 256 px
+out/thumbs/<Name>.webp    die Upstream-Vorschau, 256 x 144 (A-Pose)
 out/raw/                  Blenders Export, was convert.py gefunden hat, Logs
 out/report.json           Größen, Dreiecke, Knochen, Blendshapes, Texturen, Fehler
 ```
+
+Die Vorschaubilder des Releases sind stattdessen posiert: `node scripts/readme-images.mjs thumbs` rendert jeden Avatar headless im Clip `idle_breathe` (Playwright und eine GPU, etwa 20 s für alle 115) nach `out/thumbs-posed/<Name>.webp`, 256 x 144 wie die Vorschauen, die sie ersetzen. `npm run package` packt sie, sobald es sie gibt, und lehnt ab, wenn dort ein Avatar fehlt; die Demo zeigt sie ebenfalls.
 
 `npm run package` (`pipeline/package.mjs`) schreibt danach `out/release/`: ein Archiv pro Stufe, das Thumbnail-Archiv, das Animations-Archiv und `index.json` (siehe [Download](#download)). Unvollständige Sätze lehnt es ab: einen Report mit Fehlern, eine andere Anzahl von Avataren als in `pipeline/avatars.json`, Avatare, die mit unterschiedlichen `--morphs`-Sätzen gebaut wurden, oder Clip-Dateien, die fehlen oder nicht zu `out/animations/index.json` passen (siehe die Animationsschritte unten). Mit `--allow-partial` wird trotzdem gepackt.
 
