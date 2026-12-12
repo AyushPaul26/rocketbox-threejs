@@ -12,6 +12,7 @@ on:
       - 'demo/**'
       - 'src/lib/**'
       - 'pipeline/avatars.json'
+      - 'pipeline/clips.json'
       - 'docs/social/social-preview.png'
       - 'package-lock.json'
       - '.github/workflows/pages.yml'
@@ -69,7 +70,7 @@ jobs:
 
           assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           missing=()
-          for name in index.json report.json rocketbox-threejs-thumbs.zip; do
+          for name in index.json report.json rocketbox-threejs-thumbs.zip rocketbox-threejs-animations.zip; do
             grep -qxF "$name" <<< "$assets" || missing+=("$name")
           done
           for level in $DEMO_LEVELS; do
@@ -105,13 +106,14 @@ jobs:
         run: npm run build --workspace rocketbox-threejs
 
       # The demo serves out/ as its public folder (demo/vite.config.js): the
-      # .glb files, thumbs/, report.json, LICENSE-ROCKETBOX.md and CREDITS.md.
+      # .glb files, thumbs/, animations/ (the clip sets the viewer's animation
+      # picker loads), report.json, LICENSE-ROCKETBOX.md and CREDITS.md.
       - name: Download the release assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.check.outputs.tag }}
         run: |
-          patterns=(--pattern index.json --pattern report.json --pattern rocketbox-threejs-thumbs.zip)
+          patterns=(--pattern index.json --pattern report.json --pattern rocketbox-threejs-thumbs.zip --pattern rocketbox-threejs-animations.zip)
           for level in $DEMO_LEVELS; do patterns+=(--pattern "rocketbox-threejs-$level.zip"); done
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets --clobber "${patterns[@]}"
           ls -l release-assets
@@ -119,7 +121,7 @@ jobs:
       - name: Check the archives against index.json
         run: |
           cd release-assets
-          for part in $DEMO_LEVELS thumbs; do
+          for part in $DEMO_LEVELS thumbs animations; do
             file="rocketbox-threejs-$part.zip"
             want=$(jq -r --arg part "$part" '.archives[$part].sha256 // empty' index.json)
             if [[ -z "$want" ]]; then
@@ -140,6 +142,18 @@ jobs:
           for part in $DEMO_LEVELS thumbs; do
             unzip -q -o "release-assets/rocketbox-threejs-$part.zip" -d out
           done
+          # The clip sets and their own index.json, where clipSetUrl() looks: animations/.
+          unzip -q -o release-assets/rocketbox-threejs-animations.zip -d out/animations
+          # Each file against the release's index.json (fails when it lists none).
+          clip_files=$(jq -r '.animations.files // error("index.json lists no animation files") | .[] | [.file, .sha256] | @tsv' release-assets/index.json)
+          while IFS=$'\t' read -r file want; do
+            got=$(sha256sum "out/animations/$file" | cut -d' ' -f1)
+            if [[ "$got" != "$want" ]]; then
+              echo "::error::animations/$file: sha256 $got, index.json says $want"
+              exit 1
+            fi
+          done <<< "$clip_files"
+          echo "animations/: $(find out/animations -name '*.glb' | wc -l) clip sets, $(jq '.clips | length' out/animations/index.json) clips each"
           # The demo offers every level report.json lists: keep only the deployed ones.
           jq -c --arg levels "$DEMO_LEVELS" '
             ($levels | split(" ") | map(select(. != ""))) as $keep
