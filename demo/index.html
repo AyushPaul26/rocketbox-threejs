@@ -3,21 +3,146 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>rocketbox-three demo</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="The Microsoft Rocketbox avatars as optimised glTF for three.js: browse, inspect and drive their face shapes." />
+    <title>rocketbox-three: Rocketbox avatars for three.js</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <canvas id="scene"></canvas>
-    <aside id="panel">
-      <h1>rocketbox-three</h1>
-      <label>Avatar <select id="avatar"></select></label>
-      <label>Detail <select id="lod"></select></label>
-      <dl id="stats"></dl>
-      <h2>Face</h2>
-      <div id="morphs"></div>
-      <button id="reset" type="button">Reset face</button>
-      <p class="credit">Avatars: Microsoft Rocketbox, MIT License.</p>
-    </aside>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="./" id="home-link">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="6" r="3.2" /><path d="M5 21c0-4.4 3.1-8 7-8s7 3.6 7 8z" />
+        </svg>
+        <span>rocketbox-three</span>
+      </a>
+      <nav aria-label="Project">
+        <a href="https://github.com/ch-bas/rocketbox-three">GitHub</a>
+        <a href="https://github.com/ch-bas/rocketbox-three/blob/main/CREDITS.md">Credits</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="gallery" aria-labelledby="gallery-title">
+        <div class="intro">
+          <h1 id="gallery-title">Rocketbox avatars for three.js</h1>
+          <p class="lede">
+            Rigged human avatars from the Microsoft Rocketbox library, converted to optimised glTF with
+            ARKit and viseme face shapes. Pick one to inspect it, move its face and copy the code to load it.
+          </p>
+        </div>
+
+        <form class="filters" id="filters" role="search" aria-label="Filter avatars">
+          <div class="field field-search">
+            <label for="q">Search</label>
+            <input id="q" name="q" type="search" placeholder="Name, profession…" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="f-category">Category</label>
+            <select id="f-category" name="category"><option value="">All</option></select>
+          </div>
+          <div class="field">
+            <label for="f-gender">Gender</label>
+            <select id="f-gender" name="gender"><option value="">All</option></select>
+          </div>
+          <div class="field">
+            <label for="f-age">Age</label>
+            <select id="f-age" name="age"><option value="">All</option></select>
+          </div>
+          <div class="field">
+            <label for="f-profession">Profession</label>
+            <select id="f-profession" name="profession"><option value="">All</option></select>
+          </div>
+          <button class="btn btn-ghost" type="reset" id="clear-filters">Clear</button>
+        </form>
+
+        <p class="count" id="count" role="status" aria-live="polite"></p>
+        <ul class="grid" id="grid"></ul>
+        <div class="empty" id="empty" hidden>
+          <p>No avatar matches these filters.</p>
+          <button class="btn" type="button" id="empty-clear">Clear filters</button>
+        </div>
+      </section>
+
+      <section id="viewer" aria-labelledby="viewer-title" hidden>
+        <div class="stage">
+          <canvas id="scene" role="img" aria-label="3D view of the avatar. Drag to orbit, pinch or scroll to zoom."></canvas>
+          <div class="stage-bar">
+            <a class="btn btn-glass" href="./" id="back"><span aria-hidden="true">←</span> All avatars</a>
+            <div class="stage-nav">
+              <a class="btn btn-glass btn-icon" id="prev" href="./" aria-label="Previous avatar"><span aria-hidden="true">‹</span></a>
+              <a class="btn btn-glass btn-icon" id="next" href="./" aria-label="Next avatar"><span aria-hidden="true">›</span></a>
+            </div>
+          </div>
+          <div class="loading" id="loading" hidden>
+            <div class="progress" role="progressbar" aria-label="Loading avatar" aria-valuemin="0" aria-valuemax="100" id="progress">
+              <span id="progress-bar"></span>
+            </div>
+            <p id="progress-text">Loading…</p>
+          </div>
+          <p class="error" id="error" role="alert" hidden></p>
+        </div>
+
+        <aside class="panel" aria-label="Avatar controls">
+          <div class="panel-head">
+            <h1 id="viewer-title" tabindex="-1"></h1>
+            <p class="tags" id="viewer-tags"></p>
+          </div>
+
+          <fieldset class="lods">
+            <legend>Level of detail</legend>
+            <div class="seg" id="lods"></div>
+          </fieldset>
+
+          <div class="row-controls">
+            <button class="btn btn-toggle" type="button" id="talk" aria-pressed="false">Talk</button>
+            <button class="btn btn-toggle" type="button" id="rotate" aria-pressed="false">Auto-rotate</button>
+            <label class="inline-select">
+              <span>Lighting</span>
+              <select id="lighting">
+                <option value="studio">Studio</option>
+                <option value="warm">Warm</option>
+                <option value="cool">Cool</option>
+                <option value="dusk">Dusk</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="card" open>
+            <summary>Stats</summary>
+            <dl id="stats" class="stats"></dl>
+          </details>
+
+          <details class="card" id="face-card" open>
+            <summary>Face shapes</summary>
+            <div class="face-tools">
+              <p class="hint">Drag a slider, or press Talk.</p>
+              <button class="btn btn-ghost btn-small" type="button" id="reset">Reset face</button>
+            </div>
+            <div id="morphs"></div>
+          </details>
+
+          <details class="card" open>
+            <summary>Load it in your app</summary>
+            <div class="code">
+              <button class="btn btn-small" type="button" id="copy">Copy</button>
+              <pre tabindex="0" aria-label="Code to load this avatar"><code id="snippet"></code></pre>
+            </div>
+            <p class="hint">Serve the <code>.glb</code> files from <code>/avatars/</code>, or change the path.</p>
+          </details>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Avatars: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>,
+        © 2020 Microsoft, released under the <a href="./LICENSE-ROCKETBOX.md">MIT License</a>.
+        Converter, loader and demo: MIT. <a href="./CREDITS.md">Credits</a>.
+      </p>
+      <p>This project is not affiliated with or endorsed by Microsoft.</p>
+    </footer>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

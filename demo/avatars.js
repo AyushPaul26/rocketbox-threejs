@@ -1,0 +1,121 @@
+// Pure helpers for the showcase: avatar records, filters, face shape names.
+// No DOM and no three.js here.
+
+export const LOD_ORDER = ['high', 'mid', 'low', 'full'];
+export const DEFAULT_LOD = 'mid';
+
+const CATEGORY_LABEL = { adults: 'Adults', children: 'Children', professions: 'Professions' };
+
+/** "Business_Female_01" → "Business Female 01". */
+export const displayName = (id) => id.replace(/_/g, ' ');
+
+/** Best guess at the metadata of an avatar the catalogue does not list. */
+function guess(id, reportCategory) {
+  const lower = id.toLowerCase();
+  const gender = /(^|_)female(_|$)/.test(lower) ? 'female' : /(^|_)male(_|$)/.test(lower) ? 'male' : null;
+  const age = /(^|_)child(_|$)/.test(lower) ? 'child' : 'adult';
+  const category = (reportCategory ?? (age === 'child' ? 'children' : 'adults')).toLowerCase();
+  const profession = category === 'professions' ? id.split('_')[0] : null;
+  return { id, category, gender, age, profession };
+}
+
+/**
+ * The avatars the page can show: every avatar in report.json (the converted
+ * ones), with the catalogue's metadata, in catalogue order.
+ */
+export function mergeAvatars(catalog, report) {
+  const order = new Map(catalog.map((a, i) => [a.id, i]));
+  const byId = new Map(catalog.map((a) => [a.id, a]));
+  return (report?.avatars ?? [])
+    .map((entry) => {
+      const meta = byId.get(entry.name) ?? guess(entry.name, entry.category);
+      const lods = LOD_ORDER.filter((lod) => entry.lods?.[lod]);
+      return { ...meta, id: entry.name, name: displayName(entry.name), lods, report: entry };
+    })
+    .filter((a) => a.lods.length > 0)
+    .sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
+}
+
+export const categoryLabel = (category) => CATEGORY_LABEL[category] ?? category;
+
+export function facets(avatars) {
+  const uniq = (key) => [...new Set(avatars.map((a) => a[key]).filter(Boolean))].sort();
+  return { category: uniq('category'), gender: uniq('gender'), age: uniq('age'), profession: uniq('profession') };
+}
+
+/** Avatars matching a filter `{ q, category, gender, age, profession }` (empty fields match all). */
+export function filterAvatars(avatars, filter) {
+  const words = (filter.q ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  return avatars.filter((a) => {
+    for (const key of ['category', 'gender', 'age', 'profession']) {
+      if (filter[key] && a[key] !== filter[key]) return false;
+    }
+    if (words.length === 0) return true;
+    const hay = [a.id, a.name, a.category, a.gender, a.age, a.profession].filter(Boolean).join(' ').toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+
+/** The avatar and level a URL asks for, falling back to what exists. */
+export function resolveRequest(avatars, avatarParam, lodParam) {
+  const avatar = avatars.find((a) => a.id === avatarParam) ?? null;
+  if (!avatar) return { avatar: null, lod: null };
+  const lod = avatar.lods.includes(lodParam) ? lodParam : avatar.lods.includes(DEFAULT_LOD) ? DEFAULT_LOD : avatar.lods[0];
+  return { avatar, lod };
+}
+
+// Face shape sets by name prefix, in the order the panel shows them.
+export const MORPH_GROUPS = [
+  { key: 'visemes', label: 'Visemes', test: (n) => n.startsWith('AA_VI_') },
+  { key: 'arkit', label: 'ARKit', test: (n) => n.startsWith('AK_') },
+  { key: 'facs', label: 'FACS', test: (n) => n.startsWith('AU_') },
+  { key: 'sranipal', label: 'SRanipal', test: (n) => n.startsWith('SR_') },
+  { key: 'extras', label: 'Extras', test: (n) => n.startsWith('HB_') },
+];
+
+/** "AK_25_JawOpen" → "Jaw open", "AA_VI_10_aa" → "aa", "SR_01_Cheek_Puff_Left" → "Cheek puff left". */
+export function morphLabel(name) {
+  const bare = name.replace(/^(AA_VI|AK|AU|SR|HB)_\d+_?/, '');
+  if (name.startsWith('AA_VI_')) return bare;
+  const words = bare
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Groups morph target names into the sets above; names in no set are left out. */
+export function groupMorphs(names) {
+  return MORPH_GROUPS.map((g) => ({ ...g, names: names.filter(g.test) })).filter((g) => g.names.length > 0);
+}
+
+// A fake lip sync: viseme names per "syllable" of a short phrase, looped.
+export const TALK_SEQUENCE = [
+  'AA_VI_09_RR', 'AA_VI_13_O', 'AA_VI_05_KK', 'AA_VI_11_E', 'AA_VI_03_TH', 'AA_VI_08_nn',
+  'AA_VI_00_Sil', 'AA_VI_01_PP', 'AA_VI_10_aa', 'AA_VI_07_SS', 'AA_VI_12_I', 'AA_VI_02_FF',
+  'AA_VI_14_U', 'AA_VI_04_DD', 'AA_VI_06_CH', 'AA_VI_10_aa', 'AA_VI_00_Sil',
+];
+
+const q = (s) => `'${s}'`;
+
+/** A copy-paste snippet that loads this avatar with the library. */
+export function snippet(id, lod) {
+  const load =
+    lod === 'mid' || lod === 'low'
+      ? `const avatar = await loadAvatar({ id: ${q(id)}, lod: ${q(lod)}, baseUrl: '/avatars/' });`
+      : `// The ${lod} level loads by URL.\nconst avatar = await loadAvatar(${q(`/avatars/${id}.${lod}.glb`)});`;
+  return `import * as THREE from 'three';
+import { loadAvatar } from 'rocketbox-three';
+
+const scene = new THREE.Scene();
+${load}
+scene.add(avatar.scene);
+
+// Face shapes: ARKit and visemes, by name.
+avatar.setMorph('AK_25_JawOpen', 0.3);
+avatar.setMorph('AA_VI_13_O', 0.6);
+
+// When you are done: frees its geometry, materials and textures.
+avatar.dispose();`;
+}
