@@ -374,3 +374,59 @@ interface AvatarLodDistances {
   hysteresis?: number;
 }
 ```
+
+## Clip sets
+
+The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB
+per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
+
+```ts
+import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
+
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
+new AvatarAnimator(avatar).play(clips.clipFor('idle', avatar)!);
+```
+
+### `loadClipSet(url, options?)`
+
+Loads a clip file and returns a `ClipSet`. `options.loader` is your own
+GLTFLoader (it needs the meshopt decoder); one with it is made when left out.
+`clipSetFromGltf(gltf)` does the same for a file you loaded yourself.
+
+### `clipSetUrl(skeleton, baseUrl?)`
+
+`<baseUrl>rocketbox-anims-<skeleton>.glb`; `baseUrl` defaults to `./animations/`.
+
+### `clipSkeletonFor(avatar)`
+
+`'female'` or `'male'` when the avatar is built on that clip set's skeleton
+(leg length within 0.5 % of the reference rig's), else `null` (children:
+choose by gender). Four women use the male skeleton (`Police_Female_01`,
+`Fire_Female_01` to `03`).
+
+### `ClipSet`
+
+| Member | What |
+| --- | --- |
+| `names` | clip names in file order |
+| `get(name)` | the clip as stored |
+| `info(name)` | its `ClipInfo`, or null |
+| `clipFor(name, avatar)` | the clip with its pelvis track scaled to the avatar (cached; the stored clip when no scaling is needed) |
+| `scaleFor(avatar)` | that scale: the avatar's hip height over the rig's |
+| `skeleton`, `restPelvisHeight`, `rest` | the rig the clips were made on |
+
+### `clipInfo(clip)`
+
+What the build stored on a clip (`clip.userData`): `category`, `loop`,
+`rootMotion` (`'none'`, `'xy'` or `'xyz'`), `speed` (m/s, `xy` clips) and
+`source`. Null for a clip from elsewhere.
+
+### `restMeasures(avatar)`
+
+`{ legLength, hipHeight }` of the bind pose, in metres, read from the skin
+(unchanged while the avatar plays), or null without `Bip01 Pelvis`,
+`Bip01 L Foot` and `Bip01 L Toe0`.
+
+### `scaleRootMotion(clip, scale)`
+
+A copy of the clip with the `Bip01 Pelvis` translation (and `speed`) scaled.
