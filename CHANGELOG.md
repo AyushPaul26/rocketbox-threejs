@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Keep keyboard focus on the selected animation category when the demo rebuilds its controls.
+- On Windows the pipeline report named each level by its whole path instead of its bare file name; it now uses `path.basename`.
+
 
 ## [0.1.1] - 2026-12-12
 
