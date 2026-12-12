@@ -260,6 +260,7 @@ def rebuild_material(mat, texdir, tmpdir, alpha_mode, use_roughness):
             return None
         node = nt.nodes.new("ShaderNodeTexImage")
         node.image = load_image(path, colorspace)
+        node.image.name = os.path.splitext(fname)[0]  # the glTF image name
         used.append(fname)
         return node
 

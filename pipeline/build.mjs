@@ -131,7 +131,7 @@ async function optimise(io, name, lod, opts) {
       encoder: sharp, targetFormat: TEXTURE_FORMAT, resize: [opts.texture, opts.texture],
       quality: QUALITY.color, slots: /^(baseColorTexture|metallicRoughnessTexture)$/,
     }),
-    // Reorders, quantizes (positions 14 bit, normals 8, UVs 12, weights 8;
+    // Reorders, quantizes (positions 14 bit, normals 10, UVs 12, weights 8;
     // skins and morph targets are handled) and adds EXT_meshopt_compression.
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
     prune(),
