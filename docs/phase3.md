@@ -7,7 +7,7 @@ them on several bodies, and adds an animation picker to the demo.
 ![walk, female set, profile](phase3/walk-female.jpg)
 
 ```bash
-node pipeline/download-anims.mjs     # 50 FBX files, 140.3 MB into cache/Animations/<variant>/
+node pipeline/download-anims.mjs     # 50 FBX files, 133.8 MB into cache/Animations/<variant>/
 node pipeline/build-anims.mjs        # Blender, 4 at a time: out/animations/
 node demo/anim-screenshots.mjs       # the frame strips in docs/phase3/
 ```
@@ -18,11 +18,12 @@ Apple M3 Pro with 4 Blender processes. Tools as in phases 1 and 2 (Blender
 
 | File | Clips | Size | gzip |
 | --- | --: | --: | --: |
-| `out/animations/rocketbox-anims-female.glb` | 25 | 1.38 MB | 0.85 MB |
-| `out/animations/rocketbox-anims-male.glb` | 25 | 1.53 MB | 0.98 MB |
+| `out/animations/rocketbox-anims-female.glb` | 25 | 1.32 MB | 0.81 MB |
+| `out/animations/rocketbox-anims-male.glb` | 25 | 1.46 MB | 0.94 MB |
 | `out/animations/index.json` | | 30 KB | |
 
-From 140.3 MB of FBX to 2.9 MB of glTF: a 48× reduction, with every body
+From 133.8 MB of FBX to 2.8 MB of glTF (MB of 2^20 bytes, as in the
+other reports): a 48× reduction, with every body
 rotation sampled at 30 fps. No mesh, no skin.
 
 ## The approach
@@ -266,7 +267,7 @@ The library adds `src/lib/clips.ts` (exported from the index):
 animator's per-clip cache still holds.
 
 ```ts
-import { type Camera, Clock, type Scene, Vector3, type WebGLRenderer } from 'three';
+import { type Camera, type Scene, Timer, Vector3, type WebGLRenderer } from 'three';
 import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadAvatar, loadClipSet } from 'rocketbox-threejs';
 
 export async function walkAcross(scene: Scene, renderer: WebGLRenderer, camera: Camera): Promise<void> {
@@ -287,9 +288,11 @@ export async function walkAcross(scene: Scene, renderer: WebGLRenderer, camera: 
   // Walk in place and move the avatar at the clip's own speed: no foot sliding.
   animator.play(walk, { inPlace: true });
   const direction = new Vector3(0, 0, 1); // the avatars face +Z
-  const clock = new Clock();
-  renderer.setAnimationLoop(() => {
-    const delta = clock.getDelta();
+  const timer = new Timer();
+  timer.connect(document);
+  renderer.setAnimationLoop((time) => {
+    timer.update(time);
+    const delta = timer.getDelta();
     if (avatar.scene.position.z < 3) avatar.scene.position.addScaledVector(direction, speed * delta);
     else if (animator.current?.getClip().name !== 'idle') animator.play(idle, { fade: 0.5 });
     animator.update(delta);

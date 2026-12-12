@@ -66,8 +66,9 @@ From the GitHub release `v0.1.0` (to be published on the
 [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)): one
 zip per level with all 115 avatars, `rocketbox-threejs-mid.zip` (102.4 MB),
 `-low.zip` (38.0 MB), `-high.zip` (331.3 MB) and `-full.zip` (117.6 MB), plus
-`rocketbox-threejs-thumbs.zip` and an `index.json` with each file's sha256
-(MB of 2^20 bytes). See [[Getting started]]. Or build them yourself (see
+`rocketbox-threejs-thumbs.zip`, `rocketbox-threejs-animations.zip` (the
+shared clips, 1.7 MB) and an `index.json` with each file's sha256 (MB of
+2^20 bytes). See [[Getting started]]. Or build them yourself (see
 [[Building from source]]). They are not on npm: every npm install would
 otherwise pull every avatar.
 
@@ -158,10 +159,13 @@ Police_Female_01 and Police_Male_02 (64) lack 16 mouth and cheek bones,
 and `AvatarAnimator` drops a clip's tracks for missing bones. See
 [[Rig and animation]].
 
-## Why are there no animations in the files?
+## Why are there no animations in the avatar files?
 
-The upstream clips are separate FBX files, authored per rig. Converting a
-shared set for both rigs is planned for phase 3. See [[Rig and animation]].
+The upstream clips are separate FBX files, authored per skeleton, and one
+clip plays on many avatars. So the clips are in two shared files, one per
+skeleton (`rocketbox-anims-female.glb`, `rocketbox-anims-male.glb`, 25 clips
+each, in `rocketbox-threejs-animations.zip`), not in each avatar. See
+[[Rig and animation]].
 
 ## Can I get fewer face shapes, or all of them?
 

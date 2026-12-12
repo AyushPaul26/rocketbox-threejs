@@ -53,21 +53,38 @@ Questions settled on the whole library:
   [docs/phase2.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase2.md#upstream-problems-found)
   and on [[The avatar library]].
 
-## Phase 3: animation, next
+## Phase 3: animation, done
 
-Shared animation clips for both rigs, converted from the Rocketbox animation
-files. The catalogue lists all 471 clips and a shortlist of 25 for a house or
-walkthrough app; the size of the converted clips is to be measured before
-choosing how many to ship. See [[Rig and animation]].
+The 25 clips of the shortlist, converted for both skeletons: 50 clips, 0
+failed. Details in
+[docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
+
+- The downloader for the clips (`node pipeline/download-anims.mjs`) and the
+  build (`node pipeline/build-anims.mjs`): each clip is transferred in
+  Blender onto the rig of a reference avatar (`Female_Adult_01`,
+  `Male_Adult_01`) and packed into one GLB per skeleton.
+- Measured: 133.8 MB of FBX became 2.8 MB of glTF, 1.32 MB for the female
+  file and 1.46 MB for the male file (MB of 2^20 bytes). At that size all 25
+  ship.
+- `ClipSet` in the loader (`src/lib/clips.ts`): `clipFor` scales the pelvis
+  track to each body, so children keep their feet on the ground, and
+  `clipSkeletonFor` finds the set for the four women built on the male
+  skeleton.
+- Checked on six bodies: no twisted limbs, feet within ±13 mm of the
+  ground.
+- An animation picker in the demo, and the clips in the release as
+  `rocketbox-threejs-animations.zip`.
 
 ## Later
 
+- More clips from the 471 upstream ones. Good next picks are listed in the
+  [catalogue](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md#shortlist-for-a-house-or-walkthrough-app).
 - A KTX2 texture option (ETC1S colour, UASTC normal maps) for scenes with many
   avatars, once `toktx` is part of the toolchain. It cuts texture GPU memory
   four to eight times.
 - The loader on npm.
-- The demo on GitHub Pages. The workflow exists, but it still expects loose
-  `.glb` files and `report.json` as release assets, not the zips.
+- The demo on GitHub Pages. The workflow is ready: it deploys the avatars
+  and the clip sets from the release zips, once a release is published.
 
 Nothing on this page has a date. Progress is tracked in the
 [issues](https://github.com/ch-bas/rocketbox-threejs/issues) and the

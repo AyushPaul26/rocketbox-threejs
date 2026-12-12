@@ -176,10 +176,11 @@ the female and male clip.
 | 24 | `knock_door`               | static | at a closed door | 1.4 / 2.2 MB |
 | 25 | `work_table`               | static | desk work, cooking at a counter | 4.7 / 2.3 MB |
 
-Both rigs of all 25 come to about 134 MB of FBX; as baked glTF animation data
-(resampled, quantised, no mesh) they should be a small fraction of that, but
-measure it in the conversion before choosing how many to ship. Good second
-picks: `idle_waiting_01`, `gestic_laugh_low`, `invite_sit`, `try_door_inwards`,
+Both rigs of all 25 come to 133.8 MB of FBX (140,292,112 bytes). Measured
+in phase 3, the converted glTF is 2.8 MB (2,912,172 bytes): 1.32 MB for the
+female file and 1.46 MB for the male file, 48 times smaller, with every
+bone rotation sampled at 30 fps and no mesh. So all 25 ship
+([phase3.md](phase3.md)). Good second picks: `idle_waiting_01`, `gestic_laugh_low`, `invite_sit`, `try_door_inwards`,
 `walk_neutral_02`, and the `turn_*_to_walk` transitions.
 
 Note there is no lying-down or sleeping clip in the set; a bed pose would have

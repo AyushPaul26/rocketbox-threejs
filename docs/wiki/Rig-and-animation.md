@@ -168,9 +168,11 @@ renderer.setAnimationLoop((time) => {
 });
 ```
 
-To stop the feet sliding, move the avatar at the speed the clip was made for:
-measure the root's travel between the first and last keyframe of the original
-clip, divided by its duration.
+To stop the feet sliding, move the avatar at the speed the clip was made for.
+The converted walk clips carry it: `clipInfo(clip)?.speed`, in m/s, already
+scaled to the body when the clip comes from `clipFor` (see below). For a
+clip from elsewhere, measure the root's travel between the first and last
+keyframe, divided by the clip's duration.
 
 ## The upstream animations
 
@@ -200,20 +202,126 @@ How the variants fit three.js:
   onto the seat.
 
 [docs/catalog.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
-has a shortlist of 25 clips for a house or walkthrough app.
+has a shortlist of 25 clips for a house or walkthrough app. Those 25 are
+converted (see below).
 
-## What is planned
+## The converted clips
 
-None of the upstream clips are converted yet, and the converted avatar files
-carry no animation (`avatar.animations` is empty). Phase 3 is planned to
-convert a set of shared clips for both rigs from the Rocketbox animation
-files. Until then:
+25 clips of the shortlist are converted for both skeletons, one file per
+skeleton (sizes in MB of 2^20 bytes):
 
-- the loader can play any `AnimationClip` with Biped bone names;
-- loading the upstream animation FBX files directly (with `FBXLoader`) has not
-  been tested with the converted avatars. Their sources are in centimetres
-  under a scaled and turned armature, while the converted avatars are in
-  metres with an identity root, so at least the root position tracks would
-  need rescaling. Converting the clips is the job of phase 3.
+| File | Clips | Size | gzip |
+| --- | --: | --: | --: |
+| `rocketbox-anims-female.glb` | 25 | 1.32 MB | 0.81 MB |
+| `rocketbox-anims-male.glb` | 25 | 1.46 MB | 0.94 MB |
+| `index.json` | | 30 KB | |
+
+| Category | Clips |
+| --- | --- |
+| idle | `idle`, `idle_breathe`, `idle_look_around`, `yawn` |
+| walk | `walk`, `stroll`, `walk_start`, `walk_stop`, `turn_left_90`, `turn_right_90` |
+| sit | `sit_down_chair`, `sit_chair_idle`, `stand_up_chair`, `sit_down_table`, `sit_table_idle`, `stand_up_table` |
+| gesture | `talk`, `listen`, `wave` |
+| action | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
+
+Each clip was transferred in Blender onto the rig of a reference avatar
+(`Female_Adult_01` for the female set, `Male_Adult_01` for the male set) and
+exported as plain glTF animation: a rotation track per body bone at 30 fps,
+one translation track on `Bip01 Pelvis`, no scale tracks, and face bones only
+when they move. So the tracks bind by bone name, with nothing to convert, and
+every other bone keeps the avatar's own length. The files hold no mesh and
+no skin, and they need the meshopt decoder. In the release they are in
+`rocketbox-threejs-animations.zip`. The full report, with every clip's
+duration, speed and size, and the known problems:
+[docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
+
+Each clip's `userData` (from the glTF extras) holds `category`, `loop`,
+`rootMotion` (`'none'`, `'xy'` or `'xyz'`, from the upstream variant),
+`speed` (m/s, walks only) and `source` (the upstream clip). `clipInfo(clip)`
+reads them with types.
+
+### Playing them: `ClipSet` and `clipFor`
+
+```ts
+import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
+
+// the set made on this avatar's skeleton; children match neither: choose by gender
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
+
+clips.names; // ['idle', 'idle_breathe', …, 'work_table']
+clips.info('sit_down_chair'); // { category: 'sit', loop: false, rootMotion: 'xyz', … }
+
+const animator = new AvatarAnimator(avatar, { fade: 0.3 });
+const walk = clips.clipFor('walk', avatar); // fitted to this body; undefined for an unknown name
+if (walk) {
+  animator.play(walk, { inPlace: true });
+  const speed = clipInfo(walk)?.speed ?? 0; // m/s for this body: move the avatar at this speed
+}
+```
+
+- `loadClipSet(url, { loader? })` loads a file; `clipSetFromGltf(gltf)` does
+  the same for a file you loaded yourself.
+- `clips.get(name)` is the clip as stored; `clips.clipFor(name, avatar)` is
+  the clip fitted to the avatar. Use `clipFor` for anything you play.
+- `clipFor` caches each fitted clip, so `AvatarAnimator`'s own per-clip
+  cache still works when you call it again.
+
+### The pelvis track is scaled per body
+
+The pelvis translation track is in absolute metres for the rig the clip was
+made on. Played as stored on a smaller body, it lifts the hips to an adult's
+height: on the children (pelvis at 0.71 to 0.76 m instead of 0.92 m) the
+feet floated 16 to 19 cm above the ground.
+
+So `clipFor` scales the pelvis translation, and the clip's `speed`, by the
+avatar's hip height over the rig's hip height (`clips.scaleFor(avatar)`).
+Hip height is the height of `Bip01 Pelvis` above `Bip01 L Toe0` in the bind
+pose. For example, `Male_Child_01` plays the male set at 79 %. A body within
+0.5 % of the rig plays the clip as stored. Rotations are never changed.
+`scaleRootMotion(clip, scale)` does the same scaling by hand.
+
+Leg length (pelvis to ankle) was tried first, but it left the girls 1.7 to
+2 cm above the ground, because their legs are long for their hip height.
+
+### Four women use the male skeleton
+
+`Police_Female_01`, `Fire_Female_01`, `Fire_Female_02` and `Fire_Female_03`
+are built on the male skeleton (pelvis at 0.895 m, the arms of the male
+rest pose). With the female set, `Police_Female_01`'s feet went 2.7 cm into
+the floor when seated. So do not choose the set by gender alone:
+`clipSkeletonFor(avatar)` compares the avatar's leg length with the two
+reference rigs and returns `'female'` or `'male'` when it is within 0.5 % of
+one of them, else `null` (the children). Use it first and fall back to the
+gender, as the demo does.
+
+### Inverse bind matrices are not rest poses
+
+The build quantizes the meshes and folds the dequantization transform into
+every inverse bind matrix. So `skeleton.boneInverses[i]`, inverted, is not
+the bone's rest pose: read that way, the pelvis of an adult comes out at
+0.09 m. Combining two bones' inverse bind matrices cancels the shared part.
+`restMeasures(avatar)` does this and returns `{ legLength, hipHeight }`. The
+values come from the skin, so they do not change while the avatar plays.
+Code that reads rest poses from `boneInverses` must do the same.
+
+### Known problems
+
+- Seated female clips put the toes about 1 cm into the floor; this is in
+  the source clips.
+- Sitting needs a seat in your scene, 0.45 m behind the avatar's start.
+  The turns end turned by 90°: rotate the object when you switch clips.
+- There are no child clips upstream: children play the adult clips of their
+  gender, scaled.
+- A talk clip moves the jaw and eyes through bones; it does not drive the
+  visemes.
+
+Details and the fixes for each:
+[docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md#known-problems).
+
+The other 446 upstream clips are not converted. More clips may come later.
+Loading the upstream animation FBX files directly (with `FBXLoader`) is not
+tested and not recommended: their sources are in centimetres under a scaled
+and turned armature, while the converted avatars are in metres with an
+identity root.
 
 See [[Roadmap]].

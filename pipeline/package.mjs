@@ -9,16 +9,30 @@
 //   rocketbox-threejs-<lod>.zip   one per level: every avatar's .glb at that
 //                               level, index.json, LICENSE-ROCKETBOX.md, CREDITS.md
 //   rocketbox-threejs-thumbs.zip  the 256 px WebP previews, with the same notices
+//   rocketbox-threejs-animations.zip
+//                               the clip sets from pipeline/build-anims.mjs:
+//                               rocketbox-anims-female.glb, -male.glb and
+//                               their own index.json, with the same notices
 //   index.json                  the manifest: each avatar's id, metadata and
-//                               levels with file names, sizes and sha256
+//                               levels with file names, sizes and sha256, the
+//                               clip files with sizes and sha256, and every
+//                               archive's size and sha256
 //
 // The zips are deterministic (fixed timestamps, sorted entries), deflated;
 // no dependencies beyond Node 22 (zlib.crc32).
 //
 // A release must be complete: the script refuses (exit 1) when report.json
-// lists failures, when its avatars differ from pipeline/avatars.json, or when
-// they were built with different face-shape sets. `--allow-partial` packages
-// anyway, with warnings.
+// lists failures, when its avatars differ from pipeline/avatars.json, when
+// they were built with different face-shape sets, or when out/animations/ is
+// missing a clip file or its index.json does not match the files and
+// pipeline/clips.json. `--allow-partial` packages anyway, with warnings (and
+// without the animations when they are not usable).
+//
+// The clip sets go in a zip of their own, not as loose release files: the
+// zip carries the licence notices with them like every other archive, and
+// their index.json would clash with the release's own index.json as a loose
+// file. Unzipped into animations/, it is the layout the demo and
+// clipSetUrl() expect.
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,6 +46,8 @@ const OUT = join(ROOT, 'out');
 const RELEASE = join(OUT, 'release');
 const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
 const PREFIX = 'rocketbox-threejs';
+const ANIMATIONS = join(OUT, 'animations');
+const SKELETONS = ['female', 'male'];
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -113,6 +129,70 @@ function incomplete(report, catalogue) {
   return problems;
 }
 
+// The clip sets in out/animations/, checked against their index.json and
+// pipeline/clips.json: { files, info, problems }. files is null when a
+// problem makes them unusable.
+function animations() {
+  const problems = [];
+  const indexFile = join(ANIMATIONS, 'index.json');
+  if (!existsSync(indexFile)) {
+    return { files: null, info: null, problems: ['no out/animations/index.json: run `node pipeline/build-anims.mjs` first'] };
+  }
+  const indexData = readFileSync(indexFile);
+  let index;
+  try {
+    index = JSON.parse(indexData.toString('utf8'));
+  } catch (err) {
+    return { files: null, info: null, problems: [`out/animations/index.json does not parse: ${err.message}`] };
+  }
+  const files = [];
+  const listed = [];
+  for (const skeleton of SKELETONS) {
+    const s = index.skeletons?.[skeleton];
+    if (!s) {
+      problems.push(`out/animations/index.json has no ${skeleton} skeleton`);
+      continue;
+    }
+    const name = `rocketbox-anims-${skeleton}.glb`;
+    if (s.file !== name) problems.push(`out/animations/index.json names the ${skeleton} file ${s.file}, not ${name}`);
+    const path = join(ANIMATIONS, name);
+    if (!existsSync(path)) {
+      problems.push(`out/animations/${name} is missing`);
+      continue;
+    }
+    const data = readFileSync(path);
+    if (data.length !== s.bytes) problems.push(`out/animations/${name} is ${data.length} bytes, its index.json says ${s.bytes}`);
+    files.push({ name, data });
+    listed.push({ file: name, skeleton, rig: s.rig, bytes: data.length, gzipBytes: s.gzipBytes, sha256: sha256(data) });
+  }
+  const shortlist = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'clips.json'), 'utf8')).clips.map((c) => c.name);
+  const names = (index.clips ?? []).map((c) => c.name);
+  const missing = shortlist.filter((n) => !names.includes(n));
+  const extra = names.filter((n) => !shortlist.includes(n));
+  if (missing.length || extra.length || names.length !== shortlist.length) {
+    problems.push(
+      `out/animations/index.json has ${names.length} clips, pipeline/clips.json ${shortlist.length}` +
+        (missing.length ? `; not built: ${missing.join(', ')}` : '') +
+        (extra.length ? `; not in clips.json: ${extra.join(', ')}` : ''),
+    );
+  }
+  for (const c of index.clips ?? []) {
+    const without = SKELETONS.filter((k) => typeof c.duration?.[k] !== 'number');
+    if (without.length) problems.push(`clip ${c.name} has no ${without.join(' or ')} take in out/animations/index.json`);
+  }
+  if (problems.length) return { files: null, info: null, problems };
+  files.push({ name: 'index.json', data: indexData });
+  listed.push({ file: 'index.json', bytes: indexData.length, sha256: sha256(indexData) });
+  const info = {
+    archive: `${PREFIX}-animations.zip`,
+    fps: index.fps,
+    sourceBytes: index.sourceBytes,
+    clips: names,
+    files: listed,
+  };
+  return { files, info, problems };
+}
+
 function main() {
   const allowPartial = process.argv.slice(2).includes('--allow-partial');
   const unknown = process.argv.slice(2).filter((a) => a !== '--allow-partial');
@@ -121,7 +201,8 @@ function main() {
   if (!existsSync(reportFile)) throw new Error('no out/report.json: run `npm run build` first');
   const report = JSON.parse(readFileSync(reportFile, 'utf8'));
   const catalogue = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'avatars.json'), 'utf8'));
-  const problems = incomplete(report, catalogue);
+  const anims = animations();
+  const problems = [...incomplete(report, catalogue), ...anims.problems];
   if (problems.length) {
     for (const p of problems) console.error(`${allowPartial ? 'warning' : 'error'}: ${p}`);
     if (!allowPartial) {
@@ -146,6 +227,7 @@ function main() {
       morphs: report.lods[lod].morphs ?? report.morphs,
       archive: `${PREFIX}-${lod}.zip`,
     }])),
+    ...(anims.info ? { animations: anims.info } : {}),
     avatars: [],
   };
 
@@ -193,18 +275,24 @@ function main() {
   // are only in the copy next to the zips (a zip can't hash itself).
   const inner = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);
   const archives = {};
-  for (const [lod, entries] of [...Object.entries(files), ['thumbs', thumbs]]) {
+  const parts = [...Object.entries(files), ['thumbs', thumbs]];
+  if (anims.files) parts.push(['animations', anims.files]);
+  for (const [lod, entries] of parts) {
     const name = `${PREFIX}-${lod}.zip`;
     const t0 = Date.now();
-    const data = zip([...entries, ...notices, { name: 'index.json', data: inner }]);
+    // The animations zip carries the clips' own index.json (in its entries),
+    // the layout of out/animations/; the other zips carry the manifest.
+    const manifest = lod === 'animations' ? [] : [{ name: 'index.json', data: inner }];
+    const data = zip([...entries, ...notices, ...manifest]);
     writeFileSync(join(RELEASE, name), data);
     archives[lod] = { file: name, bytes: data.length, sha256: sha256(data), entries: entries.length };
-    console.log(`${name.padEnd(30)} ${(data.length / 2 ** 20).toFixed(1).padStart(7)} MB  ${entries.length} files  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(`${name.padEnd(34)} ${(data.length / 2 ** 20).toFixed(1).padStart(7)} MB  ${entries.length} files  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
   index.archives = archives;
   writeFileSync(join(RELEASE, 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
   for (const n of notices) writeFileSync(join(RELEASE, n.name), n.data);
-  console.log(`wrote out/release/ (${index.avatars.length} avatars, levels ${levels.join(', ')})`);
+  const clipNote = anims.info ? `, ${anims.info.clips.length} clips per skeleton` : ', no animations';
+  console.log(`wrote out/release/ (${index.avatars.length} avatars, levels ${levels.join(', ')}${clipNote})`);
 }
 
 main();

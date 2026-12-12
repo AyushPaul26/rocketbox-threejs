@@ -54,10 +54,13 @@ zip per level with all 115 avatars (MB of 2^20 bytes):
 | `rocketbox-threejs-high.zip` | `<Name>.high.glb`, 2048 px textures | 331.3 MB |
 | `rocketbox-threejs-full.zip` | `<Name>.full.glb`, all 175 face shapes | 117.6 MB |
 | `rocketbox-threejs-thumbs.zip` | `<Name>.webp`, 256 px previews | 0.5 MB |
+| `rocketbox-threejs-animations.zip` | the 25 shared clips: `rocketbox-anims-female.glb`, `rocketbox-anims-male.glb` and their `index.json` | 1.7 MB |
 | `index.json` | every avatar's metadata, and each file's size and sha256 | |
 
-Each zip also holds `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`;
-ship the licence with the files. You can also build them yourself (see
+Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`; ship the
+licence with the files. The avatar zips hold the release's `index.json`; the
+animations zip holds the clips' own `index.json` instead. Unzip the
+animations zip into its own folder, for example `/animations/`. You can also build them yourself (see
 [[Building from source]]).
 
 Unzip the files you need into your app and serve them, for example from
@@ -136,21 +139,26 @@ default files carry the 52 ARKit shapes (`AK_…`) and 15 visemes (`AA_VI_…`);
 
 ## 5. Play an animation
 
-`AvatarAnimator` plays any `AnimationClip` whose tracks use the Biped bone
-names (`Bip01 Pelvis` or `Bip01_Pelvis`, …), with crossfades. The converted
-avatars carry no clips (`avatar.animations` is empty), and converted shared
-clips are planned for phase 3, so for now you bring your own clip. See
-[[Rig and animation]] for what that means.
+The avatar files carry no clips (`avatar.animations` is empty). The 25
+shared clips come in two separate files, one per skeleton:
+`rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`, in the
+release's `rocketbox-threejs-animations.zip`. Serve them from your app, for
+example from `/animations/`. `AvatarAnimator` plays them with crossfades.
 
 ```ts
 import { Timer } from 'three';
-import { AvatarAnimator } from 'rocketbox-threejs';
+import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
+
+// the set made on this avatar's skeleton; children match neither: choose by gender
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
-animator.play(idleClip);
+const idle = clips.clipFor('idle', avatar); // fitted to this body
+if (idle) animator.play(idle);
 
 // later: crossfade over 0.5 s to a walk that stays in place
-animator.play(walkClip, { inPlace: true, fade: 0.5 });
+const walk = clips.clipFor('walk', avatar);
+if (walk) animator.play(walk, { inPlace: true, fade: 0.5 });
 
 const timer = new Timer();
 timer.connect(document); // no jump in time after the tab was hidden
@@ -162,6 +170,10 @@ renderer.setAnimationLoop((time) => {
 ```
 
 `Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
+`AvatarAnimator` also plays any other `AnimationClip` whose tracks use the
+Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). See
+[[Rig and animation]] for the clip list, why `clipFor` scales the hips, and
+which avatars use which set.
 
 `play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false`
 plays once and holds the last frame), `inPlace`, `timeScale` and `restart`.

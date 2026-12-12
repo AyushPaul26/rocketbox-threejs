@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-12
 
 The first release: all 115 Microsoft Rocketbox avatars as optimised glTF,
-in four levels, and a loader for three.js.
+in four levels, 25 shared animation clips, and a loader for three.js.
 
 ### Added
 
@@ -41,13 +41,26 @@ in four levels, and a loader for three.js.
   1,331 files, 10.24 GB, each checked against its size and git blob hash,
   resumable, with `--check` to verify `cache/`.
 - Release packaging (`npm run package`): one deterministic zip per level
-  (`rocketbox-threejs-<level>.zip`), a thumbnails zip and `index.json` with
-  each avatar's metadata, sizes and sha256. It refuses an incomplete set
-  unless given `--allow-partial`.
+  (`rocketbox-threejs-<level>.zip`), a thumbnails zip, an animations zip
+  (`rocketbox-threejs-animations.zip`) and `index.json` with each avatar's
+  metadata, the clip files, and every file's size and sha256. It refuses an
+  incomplete set, missing or mismatched clip files included, unless given
+  `--allow-partial`.
+- Animation clip sets: 25 clips of the Rocketbox animation shortlist (idles,
+  walks, turns, sitting down and standing up, seated loops, talk, listen,
+  wave, phone, drink, newspaper, knock, desk work), converted for both
+  skeletons and packed as `rocketbox-anims-female.glb` (1.32 MB) and
+  `rocketbox-anims-male.glb` (1.46 MB), with an `index.json` of each clip's
+  category, loop flag, root motion, duration, speed and size. Each clip is
+  transferred onto the reference avatar's own rig in Blender, so the tracks
+  bind by bone name with nothing to convert; 133.8 MB of FBX became 2.8 MB
+  of glTF (`pipeline/download-anims.mjs`, `pipeline/convert-anim.py`,
+  `pipeline/build-anims.mjs`, [docs/phase3.md](docs/phase3.md)).
 - Phase 1: three trial avatars converted and measured
   ([docs/phase1.md](docs/phase1.md)). Phase 2: all 115 avatars, 0 failures;
   129.1 MB at `mid` and 59.0 MB at `low` for all of them
-  ([docs/phase2.md](docs/phase2.md)).
+  ([docs/phase2.md](docs/phase2.md)). Phase 3: 50 clips (25 per skeleton),
+  0 failures, checked on six bodies ([docs/phase3.md](docs/phase3.md)).
 - The `rocketbox-threejs` loader for three.js: `loadAvatar` by URL or by name
   and level (`high`, `mid`, `low`, `full`), `Avatar` with face shapes by
   name, bone lookup and reference-counted disposal of shared GPU resources,
@@ -61,10 +74,18 @@ in four levels, and a loader for three.js.
   per source skeleton; disposal is safe with several handles on one scene
   and closes ImageBitmaps; a `hair` option sets up the alpha-blended hair
   materials; the npm package carries its LICENSE and a README.
+- Clip sets in the loader (`src/lib/clips.ts`): `loadClipSet` and
+  `clipSetFromGltf` give a `ClipSet` (`names`, `get`, `info`, `clipFor`,
+  `scaleFor`); `clipFor` scales the pelvis track to the avatar's hip height,
+  so children's feet stay on the ground. `clipSkeletonFor` picks the set made
+  on the avatar's skeleton (four women use the male one), and `clipSetUrl`,
+  `clipInfo`, `restMeasures` and `scaleRootMotion` cover the rest.
 - A demo page to browse the converted avatars: a gallery filtered by
   category, gender, age and profession, and a viewer with level switching,
   face-shape sliders, lighting presets and a copyable code snippet; headless
-  screenshots and a leak check. Visits are counted with GoatCounter, without
+  screenshots and a leak check. An animation picker in the viewer: clips by
+  category, Loop, In place, Pause and the crossfade time, with the clip set
+  chosen for the avatar's skeleton and a line saying which set plays. Visits are counted with GoatCounter, without
   cookies or personal data.
 - Examples (`examples/`): a single HTML file with no build step, the loader
   with Vite (a crowd of 20 with two levels of detail), React Three Fiber, and
@@ -72,7 +93,7 @@ in four levels, and a loader for three.js.
 - Documentation: the README, the API reference and the wiki pages
   (`docs/wiki/`).
 - CI for the loader (lint, typecheck, tests, build) and a GitHub Pages
-  workflow for the demo.
+  workflow for the demo, which deploys the clip sets from the release too.
 
 [Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.0

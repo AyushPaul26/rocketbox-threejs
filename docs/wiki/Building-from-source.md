@@ -42,7 +42,8 @@ The downloader takes the files listed in `pipeline/avatars.json` from
 [microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
 at the pinned commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`
 (`pipeline/upstream.json`): each avatar's body and facial FBX, its TGA
-textures and its PNG preview. The animations are not downloaded.
+textures and its PNG preview. The animations are not downloaded; they have
+their own downloader (see [Build the animation clips](#build-the-animation-clips)).
 
 Every file is checked against the catalogue by size and by content hash: the
 git blob sha1 that `catalog.mjs` read from the tree listing, or the sha256 of
@@ -136,6 +137,37 @@ out/
 The build prints the totals per level at the end, and a size table when it
 built six avatars or fewer. See [[How the conversion works]] for each step.
 
+## Build the animation clips
+
+The 25 shared clips (`pipeline/clips.json`) have their own two steps. Each
+clip is transferred onto the rig of a reference avatar, so the FBX files of
+`Female_Adult_01` and `Male_Adult_01` must be in `cache/` first. A full
+`npm run download` has them; otherwise:
+
+```bash
+npm run download -- --only Female_Adult_01
+npm run download -- --only Male_Adult_01
+node pipeline/download-anims.mjs     # 50 FBX clips, 133.8 MB, into cache/Animations/<variant>/
+node pipeline/build-anims.mjs        # Blender, 4 at a time, then packing: out/animations/
+```
+
+`download-anims.mjs` checks each file's size against
+`pipeline/animations.json` and skips the files it already has
+(`--only <clip>`, `--jobs <n>`). `build-anims.mjs` skips the clips whose
+output is newer than the source; `--force` converts all of them again,
+`--only <clip>` converts one, `--jobs <n>` sets the number of Blender
+processes (default 4). It writes:
+
+```
+out/animations/rocketbox-anims-female.glb   the 25 female clips, 1.32 MB
+out/animations/rocketbox-anims-male.glb     the 25 male clips, 1.46 MB
+out/animations/index.json                   each clip's category, loop, root motion, duration, speed, size
+out/animations/raw/<skeleton>/              Blender's export of each clip
+```
+
+The whole set takes about 2 minutes on an Apple M3 Pro. How the transfer
+works: [docs/phase3.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase3.md).
+
 ## Package a release
 
 ```bash
@@ -152,19 +184,29 @@ node pipeline/package.mjs --allow-partial
 | `rocketbox-threejs-low.zip` | every avatar's `.low.glb` | 38.0 MB |
 | `rocketbox-threejs-full.zip` | every avatar's `.full.glb` | 117.6 MB |
 | `rocketbox-threejs-thumbs.zip` | the 256 px WebP previews | 0.5 MB |
+| `rocketbox-threejs-animations.zip` | the two clip files and their own `index.json`, from `out/animations/` | 1.7 MB |
 | `index.json` | the manifest | |
 
-Each zip also holds `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`.
+Each zip also holds `LICENSE-ROCKETBOX.md` and `CREDITS.md`, and every zip
+but the animations zip holds the manifest as `index.json`. The clip sets
+go in a zip of their own, not as loose release files, so the licence
+travels with them and their `index.json` does not clash with the
+manifest's name. Unzipped into `animations/`, the zip gives the layout the
+demo and `clipSetUrl` expect.
 The manifest lists each avatar's id, category, gender, age, profession and
 bone count and, per level, the file name, size, gzip size, sha256, triangles,
-vertices, face-shape count and map count; the copy next to the zips adds each
-archive's size and sha256. The zips are deterministic: fixed timestamps and
+vertices, face-shape count and map count, and, under `animations`, the clip
+names and each clip file's size and sha256; the copy next to the zips adds
+each archive's size and sha256. The zips are deterministic: fixed timestamps and
 sorted entries.
 
 The script refuses (exit 1) to package an incomplete build: when
 `report.json` lists failures, when its avatars differ from
-`pipeline/avatars.json`, or when they were built with different `--morphs`
-sets. `--allow-partial` packages what is there, with warnings.
+`pipeline/avatars.json`, when they were built with different `--morphs`
+sets, or when a clip file is missing or `out/animations/index.json` does
+not match the files or `pipeline/clips.json`. `--allow-partial` packages
+what is there, with warnings (and leaves the animations zip out when the
+clips are not usable).
 
 ## One avatar by hand in Blender
 
@@ -215,7 +257,8 @@ npm run screenshots   # headless screenshots of each avatar into docs/phase1/
 ```
 
 The demo lists the avatars in `out/report.json` with the catalogue's
-metadata.
+metadata. The viewer's animation picker loads the clip sets from
+`out/animations/`.
 
 ## The loader library
 
