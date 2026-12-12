@@ -1,8 +1,8 @@
-// The showcase shell: a gallery of avatar cards and, for ?avatar=…, the 3D
-// viewer. The viewer (and three.js) loads only when first opened.
+// The showcase shell: a gallery of avatar cards, the examples (#examples) and,
+// for ?avatar=…, the 3D viewer. The viewer (and three.js) loads only when first opened.
 
 import catalog from 'virtual:catalog';
-import { DEFAULT_LOD, NO_PROFESSION, facets, filterAvatars, mergeAvatars, resolveRequest } from './avatars.js';
+import { DEFAULT_LOD, EXAMPLES_HASH, NO_PROFESSION, facets, filterAvatars, mergeAvatars, resolveRequest, viewFor } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
 const FILTER_KEYS = ['q', 'age', 'gender', 'profession'];
@@ -11,6 +11,7 @@ let avatars = [];
 let viewer = null; // the viewer module's handle, once loaded
 let viewerLoading = null;
 let lastCardId = null;
+let examplesOpener = null; // the link that opened the examples, focused again on the way back
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -133,15 +134,18 @@ async function ensureViewer() {
 }
 
 // Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
-// the first page load itself; every later view is counted here: the gallery,
-// each avatar at each level. Buttons, filters, face sliders and animation
+// the first page load itself (a first load of #examples as "examples", by the
+// path callback in index.html); every later view is counted here: the gallery,
+// the examples (path "examples"), each avatar at each level. Buttons, filters, face sliders and animation
 // picks (`anim:<clip>`, also when a category chip starts its first clip,
 // which counts `anim-cat:<category>` too) count as events.
 // Free text (the search box) is never sent, only that a search happened.
 let countedPath = null;
-function countVisit(avatar, lod) {
-  const path = avatar ? `${location.pathname}?avatar=${avatar.id}&lod=${lod}` : location.pathname;
-  const title = avatar ? `${avatar.name} (${lod}) · rocketbox-threejs` : 'Gallery · rocketbox-threejs';
+function countVisit(view, avatar, lod) {
+  const path =
+    view === 'viewer' ? `${location.pathname}?avatar=${avatar.id}&lod=${lod}` : view === 'examples' ? 'examples' : location.pathname;
+  const title =
+    view === 'viewer' ? `${avatar.name} (${lod}) · rocketbox-threejs` : view === 'examples' ? 'Examples · rocketbox-threejs' : 'Gallery · rocketbox-threejs';
   if (countedPath !== null && path !== countedPath) window.goatcounter?.count?.({ path, title });
   countedPath = path;
 }
@@ -185,23 +189,28 @@ async function route() {
   const params = new URLSearchParams(location.search);
   const wanted = params.get('avatar');
   const { avatar, lod } = resolveRequest(avatars, wanted, params.get('lod'));
-  countVisit(avatar, lod);
   if (!avatar) {
     if (wanted !== null) {
-      // An unknown avatar: back to the gallery, without the bad parameter.
-      history.replaceState(null, '', location.pathname);
+      // An unknown avatar: back to the gallery (or the examples), without the bad parameter.
+      history.replaceState(null, '', location.pathname + (viewFor('', location.hash) === 'examples' ? EXAMPLES_HASH : ''));
     }
-    showGallery();
+    const view = viewFor(location.search, location.hash);
+    countVisit(view, null, null);
+    if (view === 'examples') showExamples();
+    else showGallery();
     return;
   }
+  countVisit('viewer', avatar, lod);
   if (params.get('lod') !== null && params.get('lod') !== lod) {
     params.set('lod', lod);
     history.replaceState(null, '', `?${params}`);
   }
-  const fromGallery = !$('gallery').hidden;
+  const fromList = document.body.dataset.view !== 'viewer';
   $('gallery').hidden = true;
+  $('examples').hidden = true;
+  setExamplesCurrent(false);
   $('viewer').hidden = false;
-  if (fromGallery && document.body.dataset.app === 'ready') $('viewer-title').focus({ preventScroll: true });
+  if (fromList && document.body.dataset.app === 'ready') $('viewer-title').focus({ preventScroll: true });
   document.body.dataset.view = 'viewer';
   document.title = `${avatar.name} · rocketbox-threejs`;
   lastCardId = avatar.id;
@@ -218,13 +227,43 @@ async function route() {
   }
 }
 
-function showGallery() {
+// The header's Examples link says so while the examples show.
+function setExamplesCurrent(on) {
+  if (on) $('examples-link').setAttribute('aria-current', 'page');
+  else $('examples-link').removeAttribute('aria-current');
+}
+
+function showExamples() {
+  const from = document.body.dataset.view;
   viewer?.hide();
   $('viewer').hidden = true;
+  $('gallery').hidden = true;
+  $('examples').hidden = false;
+  setExamplesCurrent(true);
+  document.body.dataset.view = 'examples';
+  document.title = 'Examples · rocketbox-threejs';
+  if (from !== 'examples' && document.body.dataset.app === 'ready') {
+    window.scrollTo(0, 0);
+    $('examples-title').focus({ preventScroll: true });
+  }
+}
+
+function showGallery() {
+  const from = document.body.dataset.view;
+  viewer?.hide();
+  $('viewer').hidden = true;
+  $('examples').hidden = true;
+  setExamplesCurrent(false);
   $('gallery').hidden = false;
   document.body.dataset.view = 'gallery';
   document.title = 'rocketbox-threejs: Rocketbox avatars for three.js';
-  if (lastCardId) {
+  if (from === 'examples' && document.body.dataset.app === 'ready') {
+    // Back from the examples: to the top, on the link that opened them (or the title).
+    const target = examplesOpener?.isConnected && !examplesOpener.closest('[hidden]') ? examplesOpener : $('gallery-title');
+    examplesOpener = null;
+    window.scrollTo(0, 0);
+    target.focus({ preventScroll: true });
+  } else if (lastCardId) {
     // Back from the viewer: focus the card that opened it.
     const link = $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`);
     lastCardId = null;
@@ -251,19 +290,31 @@ async function init() {
     $('count').textContent = 'No converted avatars found. Run "npm run build" to make them.';
   }
   buildGallery();
-  for (const id of ['home-link', 'back']) {
+  for (const id of ['home-link', 'back', 'examples-back']) {
     $(id).addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       if (document.body.dataset.view !== 'gallery') navigate(location.pathname);
     });
   }
-  // The header's Examples link: from the viewer, back to the gallery without a reload.
-  $('examples-link').addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || document.body.dataset.view === 'gallery') return;
+  // The Examples links (header and intro): the examples view, without a reload.
+  for (const id of ['examples-link', 'examples-intro-link']) {
+    $(id).addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (document.body.dataset.view === 'examples') {
+        $('examples-title').focus();
+        return;
+      }
+      lastCardId = null; // coming back lands on the gallery's top, not on the card that opened the viewer
+      examplesOpener = document.body.dataset.view === 'gallery' ? e.currentTarget : null;
+      navigate(`${location.pathname}${EXAMPLES_HASH}`);
+    });
+  }
+  // The skip link moves focus only: a #main in the URL would leave the examples view.
+  document.querySelector('.skip').addEventListener('click', (e) => {
     e.preventDefault();
-    lastCardId = null; // land on the examples, not on the card that opened the viewer
-    navigate(`${location.pathname}#examples`).then(() => $('examples').scrollIntoView());
+    $('main').focus();
   });
   addEventListener('popstate', route);
   addEventListener('keydown', (e) => {
