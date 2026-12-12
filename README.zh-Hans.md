@@ -10,17 +10,7 @@
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="全部 115 个虚拟形象（mid 级别）" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="演示的图库页：虚拟形象卡片，可按类别、性别、年龄和职业筛选" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="演示的查看器：Female_Adult_01，带级别切换、文件统计和面部形态键滑块" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="手机上的查看器" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="walk 动画片段播放在五个虚拟形象上：一名女性、一名男性、一名女孩、一名穿罩袍的女性和一名警察" width="720">
+  <img src="docs/images/hero.webp" alt="十一个 Rocketbox 虚拟形象站在同一块地面上，摆出共享动画片段中的姿势：打电话、走路、挥手、说话和喝水" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 是一个包含
@@ -44,6 +34,24 @@
 > 详细结论：
 > [docs/phase1.md](docs/phase1.md)、[docs/phase2.md](docs/phase2.md)、
 > [docs/phase3.md](docs/phase3.md)。
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="演示的图库页：虚拟形象卡片，可搜索，并按年龄、性别和职业筛选" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="演示的查看器：正在挥手的 Business_Female_01，带级别切换、动画选择和文件统计" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>图库：搜索和筛选 115 个虚拟形象</sub></td>
+    <td align="center"><sub>查看器：细节层级、动画片段、面部形态键和文件统计</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="手机上的图库" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="手机上的查看器" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="手机上的动画选择" width="180">
+  <br><sub>在手机上</sub>
+</p>
 
 ## 下载
 
@@ -122,6 +130,12 @@ thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。an
 警察 8、运动 6、飞行员 5、安保 2，厨师、快递员、园丁和木工各 1
 （名称取自上游的文件名前缀）。
 
+<details>
+<summary><b>全部 115 个虚拟形象</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="全部 115 个虚拟形象，同一个待机姿势，各自标有名称" width="100%">
+</details>
+
 ### 细节层级
 
 每个虚拟形象以 `<Name>.<level>.glb` 命名，四个级别齐全：
@@ -152,6 +166,10 @@ Headbox 的下颌、舌头和鼻孔附加形态键（`HB_…`，17 个），供�
 [从源码构建](#从源码构建)）。
 
 ## 动画
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="五个虚拟形象循环播放五个动画片段：walk、talk、wave、phone_talk 和 drink">
+</p>
 
 Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。
 [候选清单](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)中的 25 个片段

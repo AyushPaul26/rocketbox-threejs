@@ -10,17 +10,7 @@ Microsoft Rocketbox avatarları, three.js için optimize edilmiş glTF biçimind
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="115 avatarın tamamı, mid seviyesinde" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="Demo galerisi: kategori, cinsiyet, yaş ve meslek filtreleriyle avatar kartları" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="Demo görüntüleyicisi: seviye seçici, dosya istatistikleri ve yüz şekli kaydırıcılarıyla Female_Adult_01" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="Telefonda görüntüleyici" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="Beş avatarda yürüme klibi: bir kadın, bir erkek, bir kız çocuğu, burkalı bir kadın ve bir polis memuru" width="720">
+  <img src="docs/images/hero.webp" alt="Aynı zeminde on bir Rocketbox avatarı, ortak kliplerden pozlarla: telefonda, yürürken, el sallarken, konuşurken ve bir şey içerken" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
@@ -46,6 +36,24 @@ yükleyici ekler.
 > Yükleyici kütüphanesi yazıldı ve test edildi. Bulgular:
 > [docs/phase1.md](docs/phase1.md), [docs/phase2.md](docs/phase2.md),
 > [docs/phase3.md](docs/phase3.md).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="Demo galerisi: arama ve yaş, cinsiyet, meslek filtreleriyle avatar kartları" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="Demo görüntüleyicisi: el sallayan Business_Female_01; seviye seçici, animasyon seçici ve dosya istatistikleriyle" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Galeri: 115 avatarı arayın ve filtreleyin</sub></td>
+    <td align="center"><sub>Görüntüleyici: ayrıntı seviyeleri, klipler, yüz şekilleri ve dosya istatistikleri</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="Telefonda galeri" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="Telefonda görüntüleyici" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="Telefonda animasyon seçici" width="180">
+  <br><sub>Telefonda</sub>
+</p>
 
 ## Dosyaları indirme
 
@@ -132,6 +140,12 @@ Meslekler: iş dünyası 11, itfaiye 10, inşaat 9, sağlık 8, askeri 8, polis 
 spor 6, pilot 5, güvenlik 2; aşçı, kurye, bahçıvan ve ahşap işçiliğinden
 birer tane (adlar upstream öneklerinden alınmıştır).
 
+<details>
+<summary><b>115 avatarın tamamı</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="115 avatarın tamamı aynı bekleme pozunda, her biri adıyla etiketli" width="100%">
+</details>
+
 ### Ayrıntı seviyeleri
 
 Her avatar dört seviyenin hepsinde `<Name>.<level>.glb` olarak yazılır:
@@ -165,6 +179,10 @@ burun deliği eklerini (`HB_…`, 17) ekler. Başka seçimler `--morphs` ile
 derlenebilir (bkz. [Kaynaktan derleme](#kaynaktan-derleme)).
 
 ## Animasyonlar
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="Beş avatar beş klibi döngüde oynatıyor: walk, talk, wave, phone_talk ve drink">
+</p>
 
 Rocketbox animasyonları biri kadın, biri erkek olmak üzere iki iskelet
 üzerinde hazırlanmıştır. [Kısa listedeki](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)

@@ -10,17 +10,7 @@ Avatar Microsoft Rocketbox, dikonversi ke glTF yang dioptimalkan untuk three.js.
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="Seluruh 115 avatar pada level mid" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="Galeri demo: kartu avatar dengan filter kategori, jenis kelamin, usia, dan profesi" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="Penampil demo: Female_Adult_01 dengan pemilih level, statistik berkas, dan slider bentuk wajah" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="Penampil di ponsel" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="Klip berjalan pada lima avatar: seorang wanita, seorang pria, seorang anak perempuan, seorang wanita bercadar burka, dan seorang polisi" width="720">
+  <img src="docs/images/hero.webp" alt="Sebelas avatar Rocketbox di satu lantai, berpose dengan klip bersama: menelepon, berjalan, melambai, berbicara, dan minum" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
@@ -46,6 +36,24 @@ untuk bentuk wajah, animasi, dan level detail.
 > loader telah ditulis dan diuji. Temuan:
 > [docs/phase1.md](docs/phase1.md), [docs/phase2.md](docs/phase2.md),
 > [docs/phase3.md](docs/phase3.md).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="Galeri demo: kartu avatar dengan pencarian dan filter usia, jenis kelamin, dan profesi" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="Penampil demo: Business_Female_01 melambai, dengan pemilih level, pemilih animasi, dan statistik berkas" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Galeri: cari dan saring 115 avatar</sub></td>
+    <td align="center"><sub>Penampil: level detail, klip, bentuk wajah, dan statistik berkas</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="Galeri di ponsel" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="Penampil di ponsel" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="Pemilih animasi di ponsel" width="180">
+  <br><sub>Di ponsel</sub>
+</p>
 
 ## Unduhan
 
@@ -130,6 +138,12 @@ polisi 8, olahraga 6, pilot 5, keamanan 2, serta masing-masing satu untuk
 koki, kurir, tukang kebun, dan tukang kayu (nama diambil dari prefiks
 upstream).
 
+<details>
+<summary><b>Seluruh 115 avatar</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="Seluruh 115 avatar dalam pose diam yang sama, masing-masing dengan namanya" width="100%">
+</details>
+
 ### Level
 
 Setiap avatar ditulis sebagai `<Name>.<level>.glb`, dalam keempat level:
@@ -161,6 +175,10 @@ Level `full` menambahkan action unit FACS (`AU_…`, 48), SRanipal (`SR_…`,
 dengan `--morphs` (lihat [Membangun dari sumber](#membangun-dari-sumber)).
 
 ## Animasi
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="Lima avatar memutar lima klip berulang: walk, talk, wave, phone_talk, dan drink">
+</p>
 
 Animasi Rocketbox dibuat pada dua kerangka, satu wanita dan satu pria. 25
 klip dari [daftar pilihan](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)

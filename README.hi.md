@@ -10,17 +10,7 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="mid लेवल पर सभी 115 अवतार" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="डेमो की गैलरी: अवतार कार्ड, जिन्हें कैटेगरी, जेंडर, उम्र और पेशे के हिसाब से फ़िल्टर किया जा सकता है" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="डेमो का व्यूअर: लेवल स्विच, फ़ाइल आँकड़ों और फ़ेस शेप स्लाइडरों के साथ Female_Adult_01" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="फ़ोन पर व्यूअर" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="पाँच अवतारों पर walk क्लिप: एक महिला, एक पुरुष, एक लड़की, बुर्क़ा पहने एक महिला और एक पुलिस अधिकारी" width="720">
+  <img src="docs/images/hero.webp" alt="एक ही फ़र्श पर ग्यारह Rocketbox अवतार, साझा क्लिपों के पोज़ में: फ़ोन पर बात करते, चलते, हाथ हिलाते, बोलते और पीते हुए" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 115 रिग किए
@@ -45,6 +35,24 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 > लिखी और टेस्ट की जा चुकी है। निष्कर्ष:
 > [docs/phase1.md](docs/phase1.md), [docs/phase2.md](docs/phase2.md),
 > [docs/phase3.md](docs/phase3.md)।
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="डेमो की गैलरी: अवतार कार्ड, खोज और उम्र, जेंडर व पेशे के फ़िल्टर के साथ" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="डेमो का व्यूअर: हाथ हिलाती Business_Female_01, लेवल स्विच, एनिमेशन चुनने के विकल्प और फ़ाइल आँकड़ों के साथ" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>गैलरी: 115 अवतार खोजें और फ़िल्टर करें</sub></td>
+    <td align="center"><sub>व्यूअर: डिटेल लेवल, क्लिप, फ़ेस शेप और फ़ाइल आँकड़े</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="फ़ोन पर गैलरी" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="फ़ोन पर व्यूअर" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="फ़ोन पर एनिमेशन चुनना" width="180">
+  <br><sub>फ़ोन पर</sub>
+</p>
 
 ## डाउनलोड
 
@@ -126,6 +134,12 @@ thumbs zip में हर अवतार का 256 px का WebP प्र�
 पुलिस 8, स्पोर्ट्स 6, पायलट 5, सिक्योरिटी 2, और शेफ़, डिलीवरी, माली और
 लकड़ी के काम (wood) का एक-एक (नाम upstream के prefixes से लिए गए हैं)।
 
+<details>
+<summary><b>सभी 115 अवतार</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="एक ही आइडल पोज़ में सभी 115 अवतार, हर एक पर उसका नाम" width="100%">
+</details>
+
 ### डिटेल लेवल
 
 हर अवतार `<Name>.<level>.glb` के रूप में, चारों लेवल में लिखा जाता है:
@@ -156,6 +170,10 @@ Headbox के जबड़े, जीभ और नथुनों वाले
 (देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना))।
 
 ## एनिमेशन
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="पाँच अवतार लूप में पाँच क्लिप चलाते हुए: walk, talk, wave, phone_talk और drink">
+</p>
 
 Rocketbox के एनिमेशन दो skeletons पर बनाए गए थे, एक महिला और एक पुरुष।
 [shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) की 25 क्लिप

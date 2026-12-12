@@ -10,17 +10,7 @@ Microsoft Rocketbox のアバターを、three.js 向けに最適化した glTF 
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="mid レベルの全 115 体のアバター" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="デモのギャラリー：カテゴリ、性別、年齢、職業で絞り込めるアバターカード" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="デモのビューア：レベル切り替え、ファイル情報、フェイスシェイプのスライダーを表示した Female_Adult_01" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="スマートフォンで表示したビューア" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="5 体のアバターで再生した walk クリップ：女性、男性、少女、ブルカを着た女性、警察官" width="720">
+  <img src="docs/images/hero.webp" alt="同じ床に並んだ 11 体の Rocketbox アバター。共通クリップのポーズ：電話、歩く、手を振る、話す、飲む" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) は、
@@ -45,6 +35,24 @@ three.js がそのまま読み込める小さな `.glb` ファイルに変換し
 > 1.46 MB です。ローダーライブラリは実装とテストが済んでいます。調査結果：
 > [docs/phase1.md](docs/phase1.md)、[docs/phase2.md](docs/phase2.md)、
 > [docs/phase3.md](docs/phase3.md)。
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="デモのギャラリー：検索と、年齢・性別・職業で絞り込めるアバターカード" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="デモのビューア：手を振る Business_Female_01。レベル切り替え、アニメーション選択、ファイル情報を表示" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>ギャラリー：115 体のアバターを検索・絞り込み</sub></td>
+    <td align="center"><sub>ビューア：詳細レベル、クリップ、フェイスシェイプ、ファイル情報</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="スマートフォンで表示したギャラリー" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="スマートフォンで表示したビューア" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="スマートフォンで表示したアニメーション選択" width="180">
+  <br><sub>スマートフォンでの表示</sub>
+</p>
 
 ## ダウンロード
 
@@ -127,6 +135,12 @@ animations の zip には 2 つのクリップファイルと、それ専用の 
 警察 8、スポーツ 6、パイロット 5、警備 2、そしてシェフ、配達員、
 庭師、木工が各 1 です（名称は上流のプレフィックスに基づきます）。
 
+<details>
+<summary><b>全 115 体のアバター</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="同じ待機ポーズの全 115 体のアバター。それぞれに名前を表示" width="100%">
+</details>
+
 ### 詳細レベル
 
 各アバターは `<Name>.<level>.glb` という名前で、4 つのレベルすべてが出力されます：
@@ -158,6 +172,10 @@ animations の zip には 2 つのクリップファイルと、それ専用の 
 ビルドできます（[ソースからビルドする](#ソースからビルドする)を参照）。
 
 ## アニメーション
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="5 体のアバターが 5 つのクリップをループ再生：walk、talk、wave、phone_talk、drink">
+</p>
 
 Rocketbox のアニメーションは、女性用と男性用の 2 つのスケルトンで作られています。
 [候補リスト](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)のうち 25 個の

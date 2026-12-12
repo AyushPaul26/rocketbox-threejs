@@ -10,17 +10,7 @@ Los avatares de Microsoft Rocketbox, convertidos a glTF optimizado para three.js
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="Los 115 avatares en el nivel mid" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="La galería de la demo: tarjetas de avatares con filtros por categoría, género, edad y profesión" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="El visor de la demo: Female_Adult_01 con el selector de nivel, las estadísticas del archivo y los controles deslizantes de blendshapes" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="El visor en un móvil" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="El clip walk en cinco avatares: una mujer, un hombre, una niña, una mujer con burka y un policía" width="720">
+  <img src="docs/images/hero.webp" alt="Once avatares de Rocketbox sobre un mismo suelo, en poses de los clips compartidos: al teléfono, caminando, saludando, hablando y bebiendo" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) es
@@ -46,6 +36,24 @@ niveles de detalle.
 > los masculinos. La biblioteca del cargador está escrita y probada.
 > Resultados: [docs/phase1.md](docs/phase1.md),
 > [docs/phase2.md](docs/phase2.md), [docs/phase3.md](docs/phase3.md).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="La galería de la demo: tarjetas de avatares con búsqueda y filtros por edad, género y profesión" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="El visor de la demo: Business_Female_01 saludando, con el selector de nivel, el selector de animaciones y las estadísticas del archivo" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Galería: busca y filtra los 115 avatares</sub></td>
+    <td align="center"><sub>Visor: niveles de detalle, clips, blendshapes y estadísticas</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="La galería en un móvil" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="El visor en un móvil" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="El selector de animaciones en un móvil" width="180">
+  <br><sub>En un móvil</sub>
+</p>
 
 ## Descarga
 
@@ -129,6 +137,12 @@ Profesiones: negocios 11, bomberos 10, construcción 9, medicina 8, ejército
 cocinero, repartidor, jardinero y leñador (nombres tomados de los prefijos
 de upstream).
 
+<details>
+<summary><b>Los 115 avatares</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="Los 115 avatares en la misma pose de reposo, cada uno con su nombre" width="100%">
+</details>
+
 ### Niveles de detalle
 
 Cada avatar se escribe como `<Name>.<level>.glb`, en los cuatro niveles:
@@ -162,6 +176,10 @@ compilar otras selecciones con `--morphs` (consulta
 [Compilar desde el código fuente](#compilar-desde-el-código-fuente)).
 
 ## Animaciones
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="Cinco avatares reproducen cinco clips en bucle: walk, talk, wave, phone_talk y drink">
+</p>
 
 Las animaciones de Rocketbox se crearon sobre dos esqueletos, uno femenino
 y otro masculino. 25 clips de la

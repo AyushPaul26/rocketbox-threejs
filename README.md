@@ -10,17 +10,7 @@ The Microsoft Rocketbox avatars, converted to optimised glTF for three.js.
 [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
-  <img src="docs/phase2/contact-sheet.jpg" alt="All 115 avatars at the mid level" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/demo/gallery-desktop.jpg" alt="The demo's gallery: avatar cards with filters for category, gender, age and profession" width="400">
-  <img src="docs/demo/viewer-desktop.jpg" alt="The demo's viewer: Female_Adult_01 with the level switch, file stats and face-shape sliders" width="400">
-  <img src="docs/demo/viewer-phone.jpg" alt="The viewer on a phone" width="140">
-</p>
-
-<p align="center">
-  <img src="docs/phase3/walk-bodies.jpg" alt="The walk clip on five avatars: a woman, a man, a girl, a woman in a burqa and a police officer" width="720">
+  <img src="docs/images/hero.webp" alt="Eleven Rocketbox avatars on one floor, posed with the shared clips: on the phone, walking, waving, talking and drinking" width="100%">
 </p>
 
 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) is a
@@ -45,6 +35,24 @@ animation and detail levels.
 > library is written and tested. Findings:
 > [docs/phase1.md](docs/phase1.md), [docs/phase2.md](docs/phase2.md),
 > [docs/phase3.md](docs/phase3.md).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/demo/gallery-desktop.jpg" alt="The demo's gallery: avatar cards with search and filters for age, gender and profession" width="100%"></td>
+    <td width="50%"><img src="docs/demo/viewer-desktop.jpg" alt="The demo's viewer: Business_Female_01 waving, with the level switch, the animation picker and file stats" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Gallery: search and filter the 115 avatars</sub></td>
+    <td align="center"><sub>Viewer: detail levels, clips, face shapes and file stats</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/demo/gallery-phone.jpg" alt="The gallery on a phone" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone.jpg" alt="The viewer on a phone" width="180">&nbsp;&nbsp;
+  <img src="docs/demo/viewer-phone-controls.jpg" alt="The animation picker on a phone" width="180">
+  <br><sub>On a phone</sub>
+</p>
 
 ## Download
 
@@ -125,6 +133,12 @@ Professions: business 11, fire 10, construction 9, medical 8, military 8,
 police 8, sports 6, pilot 5, security 2, and one each of chef, delivery,
 gardener and wood (names from the upstream prefixes).
 
+<details>
+<summary><b>All 115 avatars</b></summary>
+<br>
+<img src="docs/images/avatars.webp" alt="All 115 avatars in the same idle pose, each labelled with its name" width="100%">
+</details>
+
 ### Levels
 
 Each avatar is written as `<Name>.<level>.glb`, in all four levels:
@@ -155,6 +169,10 @@ trackers. Other selections can be built with `--morphs` (see
 [Building from source](#building-from-source)).
 
 ## Animations
+
+<p align="center">
+  <img src="docs/images/clips.webp" alt="Five avatars playing five clips in a loop: walk, talk, wave, phone_talk and drink">
+</p>
 
 The Rocketbox animations were made on two skeletons, one female and one
 male. 25 clips of the [shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
