@@ -1,7 +1,7 @@
-import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene } from 'three';
+import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene, type SkinnedMesh } from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
-import { avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
+import { avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
 import { buildFixtureGlb, FIXTURE_BONES, loadFixture } from './fixture.js';
 
 describe('avatarUrl', () => {
@@ -88,12 +88,18 @@ describe('Avatar', () => {
   });
 
   it('dispose frees geometries, materials and textures, after the last clone', async () => {
-    const avatar = await loadFixture();
-    const body = avatar.skinnedMeshes[0] as Mesh;
+    // edit the loaded scene before a handle collects what it owns
+    const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new Loader().parseAsync(buildFixtureGlb(), '');
+    const meshes: Mesh[] = [];
+    gltf.scene.traverse((object) => {
+      if ((object as SkinnedMesh).isSkinnedMesh) meshes.push(object as Mesh);
+    });
+    const body = meshes[0] as Mesh;
     const material = body.material as MeshStandardMaterial;
     const texture = new DataTexture(new Uint8Array(4), 1, 1);
     material.map = texture;
-    const multi = avatar.skinnedMeshes[1] as Mesh;
+    const multi = meshes[1] as Mesh;
     const extra = new MeshStandardMaterial();
     multi.material = [multi.material as Material, extra];
     const freed: string[] = [];
@@ -101,9 +107,7 @@ describe('Avatar', () => {
     material.addEventListener('dispose', () => freed.push('material'));
     texture.addEventListener('dispose', () => freed.push('texture'));
 
-    // the collected set was built before the edits above, so rebuild the handle to own them
-    const { avatarFromGltf } = await import('../lib/index.js');
-    const owner = avatarFromGltf({ scene: avatar.scene });
+    const owner = avatarFromGltf(gltf);
     const extraFreed = vi.fn();
     extra.addEventListener('dispose', extraFreed);
 
@@ -123,5 +127,18 @@ describe('Avatar', () => {
     expect(extraFreed).toHaveBeenCalledOnce();
     expect(scene.children).toHaveLength(0);
     copy.dispose(); // twice is safe
+  });
+
+  it('two handles on one scene share its resources', async () => {
+    const avatar = await loadFixture();
+    const freed: string[] = [];
+    avatar.skinnedMeshes[0]?.geometry.addEventListener('dispose', () => freed.push('geometry'));
+    const second = avatarFromGltf({ scene: avatar.scene });
+    const copy = second.clone();
+    avatar.dispose();
+    second.dispose();
+    expect(freed).toEqual([]); // the clone still renders them
+    copy.dispose();
+    expect(freed).toEqual(['geometry']);
   });
 });

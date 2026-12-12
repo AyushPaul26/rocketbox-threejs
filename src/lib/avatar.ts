@@ -66,7 +66,14 @@ export async function loadAvatar(source: string | AvatarRef, options: LoadAvatar
   return avatarFromGltf(gltf, options);
 }
 
-/** Wraps a glTF you loaded yourself. The handle owns its GPU resources from here on. */
+/** The resources of every scene a handle was made for, so two handles on one scene share one count. */
+const owners = new WeakMap<Object3D, SharedResources>();
+
+/**
+ * Wraps a glTF you loaded yourself. The handle owns its GPU resources from
+ * here on. A second handle on the same scene shares them: they are freed when
+ * the last handle (or clone) is disposed.
+ */
 export function avatarFromGltf(
   gltf: { scene: Object3D; animations?: readonly AnimationClip[] } | GLTF,
   options: AvatarOptions = {},
@@ -79,7 +86,12 @@ export function avatarFromGltf(
       if (options.receiveShadow !== undefined) object.receiveShadow = options.receiveShadow;
     });
   }
-  return new Avatar(scene, gltf.animations ?? [], SharedResources.collect(scene).retain());
+  let resources = owners.get(scene);
+  if (!resources || resources.disposed) {
+    resources = SharedResources.collect(scene);
+    owners.set(scene, resources);
+  }
+  return new Avatar(scene, gltf.animations ?? [], resources.retain());
 }
 
 /**

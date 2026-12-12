@@ -73,7 +73,8 @@ function avatarFromGltf(
 
 Wraps a glTF you loaded yourself (or anything with a `scene`). From then on
 the returned `Avatar` owns the scene's geometries, materials and textures and
-frees them in `dispose()`.
+frees them in `dispose()`. A second handle on the same scene shares them with
+the first: they are freed when the last handle or clone is disposed.
 
 ### `avatarUrl(ref)`
 
