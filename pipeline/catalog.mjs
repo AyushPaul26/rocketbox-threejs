@@ -34,7 +34,7 @@ async function gh(path) {
     } catch (err) {
       const text = String(err.stderr ?? err.message);
       const limited = /rate limit|HTTP 403|HTTP 429|secondary/i.test(text);
-      if (attempt >= 4 || !limited) throw new Error(`gh api ${path}: ${text.trim()}`);
+      if (attempt >= 4 || !limited) throw new Error(`gh api ${path}: ${text.trim()}`, { cause: err });
       await waitForRateLimit(attempt);
     }
   }
