@@ -14,6 +14,8 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  AvatarAnimator,
+  CLIP_RIG_LEG_LENGTHS,
   ClipSet,
   clipInfo,
   clipSetFromGltf,
@@ -22,6 +24,7 @@ import {
   restMeasures,
   scaleRootMotion,
 } from '../lib/index.js';
+import { CLIP_RIGS } from './clip-rigs.js';
 
 // The Biped pelvis rest orientation the converted rigs have (glTF, Y up).
 const PELVIS_Q = new Quaternion(0.5, 0.5, 0.5, 0.5);
@@ -101,6 +104,23 @@ describe('scaleRootMotion', () => {
     expect(half.userData['speed']).toBeCloseTo(0.6);
     expect(clip.tracks[0]?.values[1]).toBeCloseTo(0.9); // the source is untouched
     expect(scaleRootMotion(clip, 1)).toBe(clip);
+  });
+
+  it('copies only the pelvis values: every other track and all key times are shared', () => {
+    const clip = walk();
+    clip.tracks.push(new VectorKeyframeTrack('Bip01_L_Thigh.position', [0, 1], [0, 0.1, 0, 0, 0.1, 0]));
+    const half = scaleRootMotion(clip, 0.5);
+    expect(half.tracks).toHaveLength(3);
+    expect(half.tracks[1]).toBe(clip.tracks[1]); // rotation: the same track object
+    expect(half.tracks[2]).toBe(clip.tracks[2]); // another bone's position: left alone
+    expect(half.tracks[0]).not.toBe(clip.tracks[0]);
+    expect(half.tracks[0]?.times).toBe(clip.tracks[0]?.times);
+    expect(half.tracks[0]?.values).not.toBe(clip.tracks[0]?.values);
+    expect(half.tracks[0]).toBeInstanceOf(VectorKeyframeTrack);
+    expect(half.tracks[0]?.getInterpolation()).toBe(clip.tracks[0]?.getInterpolation());
+    expect(half.duration).toBe(clip.duration);
+    expect(half.name).toBe('walk');
+    expect(half.userData['loop']).toBe(true);
   });
 });
 
@@ -188,5 +208,121 @@ describe('clipSkeletonFor', () => {
     skin(child.root, child.bones);
     expect(clipSkeletonFor(child.root)).toBeNull();
     expect(clipSkeletonFor(new Group())).toBeNull();
+  });
+});
+
+describe('CLIP_RIG_LEG_LENGTHS', () => {
+  it('equals the leg lengths the animation build measured', () => {
+    expect(CLIP_RIG_LEG_LENGTHS).toEqual({ female: CLIP_RIGS.female.legLength, male: CLIP_RIGS.male.legLength });
+  });
+
+  // The committed copy against the build's own index.json, when out/ is there
+  // (a local checkout after `node pipeline/build-anims.mjs`; not in CI).
+  it('matches out/animations/index.json when it is there', async (context) => {
+    const url = new URL('../../out/animations/index.json', import.meta.url).href;
+    let index: { skeletons: Record<string, { rig: string; restPelvisHeight: number; legLength: number }> };
+    try {
+      index = ((await import(/* @vite-ignore */ url, { with: { type: 'json' } })) as { default: typeof index }).default;
+    } catch {
+      context.skip();
+      return;
+    }
+    for (const skeleton of ['female', 'male'] as const) {
+      const built = index.skeletons[skeleton];
+      expect({ rig: built?.rig, restPelvisHeight: built?.restPelvisHeight, legLength: built?.legLength }).toEqual(
+        CLIP_RIGS[skeleton],
+      );
+    }
+  });
+});
+
+describe('clipFor with AvatarAnimator', () => {
+  /** A walk on the rig: travel and a dip on the pelvis, a thigh swing, and a thigh position the animator must drop. */
+  function walkSet(): ClipSet {
+    const { root } = leg(0.92);
+    const scene = new Group();
+    scene.add(root);
+    scene.userData = { rocketbox: { skeleton: 'female', restPelvisHeight: 0.92 } };
+    const swing = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.6);
+    const clip = new AnimationClip('walk', 1, [
+      new VectorKeyframeTrack('Bip01_Pelvis.position', [0, 1], [0, 0.92, 0, 0.02, 0.9, 1.2]),
+      new QuaternionKeyframeTrack('Bip01_L_Thigh.quaternion', [0, 1], [0, 0, 0, 1, ...swing.toArray()]),
+      new VectorKeyframeTrack('Bip01_L_Thigh.position', [0, 1], [5, 5, 5, 5, 5, 5]),
+    ]);
+    clip.userData = { category: 'walk', loop: true, rootMotion: 'xy', speed: 1.2, source: 'f_walk_neutral_01' };
+    const idle = new AnimationClip('idle', 2, [
+      new VectorKeyframeTrack('Bip01_Pelvis.position', [0, 2], [0, 0.92, 0, 0, 0.92, 0]),
+    ]);
+    idle.userData = { category: 'idle', loop: true, rootMotion: 'none', speed: null, source: 'f_idle_neutral_01' };
+    return clipSetFromGltf({ scene, animations: [clip, idle] });
+  }
+
+  function child() {
+    const body = leg(0.7, 0.76);
+    skin(body.root, body.bones);
+    const [pelvis, thigh] = body.bones;
+    if (!pelvis || !thigh) throw new Error('no leg');
+    return { root: body.root, pelvis, thigh, thighRest: thigh.position.clone() };
+  }
+
+  it('plays the scaled clip in place: the pelvis keeps its spot and rides at the child height', () => {
+    const set = walkSet();
+    const body = child();
+    const scale = set.scaleFor(body.root);
+    expect(scale).toBeLessThan(0.8);
+    const walk = set.clipFor('walk', body.root);
+    if (!walk) throw new Error('no walk');
+    const animator = new AvatarAnimator(body.root, { inPlace: true });
+    animator.play(walk, { fade: 0 });
+    animator.update(0.5);
+    // horizontal travel held at the first key, the height scaled and interpolated
+    expect(body.pelvis.position.x).toBeCloseTo(0, 6);
+    expect(body.pelvis.position.z).toBeCloseTo(0, 6);
+    expect(body.pelvis.position.y).toBeCloseTo(0.91 * scale, 6);
+    // the pelvis is the only position track that plays: the thigh keeps the child's own length
+    expect(body.thigh.position.toArray()).toEqual(body.thighRest.toArray());
+    // rotations play unscaled
+    expect(2 * Math.acos(Math.min(1, body.thigh.quaternion.w))).toBeCloseTo(0.3, 5);
+    // the shared clip is not touched by the in-place binding
+    expect(walk.tracks[0]?.values[5]).toBeCloseTo(1.2 * scale, 6);
+    expect(clipInfo(walk)?.speed).toBeCloseTo(1.2 * scale, 6);
+    animator.dispose();
+  });
+
+  it('plays the travel, scaled, without in place', () => {
+    const set = walkSet();
+    const body = child();
+    const scale = set.scaleFor(body.root);
+    const animator = new AvatarAnimator(body.root);
+    animator.play(set.clipFor('walk', body.root) as AnimationClip, { fade: 0 });
+    animator.update(0.5);
+    expect(body.pelvis.position.z).toBeCloseTo(0.6 * scale, 6);
+    expect(body.pelvis.position.x).toBeCloseTo(0.01 * scale, 6);
+    animator.dispose();
+  });
+
+  it('crossfades between fitted clips, binds each once and frees them on dispose', () => {
+    const set = walkSet();
+    const body = child();
+    const idle = set.clipFor('idle', body.root) as AnimationClip;
+    const walk = set.clipFor('walk', body.root) as AnimationClip;
+    expect(set.clipFor('walk', body.root)).toBe(walk);
+    const animator = new AvatarAnimator(body.root, { fade: 0.4, inPlace: true });
+    const idling = animator.play(idle, { fade: 0 });
+    animator.update(0.2);
+    const walking = animator.play(walk);
+    animator.update(0.2);
+    const sum = idling.getEffectiveWeight() + walking.getEffectiveWeight();
+    expect(walking.getEffectiveWeight()).toBeCloseTo(0.5, 5);
+    expect(sum).toBeCloseTo(1, 5);
+    animator.update(0.3);
+    expect(walking.getEffectiveWeight()).toBe(1);
+    expect(idling.isRunning()).toBe(false); // faded out and stopped
+    // playing the same fitted clip again reuses its action
+    expect(animator.play(set.clipFor('walk', body.root) as AnimationClip)).toBe(walking);
+    // the in-place binding shares the fitted clip's rotation keys
+    expect(walking.getClip().tracks.find((t) => t.name.endsWith('.quaternion'))?.values).toBe(walk.tracks[1]?.values);
+    animator.dispose();
+    expect(animator.mixer.existingAction(walking.getClip())).toBeNull();
   });
 });

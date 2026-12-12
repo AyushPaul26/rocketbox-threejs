@@ -14,6 +14,7 @@
           "id": "f_cell_phone_textmessage",
           "file": "f_cell_phone_textmessage.max.fbx",
           "size": 3647440,
+          "sha": "2103795fc24ff7331f6bb0f73d27225fb88bf032",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -21,6 +22,7 @@
           "id": "f_cheer_01",
           "file": "f_cheer_01.max.fbx",
           "size": 3015536,
+          "sha": "874905d100687babb01e7625dd584b45112b43a2",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -28,6 +30,7 @@
           "id": "f_cheer_02",
           "file": "f_cheer_02.max.fbx",
           "size": 3494400,
+          "sha": "3e2e5367b307662905680af66195ed523d37f379",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -35,6 +38,7 @@
           "id": "f_cheer_03",
           "file": "f_cheer_03.max.fbx",
           "size": 1513040,
+          "sha": "90834ab97c809b5427a3c952487e4d4ef1095b1f",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -42,6 +46,7 @@
           "id": "f_cheer_04",
           "file": "f_cheer_04.max.fbx",
           "size": 2066480,
+          "sha": "bed221bea137d26b34342ec38b90d24b9173766f",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -49,6 +54,7 @@
           "id": "f_cheer_05",
           "file": "f_cheer_05.max.fbx",
           "size": 2066768,
+          "sha": "a3a35c9244cb8bb1e74732bb8388093cd17381e7",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -56,6 +62,7 @@
           "id": "f_claphands_01",
           "file": "f_claphands_01.max.fbx",
           "size": 3088480,
+          "sha": "20f99e7a7c19bada3c6b8c9320fa626184927dd5",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -63,6 +70,7 @@
           "id": "f_claphands_02",
           "file": "f_claphands_02.max.fbx",
           "size": 3715744,
+          "sha": "8d5d350358f364db7594b9a5e0ebe0311a180fe9",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -70,6 +78,7 @@
           "id": "f_crouch_gestic",
           "file": "f_crouch_gestic.max.fbx",
           "size": 4207680,
+          "sha": "f6438317f5121cbf517f780534d953f23580d7d1",
           "skeleton": "female",
           "category": "crouch"
         },
@@ -77,6 +86,7 @@
           "id": "f_crouch_idle",
           "file": "f_crouch_idle.max.fbx",
           "size": 2108192,
+          "sha": "b38f554fcf6262427d217a421667edb15970adeb",
           "skeleton": "female",
           "category": "crouch"
         },
@@ -84,6 +94,7 @@
           "id": "f_crouch_in",
           "file": "f_crouch_in.max.fbx",
           "size": 1335312,
+          "sha": "a68389fa3ba06a40d34ca64cfcb885a8962ae02a",
           "skeleton": "female",
           "category": "crouch"
         },
@@ -91,6 +102,7 @@
           "id": "f_crouch_out",
           "file": "f_crouch_out.max.fbx",
           "size": 1379472,
+          "sha": "7e599548244af23cac4f795e661ea0f556bde8f5",
           "skeleton": "female",
           "category": "crouch"
         },
@@ -98,6 +110,7 @@
           "id": "f_dancing_affective",
           "file": "f_dancing_affective.max.fbx",
           "size": 5333952,
+          "sha": "d57166161c00ee3bf14fff09a32ea3f7fccd8fb3",
           "skeleton": "female",
           "category": "dance"
         },
@@ -105,6 +118,7 @@
           "id": "f_dancing_aggressive",
           "file": "f_dancing_aggressive.max.fbx",
           "size": 4353872,
+          "sha": "a915a2da820b52a58f28deb4b9cf1122644842be",
           "skeleton": "female",
           "category": "dance"
         },
@@ -112,6 +126,7 @@
           "id": "f_dancing_cool",
           "file": "f_dancing_cool.max.fbx",
           "size": 4251696,
+          "sha": "81c89a6715ccb7cb2ca3213dc347aefa686dbd92",
           "skeleton": "female",
           "category": "dance"
         },
@@ -119,6 +134,7 @@
           "id": "f_dancing_neutral",
           "file": "f_dancing_neutral.max.fbx",
           "size": 4442480,
+          "sha": "2bb3986b2f182c6ddbe4b4d30fbea724a8d89924",
           "skeleton": "female",
           "category": "dance"
         },
@@ -126,6 +142,7 @@
           "id": "f_dancing_silly",
           "file": "f_dancing_silly.max.fbx",
           "size": 5910304,
+          "sha": "bb2ebcd73700e70a7d4359771ec275032441408d",
           "skeleton": "female",
           "category": "dance"
         },
@@ -133,6 +150,7 @@
           "id": "f_documentfile_idle",
           "file": "f_documentfile_idle.max.fbx",
           "size": 4535824,
+          "sha": "a61d97d2ddd83d2aa8565afc7a1c988c9b5924f4",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -140,6 +158,7 @@
           "id": "f_documents_check",
           "file": "f_documents_check.max.fbx",
           "size": 2517152,
+          "sha": "8729a405ce9eaf30af72ff3bdceebfa86e972656",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -147,6 +166,7 @@
           "id": "f_documents_idle",
           "file": "f_documents_idle.max.fbx",
           "size": 4714768,
+          "sha": "bd64433d8aef7a73bc431a14896225d5b8751ae0",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -154,6 +174,7 @@
           "id": "f_documents_in",
           "file": "f_documents_in.max.fbx",
           "size": 1557616,
+          "sha": "c397f083b15cfb0c11f19306fb66b9ec407d6306",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -161,6 +182,7 @@
           "id": "f_documents_note",
           "file": "f_documents_note.max.fbx",
           "size": 2027248,
+          "sha": "6812789b76e43a760c3c9c2fc33ac2814610a72c",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -168,6 +190,7 @@
           "id": "f_documents_out",
           "file": "f_documents_out.max.fbx",
           "size": 1557424,
+          "sha": "205b7ef3593813486323579cea5543d6d1dc1846",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -175,6 +198,7 @@
           "id": "f_documents_take",
           "file": "f_documents_take.max.fbx",
           "size": 2260096,
+          "sha": "162943610813103186e77533313a702cd9be67e5",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -182,6 +206,7 @@
           "id": "f_drink_drinking",
           "file": "f_drink_drinking.max.fbx",
           "size": 2484912,
+          "sha": "768608850e64c9f2ea1f5e35d30993e90c5f7d53",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -189,6 +214,7 @@
           "id": "f_drink_idle",
           "file": "f_drink_idle.max.fbx",
           "size": 5017600,
+          "sha": "83f760b54faa537048aedaf7ce4ea06afc863306",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -196,6 +222,7 @@
           "id": "f_gestic_laugh_extreme",
           "file": "f_gestic_laugh_extreme.max.fbx",
           "size": 3918544,
+          "sha": "fb14105275f93f93e6ca9cac8895f4896180917a",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -203,6 +230,7 @@
           "id": "f_gestic_laugh_loud",
           "file": "f_gestic_laugh_loud.max.fbx",
           "size": 2281280,
+          "sha": "9b1109ac71ea5ce2ad6f35392aa9996fc617322c",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -210,6 +238,7 @@
           "id": "f_gestic_laugh_low",
           "file": "f_gestic_laugh_low.max.fbx",
           "size": 2499584,
+          "sha": "1c2fbfbe1e6a7ad98caf66fcc1776cce4820c243",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -217,6 +246,7 @@
           "id": "f_gestic_listen_accept_01",
           "file": "f_gestic_listen_accept_01.max.fbx",
           "size": 1210672,
+          "sha": "69b8e72f3f64a275d758be6324607635ec674320",
           "skeleton": "female",
           "category": "listen"
         },
@@ -224,6 +254,7 @@
           "id": "f_gestic_listen_accept_02",
           "file": "f_gestic_listen_accept_02.max.fbx",
           "size": 1237456,
+          "sha": "daf10e4761f92c687b38c5c78140a076cece94d9",
           "skeleton": "female",
           "category": "listen"
         },
@@ -231,6 +262,7 @@
           "id": "f_gestic_listen_accept_03",
           "file": "f_gestic_listen_accept_03.max.fbx",
           "size": 1605088,
+          "sha": "601b7a1a29d42c129f6c32c0bc887fde106b823b",
           "skeleton": "female",
           "category": "listen"
         },
@@ -238,6 +270,7 @@
           "id": "f_gestic_listen_accept_04",
           "file": "f_gestic_listen_accept_04.max.fbx",
           "size": 1786624,
+          "sha": "7b2a82a29e1bf45661b494bf33b16653db2de152",
           "skeleton": "female",
           "category": "listen"
         },
@@ -245,6 +278,7 @@
           "id": "f_gestic_listen_accept_05",
           "file": "f_gestic_listen_accept_05.max.fbx",
           "size": 2988480,
+          "sha": "f9aeba593f318529a4556c42eb287b53f77fe89f",
           "skeleton": "female",
           "category": "listen"
         },
@@ -252,6 +286,7 @@
           "id": "f_gestic_listen_angry_01",
           "file": "f_gestic_listen_angry_01.max.fbx",
           "size": 4835008,
+          "sha": "f6ab3e7a7c9299ab75b4ec006c8935da0618c4c7",
           "skeleton": "female",
           "category": "listen"
         },
@@ -259,6 +294,7 @@
           "id": "f_gestic_listen_deny_01",
           "file": "f_gestic_listen_deny_01.max.fbx",
           "size": 1513200,
+          "sha": "600dbe03b111e18078b3d9e56a2617a2a27e96f8",
           "skeleton": "female",
           "category": "listen"
         },
@@ -266,6 +302,7 @@
           "id": "f_gestic_listen_deny_02",
           "file": "f_gestic_listen_deny_02.max.fbx",
           "size": 1424368,
+          "sha": "abfc2f0f8f7b8c28bb87be975707bb0d5bf7445f",
           "skeleton": "female",
           "category": "listen"
         },
@@ -273,6 +310,7 @@
           "id": "f_gestic_listen_deny_03",
           "file": "f_gestic_listen_deny_03.max.fbx",
           "size": 1193088,
+          "sha": "bd0bac5cbedeca9817b966bfe6c1626bb30cac96",
           "skeleton": "female",
           "category": "listen"
         },
@@ -280,6 +318,7 @@
           "id": "f_gestic_listen_deny_04",
           "file": "f_gestic_listen_deny_04.max.fbx",
           "size": 1602208,
+          "sha": "4b4ec3b421efcc4f1d629e93038ee7941b196a04",
           "skeleton": "female",
           "category": "listen"
         },
@@ -287,6 +326,7 @@
           "id": "f_gestic_listen_deny_05",
           "file": "f_gestic_listen_deny_05.max.fbx",
           "size": 2992528,
+          "sha": "521c6a6421e0060144553c4b660078b885ca3452",
           "skeleton": "female",
           "category": "listen"
         },
@@ -294,6 +334,7 @@
           "id": "f_gestic_listen_excited_01",
           "file": "f_gestic_listen_excited_01.max.fbx",
           "size": 4982560,
+          "sha": "fa31f8a9756ea2343aa5929b8362a2d4827421c7",
           "skeleton": "female",
           "category": "listen"
         },
@@ -301,6 +342,7 @@
           "id": "f_gestic_listen_left_01",
           "file": "f_gestic_listen_left_01.max.fbx",
           "size": 5286544,
+          "sha": "977574656e39c4c75e64f67c0c5627e7480a3b39",
           "skeleton": "female",
           "category": "listen"
         },
@@ -308,6 +350,7 @@
           "id": "f_gestic_listen_nervous_01",
           "file": "f_gestic_listen_nervous_01.max.fbx",
           "size": 4717328,
+          "sha": "cbcf967e788da5f37152340050d9c487362af594",
           "skeleton": "female",
           "category": "listen"
         },
@@ -315,6 +358,7 @@
           "id": "f_gestic_listen_neutral_01",
           "file": "f_gestic_listen_neutral_01.max.fbx",
           "size": 3817248,
+          "sha": "558dd05a495459c5a02fdf2654e5824ab841a2ec",
           "skeleton": "female",
           "category": "listen"
         },
@@ -322,6 +366,7 @@
           "id": "f_gestic_listen_neutral_02",
           "file": "f_gestic_listen_neutral_02.max.fbx",
           "size": 4138032,
+          "sha": "e1484903e24e512db1da4a534acda5c9df243b90",
           "skeleton": "female",
           "category": "listen"
         },
@@ -329,6 +374,7 @@
           "id": "f_gestic_listen_neutral_03",
           "file": "f_gestic_listen_neutral_03.max.fbx",
           "size": 3644976,
+          "sha": "3ab6e79f1aefa7caf8ad678a3cdbb781c5406028",
           "skeleton": "female",
           "category": "listen"
         },
@@ -336,6 +382,7 @@
           "id": "f_gestic_listen_relaxed_01",
           "file": "f_gestic_listen_relaxed_01.max.fbx",
           "size": 4985952,
+          "sha": "b834bf0ead3cb2025cf6dedc51903975e028db7e",
           "skeleton": "female",
           "category": "listen"
         },
@@ -343,6 +390,7 @@
           "id": "f_gestic_listen_right_01",
           "file": "f_gestic_listen_right_01.max.fbx",
           "size": 5372224,
+          "sha": "6fbe620a6688e6b5508f6408ff71d9bd634df4a1",
           "skeleton": "female",
           "category": "listen"
         },
@@ -350,6 +398,7 @@
           "id": "f_gestic_listen_sad_01",
           "file": "f_gestic_listen_sad_01.max.fbx",
           "size": 3850304,
+          "sha": "da8893c8fc1f711c71828a764730689353ad9767",
           "skeleton": "female",
           "category": "listen"
         },
@@ -357,6 +406,7 @@
           "id": "f_gestic_listen_self-assured_01",
           "file": "f_gestic_listen_self-assured_01.max.fbx",
           "size": 4763392,
+          "sha": "8482d334cd8ea076c54dd3706201d284e9527207",
           "skeleton": "female",
           "category": "listen"
         },
@@ -364,6 +414,7 @@
           "id": "f_gestic_presentation_left_01",
           "file": "f_gestic_presentation_left_01.max.fbx",
           "size": 3118320,
+          "sha": "4ce13044fe250e60051034877909f06e1c4d17f2",
           "skeleton": "female",
           "category": "talk"
         },
@@ -371,6 +422,7 @@
           "id": "f_gestic_presentation_right_01",
           "file": "f_gestic_presentation_right_01.max.fbx",
           "size": 2842928,
+          "sha": "1f59027427f38ad276065895fb9a299388df784f",
           "skeleton": "female",
           "category": "talk"
         },
@@ -378,6 +430,7 @@
           "id": "f_gestic_shrug_01",
           "file": "f_gestic_shrug_01.max.fbx",
           "size": 1157488,
+          "sha": "30df690a9b6d43e00ce930d8fbf55b2b8ec7f724",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -385,6 +438,7 @@
           "id": "f_gestic_shrug_02",
           "file": "f_gestic_shrug_02.max.fbx",
           "size": 1659152,
+          "sha": "658aaaf1dc90a2d24c0ac2d2dae6497060ae0abd",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -392,6 +446,7 @@
           "id": "f_gestic_talk_angry_01",
           "file": "f_gestic_talk_angry_01.max.fbx",
           "size": 5600656,
+          "sha": "a3e7e9b4e94fa3fa7788a30974c6b724c8f7317b",
           "skeleton": "female",
           "category": "talk"
         },
@@ -399,6 +454,7 @@
           "id": "f_gestic_talk_cool",
           "file": "f_gestic_talk_cool.max.fbx",
           "size": 5446176,
+          "sha": "5a80d0100cfffb9a84e0d333388c401b368468e1",
           "skeleton": "female",
           "category": "talk"
         },
@@ -406,6 +462,7 @@
           "id": "f_gestic_talk_excited_01",
           "file": "f_gestic_talk_excited_01.max.fbx",
           "size": 5043104,
+          "sha": "55d42478473df1c9978772f17c04875108be4d08",
           "skeleton": "female",
           "category": "talk"
         },
@@ -413,6 +470,7 @@
           "id": "f_gestic_talk_excited_02",
           "file": "f_gestic_talk_excited_02.max.fbx",
           "size": 5055840,
+          "sha": "e1502eb3470c14f42e77bdaef1529558e23d5ff9",
           "skeleton": "female",
           "category": "talk"
         },
@@ -420,6 +478,7 @@
           "id": "f_gestic_talk_femalestressed_01",
           "file": "f_gestic_talk_femalestressed_01.max.fbx",
           "size": 7018864,
+          "sha": "03dae03af151021631a73192ca77cb8c85e6a24d",
           "skeleton": "female",
           "category": "talk"
         },
@@ -427,6 +486,7 @@
           "id": "f_gestic_talk_left_01",
           "file": "f_gestic_talk_left_01.max.fbx",
           "size": 5398880,
+          "sha": "ac51777ae7c41fb1561618dbaf362c2076530190",
           "skeleton": "female",
           "category": "talk"
         },
@@ -434,6 +494,7 @@
           "id": "f_gestic_talk_nervous_01",
           "file": "f_gestic_talk_nervous_01.max.fbx",
           "size": 5012944,
+          "sha": "2093a4b1dc98c9e231006d8e2fe295693628781d",
           "skeleton": "female",
           "category": "talk"
         },
@@ -441,6 +502,7 @@
           "id": "f_gestic_talk_nervous_02",
           "file": "f_gestic_talk_nervous_02.max.fbx",
           "size": 4503328,
+          "sha": "bafc2e83fefb87278e294a8dff10d9bdbcbdbab7",
           "skeleton": "female",
           "category": "talk"
         },
@@ -448,6 +510,7 @@
           "id": "f_gestic_talk_neutral_01",
           "file": "f_gestic_talk_neutral_01.max.fbx",
           "size": 4761664,
+          "sha": "89d5ac5626b800b33abc995725a0b5d915891e30",
           "skeleton": "female",
           "category": "talk"
         },
@@ -455,6 +518,7 @@
           "id": "f_gestic_talk_neutral_02",
           "file": "f_gestic_talk_neutral_02.max.fbx",
           "size": 4836720,
+          "sha": "84cebbf63bdf39706e2602810ad2f13093d86340",
           "skeleton": "female",
           "category": "talk"
         },
@@ -462,6 +526,7 @@
           "id": "f_gestic_talk_neutral_03",
           "file": "f_gestic_talk_neutral_03.max.fbx",
           "size": 5874016,
+          "sha": "cf685484664442897940b9157a881aa14aae7611",
           "skeleton": "female",
           "category": "talk"
         },
@@ -469,6 +534,7 @@
           "id": "f_gestic_talk_relaxed_01",
           "file": "f_gestic_talk_relaxed_01.max.fbx",
           "size": 4802192,
+          "sha": "70c3de563c8e1da4fe1b986408a79c66f30115de",
           "skeleton": "female",
           "category": "talk"
         },
@@ -476,6 +542,7 @@
           "id": "f_gestic_talk_relaxed_02",
           "file": "f_gestic_talk_relaxed_02.max.fbx",
           "size": 4794000,
+          "sha": "6f366d64c931027cadb0d16aefb8964d0ab8bcda",
           "skeleton": "female",
           "category": "talk"
         },
@@ -483,6 +550,7 @@
           "id": "f_gestic_talk_right_01",
           "file": "f_gestic_talk_right_01.max.fbx",
           "size": 5324752,
+          "sha": "1a6a9d840e9a9830c0a12ea05de086212863137f",
           "skeleton": "female",
           "category": "talk"
         },
@@ -490,6 +558,7 @@
           "id": "f_gestic_talk_sad_01",
           "file": "f_gestic_talk_sad_01.max.fbx",
           "size": 5074992,
+          "sha": "4f53fffbb8b643c3093a16d8326cb2ccfd12a15d",
           "skeleton": "female",
           "category": "talk"
         },
@@ -497,6 +566,7 @@
           "id": "f_gestic_talk_self-assured_01",
           "file": "f_gestic_talk_self-assured_01.max.fbx",
           "size": 5553520,
+          "sha": "de9a9b95731ffe8b1686ad9d933f6b4d85dc03cd",
           "skeleton": "female",
           "category": "talk"
         },
@@ -504,6 +574,7 @@
           "id": "f_gestic_talk_self-assured_02",
           "file": "f_gestic_talk_self-assured_02.max.fbx",
           "size": 5431088,
+          "sha": "f195ced439ecafac93894a17943f0700e87ade6c",
           "skeleton": "female",
           "category": "talk"
         },
@@ -511,6 +582,7 @@
           "id": "f_gestic_thoughtful_01",
           "file": "f_gestic_thoughtful_01.max.fbx",
           "size": 2136016,
+          "sha": "f95f580a15477cb525a4891a698d207632bc3483",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -518,6 +590,7 @@
           "id": "f_headphones_idle",
           "file": "f_headphones_idle.max.fbx",
           "size": 5511824,
+          "sha": "602fa32caa93885052c02ddebbfe142d4859a3ea",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -525,6 +598,7 @@
           "id": "f_hold_bag_idle_01",
           "file": "f_hold_bag_idle_01.max.fbx",
           "size": 4351872,
+          "sha": "03cace9fa43d0a57d6ed777f3cd4a46415d98bc2",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -532,6 +606,7 @@
           "id": "f_hold_bag_listen",
           "file": "f_hold_bag_listen.max.fbx",
           "size": 3643648,
+          "sha": "434fc9325c345161190618419b1f9a83439be1a7",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -539,6 +614,7 @@
           "id": "f_hold_bag_talk",
           "file": "f_hold_bag_talk.max.fbx",
           "size": 4296816,
+          "sha": "f8de9615ee01cd1f105f2901d49888b7b7da747c",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -546,6 +622,7 @@
           "id": "f_idle_angry_01",
           "file": "f_idle_angry_01.max.fbx",
           "size": 4229648,
+          "sha": "60a6728bcb1de93eede0b4fb7de31d62e3772f3f",
           "skeleton": "female",
           "category": "idle"
         },
@@ -553,6 +630,7 @@
           "id": "f_idle_breathe_01",
           "file": "f_idle_breathe_01.max.fbx",
           "size": 1379504,
+          "sha": "64d93cc3d5c38dc107d4dad23da70855a64ddb10",
           "skeleton": "female",
           "category": "idle"
         },
@@ -560,6 +638,7 @@
           "id": "f_idle_breathe_02",
           "file": "f_idle_breathe_02.max.fbx",
           "size": 2114336,
+          "sha": "f893d627efbf141fb6e10f780d0dd9017fab15ac",
           "skeleton": "female",
           "category": "idle"
         },
@@ -567,6 +646,7 @@
           "id": "f_idle_breathe_03",
           "file": "f_idle_breathe_03.max.fbx",
           "size": 2336704,
+          "sha": "fecbe7ce6c66ea3e21bfa3f06e653deceb5aa2cd",
           "skeleton": "female",
           "category": "idle"
         },
@@ -574,6 +654,7 @@
           "id": "f_idle_cough_01",
           "file": "f_idle_cough_01.max.fbx",
           "size": 1646352,
+          "sha": "fc6c1239d92663a6eddb0ba80992c4389bb12a96",
           "skeleton": "female",
           "category": "idle"
         },
@@ -581,6 +662,7 @@
           "id": "f_idle_cough_02",
           "file": "f_idle_cough_02.max.fbx",
           "size": 1735552,
+          "sha": "609e46fce23fa209186a64925d6889eb94720a8a",
           "skeleton": "female",
           "category": "idle"
         },
@@ -588,6 +670,7 @@
           "id": "f_idle_drunk_01",
           "file": "f_idle_drunk_01.max.fbx",
           "size": 5237824,
+          "sha": "cb6f1aadaedec800a4e836d4d0c84f05b571f891",
           "skeleton": "female",
           "category": "idle"
         },
@@ -595,6 +678,7 @@
           "id": "f_idle_dust_01",
           "file": "f_idle_dust_01.max.fbx",
           "size": 1692576,
+          "sha": "6a6ce556c79178aab7d8b58f3e758edf884a1a71",
           "skeleton": "female",
           "category": "idle"
         },
@@ -602,6 +686,7 @@
           "id": "f_idle_finger nail_01",
           "file": "f_idle_finger nail_01.max.fbx",
           "size": 1820608,
+          "sha": "c5237e3228b1556bf95266baf1781ad52a4fc7ff",
           "skeleton": "female",
           "category": "idle"
         },
@@ -609,6 +694,7 @@
           "id": "f_idle_look_around_01",
           "file": "f_idle_look_around_01.max.fbx",
           "size": 1617760,
+          "sha": "a23f356924457936d90f2c5408d00bba343ae39f",
           "skeleton": "female",
           "category": "idle"
         },
@@ -616,6 +702,7 @@
           "id": "f_idle_look_around_02",
           "file": "f_idle_look_around_02.max.fbx",
           "size": 1646656,
+          "sha": "9d58bcf3f4863601bca9220070352c094e150e3c",
           "skeleton": "female",
           "category": "idle"
         },
@@ -623,6 +710,7 @@
           "id": "f_idle_look_around_03",
           "file": "f_idle_look_around_03.max.fbx",
           "size": 1770960,
+          "sha": "92ff6ab01d8d5ceb1bd012f8357073979b67fe94",
           "skeleton": "female",
           "category": "idle"
         },
@@ -630,6 +718,7 @@
           "id": "f_idle_move_01",
           "file": "f_idle_move_01.max.fbx",
           "size": 2066688,
+          "sha": "9d0a9978b15dd83742fc8db40e3fe46542c37c00",
           "skeleton": "female",
           "category": "idle"
         },
@@ -637,6 +726,7 @@
           "id": "f_idle_move_leg_01",
           "file": "f_idle_move_leg_01.max.fbx",
           "size": 2266304,
+          "sha": "9028464adb8f7456d05fa8f946746057db7999b7",
           "skeleton": "female",
           "category": "idle"
         },
@@ -644,6 +734,7 @@
           "id": "f_idle_nervous_01",
           "file": "f_idle_nervous_01.max.fbx",
           "size": 7442016,
+          "sha": "02092cc0a8a7faa6b96db5a8df8e1488c8a063de",
           "skeleton": "female",
           "category": "idle"
         },
@@ -651,6 +742,7 @@
           "id": "f_idle_nervous_02",
           "file": "f_idle_nervous_02.max.fbx",
           "size": 7452656,
+          "sha": "e6d40fd90292c4b69fbfeaffd649effdeba0c8be",
           "skeleton": "female",
           "category": "idle"
         },
@@ -658,6 +750,7 @@
           "id": "f_idle_nervous_03",
           "file": "f_idle_nervous_03.max.fbx",
           "size": 2066688,
+          "sha": "0a67326ef8451f25f3f7b3e59de815dfd4d93f46",
           "skeleton": "female",
           "category": "idle"
         },
@@ -665,6 +758,7 @@
           "id": "f_idle_neutral_01",
           "file": "f_idle_neutral_01.max.fbx",
           "size": 2959360,
+          "sha": "aecf1d0089ccfc0c381d5395294bb1c8fe0e63ae",
           "skeleton": "female",
           "category": "idle"
         },
@@ -672,6 +766,7 @@
           "id": "f_idle_neutral_02",
           "file": "f_idle_neutral_02.max.fbx",
           "size": 2335264,
+          "sha": "28ec632624240f1f8ed208c1890f11a5204039b1",
           "skeleton": "female",
           "category": "idle"
         },
@@ -679,6 +774,7 @@
           "id": "f_idle_neutral_03",
           "file": "f_idle_neutral_03.max.fbx",
           "size": 3058816,
+          "sha": "c2f9df52ba79ed5e26a6929e80df52d246ecc70f",
           "skeleton": "female",
           "category": "idle"
         },
@@ -686,6 +782,7 @@
           "id": "f_idle_neutral_04",
           "file": "f_idle_neutral_04.max.fbx",
           "size": 5120144,
+          "sha": "9790982b56d0f137f243cf4eff2032bd90f4e916",
           "skeleton": "female",
           "category": "idle"
         },
@@ -693,6 +790,7 @@
           "id": "f_idle_neutral_05",
           "file": "f_idle_neutral_05.max.fbx",
           "size": 5310288,
+          "sha": "37a213148da7d2fcdb00f2787fe7b2b08371b36f",
           "skeleton": "female",
           "category": "idle"
         },
@@ -700,6 +798,7 @@
           "id": "f_idle_neutral_06",
           "file": "f_idle_neutral_06.max.fbx",
           "size": 7409216,
+          "sha": "d50988227b52271879e3846bedcc331f3bdda252",
           "skeleton": "female",
           "category": "idle"
         },
@@ -707,6 +806,7 @@
           "id": "f_idle_neutral_07",
           "file": "f_idle_neutral_07.max.fbx",
           "size": 7686576,
+          "sha": "50ee5a4f6f70e18bee3e29b42ead78bbbb5f9b97",
           "skeleton": "female",
           "category": "idle"
         },
@@ -714,6 +814,7 @@
           "id": "f_idle_neutral_08",
           "file": "f_idle_neutral_08.max.fbx",
           "size": 5021664,
+          "sha": "8f05beed9cf69d1f40d9f28458008085478c7285",
           "skeleton": "female",
           "category": "idle"
         },
@@ -721,6 +822,7 @@
           "id": "f_idle_neutral_09",
           "file": "f_idle_neutral_09.max.fbx",
           "size": 2326688,
+          "sha": "423b33bd7e2a94c0a36f65ad07405730eb0facd4",
           "skeleton": "female",
           "category": "idle"
         },
@@ -728,6 +830,7 @@
           "id": "f_idle_roll_head_01",
           "file": "f_idle_roll_head_01.max.fbx",
           "size": 2025520,
+          "sha": "618dc63e472a7acd714b8089ecbdaa495bd1ac7a",
           "skeleton": "female",
           "category": "idle"
         },
@@ -735,6 +838,7 @@
           "id": "f_idle_roll_head_02",
           "file": "f_idle_roll_head_02.max.fbx",
           "size": 1644976,
+          "sha": "5eb50b26f907ca0563c013eceb4b370f74ebff6c",
           "skeleton": "female",
           "category": "idle"
         },
@@ -742,6 +846,7 @@
           "id": "f_idle_scratch_head_01",
           "file": "f_idle_scratch_head_01.max.fbx",
           "size": 1735488,
+          "sha": "3df7b72d0ef648300437d1db5f505d7fc7868b65",
           "skeleton": "female",
           "category": "idle"
         },
@@ -749,6 +854,7 @@
           "id": "f_idle_shake_arms_01",
           "file": "f_idle_shake_arms_01.max.fbx",
           "size": 1659152,
+          "sha": "0264c10f720e1305e95e0a2b8659d7942d63145e",
           "skeleton": "female",
           "category": "idle"
         },
@@ -756,6 +862,7 @@
           "id": "f_idle_shake_leg_01",
           "file": "f_idle_shake_leg_01.max.fbx",
           "size": 2066704,
+          "sha": "283c41645060b9b3a492c044bf258a351e3e2f5b",
           "skeleton": "female",
           "category": "idle"
         },
@@ -763,6 +870,7 @@
           "id": "f_idle_stretch_arms_01",
           "file": "f_idle_stretch_arms_01.max.fbx",
           "size": 2192688,
+          "sha": "a2e111bb3d58dda00b014794e409a5f5055c8f11",
           "skeleton": "female",
           "category": "idle"
         },
@@ -770,6 +878,7 @@
           "id": "f_idle_touch_face_01",
           "file": "f_idle_touch_face_01.max.fbx",
           "size": 1845888,
+          "sha": "576a660fbba989afb34676b4ec2c4ef28b1518ca",
           "skeleton": "female",
           "category": "idle"
         },
@@ -777,6 +886,7 @@
           "id": "f_idle_touch_hair_01",
           "file": "f_idle_touch_hair_01.max.fbx",
           "size": 1696944,
+          "sha": "8fb5d2b0615c246bbcdb090cf4cbec2c5e953e91",
           "skeleton": "female",
           "category": "idle"
         },
@@ -784,6 +894,7 @@
           "id": "f_idle_waiting_01",
           "file": "f_idle_waiting_01.max.fbx",
           "size": 7600640,
+          "sha": "bd990bf8b451948e7084917001c37940645b0bf4",
           "skeleton": "female",
           "category": "idle"
         },
@@ -791,6 +902,7 @@
           "id": "f_idle_yawn_01",
           "file": "f_idle_yawn_01.max.fbx",
           "size": 2027408,
+          "sha": "2f5f97b4ddd2696f7754585c6ea2a9e93c037c58",
           "skeleton": "female",
           "category": "idle"
         },
@@ -798,6 +910,7 @@
           "id": "f_invite_sit",
           "file": "f_invite_sit.max.fbx",
           "size": 1779808,
+          "sha": "42debf742a9a3b82e6a3aecadcf19b4aed8ace70",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -805,6 +918,7 @@
           "id": "f_knock_door",
           "file": "f_knock_door.max.fbx",
           "size": 1513056,
+          "sha": "dea2deb708b2b4956178d5d7a6f9e63381989352",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -812,6 +926,7 @@
           "id": "f_listen_door",
           "file": "f_listen_door.max.fbx",
           "size": 2199312,
+          "sha": "a4e1cb3c39b2adb937881e962ecfb62d041d7e3b",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -819,6 +934,7 @@
           "id": "f_moderate_01",
           "file": "f_moderate_01.max.fbx",
           "size": 5275296,
+          "sha": "04dfba9bca5115742b0e1eccd51a38671b344368",
           "skeleton": "female",
           "category": "talk"
         },
@@ -826,6 +942,7 @@
           "id": "f_moderate_02",
           "file": "f_moderate_02.max.fbx",
           "size": 5034880,
+          "sha": "a7813f374c9775595d127d3a4268d11c3ad7bdd6",
           "skeleton": "female",
           "category": "talk"
         },
@@ -833,6 +950,7 @@
           "id": "f_newspaper_arm_idle",
           "file": "f_newspaper_arm_idle.max.fbx",
           "size": 4531312,
+          "sha": "13bab782321008262435510490e00bd6e03c40e8",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -840,6 +958,7 @@
           "id": "f_newspaper_hand_idle",
           "file": "f_newspaper_hand_idle.max.fbx",
           "size": 5641184,
+          "sha": "ecbdd952937a6a18e5eb7a049df411f0d67f4d9a",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -847,6 +966,7 @@
           "id": "f_sit_chair_breathe_01",
           "file": "f_sit_chair_breathe_01.max.fbx",
           "size": 3445856,
+          "sha": "7c93190ea9111288f9df1b77c01cbf7a33947cde",
           "skeleton": "female",
           "category": "sit"
         },
@@ -854,6 +974,7 @@
           "id": "f_sit_chair_gestic_shrug_01",
           "file": "f_sit_chair_gestic_shrug_01.max.fbx",
           "size": 1059616,
+          "sha": "806f356e120c1f58be28b4b7dcb5699878759732",
           "skeleton": "female",
           "category": "sit"
         },
@@ -861,6 +982,7 @@
           "id": "f_sit_chair_gestic_shrug_02",
           "file": "f_sit_chair_gestic_shrug_02.max.fbx",
           "size": 1584256,
+          "sha": "842ff6ce6418205cd3e85908197f9a9f2d3987a0",
           "skeleton": "female",
           "category": "sit"
         },
@@ -868,6 +990,7 @@
           "id": "f_sit_chair_gestic_thoughtful",
           "file": "f_sit_chair_gestic_thoughtful.max.fbx",
           "size": 2047904,
+          "sha": "147377e703f3e7b0c83d8ae873422ee9d4449c50",
           "skeleton": "female",
           "category": "sit"
         },
@@ -875,6 +998,7 @@
           "id": "f_sit_chair_idle_cough",
           "file": "f_sit_chair_idle_cough.max.fbx",
           "size": 1602016,
+          "sha": "36a10f64ef70c0274696958ce2d4a99a8c3f740c",
           "skeleton": "female",
           "category": "sit"
         },
@@ -882,6 +1006,7 @@
           "id": "f_sit_chair_idle_dust",
           "file": "f_sit_chair_idle_dust.max.fbx",
           "size": 1624048,
+          "sha": "4bd3b1c14080dd60bc59b87f5efba2e9a0a3c4b7",
           "skeleton": "female",
           "category": "sit"
         },
@@ -889,6 +1014,7 @@
           "id": "f_sit_chair_idle_finger nail",
           "file": "f_sit_chair_idle_finger nail.max.fbx",
           "size": 2100928,
+          "sha": "30f18560d6d503a9d90035540aa180f9f479ac27",
           "skeleton": "female",
           "category": "sit"
         },
@@ -896,6 +1022,7 @@
           "id": "f_sit_chair_idle_look_around",
           "file": "f_sit_chair_idle_look_around.max.fbx",
           "size": 2166576,
+          "sha": "f14844542f03b9383e502d8be080ba947343474d",
           "skeleton": "female",
           "category": "sit"
         },
@@ -903,6 +1030,7 @@
           "id": "f_sit_chair_idle_neutral_01",
           "file": "f_sit_chair_idle_neutral_01.max.fbx",
           "size": 5562720,
+          "sha": "79951806bd33d35f8302d1d324ac9d265cc5f9dd",
           "skeleton": "female",
           "category": "sit"
         },
@@ -910,6 +1038,7 @@
           "id": "f_sit_chair_idle_neutral_02",
           "file": "f_sit_chair_idle_neutral_02.max.fbx",
           "size": 5696528,
+          "sha": "a98b2c1a99ff8598115b52d60f7aa9111edd7eaf",
           "skeleton": "female",
           "category": "sit"
         },
@@ -917,6 +1046,7 @@
           "id": "f_sit_chair_idle_relaxed_01",
           "file": "f_sit_chair_idle_relaxed_01.max.fbx",
           "size": 6127488,
+          "sha": "6b0a9081e5c8f4eb2f515c210c2b82f7e58e6d1a",
           "skeleton": "female",
           "category": "sit"
         },
@@ -924,6 +1054,7 @@
           "id": "f_sit_chair_idle_roll_head",
           "file": "f_sit_chair_idle_roll_head.max.fbx",
           "size": 2252624,
+          "sha": "8457a1ec3559a75fc5f0183d91bc40c81eb4ed89",
           "skeleton": "female",
           "category": "sit"
         },
@@ -931,6 +1062,7 @@
           "id": "f_sit_chair_idle_scratch_head",
           "file": "f_sit_chair_idle_scratch_head.max.fbx",
           "size": 1779888,
+          "sha": "a69fcd27b8b3aebfd4f832baf70f308e49a4e256",
           "skeleton": "female",
           "category": "sit"
         },
@@ -938,6 +1070,7 @@
           "id": "f_sit_chair_idle_touch_face",
           "file": "f_sit_chair_idle_touch_face.max.fbx",
           "size": 1617584,
+          "sha": "47f926cffb96c1c52c7c23162c795696a9479d91",
           "skeleton": "female",
           "category": "sit"
         },
@@ -945,6 +1078,7 @@
           "id": "f_sit_chair_idle_touch_hair",
           "file": "f_sit_chair_idle_touch_hair.max.fbx",
           "size": 1833872,
+          "sha": "cbd2534b3adfa8cd82c90b821edfd643b142896e",
           "skeleton": "female",
           "category": "sit"
         },
@@ -952,6 +1086,7 @@
           "id": "f_sit_chair_idle_waiting_01",
           "file": "f_sit_chair_idle_waiting_01.max.fbx",
           "size": 4509648,
+          "sha": "d079c4e74db4a5a2e78db47607538d315bef2988",
           "skeleton": "female",
           "category": "sit"
         },
@@ -959,6 +1094,7 @@
           "id": "f_sit_chair_idle_waiting_02",
           "file": "f_sit_chair_idle_waiting_02.max.fbx",
           "size": 4713312,
+          "sha": "2aba630a32004f42d3e45b424236d588614497f3",
           "skeleton": "female",
           "category": "sit"
         },
@@ -966,6 +1102,7 @@
           "id": "f_sit_chair_idle_yawn",
           "file": "f_sit_chair_idle_yawn.max.fbx",
           "size": 2212592,
+          "sha": "ea4ec0e436acfe1b07633b0f5ef953e533f94f74",
           "skeleton": "female",
           "category": "sit"
         },
@@ -973,6 +1110,7 @@
           "id": "f_sit_table_breathe_01",
           "file": "f_sit_table_breathe_01.max.fbx",
           "size": 3408608,
+          "sha": "a93cfb51b5d00c2aa0a3ac4f669db75243ddad50",
           "skeleton": "female",
           "category": "sit"
         },
@@ -980,6 +1118,7 @@
           "id": "f_sit_table_gestic_shrug_01",
           "file": "f_sit_table_gestic_shrug_01.max.fbx",
           "size": 1024144,
+          "sha": "65db946204a1716a1ac1d4cfc3379070b11ee13b",
           "skeleton": "female",
           "category": "sit"
         },
@@ -987,6 +1126,7 @@
           "id": "f_sit_table_gestic_shrug_02",
           "file": "f_sit_table_gestic_shrug_02.max.fbx",
           "size": 1762192,
+          "sha": "db9c0f227749814a9ac1c7d86d056989fd668c2e",
           "skeleton": "female",
           "category": "sit"
         },
@@ -994,6 +1134,7 @@
           "id": "f_sit_table_gestic_thoughtful",
           "file": "f_sit_table_gestic_thoughtful.max.fbx",
           "size": 2947024,
+          "sha": "732c52d00fa162d16b72dbc19dfba2424cf96baf",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1001,6 +1142,7 @@
           "id": "f_sit_table_idle_cough",
           "file": "f_sit_table_idle_cough.max.fbx",
           "size": 1486320,
+          "sha": "f1d53770a50808cbd9a4ccd5a37178d9fd386855",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1008,6 +1150,7 @@
           "id": "f_sit_table_idle_dust",
           "file": "f_sit_table_idle_dust.max.fbx",
           "size": 1735392,
+          "sha": "f9d43b223d25794cad1e09d6324080f953f74b52",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1015,6 +1158,7 @@
           "id": "f_sit_table_idle_look_around",
           "file": "f_sit_table_idle_look_around.max.fbx",
           "size": 1735408,
+          "sha": "d94922d2504f664af0ef9b284b37761c1a2c279c",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1022,6 +1166,7 @@
           "id": "f_sit_table_idle_neutral_01",
           "file": "f_sit_table_idle_neutral_01.max.fbx",
           "size": 4516208,
+          "sha": "9d9a8f90b4e49cef43944b3134f00a08d0a0f2ca",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1029,6 +1174,7 @@
           "id": "f_sit_table_idle_neutral_02",
           "file": "f_sit_table_idle_neutral_02.max.fbx",
           "size": 3890336,
+          "sha": "ad49d2e6dbff56fec04439e5986becb574228cda",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1036,6 +1182,7 @@
           "id": "f_sit_table_idle_relaxed_01",
           "file": "f_sit_table_idle_relaxed_01.max.fbx",
           "size": 4759104,
+          "sha": "2a18f394e11a9c9342bcb98f1b3d48df46d23fc3",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1043,6 +1190,7 @@
           "id": "f_sit_table_idle_roll_head",
           "file": "f_sit_table_idle_roll_head.max.fbx",
           "size": 2153328,
+          "sha": "711446eb66e123898da155d861647bfd5a36a45b",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1050,6 +1198,7 @@
           "id": "f_sit_table_idle_scratch_head",
           "file": "f_sit_table_idle_scratch_head.max.fbx",
           "size": 1539888,
+          "sha": "350295b6d9034863676903784213582ab9cef1ab",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1057,6 +1206,7 @@
           "id": "f_sit_table_idle_stretch arms",
           "file": "f_sit_table_idle_stretch arms.max.fbx",
           "size": 2280160,
+          "sha": "a8e0503644f6ac1522d198528193567962805f8b",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1064,6 +1214,7 @@
           "id": "f_sit_table_idle_touch_face",
           "file": "f_sit_table_idle_touch_face.max.fbx",
           "size": 1592496,
+          "sha": "0b29e89af4e1a3857765ec2f99ad9b6eaaab1464",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1071,6 +1222,7 @@
           "id": "f_sit_table_idle_touch_hair",
           "file": "f_sit_table_idle_touch_hair.max.fbx",
           "size": 1958544,
+          "sha": "fb0bb82ca2a0a4ba22246655829c33aa73376ba2",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1078,6 +1230,7 @@
           "id": "f_sit_table_idle_waiting_01",
           "file": "f_sit_table_idle_waiting_01.max.fbx",
           "size": 4450896,
+          "sha": "977b402e9016975b21b4defe7b6276aca8bf6538",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1085,6 +1238,7 @@
           "id": "f_sit_table_idle_yawn",
           "file": "f_sit_table_idle_yawn.max.fbx",
           "size": 2159248,
+          "sha": "e17ceb590b8187b28f911f866f33b5aca7a38db9",
           "skeleton": "female",
           "category": "sit"
         },
@@ -1092,6 +1246,7 @@
           "id": "f_take_picture",
           "file": "f_take_picture.max.fbx",
           "size": 2420880,
+          "sha": "7e5c5b88c3f26dfb9114edb53929156753cb687e",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1099,6 +1254,7 @@
           "id": "f_trolley_idle",
           "file": "f_trolley_idle.max.fbx",
           "size": 4249984,
+          "sha": "23ed92d5e182d3c3639c196c792b251d1f8cc042",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1106,6 +1262,7 @@
           "id": "f_trolley_listen",
           "file": "f_trolley_listen.max.fbx",
           "size": 3692336,
+          "sha": "41d15ad0ab14a93f3f62abdd2be66a85d59b4b01",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1113,6 +1270,7 @@
           "id": "f_trolley_talk",
           "file": "f_trolley_talk.max.fbx",
           "size": 3480592,
+          "sha": "2e676f7f8c9475151ab1a77cf8f9dd3c5dd25d38",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1120,6 +1278,7 @@
           "id": "f_try_door_inwards",
           "file": "f_try_door_inwards.max.fbx",
           "size": 2071920,
+          "sha": "9fae1e84511d1bc21e4732044f180ff0144591a3",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1127,6 +1286,7 @@
           "id": "f_try_door_outwards",
           "file": "f_try_door_outwards.max.fbx",
           "size": 2240192,
+          "sha": "5b0a7c6fdbf15ed6223e4f5df55404ad337f8149",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1134,6 +1294,7 @@
           "id": "f_umbrella_idle_01",
           "file": "f_umbrella_idle_01.max.fbx",
           "size": 5302256,
+          "sha": "af7c57bc277442057ad1591bedacb5b554a3c729",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1141,6 +1302,7 @@
           "id": "f_umbrella_idle_02",
           "file": "f_umbrella_idle_02.max.fbx",
           "size": 5610880,
+          "sha": "bf8b5ae074a4790f9bd7408c9c84a5c5811cf370",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1148,6 +1310,7 @@
           "id": "f_umbrella_listen_01",
           "file": "f_umbrella_listen_01.max.fbx",
           "size": 3572800,
+          "sha": "156f3cdadfed5b487434bd7b6cc1e4094022e35d",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1155,6 +1318,7 @@
           "id": "f_umbrella_talk_01",
           "file": "f_umbrella_talk_01.max.fbx",
           "size": 3562320,
+          "sha": "bb17809d9986a44660e0493d8576c23ce112d9fd",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1162,6 +1326,7 @@
           "id": "f_wave_01",
           "file": "f_wave_01.max.fbx",
           "size": 1839824,
+          "sha": "e719cc1cfb2254275ea259ce54828743d904e3ea",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -1169,6 +1334,7 @@
           "id": "f_wave_02",
           "file": "f_wave_02.max.fbx",
           "size": 2414192,
+          "sha": "4eb55afcfcc2ca287afaaf30e743166ef0269cec",
           "skeleton": "female",
           "category": "gesture"
         },
@@ -1176,6 +1342,7 @@
           "id": "f_work_mid",
           "file": "f_work_mid.max.fbx",
           "size": 4022992,
+          "sha": "9c0266633c6c180950c2b187d3c83b8550d84331",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1183,6 +1350,7 @@
           "id": "f_work_table",
           "file": "f_work_table.max.fbx",
           "size": 4879328,
+          "sha": "dba218bb9e50044a226e7fc5efe7040b4db4ab1d",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -1190,6 +1358,7 @@
           "id": "m_cell_phone_listen_01",
           "file": "m_cell_phone_listen_01.max.fbx",
           "size": 6124448,
+          "sha": "c3d8b4b8ec8ad7cef67ad152698aefa808ce7314",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1197,6 +1366,7 @@
           "id": "m_cell_phone_talk_01",
           "file": "m_cell_phone_talk_01.max.fbx",
           "size": 5374704,
+          "sha": "038146e7c798e69bd3b467d973c3798223d13c38",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1204,6 +1374,7 @@
           "id": "m_cell_phone_textmessage",
           "file": "m_cell_phone_textmessage.max.fbx",
           "size": 5693776,
+          "sha": "10df77069daa613fa29c1d5639d34a9faf14c848",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1211,6 +1382,7 @@
           "id": "m_cheer_01",
           "file": "m_cheer_01.max.fbx",
           "size": 4390576,
+          "sha": "09d873e9b106d88889f2800a4b535865fc762393",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1218,6 +1390,7 @@
           "id": "m_cheer_03",
           "file": "m_cheer_03.max.fbx",
           "size": 1788592,
+          "sha": "4dedcaf78e8ba0c81d45b0c076e8d2226f1cb39f",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1225,6 +1398,7 @@
           "id": "m_cheer_04",
           "file": "m_cheer_04.max.fbx",
           "size": 2079808,
+          "sha": "49b4f42a8000dfccc51346ee204cde4e62bb8031",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1232,6 +1406,7 @@
           "id": "m_cheer_05",
           "file": "m_cheer_05.max.fbx",
           "size": 1999792,
+          "sha": "49e953b56ab6ad6245e2868b4795adfb64dd8d8f",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1239,6 +1414,7 @@
           "id": "m_claphands_01",
           "file": "m_claphands_01.max.fbx",
           "size": 2133184,
+          "sha": "8dfc26752487942f3e1c2198aec0b7f2cf2488b5",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1246,6 +1422,7 @@
           "id": "m_claphands_02",
           "file": "m_claphands_02.max.fbx",
           "size": 2808000,
+          "sha": "d2770fba163da914cacc1133a7cb95c522d4b695",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1253,6 +1430,7 @@
           "id": "m_crouch_gestic",
           "file": "m_crouch_gestic.max.fbx",
           "size": 2328720,
+          "sha": "34fcd61c65b4e1f0c6b88c395a988cd55601974b",
           "skeleton": "male",
           "category": "crouch"
         },
@@ -1260,6 +1438,7 @@
           "id": "m_crouch_idle",
           "file": "m_crouch_idle.max.fbx",
           "size": 2106496,
+          "sha": "cded1a52cd9e0683a3fdcda768ac70617a78d88f",
           "skeleton": "male",
           "category": "crouch"
         },
@@ -1267,6 +1446,7 @@
           "id": "m_dancing_aggressive",
           "file": "m_dancing_aggressive.max.fbx",
           "size": 4561376,
+          "sha": "d91a84c25bfc5514490728edadad83fa30e0b20f",
           "skeleton": "male",
           "category": "dance"
         },
@@ -1274,6 +1454,7 @@
           "id": "m_dancing_cool",
           "file": "m_dancing_cool.max.fbx",
           "size": 5111840,
+          "sha": "31c669cbef9979bbda9e27ed0fe1d80e3c638a0c",
           "skeleton": "male",
           "category": "dance"
         },
@@ -1281,6 +1462,7 @@
           "id": "m_dancing_neutral",
           "file": "m_dancing_neutral.max.fbx",
           "size": 3925376,
+          "sha": "36b6210b72d435f61dd7d2811b808245dca2132e",
           "skeleton": "male",
           "category": "dance"
         },
@@ -1288,6 +1470,7 @@
           "id": "m_dancing_silly",
           "file": "m_dancing_silly.max.fbx",
           "size": 4595872,
+          "sha": "4d58875b9cad7f706bef810d5193074e634eac9a",
           "skeleton": "male",
           "category": "dance"
         },
@@ -1295,6 +1478,7 @@
           "id": "m_documentfile_idle",
           "file": "m_documentfile_idle.max.fbx",
           "size": 5551696,
+          "sha": "c6e3a27d89089e68a50e634b8a02fdd594455511",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1302,6 +1486,7 @@
           "id": "m_documents_check",
           "file": "m_documents_check.max.fbx",
           "size": 3057824,
+          "sha": "e4f37bba4c264d0af56f58acc40397f2e4f404f6",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1309,6 +1494,7 @@
           "id": "m_documents_idle",
           "file": "m_documents_idle.max.fbx",
           "size": 4670352,
+          "sha": "c2dcfbd1df63ac4f5920ca87e0fc98583859a4e1",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1316,6 +1502,7 @@
           "id": "m_documents_in",
           "file": "m_documents_in.max.fbx",
           "size": 1646240,
+          "sha": "547078c9757378b4d6cfd22927b5319a5ab6786d",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1323,6 +1510,7 @@
           "id": "m_documents_note",
           "file": "m_documents_note.max.fbx",
           "size": 2221712,
+          "sha": "09720c61ac1da9d1583d6e97f5dea89989198646",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1330,6 +1518,7 @@
           "id": "m_documents_out",
           "file": "m_documents_out.max.fbx",
           "size": 1735168,
+          "sha": "1a863b961922fb037e11b18fa4bfa03b046de775",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1337,6 +1526,7 @@
           "id": "m_documents_take",
           "file": "m_documents_take.max.fbx",
           "size": 1733056,
+          "sha": "92e65d56b3be29a3c81c3563b0b065ff0f2709b3",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1344,6 +1534,7 @@
           "id": "m_drink_drinking",
           "file": "m_drink_drinking.max.fbx",
           "size": 5859792,
+          "sha": "e54b0163b4f1b81c89f84d797646bdcf714e0530",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1351,6 +1542,7 @@
           "id": "m_drink_idle",
           "file": "m_drink_idle.max.fbx",
           "size": 5229184,
+          "sha": "02acd09ed0ad12d97470f67c01908c35bd219d5d",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1358,6 +1550,7 @@
           "id": "m_drunk_gestic_01",
           "file": "m_drunk_gestic_01.max.fbx",
           "size": 11382176,
+          "sha": "517a3bbefdbb2c9a322266c14c4a29fb8da01191",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1365,6 +1558,7 @@
           "id": "m_drunk_gestic_02",
           "file": "m_drunk_gestic_02.max.fbx",
           "size": 5467392,
+          "sha": "10334782352382d369d85a0686bfc98b2a7e8f9c",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1372,6 +1566,7 @@
           "id": "m_gestic_laugh_extreme",
           "file": "m_gestic_laugh_extreme.max.fbx",
           "size": 3614080,
+          "sha": "85e9363ae3fe4faa8faef95a89556a92461c3595",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1379,6 +1574,7 @@
           "id": "m_gestic_laugh_loud",
           "file": "m_gestic_laugh_loud.max.fbx",
           "size": 3194512,
+          "sha": "16e05d4a2a76560edf25484c027b16a9b0667585",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1386,6 +1582,7 @@
           "id": "m_gestic_laugh_low",
           "file": "m_gestic_laugh_low.max.fbx",
           "size": 2402608,
+          "sha": "3b1c9d4b63ccb37fcaf47dd05ae095d584effc75",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1393,6 +1590,7 @@
           "id": "m_gestic_listen_accept_01",
           "file": "m_gestic_listen_accept_01.max.fbx",
           "size": 1655280,
+          "sha": "b54a88bdee94d2d2d235b77eeacc05d1ee02b2f0",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1400,6 +1598,7 @@
           "id": "m_gestic_listen_accept_02",
           "file": "m_gestic_listen_accept_02.max.fbx",
           "size": 1290704,
+          "sha": "6c6a79af83f8df92a31fe9655e125b20dbbc191b",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1407,6 +1606,7 @@
           "id": "m_gestic_listen_accept_03",
           "file": "m_gestic_listen_accept_03.max.fbx",
           "size": 1539680,
+          "sha": "7301b9668f1af1b29a94412bc412fb8c05de8f41",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1414,6 +1614,7 @@
           "id": "m_gestic_listen_accept_04",
           "file": "m_gestic_listen_accept_04.max.fbx",
           "size": 1699648,
+          "sha": "f69a9cfb55dec73df23690e73ff8bf11bafaa556",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1421,6 +1622,7 @@
           "id": "m_gestic_listen_accept_05",
           "file": "m_gestic_listen_accept_05.max.fbx",
           "size": 2158192,
+          "sha": "538cf20a1b120a2dffa0bf6eb528f81ddbe8cbe9",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1428,6 +1630,7 @@
           "id": "m_gestic_listen_angry_01",
           "file": "m_gestic_listen_angry_01.max.fbx",
           "size": 5179024,
+          "sha": "e0b0630d9eaf5b3eab7f2b67313c4444e05a508c",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1435,6 +1638,7 @@
           "id": "m_gestic_listen_deny_01",
           "file": "m_gestic_listen_deny_01.max.fbx",
           "size": 1468448,
+          "sha": "2c2796d01f104771765a64a91fd4d940f713e942",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1442,6 +1646,7 @@
           "id": "m_gestic_listen_deny_02",
           "file": "m_gestic_listen_deny_02.max.fbx",
           "size": 1557456,
+          "sha": "92a3ca1727761c1a9fb21e65c85efba10166a26c",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1449,6 +1654,7 @@
           "id": "m_gestic_listen_deny_03",
           "file": "m_gestic_listen_deny_03.max.fbx",
           "size": 1779664,
+          "sha": "ae61035261f509df963745a5580aa9543b60c10a",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1456,6 +1662,7 @@
           "id": "m_gestic_listen_deny_04",
           "file": "m_gestic_listen_deny_04.max.fbx",
           "size": 1299488,
+          "sha": "b7ddbc583e52aac71679d75f9aa93a90162d9f5a",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1463,6 +1670,7 @@
           "id": "m_gestic_listen_deny_05",
           "file": "m_gestic_listen_deny_05.max.fbx",
           "size": 1557360,
+          "sha": "129453a470f7f05ccf55a9a373b85cafb7d89014",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1470,6 +1678,7 @@
           "id": "m_gestic_listen_deny_06",
           "file": "m_gestic_listen_deny_06.max.fbx",
           "size": 2889088,
+          "sha": "3fd8342fe8ed7a59220d0770341e60f1d082f18b",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1477,6 +1686,7 @@
           "id": "m_gestic_listen_excited_01",
           "file": "m_gestic_listen_excited_01.max.fbx",
           "size": 4796384,
+          "sha": "d63ff22a7aedf8e89908f254a2b6e9c4846bd661",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1484,6 +1694,7 @@
           "id": "m_gestic_listen_left_01",
           "file": "m_gestic_listen_left_01.max.fbx",
           "size": 4389760,
+          "sha": "f884feb7d427b9ca24210d60546f45e6e15dcbc2",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1491,6 +1702,7 @@
           "id": "m_gestic_listen_nervous_01",
           "file": "m_gestic_listen_nervous_01.max.fbx",
           "size": 5380384,
+          "sha": "4caf2fc777bfe2e05992ce21b6db262ac63f61f2",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1498,6 +1710,7 @@
           "id": "m_gestic_listen_neutral_01",
           "file": "m_gestic_listen_neutral_01.max.fbx",
           "size": 5445056,
+          "sha": "c394421f7f399ab633d3e254579740c0d0d59441",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1505,6 +1718,7 @@
           "id": "m_gestic_listen_neutral_02",
           "file": "m_gestic_listen_neutral_02.max.fbx",
           "size": 4316432,
+          "sha": "ba51f573ea8045dd159d0798f408708db7bfd133",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1512,6 +1726,7 @@
           "id": "m_gestic_listen_neutral_03",
           "file": "m_gestic_listen_neutral_03.max.fbx",
           "size": 5184320,
+          "sha": "6284d2aa1b4a2168a6d0948eb8516fd31be46b3c",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1519,6 +1734,7 @@
           "id": "m_gestic_listen_relaxed_01",
           "file": "m_gestic_listen_relaxed_01.max.fbx",
           "size": 5917568,
+          "sha": "3ebc709f4cff1cc83204dcc98c32ab096cb1e37c",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1526,6 +1742,7 @@
           "id": "m_gestic_listen_right_01",
           "file": "m_gestic_listen_right_01.max.fbx",
           "size": 5329024,
+          "sha": "4bc57023458eb23ba43ade08929cc8d9b4df3bcf",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1533,6 +1750,7 @@
           "id": "m_gestic_listen_sad_01",
           "file": "m_gestic_listen_sad_01.max.fbx",
           "size": 5498288,
+          "sha": "39d361dbe919416ce0944a99f37f8dc4a91f669c",
           "skeleton": "male",
           "category": "listen"
         },
@@ -1540,6 +1758,7 @@
           "id": "m_gestic_presentation_left_01",
           "file": "m_gestic_presentation_left_01.max.fbx",
           "size": 4049664,
+          "sha": "6f8b1f9083f35606c473e1e768075ede1d0f97be",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1547,6 +1766,7 @@
           "id": "m_gestic_presentation_right_01",
           "file": "m_gestic_presentation_right_01.max.fbx",
           "size": 4451072,
+          "sha": "762f49aaa62aea65a965f6683e918b173e5f4ad8",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1554,6 +1774,7 @@
           "id": "m_gestic_shrug_01",
           "file": "m_gestic_shrug_01.max.fbx",
           "size": 1157296,
+          "sha": "c0feb5dd9e70842191ba37c6a686187aff9a3c4a",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1561,6 +1782,7 @@
           "id": "m_gestic_shrug_02",
           "file": "m_gestic_shrug_02.max.fbx",
           "size": 1584112,
+          "sha": "4920d10fb43cd3f869927ab27715381f32ecc1ab",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1568,6 +1790,7 @@
           "id": "m_gestic_talk_cool",
           "file": "m_gestic_talk_cool.max.fbx",
           "size": 7538848,
+          "sha": "7204a57b7165aa8731ee33e5ed59827ac394a397",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1575,6 +1798,7 @@
           "id": "m_gestic_talk_excited_01",
           "file": "m_gestic_talk_excited_01.max.fbx",
           "size": 4669728,
+          "sha": "5a4cc0fccfa721a96d35bda2baa8f195e5d1054e",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1582,6 +1806,7 @@
           "id": "m_gestic_talk_left_01",
           "file": "m_gestic_talk_left_01.max.fbx",
           "size": 5126320,
+          "sha": "ac09bfc19487e9ef05a7f164f98466edc9ae26df",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1589,6 +1814,7 @@
           "id": "m_gestic_talk_nervous_01",
           "file": "m_gestic_talk_nervous_01.max.fbx",
           "size": 4558688,
+          "sha": "26e982e045c2fef37eee94a68db212133212ffb6",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1596,6 +1822,7 @@
           "id": "m_gestic_talk_neutral_01",
           "file": "m_gestic_talk_neutral_01.max.fbx",
           "size": 5977648,
+          "sha": "23d4a2b0eeed609e9dd61757c4104cef1a648083",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1603,6 +1830,7 @@
           "id": "m_gestic_talk_neutral_02",
           "file": "m_gestic_talk_neutral_02.max.fbx",
           "size": 7247408,
+          "sha": "5afb9cdd48ac6bc133f37a399da260be6e7f62bf",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1610,6 +1838,7 @@
           "id": "m_gestic_talk_neutral_03",
           "file": "m_gestic_talk_neutral_03.max.fbx",
           "size": 10236976,
+          "sha": "666b4e2fd92b4e6638b51f4a39cfaaeba68266b5",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1617,6 +1846,7 @@
           "id": "m_gestic_talk_relaxed_01",
           "file": "m_gestic_talk_relaxed_01.max.fbx",
           "size": 5511856,
+          "sha": "2e7a4bdc56399a294cd9f3241f5f0934b43cea93",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1624,6 +1854,7 @@
           "id": "m_gestic_talk_relaxed_02",
           "file": "m_gestic_talk_relaxed_02.max.fbx",
           "size": 4786576,
+          "sha": "23dae2c68628a6cae5f81e95a04b2bbf6d894ac5",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1631,6 +1862,7 @@
           "id": "m_gestic_talk_right_01",
           "file": "m_gestic_talk_right_01.max.fbx",
           "size": 5056592,
+          "sha": "a722988c9aa838fdae13266f7023667f78b880b5",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1638,6 +1870,7 @@
           "id": "m_gestic_talk_sad_01",
           "file": "m_gestic_talk_sad_01.max.fbx",
           "size": 5501744,
+          "sha": "93e876d3fc8aeddd025cd2c4cdcd516522f4b7e1",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1645,6 +1878,7 @@
           "id": "m_gestic_thoughtful_01",
           "file": "m_gestic_thoughtful_01.max.fbx",
           "size": 2716624,
+          "sha": "fad0e1cd4a33acae9da33f00b160d7fbf272bd23",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -1652,6 +1886,7 @@
           "id": "m_headphones_idle",
           "file": "m_headphones_idle.max.fbx",
           "size": 4481968,
+          "sha": "63a133ba2d06236d0e029ed91d8be0405cb9f241",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1659,6 +1894,7 @@
           "id": "m_hold_bag_idle",
           "file": "m_hold_bag_idle.max.fbx",
           "size": 5760800,
+          "sha": "326f8ec7ad164ee6523c16a49687a486670313c8",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1666,6 +1902,7 @@
           "id": "m_idle_angry_01",
           "file": "m_idle_angry_01.max.fbx",
           "size": 4898032,
+          "sha": "48ec25ece47fee39acdbb9f46386d4a1bfe2e7df",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1673,6 +1910,7 @@
           "id": "m_idle_angry_02",
           "file": "m_idle_angry_02.max.fbx",
           "size": 3233568,
+          "sha": "8637ae432f13e07425fb30ed50218b77c7327991",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1680,6 +1918,7 @@
           "id": "m_idle_breathe_01",
           "file": "m_idle_breathe_01.max.fbx",
           "size": 1397280,
+          "sha": "735b406c2f19cf233f042bfe0424c2a15c053c95",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1687,6 +1926,7 @@
           "id": "m_idle_breathe_02",
           "file": "m_idle_breathe_02.max.fbx",
           "size": 2158176,
+          "sha": "c533945e47b13a6a42af60f9071075713bfa70cc",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1694,6 +1934,7 @@
           "id": "m_idle_breathe_03",
           "file": "m_idle_breathe_03.max.fbx",
           "size": 3092640,
+          "sha": "880bb5ecd0ea8b5b404ea98aa620d7ae1706e334",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1701,6 +1942,7 @@
           "id": "m_idle_cough_01",
           "file": "m_idle_cough_01.max.fbx",
           "size": 1646352,
+          "sha": "3abdbed154faa1bf185c898caba9da76cd8978ea",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1708,6 +1950,7 @@
           "id": "m_idle_cough_02",
           "file": "m_idle_cough_02.max.fbx",
           "size": 1651440,
+          "sha": "ceebbcf4e2f6c075959ae5f7d6bd3ec962e1dcd6",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1715,6 +1958,7 @@
           "id": "m_idle_drunk_01",
           "file": "m_idle_drunk_01.max.fbx",
           "size": 7135552,
+          "sha": "06845c1f3a13e08c736fff0286bb2c71a61bdb53",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1722,6 +1966,7 @@
           "id": "m_idle_drunk_02",
           "file": "m_idle_drunk_02.max.fbx",
           "size": 7761792,
+          "sha": "719d221553451a0df6693fb7bb5094967a201d4d",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1729,6 +1974,7 @@
           "id": "m_idle_dust_01",
           "file": "m_idle_dust_01.max.fbx",
           "size": 1833824,
+          "sha": "261ca567f46e637d4b944092213a51a815ec151c",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1736,6 +1982,7 @@
           "id": "m_idle_dust_02",
           "file": "m_idle_dust_02.max.fbx",
           "size": 1833824,
+          "sha": "25295f28c39e00328611d0f297bb624a3ad685f3",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1743,6 +1990,7 @@
           "id": "m_idle_look_around_01",
           "file": "m_idle_look_around_01.max.fbx",
           "size": 1651456,
+          "sha": "c3c15a1c8b682a13533ea515aa77c44b6476c4b1",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1750,6 +1998,7 @@
           "id": "m_idle_look_around_02",
           "file": "m_idle_look_around_02.max.fbx",
           "size": 1624144,
+          "sha": "b7888224d9a01076206d6ecb8d97fe69f2a51ade",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1757,6 +2006,7 @@
           "id": "m_idle_look_around_03",
           "file": "m_idle_look_around_03.max.fbx",
           "size": 2446880,
+          "sha": "a2989b58d93a7b4a343f7e2efd53183e26200fbe",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1764,6 +2014,7 @@
           "id": "m_idle_nervous_01",
           "file": "m_idle_nervous_01.max.fbx",
           "size": 5227600,
+          "sha": "13c98fa7cfc752cb94e25f88919f1307f3337bc3",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1771,6 +2022,7 @@
           "id": "m_idle_nervous_02",
           "file": "m_idle_nervous_02.max.fbx",
           "size": 8150768,
+          "sha": "eba03caa84617560ac9e6a636b1f8360ebd41ec6",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1778,6 +2030,7 @@
           "id": "m_idle_nervous_03",
           "file": "m_idle_nervous_03.max.fbx",
           "size": 2780736,
+          "sha": "8c85d1a8009decd2877d59b2dc90b0a6350393e0",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1785,6 +2038,7 @@
           "id": "m_idle_neutral_01",
           "file": "m_idle_neutral_01.max.fbx",
           "size": 2418544,
+          "sha": "a2d92c3326a9c503af677c9fa6082387f060d6c4",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1792,6 +2046,7 @@
           "id": "m_idle_neutral_02",
           "file": "m_idle_neutral_02.max.fbx",
           "size": 2938656,
+          "sha": "2695d73f52c4d83540fdc7a49551fbe4a8d5c3b7",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1799,6 +2054,7 @@
           "id": "m_idle_neutral_03",
           "file": "m_idle_neutral_03.max.fbx",
           "size": 5466800,
+          "sha": "29ffa05f05f4d5453d7be0e93a4b63a61086dcfb",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1806,6 +2062,7 @@
           "id": "m_idle_neutral_04",
           "file": "m_idle_neutral_04.max.fbx",
           "size": 6073920,
+          "sha": "0870f547eca2b20472ad1e884a202c08f21c9785",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1813,6 +2070,7 @@
           "id": "m_idle_neutral_05",
           "file": "m_idle_neutral_05.max.fbx",
           "size": 5716640,
+          "sha": "e4e5190fc1ddf207cc3d2a4d65a24dc2aa6893cb",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1820,6 +2078,7 @@
           "id": "m_idle_neutral_06",
           "file": "m_idle_neutral_06.max.fbx",
           "size": 5411552,
+          "sha": "31a92917050618d56158d2c0d527b95305d74da9",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1827,6 +2086,7 @@
           "id": "m_idle_neutral_07",
           "file": "m_idle_neutral_07.max.fbx",
           "size": 5113152,
+          "sha": "0eeef44989e817ab56b375838a69a473cc09a623",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1834,6 +2094,7 @@
           "id": "m_idle_neutral_08",
           "file": "m_idle_neutral_08.max.fbx",
           "size": 8102912,
+          "sha": "66d6f4dd30dee395efa620bf4c9ba9854c7bd573",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1841,6 +2102,7 @@
           "id": "m_idle_neutral_09",
           "file": "m_idle_neutral_09.max.fbx",
           "size": 3791648,
+          "sha": "e384f17c67c6b692f4171fb4ad3b433270347bdd",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1848,6 +2110,7 @@
           "id": "m_idle_roll_head_01",
           "file": "m_idle_roll_head_01.max.fbx",
           "size": 2265840,
+          "sha": "3a2d6be47c085ddbab8c6c0e980ea31d322006f9",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1855,6 +2118,7 @@
           "id": "m_idle_scratch_head_01",
           "file": "m_idle_scratch_head_01.max.fbx",
           "size": 1727040,
+          "sha": "ae5d5bae55c09733d6b85583cd22c897803b3e78",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1862,6 +2126,7 @@
           "id": "m_idle_scratch_head_02",
           "file": "m_idle_scratch_head_02.max.fbx",
           "size": 1585712,
+          "sha": "52551696ce9f6f28487228c6fd2139d25abc0eaf",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1869,6 +2134,7 @@
           "id": "m_idle_shake_arms_01",
           "file": "m_idle_shake_arms_01.max.fbx",
           "size": 1646368,
+          "sha": "e6866602d56a6ba2633f127b9b85574600087faa",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1876,6 +2142,7 @@
           "id": "m_idle_shake_leg_01",
           "file": "m_idle_shake_leg_01.max.fbx",
           "size": 1617360,
+          "sha": "07218a31fb8f260e38a02362331f2866c7dd9527",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1883,6 +2150,7 @@
           "id": "m_idle_stretch_arms_01",
           "file": "m_idle_stretch_arms_01.max.fbx",
           "size": 2060592,
+          "sha": "713ec26fcaf817305704647b0f051452f0fc72ee",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1890,6 +2158,7 @@
           "id": "m_idle_touch_face_01",
           "file": "m_idle_touch_face_01.max.fbx",
           "size": 1926368,
+          "sha": "71092c184f6f299354102cadf1bcbc0731636218",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1897,6 +2166,7 @@
           "id": "m_idle_touch_face_02",
           "file": "m_idle_touch_face_02.max.fbx",
           "size": 2113744,
+          "sha": "aea5c8aab12ffb412f90feec8633fbb4c5b28e4f",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1904,6 +2174,7 @@
           "id": "m_idle_touch_hair_01",
           "file": "m_idle_touch_hair_01.max.fbx",
           "size": 1733056,
+          "sha": "5cd46abe49d9ba948d868471ee3dc3994e3202c1",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1911,6 +2182,7 @@
           "id": "m_idle_waiting_01",
           "file": "m_idle_waiting_01.max.fbx",
           "size": 7450000,
+          "sha": "d12c10ccf80f0bc821dda6f829fa8939452324ce",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1918,6 +2190,7 @@
           "id": "m_idle_waiting_02",
           "file": "m_idle_waiting_02.max.fbx",
           "size": 5717376,
+          "sha": "a8647505f12e868576fb273e775409a20cffcee0",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1925,6 +2198,7 @@
           "id": "m_idle_yawn_01",
           "file": "m_idle_yawn_01.max.fbx",
           "size": 2089808,
+          "sha": "6d785c251e5cd306c59d34e91d05c12e00bbd80d",
           "skeleton": "male",
           "category": "idle"
         },
@@ -1932,6 +2206,7 @@
           "id": "m_invite_sit",
           "file": "m_invite_sit.max.fbx",
           "size": 1592240,
+          "sha": "ea568483e65b4fbc3fdb0fd71ca5f1ca209d4c8d",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1939,6 +2214,7 @@
           "id": "m_knock_door",
           "file": "m_knock_door.max.fbx",
           "size": 2333888,
+          "sha": "1dadf11c19d27b643f11fe91f2921617b7f9a8ad",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1946,6 +2222,7 @@
           "id": "m_listen_door",
           "file": "m_listen_door.max.fbx",
           "size": 2400672,
+          "sha": "b27d2f0747b462c2b9e8a60e9c165c9e8bc29042",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1953,6 +2230,7 @@
           "id": "m_moderate_01",
           "file": "m_moderate_01.max.fbx",
           "size": 6047328,
+          "sha": "8018198a16fb3cba9795ec685ab9197ddc934fbf",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1960,6 +2238,7 @@
           "id": "m_moderate_02",
           "file": "m_moderate_02.max.fbx",
           "size": 4459152,
+          "sha": "6b42d3b9b0e36e337a18db918dd6c7bfc49bb240",
           "skeleton": "male",
           "category": "talk"
         },
@@ -1967,6 +2246,7 @@
           "id": "m_newspaper_arm_idle",
           "file": "m_newspaper_arm_idle.max.fbx",
           "size": 5732352,
+          "sha": "653c931e443a251f3f54cef46780f2a513c821e4",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1974,6 +2254,7 @@
           "id": "m_newspaper_hand_idle",
           "file": "m_newspaper_hand_idle.max.fbx",
           "size": 5241040,
+          "sha": "59274f159e66823e0e83830c35cbde6188e706ac",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -1981,6 +2262,7 @@
           "id": "m_sit_chair_breathe_01",
           "file": "m_sit_chair_breathe_01.max.fbx",
           "size": 2537504,
+          "sha": "791c2dd6b07d1d9b871d454d9868cff6d233624d",
           "skeleton": "male",
           "category": "sit"
         },
@@ -1988,6 +2270,7 @@
           "id": "m_sit_chair_gestic_shrug_01",
           "file": "m_sit_chair_gestic_shrug_01.max.fbx",
           "size": 1468560,
+          "sha": "2dfe15156ff960162ed267973b7886063747fb2f",
           "skeleton": "male",
           "category": "sit"
         },
@@ -1995,6 +2278,7 @@
           "id": "m_sit_chair_gestic_shrug_02",
           "file": "m_sit_chair_gestic_shrug_02.max.fbx",
           "size": 1557376,
+          "sha": "9c3fc09bf9e61b42e15ae04eeb7a0091b4f40cfb",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2002,6 +2286,7 @@
           "id": "m_sit_chair_gestic_thoughtful",
           "file": "m_sit_chair_gestic_thoughtful.max.fbx",
           "size": 3128272,
+          "sha": "23488fca672930969a21e476062a35bfc46d51de",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2009,6 +2294,7 @@
           "id": "m_sit_chair_idle_cough",
           "file": "m_sit_chair_idle_cough.max.fbx",
           "size": 1773824,
+          "sha": "058871bfa643705be9c47950e7ad73469698a9ad",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2016,6 +2302,7 @@
           "id": "m_sit_chair_idle_dust",
           "file": "m_sit_chair_idle_dust.max.fbx",
           "size": 1994256,
+          "sha": "5320f6cdb0b66a04126ace4999c525c30ff49270",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2023,6 +2310,7 @@
           "id": "m_sit_chair_idle_look_around",
           "file": "m_sit_chair_idle_look_around.max.fbx",
           "size": 1997872,
+          "sha": "6150958de781ee7dc33597fdb0727eefaa730bc7",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2030,6 +2318,7 @@
           "id": "m_sit_chair_idle_nervous_01",
           "file": "m_sit_chair_idle_nervous_01.max.fbx",
           "size": 7222208,
+          "sha": "2939ade88ffbbaf0feba427884e78c0ec37ad34e",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2037,6 +2326,7 @@
           "id": "m_sit_chair_idle_neutral_01",
           "file": "m_sit_chair_idle_neutral_01.max.fbx",
           "size": 5868640,
+          "sha": "49c0a4e4d666e8d6582486b570a90cc18fd65167",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2044,6 +2334,7 @@
           "id": "m_sit_chair_idle_neutral_02",
           "file": "m_sit_chair_idle_neutral_02.max.fbx",
           "size": 6408736,
+          "sha": "bd3861c9a37e84d164839ac03fa55dc6cb0f88ef",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2051,6 +2342,7 @@
           "id": "m_sit_chair_idle_relaxed_01",
           "file": "m_sit_chair_idle_relaxed_01.max.fbx",
           "size": 5949808,
+          "sha": "dd07adaac6e8151be4d3deb8f1f837e52d0122bf",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2058,6 +2350,7 @@
           "id": "m_sit_chair_idle_roll_head",
           "file": "m_sit_chair_idle_roll_head.max.fbx",
           "size": 2172208,
+          "sha": "06ac06c2b20c75812abdaf44452c05733fd95b0a",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2065,6 +2358,7 @@
           "id": "m_sit_chair_idle_scratch_head",
           "file": "m_sit_chair_idle_scratch_head.max.fbx",
           "size": 2020864,
+          "sha": "77b14f066f634fdc2c16cc85561b44c9a907441d",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2072,6 +2366,7 @@
           "id": "m_sit_chair_idle_touch_face",
           "file": "m_sit_chair_idle_touch_face.max.fbx",
           "size": 2172512,
+          "sha": "e563aab6425de6f91b002361a5a013aad5547c98",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2079,6 +2374,7 @@
           "id": "m_sit_chair_idle_touch_hair",
           "file": "m_sit_chair_idle_touch_hair.max.fbx",
           "size": 2199088,
+          "sha": "edf98633b56a117c5a9daba82684298d325e5715",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2086,6 +2382,7 @@
           "id": "m_sit_chair_idle_waiting_01",
           "file": "m_sit_chair_idle_waiting_01.max.fbx",
           "size": 7987600,
+          "sha": "0952c2d574374571ea9d461e9fbc69d3dec7b6d6",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2093,6 +2390,7 @@
           "id": "m_sit_chair_idle_waiting_02",
           "file": "m_sit_chair_idle_waiting_02.max.fbx",
           "size": 7669600,
+          "sha": "865616424d311fc374da7ff3be69ed5c91dc4185",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2100,6 +2398,7 @@
           "id": "m_sit_chair_idle_yawn",
           "file": "m_sit_chair_idle_yawn.max.fbx",
           "size": 2265648,
+          "sha": "23cd773873a62183c2186c9342ce4468294f9bce",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2107,6 +2406,7 @@
           "id": "m_sit_table_breathe_01",
           "file": "m_sit_table_breathe_01.max.fbx",
           "size": 2531376,
+          "sha": "b4b4c9038325d5602d1a6e407301c9de477a6f84",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2114,6 +2414,7 @@
           "id": "m_sit_table_gestic_shrug_01",
           "file": "m_sit_table_gestic_shrug_01.max.fbx",
           "size": 1601936,
+          "sha": "c74c3781718896476d4c5217301b7171d00cc9dc",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2121,6 +2422,7 @@
           "id": "m_sit_table_gestic_shrug_02",
           "file": "m_sit_table_gestic_shrug_02.max.fbx",
           "size": 1726320,
+          "sha": "a0b89e2c2fb798d25355d4e5c91be4dedfc01e00",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2128,6 +2430,7 @@
           "id": "m_sit_table_gestic_thoughtful",
           "file": "m_sit_table_gestic_thoughtful.max.fbx",
           "size": 3168208,
+          "sha": "fd913cb96803a5b1b140493d0ed8cf1b5e62393a",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2135,6 +2438,7 @@
           "id": "m_sit_table_idle_cough",
           "file": "m_sit_table_idle_cough.max.fbx",
           "size": 1744192,
+          "sha": "c8bbdc336d52c4f11e3dce75bdc91623152dd2c7",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2142,6 +2446,7 @@
           "id": "m_sit_table_idle_dust",
           "file": "m_sit_table_idle_dust.max.fbx",
           "size": 2115536,
+          "sha": "bd47e58b99fae52a8292eb00010e00adf178ac1b",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2149,6 +2454,7 @@
           "id": "m_sit_table_idle_look_around",
           "file": "m_sit_table_idle_look_around.max.fbx",
           "size": 1983056,
+          "sha": "bd8540cf25de141e02321ea7faff28bc8902cf89",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2156,6 +2462,7 @@
           "id": "m_sit_table_idle_nervous_01",
           "file": "m_sit_table_idle_nervous_01.max.fbx",
           "size": 5712096,
+          "sha": "4099cdf6a3b6071b07c532fc3394526686042681",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2163,6 +2470,7 @@
           "id": "m_sit_table_idle_neutral_01",
           "file": "m_sit_table_idle_neutral_01.max.fbx",
           "size": 7189408,
+          "sha": "c832ba198e7e45a7077f3d31bae16e351a5cad05",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2170,6 +2478,7 @@
           "id": "m_sit_table_idle_neutral_02",
           "file": "m_sit_table_idle_neutral_02.max.fbx",
           "size": 5960992,
+          "sha": "a7a4af5edb9a34e6db1af3cdbb333115fe74ae02",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2177,6 +2486,7 @@
           "id": "m_sit_table_idle_relaxed_01",
           "file": "m_sit_table_idle_relaxed_01.max.fbx",
           "size": 7158896,
+          "sha": "72e84fd1abd66d45c037fe8fd56039cfc2d77838",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2184,6 +2494,7 @@
           "id": "m_sit_table_idle_roll_head",
           "file": "m_sit_table_idle_roll_head.max.fbx",
           "size": 2374048,
+          "sha": "99865d11139230e78ee5986f501a0a0d6af53184",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2191,6 +2502,7 @@
           "id": "m_sit_table_idle_scratch_head",
           "file": "m_sit_table_idle_scratch_head.max.fbx",
           "size": 2133168,
+          "sha": "73a4fcb448ff2134c7f4ddeeed950409efe9afaa",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2198,6 +2510,7 @@
           "id": "m_sit_table_idle_touch_face",
           "file": "m_sit_table_idle_touch_face.max.fbx",
           "size": 2232720,
+          "sha": "9656f4c8eb5629d8fccc9d105259d61ab8f77499",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2205,6 +2518,7 @@
           "id": "m_sit_table_idle_touch_hair",
           "file": "m_sit_table_idle_touch_hair.max.fbx",
           "size": 2414176,
+          "sha": "1485f4de5f8928b3f7124d1d34561586f57c9eb4",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2212,6 +2526,7 @@
           "id": "m_sit_table_idle_waiting_01",
           "file": "m_sit_table_idle_waiting_01.max.fbx",
           "size": 5398576,
+          "sha": "cc36fb1260428402103a998913c25a464b2336d4",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2219,6 +2534,7 @@
           "id": "m_sit_table_idle_yawn",
           "file": "m_sit_table_idle_yawn.max.fbx",
           "size": 2014752,
+          "sha": "261a53aecbd7f1b579a16d5ae288511c06b38b22",
           "skeleton": "male",
           "category": "sit"
         },
@@ -2226,6 +2542,7 @@
           "id": "m_take_picture",
           "file": "m_take_picture.max.fbx",
           "size": 1969648,
+          "sha": "290e5bf8dc0caa36c3dfc8e359db8f46a114cff5",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2233,6 +2550,7 @@
           "id": "m_trolley_idle",
           "file": "m_trolley_idle.max.fbx",
           "size": 5322480,
+          "sha": "7da7255c2252bc4cf7cd2a2cf1892b6a0cbb5449",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2240,6 +2558,7 @@
           "id": "m_try_door_inwards",
           "file": "m_try_door_inwards.max.fbx",
           "size": 1972400,
+          "sha": "3304cf3a8c725dde2eb044e4bed3f6ad70a9f45c",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2247,6 +2566,7 @@
           "id": "m_try_door_outwards",
           "file": "m_try_door_outwards.max.fbx",
           "size": 1972496,
+          "sha": "f90623c9532c92f52a432fbdfc853c5e68bc7b10",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2254,6 +2574,7 @@
           "id": "m_umbrella_idle_01",
           "file": "m_umbrella_idle_01.max.fbx",
           "size": 6778816,
+          "sha": "20e4e59bde5e442c196412491e186e833d3811db",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2261,6 +2582,7 @@
           "id": "m_umbrella_idle_02",
           "file": "m_umbrella_idle_02.max.fbx",
           "size": 5262464,
+          "sha": "d0cc4cac3c1403a8883356a6780fcde6d0740abf",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2268,6 +2590,7 @@
           "id": "m_wave_01",
           "file": "m_wave_01.max.fbx",
           "size": 1424016,
+          "sha": "596c54bca6824ce663ac4239096b4c430b4e3d0b",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -2275,6 +2598,7 @@
           "id": "m_wave_02",
           "file": "m_wave_02.max.fbx",
           "size": 1972368,
+          "sha": "cd620497e207da8d3ef585fad39b91b55394568c",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -2282,6 +2606,7 @@
           "id": "m_work_mid",
           "file": "m_work_mid.max.fbx",
           "size": 2477312,
+          "sha": "13b5de9500e6654cfb491180d27b56e051115970",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -2289,6 +2614,7 @@
           "id": "m_work_table",
           "file": "m_work_table.max.fbx",
           "size": 2405424,
+          "sha": "ec67e414d890144d53252a56dabc82c08032961b",
           "skeleton": "male",
           "category": "interaction"
         }
@@ -2305,6 +2631,7 @@
           "id": "f_run_extremefemale",
           "file": "f_run_extremefemale.max.fbx",
           "size": 868272,
+          "sha": "0cf1920aa8f4886734d795fdd571688650b1c6f5",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2312,6 +2639,7 @@
           "id": "f_run_fast_01",
           "file": "f_run_fast_01.max.fbx",
           "size": 859600,
+          "sha": "0a0d4c80ef9e57d456b7f54f64cb5989c79a8fa8",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2319,6 +2647,7 @@
           "id": "f_run_funny_01",
           "file": "f_run_funny_01.max.fbx",
           "size": 859600,
+          "sha": "a688bac2d5948c902275dde2b71a1681dc1a6549",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2326,6 +2655,7 @@
           "id": "f_run_funny_02",
           "file": "f_run_funny_02.max.fbx",
           "size": 850544,
+          "sha": "86f72861fe4232d8f3efd09b71d12ae6f50da4dd",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2333,6 +2663,7 @@
           "id": "f_run_injured",
           "file": "f_run_injured.max.fbx",
           "size": 877296,
+          "sha": "9f1f30e724567593ecc60f0269f9bd3d6a6e6402",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2340,6 +2671,7 @@
           "id": "f_run_neutral",
           "file": "f_run_neutral.max.fbx",
           "size": 895504,
+          "sha": "145d6aebb39825777af8fa483abd0ff44f3e3fb0",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2347,6 +2679,7 @@
           "id": "f_run_neutral_01",
           "file": "f_run_neutral_01.max.fbx",
           "size": 877504,
+          "sha": "e7e2bfcc1d4a5f95d434e10aedaae04cdbecf675",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2354,6 +2687,7 @@
           "id": "f_run_neutral_02",
           "file": "f_run_neutral_02.max.fbx",
           "size": 895216,
+          "sha": "810ee5743e1345ecdd9b14280b042478ff5c33bd",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2361,6 +2695,7 @@
           "id": "f_run_slow_01",
           "file": "f_run_slow_01.max.fbx",
           "size": 895392,
+          "sha": "15191a051fb1d64324f1d12133ce44a60da6937e",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2368,6 +2703,7 @@
           "id": "f_run_slow_02",
           "file": "f_run_slow_02.max.fbx",
           "size": 886256,
+          "sha": "1ce6e511734a349d71f769d77ca93611485a1e13",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2375,6 +2711,7 @@
           "id": "f_run_start",
           "file": "f_run_start.max.fbx",
           "size": 957904,
+          "sha": "b64f101b5b8f3e270a19164ebb5724791e3bbfe6",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2382,6 +2719,7 @@
           "id": "f_run_stop",
           "file": "f_run_stop.max.fbx",
           "size": 1120448,
+          "sha": "5445c1e1b1a5ac35dfe708dcb6ca36352004124b",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2389,6 +2727,7 @@
           "id": "f_run_to_walk",
           "file": "f_run_to_walk.max.fbx",
           "size": 1147040,
+          "sha": "f73452f3b3db6c005e40fc501187fb87a3cb7ab8",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2396,6 +2735,7 @@
           "id": "f_walk_bruised",
           "file": "f_walk_bruised.max.fbx",
           "size": 948912,
+          "sha": "0884a42105665ecbc873a4f7b25be3704f97a557",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2403,6 +2743,7 @@
           "id": "f_walk_cool_01",
           "file": "f_walk_cool_01.max.fbx",
           "size": 1029584,
+          "sha": "ca3124787f28d5c99fcb3e0d7b51fda2b665490f",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2410,6 +2751,7 @@
           "id": "f_walk_cool_02",
           "file": "f_walk_cool_02.max.fbx",
           "size": 1119216,
+          "sha": "491553fe4f663909552cc10630328b30c6631900",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2417,6 +2759,7 @@
           "id": "f_walk_drunk",
           "file": "f_walk_drunk.max.fbx",
           "size": 1020624,
+          "sha": "d2308cc46b0f25e44c5e0203e7abaded64684e69",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2424,6 +2767,7 @@
           "id": "f_walk_extremefemale",
           "file": "f_walk_extremefemale.max.fbx",
           "size": 939888,
+          "sha": "a29d3cc5fed4d572c05f12c25e00ed800277c720",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2431,6 +2775,7 @@
           "id": "f_walk_fast_01",
           "file": "f_walk_fast_01.max.fbx",
           "size": 948912,
+          "sha": "c540c1e98b0de244711a5baa7678458b388fe4fc",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2438,6 +2783,7 @@
           "id": "f_walk_fast_02",
           "file": "f_walk_fast_02.max.fbx",
           "size": 839936,
+          "sha": "b6afd6ca7cca0cbed4dfffc372e1301d4b3daccb",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2445,6 +2791,7 @@
           "id": "f_walk_fast_03",
           "file": "f_walk_fast_03.max.fbx",
           "size": 958176,
+          "sha": "643ca5e03edcae16ccc75d03fb49afc2d1606135",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2452,6 +2799,7 @@
           "id": "f_walk_funny_01",
           "file": "f_walk_funny_01.max.fbx",
           "size": 1012352,
+          "sha": "fbe57c03b13eda1ce9c5db7f91cb9f951b7eafec",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2459,6 +2807,7 @@
           "id": "f_walk_funny_02",
           "file": "f_walk_funny_02.max.fbx",
           "size": 913744,
+          "sha": "e5708b9ae92da5cf5140a069215396e1092c2d99",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2466,6 +2815,7 @@
           "id": "f_walk_injured",
           "file": "f_walk_injured.max.fbx",
           "size": 975776,
+          "sha": "e5c95fa132706974f537345e1ed1918075acb261",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2473,6 +2823,7 @@
           "id": "f_walk_neutral",
           "file": "f_walk_neutral.max.fbx",
           "size": 1002832,
+          "sha": "94d6f50765e0865eee6dd439b1ab0ca3511c784e",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2480,6 +2831,7 @@
           "id": "f_walk_neutral_01",
           "file": "f_walk_neutral_01.max.fbx",
           "size": 993792,
+          "sha": "c4e604bcbcf46b032533707f2b10a7c4d0b4811c",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2487,6 +2839,7 @@
           "id": "f_walk_neutral_02",
           "file": "f_walk_neutral_02.max.fbx",
           "size": 1003600,
+          "sha": "c51e61e132cb17d1894d44507f2569b3d0883365",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2494,6 +2847,7 @@
           "id": "f_walk_neutral_03",
           "file": "f_walk_neutral_03.max.fbx",
           "size": 1039536,
+          "sha": "3e6b09caa31834c9c8c6c891ab5ec342c162374c",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2501,6 +2855,7 @@
           "id": "f_walk_neutral_04",
           "file": "f_walk_neutral_04.max.fbx",
           "size": 1002848,
+          "sha": "3bb8200faf2859756a0daf172e1eb2037ae09442",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2508,6 +2863,7 @@
           "id": "f_walk_self-assured",
           "file": "f_walk_self-assured.max.fbx",
           "size": 994832,
+          "sha": "bf22894dfa8ed1068c560bdfef3706041712b946",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2515,6 +2871,7 @@
           "id": "f_walk_slow_01",
           "file": "f_walk_slow_01.max.fbx",
           "size": 1075504,
+          "sha": "63be9fe12467c3f61ebaf094fedbbd0261a594bf",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2522,6 +2879,7 @@
           "id": "f_walk_slow_02",
           "file": "f_walk_slow_02.max.fbx",
           "size": 1039504,
+          "sha": "797cf1e6fc664d55ad4b811a492b451dff6e6834",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2529,6 +2887,7 @@
           "id": "f_walk_start",
           "file": "f_walk_start.max.fbx",
           "size": 922800,
+          "sha": "196cc8b3e03534d91a3a2b3b3b58d6f18948c6a2",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2536,6 +2895,7 @@
           "id": "f_walk_stop",
           "file": "f_walk_stop.max.fbx",
           "size": 1147184,
+          "sha": "fcf5d47314b68b447ad68280c040c936343128e6",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2543,6 +2903,7 @@
           "id": "f_walk_stroll_01",
           "file": "f_walk_stroll_01.max.fbx",
           "size": 1048576,
+          "sha": "705ca8f5c44dfb5514ccc83a1e2f4fdc4bbb7d4d",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2550,6 +2911,7 @@
           "id": "f_walk_stroll_02",
           "file": "f_walk_stroll_02.max.fbx",
           "size": 1253616,
+          "sha": "8ad0cd09436e2806fa9d0d910a93e8d1ff83dbeb",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2557,6 +2919,7 @@
           "id": "f_walk_to_run",
           "file": "f_walk_to_run.max.fbx",
           "size": 1200944,
+          "sha": "9cf4e8a43baf05a956ae781c6b3fed974d91c2ae",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2564,6 +2927,7 @@
           "id": "m_cheer_02",
           "file": "m_cheer_02.max.fbx",
           "size": 4165232,
+          "sha": "5a477c05d2c876c8b33ebe8533a6911a7930a78a",
           "skeleton": "male",
           "category": "gesture"
         },
@@ -2571,6 +2935,7 @@
           "id": "m_crouch_in",
           "file": "m_crouch_in.max.fbx",
           "size": 1634800,
+          "sha": "e63c503b61c3890215191b469d2e6bad9ccd8350",
           "skeleton": "male",
           "category": "crouch"
         },
@@ -2578,6 +2943,7 @@
           "id": "m_crouch_out",
           "file": "m_crouch_out.max.fbx",
           "size": 1634608,
+          "sha": "da0725eec751a236e13cb40d1ef21b7684a324b4",
           "skeleton": "male",
           "category": "crouch"
         },
@@ -2585,6 +2951,7 @@
           "id": "m_run_fast_01",
           "file": "m_run_fast_01.max.fbx",
           "size": 833040,
+          "sha": "3c07e032de09173b6d9e0ffd6218943bc6ebcefd",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2592,6 +2959,7 @@
           "id": "m_run_fast_02",
           "file": "m_run_fast_02.max.fbx",
           "size": 814992,
+          "sha": "a51d057a75f3a2c1f39b63f4e5cf19d4bfa18e3d",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2599,6 +2967,7 @@
           "id": "m_run_funny_02",
           "file": "m_run_funny_02.max.fbx",
           "size": 859984,
+          "sha": "e15730ce883f84f0631c7181f869c119e62c41dd",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2606,6 +2975,7 @@
           "id": "m_run_injured",
           "file": "m_run_injured.max.fbx",
           "size": 850704,
+          "sha": "d9dbdc110d6692a1d05a5eae33274c75bd61ff06",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2613,6 +2983,7 @@
           "id": "m_run_neutral",
           "file": "m_run_neutral.max.fbx",
           "size": 877760,
+          "sha": "f6346c68a30da9b89b4d561de885818c0e2f4080",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2620,6 +2991,7 @@
           "id": "m_run_neutral_01",
           "file": "m_run_neutral_01.max.fbx",
           "size": 868752,
+          "sha": "409f02a546e6746f385e70a353b30c639fa3a99b",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2627,6 +2999,7 @@
           "id": "m_run_neutral_02",
           "file": "m_run_neutral_02.max.fbx",
           "size": 877776,
+          "sha": "2f83bc911a179d29b5316becea56fc084e7b42f4",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2634,6 +3007,7 @@
           "id": "m_run_slow_01",
           "file": "m_run_slow_01.max.fbx",
           "size": 877200,
+          "sha": "9ed8f785c6263bac000ea34caec497a1d6c36128",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2641,6 +3015,7 @@
           "id": "m_run_slow_02",
           "file": "m_run_slow_02.max.fbx",
           "size": 886352,
+          "sha": "e4d5bbe97362b231c9a3e40a4263f9892ae58835",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2648,6 +3023,7 @@
           "id": "m_run_start",
           "file": "m_run_start.max.fbx",
           "size": 841824,
+          "sha": "cac897d67eb3375fc590e788e32bf31d5cedede6",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2655,6 +3031,7 @@
           "id": "m_run_stop",
           "file": "m_run_stop.max.fbx",
           "size": 1012752,
+          "sha": "f0aa0ee5b787e4d9f6503a9dadce10d627dbf9b1",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2662,6 +3039,7 @@
           "id": "m_run_to_walk",
           "file": "m_run_to_walk.max.fbx",
           "size": 887056,
+          "sha": "c6fa1fe0a40953d94453bc272d4dc0127a50d97d",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2669,6 +3047,7 @@
           "id": "m_walk_bruised",
           "file": "m_walk_bruised.max.fbx",
           "size": 1352016,
+          "sha": "99f82beffb35af7ddc3633e0870fb596e3f298fc",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2676,6 +3055,7 @@
           "id": "m_walk_cool_01",
           "file": "m_walk_cool_01.max.fbx",
           "size": 1012368,
+          "sha": "5db317f8aac610da480814c12076888b1fac4f1b",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2683,6 +3063,7 @@
           "id": "m_walk_cool_02",
           "file": "m_walk_cool_02.max.fbx",
           "size": 976464,
+          "sha": "04fc939c186452d1a7ca8da0d62e2ca41abfd653",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2690,6 +3071,7 @@
           "id": "m_walk_drunk",
           "file": "m_walk_drunk.max.fbx",
           "size": 1342864,
+          "sha": "c4076fe32f13f0b96eccdf2a52f60fc635cf4794",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2697,6 +3079,7 @@
           "id": "m_walk_fast_01",
           "file": "m_walk_fast_01.max.fbx",
           "size": 957776,
+          "sha": "c1c691e1b654565282bd15cf49df81af0b18626f",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2704,6 +3087,7 @@
           "id": "m_walk_fast_02",
           "file": "m_walk_fast_02.max.fbx",
           "size": 913536,
+          "sha": "b2e0a69a5132839a55522c8cecdc2656a3e8ac4e",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2711,6 +3095,7 @@
           "id": "m_walk_funny_01",
           "file": "m_walk_funny_01.max.fbx",
           "size": 1030528,
+          "sha": "e4e004c76dcb85335a7391a4c1331b55dbb1a12c",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2718,6 +3103,7 @@
           "id": "m_walk_funny_02",
           "file": "m_walk_funny_02.max.fbx",
           "size": 949648,
+          "sha": "b7318479ebca0e6187fe6b3dd7f5df3e0f8e61ad",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2725,6 +3111,7 @@
           "id": "m_walk_neutral",
           "file": "m_walk_neutral.max.fbx",
           "size": 958512,
+          "sha": "f8816638330d02fb31920d46851188b920d66ab1",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2732,6 +3119,7 @@
           "id": "m_walk_neutral_01",
           "file": "m_walk_neutral_01.max.fbx",
           "size": 994336,
+          "sha": "33955a38a7db608935477e7a0fd605dee5230c0c",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2739,6 +3127,7 @@
           "id": "m_walk_neutral_02",
           "file": "m_walk_neutral_02.max.fbx",
           "size": 958640,
+          "sha": "b4fc372186ed1c7f0efd52dae4e542534d9323f2",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2746,6 +3135,7 @@
           "id": "m_walk_neutral_03",
           "file": "m_walk_neutral_03.max.fbx",
           "size": 958528,
+          "sha": "53680bf8d8e948f9befc5f4c16961a9da7b44a75",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2753,6 +3143,7 @@
           "id": "m_walk_slow_01",
           "file": "m_walk_slow_01.max.fbx",
           "size": 1066224,
+          "sha": "45e516056396f2be70a533689c45ce8b144209a4",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2760,6 +3151,7 @@
           "id": "m_walk_slow_02",
           "file": "m_walk_slow_02.max.fbx",
           "size": 1012240,
+          "sha": "51a64f52193e1a8ae1664f2a6c6239f6a80963bf",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2767,6 +3159,7 @@
           "id": "m_walk_start",
           "file": "m_walk_start.max.fbx",
           "size": 931792,
+          "sha": "ea49c0c4972ad1bf4d0124ea8ecb3d1f451698e9",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2774,6 +3167,7 @@
           "id": "m_walk_stop",
           "file": "m_walk_stop.max.fbx",
           "size": 1209760,
+          "sha": "ce2f2359034c5df29f03cd4d645356af3da20881",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2781,6 +3175,7 @@
           "id": "m_walk_stroll_01",
           "file": "m_walk_stroll_01.max.fbx",
           "size": 1093264,
+          "sha": "3a32fdcb3b027923c0f76dd4e82a419072e2a33a",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2788,6 +3183,7 @@
           "id": "m_walk_stroll_02",
           "file": "m_walk_stroll_02.max.fbx",
           "size": 1163680,
+          "sha": "c0b3485ed4690dce7e4d694b82a3d19044415110",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -2795,6 +3191,7 @@
           "id": "m_walk_to_run",
           "file": "m_walk_to_run.max.fbx",
           "size": 922608,
+          "sha": "c951f90b607c083e9b12da69d0af92d984c1bcc6",
           "skeleton": "male",
           "category": "locomotion"
         }
@@ -2811,6 +3208,7 @@
           "id": "f_cell_phone_talk_01",
           "file": "f_cell_phone_talk_01.max.fbx",
           "size": 6801264,
+          "sha": "3345467696bea83eb6a93634ff17f0efeb5a8eb7",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -2818,6 +3216,7 @@
           "id": "f_cell_phone_talk_02",
           "file": "f_cell_phone_talk_02.max.fbx",
           "size": 5795248,
+          "sha": "b6b8bf70e1a9ea7401798f4618b583d355aa5d1c",
           "skeleton": "female",
           "category": "interaction"
         },
@@ -2825,6 +3224,7 @@
           "id": "f_gestic_presentation_left_02",
           "file": "f_gestic_presentation_left_02.max.fbx",
           "size": 6266992,
+          "sha": "261af5c9345ac67819ca942fe3f4f37acd053bd1",
           "skeleton": "female",
           "category": "talk"
         },
@@ -2832,6 +3232,7 @@
           "id": "f_gestic_presentation_right_02",
           "file": "f_gestic_presentation_right_02.max.fbx",
           "size": 4915088,
+          "sha": "a96d7723e24ca6538b09f451ae32fae0e2b2272d",
           "skeleton": "female",
           "category": "talk"
         },
@@ -2839,6 +3240,7 @@
           "id": "f_gestic_talk_angry_02",
           "file": "f_gestic_talk_angry_02.max.fbx",
           "size": 5968096,
+          "sha": "cbc2172eecc4f5b121f79c5b9ff7cbc4ffbff655",
           "skeleton": "female",
           "category": "talk"
         },
@@ -2846,6 +3248,7 @@
           "id": "f_gestic_talk_neutral_04",
           "file": "f_gestic_talk_neutral_04.max.fbx",
           "size": 5697808,
+          "sha": "3abb58f5f3dea6435363d9a34d66be7d46dda395",
           "skeleton": "female",
           "category": "talk"
         },
@@ -2853,6 +3256,7 @@
           "id": "f_gestic_talk_neutral_05",
           "file": "f_gestic_talk_neutral_05.max.fbx",
           "size": 5606864,
+          "sha": "8ef62ef73135fd275e88e5ea1c64d90fc09c81d9",
           "skeleton": "female",
           "category": "talk"
         },
@@ -2860,6 +3264,7 @@
           "id": "f_idle_angry_02",
           "file": "f_idle_angry_02.max.fbx",
           "size": 6393264,
+          "sha": "9d97fcc063405279f0861e4b5052e16d24a93a4d",
           "skeleton": "female",
           "category": "idle"
         },
@@ -2867,6 +3272,7 @@
           "id": "f_idle_waiting_02",
           "file": "f_idle_waiting_02.max.fbx",
           "size": 8267376,
+          "sha": "eacef8af3c2e3ba9765ae710528e92c58231a7b3",
           "skeleton": "female",
           "category": "idle"
         },
@@ -2874,6 +3280,7 @@
           "id": "f_sit_down_chair_01",
           "file": "f_sit_down_chair_01.max.fbx",
           "size": 1725744,
+          "sha": "b59af286f26e27c8b05b36beb33266ac018ff93e",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2881,6 +3288,7 @@
           "id": "f_sit_down_chair_02",
           "file": "f_sit_down_chair_02.max.fbx",
           "size": 1765664,
+          "sha": "cddad9d9c2ac8aa4dae57ac12e1b86ed405b44a4",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2888,6 +3296,7 @@
           "id": "f_sit_down_chair_left",
           "file": "f_sit_down_chair_left.max.fbx",
           "size": 1792704,
+          "sha": "bf80ffb3fa61dfe3f0c2ab855bacd560617192e0",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2895,6 +3304,7 @@
           "id": "f_sit_down_chair_right",
           "file": "f_sit_down_chair_right.max.fbx",
           "size": 1747776,
+          "sha": "bd76b59984207edda41b5da5255cb5795df0c249",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2902,6 +3312,7 @@
           "id": "f_sit_down_table_left",
           "file": "f_sit_down_table_left.max.fbx",
           "size": 1740640,
+          "sha": "779720c7c271d8a32f49ce5906a078dc24f1117a",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2909,6 +3320,7 @@
           "id": "f_sit_down_table_right",
           "file": "f_sit_down_table_right.max.fbx",
           "size": 1908352,
+          "sha": "a8e936c81a33fff78ae77ea2a957e4fbfbd302db",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2916,6 +3328,7 @@
           "id": "f_sit_stand_up_chair_01",
           "file": "f_sit_stand_up_chair_01.max.fbx",
           "size": 1568528,
+          "sha": "018c10ff0aea10cdc1191830f8bf48b29870e611",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2923,6 +3336,7 @@
           "id": "f_sit_stand_up_chair_left",
           "file": "f_sit_stand_up_chair_left.max.fbx",
           "size": 1671920,
+          "sha": "7212998cb74c501f5b3285abe7d3967763f12869",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2930,6 +3344,7 @@
           "id": "f_sit_stand_up_chair_right",
           "file": "f_sit_stand_up_chair_right.max.fbx",
           "size": 1648928,
+          "sha": "7e7cce1a194c4ea5f080eb8f3c426f9af579d7fd",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2937,6 +3352,7 @@
           "id": "f_sit_stand_up_table_left",
           "file": "f_sit_stand_up_table_left.max.fbx",
           "size": 1760816,
+          "sha": "2ae62a4f2c2978714be13567bf7b164a93e5e8de",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2944,6 +3360,7 @@
           "id": "f_sit_stand_up_table_right",
           "file": "f_sit_stand_up_table_right.max.fbx",
           "size": 1756544,
+          "sha": "821d5fa4b726c47b071ffede89d8cb6d63153c42",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2951,6 +3368,7 @@
           "id": "f_social loafing_left",
           "file": "f_social loafing_left.max.fbx",
           "size": 9470016,
+          "sha": "3ef0e64bcfbccec65930e56dd3fcad6c4e894799",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2958,6 +3376,7 @@
           "id": "f_social loafing_right",
           "file": "f_social loafing_right.max.fbx",
           "size": 13664192,
+          "sha": "efd684962fe8bb8317f062a7c3ca6adc8e4e261d",
           "skeleton": "female",
           "category": "sit"
         },
@@ -2965,6 +3384,7 @@
           "id": "f_turn_left_120",
           "file": "f_turn_left_120.max.fbx",
           "size": 1121568,
+          "sha": "7f88d96942541077fc9be102cd97ae39d3b2265b",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2972,6 +3392,7 @@
           "id": "f_turn_left_120_to_walk",
           "file": "f_turn_left_120_to_walk.max.fbx",
           "size": 1220496,
+          "sha": "c8f013fe5bbd49e5b18ebbef139c8df64b0ce937",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2979,6 +3400,7 @@
           "id": "f_turn_left_180",
           "file": "f_turn_left_180.max.fbx",
           "size": 1175568,
+          "sha": "f2545cc1888667d23b5e551251b8fcac7e52a739",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2986,6 +3408,7 @@
           "id": "f_turn_left_180_to_walk",
           "file": "f_turn_left_180_to_walk.max.fbx",
           "size": 1130496,
+          "sha": "89ba6260566a2705a5e180144e865d45b5485e3b",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -2993,6 +3416,7 @@
           "id": "f_turn_left_60",
           "file": "f_turn_left_60.max.fbx",
           "size": 977552,
+          "sha": "b9ea77f129385229610cfdb7beb30f3394d756df",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3000,6 +3424,7 @@
           "id": "f_turn_left_60_to_walk",
           "file": "f_turn_left_60_to_walk.max.fbx",
           "size": 1094400,
+          "sha": "5a416149844012cac4d90b62b1b561264dd933c8",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3007,6 +3432,7 @@
           "id": "f_turn_left_90",
           "file": "f_turn_left_90.max.fbx",
           "size": 1299280,
+          "sha": "11d36f20f09571a8ed0b31cd7ed7e6303e5c2b54",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3014,6 +3440,7 @@
           "id": "f_turn_right_120",
           "file": "f_turn_right_120.max.fbx",
           "size": 1085472,
+          "sha": "1c084599f30da21d01ec90c461312c5984c3dc2c",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3021,6 +3448,7 @@
           "id": "f_turn_right_120_to_walk",
           "file": "f_turn_right_120_to_walk.max.fbx",
           "size": 950496,
+          "sha": "4262abd0166f5289453da27c20110105ee840cb1",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3028,6 +3456,7 @@
           "id": "f_turn_right_180",
           "file": "f_turn_right_180.max.fbx",
           "size": 1139344,
+          "sha": "a5fbc2d63a8a2eef6675d9a477181de4647bd0d9",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3035,6 +3464,7 @@
           "id": "f_turn_right_180_to_walk",
           "file": "f_turn_right_180_to_walk.max.fbx",
           "size": 1022304,
+          "sha": "e9f1e9c9ae26933e27a71832fca90d478af3bd23",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3042,6 +3472,7 @@
           "id": "f_turn_right_60",
           "file": "f_turn_right_60.max.fbx",
           "size": 1031344,
+          "sha": "d97da9eb63b32eda1565a603c540b0c96332169c",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3049,6 +3480,7 @@
           "id": "f_turn_right_60_to_walk",
           "file": "f_turn_right_60_to_walk.max.fbx",
           "size": 878496,
+          "sha": "e4c5d3058f1053d7358a3192cd8a4d9bf444a1ee",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3056,6 +3488,7 @@
           "id": "f_turn_right_90",
           "file": "f_turn_right_90.max.fbx",
           "size": 1299280,
+          "sha": "bf136ec45209290edb5ab2e64a03eed30c5aed61",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3063,6 +3496,7 @@
           "id": "f_waiting_walk",
           "file": "f_waiting_walk.max.fbx",
           "size": 10017216,
+          "sha": "33eefda187796289170429339671b76aeeaaa248",
           "skeleton": "female",
           "category": "locomotion"
         },
@@ -3070,6 +3504,7 @@
           "id": "m_cell_phone_talk_02",
           "file": "m_cell_phone_talk_02.max.fbx",
           "size": 4945376,
+          "sha": "92246b8520fe239799fc0c7d3c313e7a7bf89d4d",
           "skeleton": "male",
           "category": "interaction"
         },
@@ -3077,6 +3512,7 @@
           "id": "m_dancing_sexy",
           "file": "m_dancing_sexy.max.fbx",
           "size": 4788336,
+          "sha": "6cb92e91a65ae9c818809de76146550e6cdf1b4e",
           "skeleton": "male",
           "category": "dance"
         },
@@ -3084,6 +3520,7 @@
           "id": "m_gestic_presentation_left_02",
           "file": "m_gestic_presentation_left_02.max.fbx",
           "size": 4930448,
+          "sha": "a7541e909560a18bb9be95f184ccbd33136c3097",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3091,6 +3528,7 @@
           "id": "m_gestic_presentation_right_02",
           "file": "m_gestic_presentation_right_02.max.fbx",
           "size": 5774368,
+          "sha": "a2637f84af43bf13b05408f46b0e2745c27ae494",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3098,6 +3536,7 @@
           "id": "m_gestic_talk_angry_01",
           "file": "m_gestic_talk_angry_01.max.fbx",
           "size": 6632112,
+          "sha": "263551a7e272ac47429e2fd681bc759ddff9e04c",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3105,6 +3544,7 @@
           "id": "m_gestic_talk_angry_02",
           "file": "m_gestic_talk_angry_02.max.fbx",
           "size": 5701792,
+          "sha": "ab68f0e149e654e21bc92f0b294a200cf71d0d7b",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3112,6 +3552,7 @@
           "id": "m_gestic_talk_excited_02",
           "file": "m_gestic_talk_excited_02.max.fbx",
           "size": 7651136,
+          "sha": "f0cee1554ed969a16c9b851defacfd2bc9bdeac1",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3119,6 +3560,7 @@
           "id": "m_gestic_talk_neutral_04",
           "file": "m_gestic_talk_neutral_04.max.fbx",
           "size": 8528864,
+          "sha": "1352a62514bbe8fc9db2a39024006e22e9b9a581",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3126,6 +3568,7 @@
           "id": "m_gestic_talk_neutral_05",
           "file": "m_gestic_talk_neutral_05.max.fbx",
           "size": 5778640,
+          "sha": "c6d4df0cb481ee1eae4e531fa88d6ed528bb8fe0",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3133,6 +3576,7 @@
           "id": "m_gestic_talk_self_assured_01",
           "file": "m_gestic_talk_self_assured_01.max.fbx",
           "size": 9275872,
+          "sha": "5d75f239e5199fde0e3241def1e25a7f34e41a93",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3140,6 +3584,7 @@
           "id": "m_gestic_talk_self_assured_02",
           "file": "m_gestic_talk_self_assured_02.max.fbx",
           "size": 7554912,
+          "sha": "67d1097347190bda12db10f6b4e2cc0bd208aab7",
           "skeleton": "male",
           "category": "talk"
         },
@@ -3147,6 +3592,7 @@
           "id": "m_sit_down_chair_01",
           "file": "m_sit_down_chair_01.max.fbx",
           "size": 1451824,
+          "sha": "d3e39f5ca5b0ad1911a2b7246c8a5cfab695e032",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3154,6 +3600,7 @@
           "id": "m_sit_down_chair_02",
           "file": "m_sit_down_chair_02.max.fbx",
           "size": 1604256,
+          "sha": "688fbda70f1327cb72e04a1b5624e25e7360bc43",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3161,6 +3608,7 @@
           "id": "m_sit_down_chair_left",
           "file": "m_sit_down_chair_left.max.fbx",
           "size": 1720752,
+          "sha": "704e86ee7e7c317b64a9c2d5941b8905b38f8506",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3168,6 +3616,7 @@
           "id": "m_sit_down_chair_right",
           "file": "m_sit_down_chair_right.max.fbx",
           "size": 1774560,
+          "sha": "b32a943c9b2d07dd7945dc2801af64167e32a599",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3175,6 +3624,7 @@
           "id": "m_sit_down_table_left",
           "file": "m_sit_down_table_left.max.fbx",
           "size": 1801360,
+          "sha": "4df43eb7cc58f811102f169515b4f0c72873422e",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3182,6 +3632,7 @@
           "id": "m_sit_down_table_right",
           "file": "m_sit_down_table_right.max.fbx",
           "size": 1640064,
+          "sha": "2b6ca4c848892290602e478bcb9c6da3440f743d",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3189,6 +3640,7 @@
           "id": "m_sit_stand_up_chair_01",
           "file": "m_sit_stand_up_chair_01.max.fbx",
           "size": 1343856,
+          "sha": "fda9ae855fa3c14719451e4dadc73bec19f90378",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3196,6 +3648,7 @@
           "id": "m_sit_stand_up_chair_left",
           "file": "m_sit_stand_up_chair_left.max.fbx",
           "size": 1523216,
+          "sha": "bbaa62b81a416e46221867dbd46f74faf561fcb0",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3203,6 +3656,7 @@
           "id": "m_sit_stand_up_chair_right",
           "file": "m_sit_stand_up_chair_right.max.fbx",
           "size": 1523424,
+          "sha": "b84cb93d104f86fd752d50e3f67eb2fefba6ccf5",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3210,6 +3664,7 @@
           "id": "m_sit_stand_up_table_left",
           "file": "m_sit_stand_up_table_left.max.fbx",
           "size": 1586288,
+          "sha": "30c429fb3506bdd6751ed8099faa29790506f148",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3217,6 +3672,7 @@
           "id": "m_sit_stand_up_table_right",
           "file": "m_sit_stand_up_table_right.max.fbx",
           "size": 1523408,
+          "sha": "f23033b8acb34a35940acf0ac98e80bc53c19690",
           "skeleton": "male",
           "category": "sit"
         },
@@ -3224,6 +3680,7 @@
           "id": "m_turn_left_120",
           "file": "m_turn_left_120.max.fbx",
           "size": 1112368,
+          "sha": "b84afad5eb597f50094b6b03929dd42d72d67114",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3231,6 +3688,7 @@
           "id": "m_turn_left_120_to_walk",
           "file": "m_turn_left_120_to_walk.max.fbx",
           "size": 1085408,
+          "sha": "ee8bea96350b6dd5f2d4fc0247f1662d910667f9",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3238,6 +3696,7 @@
           "id": "m_turn_left_180",
           "file": "m_turn_left_180.max.fbx",
           "size": 1325984,
+          "sha": "09aa11644b77d7944fa79bd42c8054c6592723de",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3245,6 +3704,7 @@
           "id": "m_turn_left_180_to_walk",
           "file": "m_turn_left_180_to_walk.max.fbx",
           "size": 1112400,
+          "sha": "e1fd0d76ea4f9a810368d7d0040e18c1f24a450a",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3252,6 +3712,7 @@
           "id": "m_turn_left_60",
           "file": "m_turn_left_60.max.fbx",
           "size": 1121472,
+          "sha": "ae4954db6b2533e90245fdf66992f889b56df08c",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3259,6 +3720,7 @@
           "id": "m_turn_left_60_to_walk",
           "file": "m_turn_left_60_to_walk.max.fbx",
           "size": 725408,
+          "sha": "8622d2bc5ccab0aed3cf2c987e93ac83f38236ce",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3266,6 +3728,7 @@
           "id": "m_turn_left_90",
           "file": "m_turn_left_90.max.fbx",
           "size": 1299184,
+          "sha": "20cc2e386451461657cef25cb385e5267b096316",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3273,6 +3736,7 @@
           "id": "m_turn_right_120",
           "file": "m_turn_right_120.max.fbx",
           "size": 1254480,
+          "sha": "98380a7689212afc65445b7dba30832cc2b8c029",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3280,6 +3744,7 @@
           "id": "m_turn_right_120_to_walk",
           "file": "m_turn_right_120_to_walk.max.fbx",
           "size": 932512,
+          "sha": "9ed3668df1c92a2866e826df43ffb27851659a8f",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3287,6 +3752,7 @@
           "id": "m_turn_right_180",
           "file": "m_turn_right_180.max.fbx",
           "size": 1308256,
+          "sha": "42739df43aad8cc539b8376e3084461de421600d",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3294,6 +3760,7 @@
           "id": "m_turn_right_180_to_walk",
           "file": "m_turn_right_180_to_walk.max.fbx",
           "size": 1229504,
+          "sha": "1064ffca9a2597b36023249faffb74ba655af095",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3301,6 +3768,7 @@
           "id": "m_turn_right_60",
           "file": "m_turn_right_60.max.fbx",
           "size": 1031376,
+          "sha": "92e81239d51878cab8dae34929d94c2b09cc01bc",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3308,6 +3776,7 @@
           "id": "m_turn_right_60_to_walk",
           "file": "m_turn_right_60_to_walk.max.fbx",
           "size": 1022208,
+          "sha": "4f33c88522f910dade485b83696296b1c2f3d0c3",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3315,6 +3784,7 @@
           "id": "m_turn_right_90",
           "file": "m_turn_right_90.max.fbx",
           "size": 1254448,
+          "sha": "948d02d7f32111cd5a363992fcf357e4e87a9e8c",
           "skeleton": "male",
           "category": "locomotion"
         },
@@ -3322,6 +3792,7 @@
           "id": "m_waiting_walk",
           "file": "m_waiting_walk.max.fbx",
           "size": 5651936,
+          "sha": "fca2a1bca7fc2547c23e46e2269a253747ff0480",
           "skeleton": "male",
           "category": "locomotion"
         }

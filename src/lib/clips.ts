@@ -1,5 +1,7 @@
 import {
-  type AnimationClip,
+  AnimationClip,
+  type InterpolationModes,
+  type KeyframeTrack,
   Matrix4,
   type Object3D,
   PropertyBinding,
@@ -141,21 +143,34 @@ export function clipSkeletonFor(avatar: Avatar | Object3D): ClipSkeleton | null 
   return null;
 }
 
+type TrackConstructor = new (
+  name: string,
+  times: ArrayLike<number>,
+  values: ArrayLike<number>,
+  interpolation?: InterpolationModes,
+) => KeyframeTrack;
+
 /**
- * A copy of the clip with the pelvis translation scaled by `scale`, so the
- * hips ride at the right height and the steps cover the right ground on a
- * body of another size. Rotations are not touched. Returns the clip itself
- * when `scale` is 1.
+ * A clip with the pelvis translation scaled by `scale`, so the hips ride at
+ * the right height and the steps cover the right ground on a body of another
+ * size. Only the pelvis position track is new (its key times still shared);
+ * every other track is the source's own object, so fitting a clip to a body
+ * copies no rotation keys. Returns the clip itself when `scale` is 1.
  */
 export function scaleRootMotion(clip: AnimationClip, scale: number): AnimationClip {
   if (Math.abs(scale - 1) < 1e-6) return clip;
-  const copy = clip.clone();
-  for (const track of copy.tracks) {
+  const tracks = clip.tracks.map((track) => {
     const parsed = PropertyBinding.parseTrackName(track.name);
-    if (parsed.propertyName !== 'position' || boneKey(parsed.nodeName) !== PELVIS) continue;
-    const values = track.values;
-    for (let i = 0; i < values.length; i++) values[i] = (values[i] ?? 0) * scale;
-  }
+    if (parsed.propertyName !== 'position' || boneKey(parsed.nodeName) !== PELVIS) return track;
+    const Track = track.constructor as TrackConstructor;
+    return new Track(
+      track.name,
+      track.times,
+      track.values.map((v) => v * scale),
+      track.getInterpolation(),
+    );
+  });
+  const copy = new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
   copy.userData = { ...clip.userData };
   const speed = (clip.userData as { speed?: unknown }).speed;
   if (typeof speed === 'number') copy.userData['speed'] = speed * scale;

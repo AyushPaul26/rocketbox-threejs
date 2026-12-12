@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterAvatars, groupMorphs, mergeAvatars, morphLabel, resolveRequest, snippet } from './avatars.js';
+import { animParams, filterAvatars, groupMorphs, mergeAvatars, morphLabel, paramOff, resolveRequest, snippet } from './avatars.js';
 
 const catalog = [
   { id: 'Female_Adult_01', category: 'adults', gender: 'female', age: 'adult', profession: null },
@@ -65,4 +65,16 @@ test('morph names group and read as labels', () => {
 test('snippet uses the typed ref for every level', () => {
   assert.match(snippet('Male_Adult_01', 'low'), /loadAvatar\(\{ id: 'Male_Adult_01', lod: 'low'/);
   assert.match(snippet('Male_Adult_01', 'high'), /loadAvatar\(\{ id: 'Male_Adult_01', lod: 'high'/);
+});
+
+test('animParams reads the animation switches of one URL', () => {
+  for (const off of ['0', 'false', 'off', 'no', 'OFF', ' No ']) assert.equal(paramOff(off), true, off);
+  for (const on of ['1', 'true', 'on', 'yes', '']) assert.equal(paramOff(on), false, on);
+  const q = (s) => animParams(new URLSearchParams(s));
+  assert.deepEqual(q(''), { anim: null, inPlace: null, animTime: null });
+  assert.deepEqual(q('anim=walk&inplace=false&animTime=0.5'), { anim: 'walk', inPlace: false, animTime: 0.5 });
+  assert.equal(q('inplace=off').inPlace, false);
+  assert.equal(q('inplace=1').inPlace, true);
+  assert.equal(q('animTime=abc').animTime, null);
+  assert.equal(q('animTime=').animTime, 0); // Number('') is 0: a bare animTime freezes the first frame
 });

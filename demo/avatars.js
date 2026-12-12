@@ -69,6 +69,24 @@ export function resolveRequest(avatars, avatarParam, lodParam) {
   return { avatar, lod };
 }
 
+/** True for a switch parameter that says off: 0, false, off or no (any case). */
+export const paramOff = (value) => typeof value === 'string' && /^(0|false|off|no)$/i.test(value.trim());
+
+/**
+ * The viewer's options from one URL's query: `anim` (a clip name or null),
+ * `inPlace` (true, false, or null when the URL does not say) and `animTime`
+ * (seconds to freeze at, or null).
+ */
+export function animParams(params) {
+  const inplace = params.get('inplace');
+  const time = params.has('animTime') ? Number(params.get('animTime')) : NaN;
+  return {
+    anim: params.get('anim'),
+    inPlace: inplace === null ? null : !paramOff(inplace),
+    animTime: Number.isFinite(time) ? time : null,
+  };
+}
+
 // Face shape sets by name prefix, in the order the panel shows them.
 export const MORPH_GROUPS = [
   { key: 'visemes', label: 'Visemes', test: (n) => n.startsWith('AA_VI_') },

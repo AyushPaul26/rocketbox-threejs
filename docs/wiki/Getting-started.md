@@ -150,7 +150,7 @@ import { Timer } from 'three';
 import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
 
 // the set made on this avatar's skeleton; children match neither: choose by gender
-const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female'), '/animations/'));
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
 const idle = clips.clipFor('idle', avatar); // fitted to this body

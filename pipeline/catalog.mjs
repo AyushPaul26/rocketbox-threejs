@@ -5,8 +5,8 @@
 // LFS pointer to read the real size and content hash. Needs only Node 22.12+
 // and an authenticated `gh` CLI.
 //
-// Every downloaded file gets a content hash for pipeline/download.mjs to
-// check: `sha`, the git blob sha1 from the tree listing, or, for a file
+// Every downloaded file gets a content hash for pipeline/download.mjs and
+// pipeline/download-anims.mjs to check: `sha`, the git blob sha1 from the tree listing, or, for a file
 // stored in Git LFS, `lfsOid`, the sha256 of the real content.
 //
 //   node pipeline/catalog.mjs
@@ -282,6 +282,7 @@ const variants = [...variantMap]
           id,
           file: file(b),
           size: b.size,
+          ...hashOf(b),
           skeleton: id.startsWith('f_') ? 'female' : id.startsWith('m_') ? 'male' : null,
           category: animationCategory(id),
         };

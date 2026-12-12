@@ -246,7 +246,7 @@ reads them with types.
 import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
 
 // the set made on this avatar's skeleton; children match neither: choose by gender
-const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female'), '/animations/'));
 
 clips.names; // ['idle', 'idle_breathe', …, 'work_table']
 clips.info('sit_down_chair'); // { category: 'sit', loop: false, rootMotion: 'xyz', … }

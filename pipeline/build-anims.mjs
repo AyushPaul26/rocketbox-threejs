@@ -3,7 +3,10 @@
 // animation FBX with Blender (pipeline/convert-anim.py), then pack all the
 // clips of one skeleton into one GLB.
 //
-//   node pipeline/build-anims.mjs [--jobs 4] [--force] [--only walk]
+//   node pipeline/build-anims.mjs [--jobs 4] [--force] [--only walk] [--pack-only]
+//
+// --pack-only skips Blender and packs the raw exports already in
+// out/animations/raw (after a change to the packing only).
 //
 // Needs the FBX files (node pipeline/download-anims.mjs) and the two reference
 // avatars' FBX (Female_Adult_01, Male_Adult_01; node pipeline/download.mjs
@@ -25,7 +28,11 @@
 //     its first key), so the avatar's own face rest pose stays;
 //   - writes EXT_meshopt_compression with its filters: rotations as 16-bit
 //     quaternions, the pelvis translation with a 12-bit exponential filter;
-//     key times stay float.
+//     key times stay float;
+//   - closes each looping clip's seam: Rocketbox's loops end up to 1.4 degrees
+//     away from their first frame, so the correction is spread over the last
+//     4 frames (pipeline/loop-seam.mjs). The seam before and after is in
+//     index.json (`loopSeamDeg`).
 // Clip metadata (category, loop, root motion, speed) is in each animation's
 // extras, which GLTFLoader copies to `clip.userData`, and in the scene's
 // extras (`rocketbox`), next to the reference rig's rest pelvis height.
@@ -39,6 +46,8 @@ import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { animationFiles } from './download-anims.mjs';
+import { closeRotationLoop, closeVectorLoop, rotationSeamDeg, vectorSeam } from './loop-seam.mjs';
+import { checkId, inside } from './paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'out', 'animations');
@@ -53,13 +62,16 @@ export const REFERENCE_RIGS = {
 const FACE_MOVES_DEG = 0.5;
 const PELVIS = 'Bip01 Pelvis';
 const HEAD = 'Bip01 Head';
+/** The most a packed loop may still be off at its seam, in degrees. */
+const MAX_PACKED_SEAM_DEG = 0.05;
 
 function parseArgs(argv) {
-  const args = { jobs: 4, force: false, only: null };
+  const args = { jobs: 4, force: false, only: null, packOnly: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--jobs') args.jobs = Math.max(1, Math.min(4, Number(argv[++i]) || 1));
     else if (argv[i] === '--force') args.force = true;
     else if (argv[i] === '--only') args.only = argv[++i];
+    else if (argv[i] === '--pack-only') args.packOnly = true;
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return args;
@@ -86,13 +98,27 @@ function rigFbx(skeleton) {
   return path;
 }
 
+/** Blender processes still running, so a failure can stop the others. */
+const children = new Set();
+
+function killChildren() {
+  for (const child of children) child.kill('SIGTERM');
+  children.clear();
+}
+
 function run(cmd, args) {
   return new Promise((ok, fail) => {
     const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    children.add(child);
     let log = '';
     child.stdout.on('data', (d) => (log += d));
     child.stderr.on('data', (d) => (log += d));
+    child.on('error', (err) => {
+      children.delete(child);
+      fail(err);
+    });
     child.on('close', (code) => {
+      children.delete(child);
       // Blender exits 0 after a Python error: the traceback is the tell.
       if (code !== 0 || /Traceback \(most recent call last\)/.test(log)) fail(new Error(log.slice(-3000)));
       else ok(log);
@@ -100,12 +126,19 @@ function run(cmd, args) {
   });
 }
 
+/** Runs `fn` over `items`, `limit` at a time; after the first failure no new item starts. */
 async function mapLimit(items, limit, fn) {
   let next = 0;
+  let failed = false;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
+    while (!failed && next < items.length) {
       const i = next++;
-      await fn(items[i], i);
+      try {
+        await fn(items[i], i);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   });
   await Promise.all(workers);
@@ -113,25 +146,41 @@ async function mapLimit(items, limit, fn) {
 
 const newer = (a, b) => statSync(a).mtimeMs >= statSync(b).mtimeMs;
 
+/** out/animations/raw/<skeleton>/<clip>, without the extension; the clip name is checked first. */
+function rawBase(file) {
+  return inside(OUT, 'raw', checkId(file.skeleton, 'skeleton'), checkId(file.clip.name, 'clip name'));
+}
+
 async function convertAll(files, args) {
   const blender = findBlender();
   let done = 0;
-  await mapLimit(files, args.jobs, async (file) => {
-    const base = join(OUT, 'raw', file.skeleton, file.clip.name);
-    const glb = `${base}.glb`;
-    const json = `${base}.json`;
-    if (!existsSync(file.local)) throw new Error(`missing ${file.local}: node pipeline/download-anims.mjs`);
-    const fresh =
-      !args.force && existsSync(glb) && existsSync(json) && newer(glb, file.local) && newer(glb, SCRIPT);
-    if (!fresh) {
-      mkdirSync(dirname(glb), { recursive: true });
-      const t0 = Date.now();
-      await run(blender, ['-b', '--factory-startup', '-P', SCRIPT, '--', '--input', file.local,
-        '--rig', rigFbx(file.skeleton), '--name', file.clip.name, '--output', glb, '--report', json]);
-      console.log(`  ${file.skeleton} ${file.clip.name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-    }
-    done++;
-  });
+  try {
+    await mapLimit(files, args.jobs, async (file) => {
+      const base = rawBase(file);
+      const glb = `${base}.glb`;
+      const json = `${base}.json`;
+      if (!existsSync(file.local)) throw new Error(`missing ${file.local}: node pipeline/download-anims.mjs`);
+      const rig = rigFbx(file.skeleton);
+      const fresh =
+        !args.force &&
+        existsSync(glb) &&
+        existsSync(json) &&
+        newer(glb, file.local) &&
+        newer(glb, SCRIPT) &&
+        newer(glb, rig);
+      if (!fresh) {
+        mkdirSync(dirname(glb), { recursive: true });
+        const t0 = Date.now();
+        await run(blender, ['-b', '--factory-startup', '-P', SCRIPT, '--', '--input', file.local,
+          '--rig', rig, '--name', file.clip.name, '--output', glb, '--report', json]);
+        console.log(`  ${file.skeleton} ${file.clip.name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+      }
+      done++;
+    });
+  } catch (err) {
+    killChildren();
+    throw err;
+  }
   return done;
 }
 
@@ -194,14 +243,17 @@ function addClip(doc, buffer, nodes, raw, meta) {
   const face = faceBones(raw);
   const out = doc.createAnimation(meta.name).setExtras(meta.extras);
   let input = null;
-  const kept = { rotation: 0, translation: 0, faceKept: [], faceDropped: 0, keys: 0 };
+  const kept = { rotation: 0, translation: 0, faceKept: [], faceDropped: 0, keys: 0, seamDeg: 0, seamMm: 0 };
+  const loop = meta.extras.loop === true;
+  // a travelling loop closes its height only: the travel is the point of it
+  const closing = meta.extras.rootMotion === 'xy' ? [1] : [0, 1, 2];
   for (const channel of anim.listChannels()) {
     const name = channel.getTargetNode()?.getName();
     const path = channel.getTargetPath();
     const target = name && nodes.get(name);
     if (!target) continue;
     const sampler = channel.getSampler();
-    const values = sampler.getOutput().getArray();
+    let values = sampler.getOutput().getArray();
     if (path === 'scale') continue;
     if (path === 'translation' && name !== PELVIS) continue;
     if (path === 'rotation' && face.has(name)) {
@@ -212,6 +264,14 @@ function addClip(doc, buffer, nodes, raw, meta) {
       kept.faceKept.push(name);
     }
     if (path !== 'rotation' && path !== 'translation') continue;
+    // the face decision above reads the source keys; the seam is closed after it
+    if (loop && path === 'rotation') {
+      kept.seamDeg = Math.max(kept.seamDeg, rotationSeamDeg(values));
+      values = closeRotationLoop(values);
+    } else if (loop) {
+      kept.seamMm = Math.max(kept.seamMm, vectorSeam(values, closing) * 1000);
+      values = closeVectorLoop(values, closing);
+    }
     if (!input) {
       const times = sampler.getInput().getArray();
       input = doc.createAccessor().setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buffer);
@@ -261,10 +321,32 @@ function speedOf(report, rootMotion) {
   return round(report.travel / report.duration, 3);
 }
 
+/** Dequantised values of an accessor (meshopt's 16-bit quaternions are normalised integers). */
+function floatsOf(accessor) {
+  const a = accessor.getArray();
+  if (!accessor.getNormalized() || a instanceof Float32Array) return a;
+  const max = a instanceof Int16Array ? 32767 : a instanceof Int8Array ? 127 : a instanceof Uint16Array ? 65535 : 255;
+  return Float32Array.from(a, (v) => Math.max(v / max, -1));
+}
+
+/** Each animation's largest rotation seam (degrees, last key against the first), by name. */
+function loopSeamsOf(doc) {
+  const out = new Map();
+  for (const anim of doc.getRoot().listAnimations()) {
+    let worst = 0;
+    for (const channel of anim.listChannels()) {
+      if (channel.getTargetPath() !== 'rotation') continue;
+      worst = Math.max(worst, rotationSeamDeg(floatsOf(channel.getSampler().getOutput())));
+    }
+    out.set(anim.getName(), worst);
+  }
+  return out;
+}
+
 async function pack(io, skeleton, entries) {
   const raws = [];
   for (const e of entries) {
-    const base = join(OUT, 'raw', skeleton, e.clip.name);
+    const base = rawBase(e);
     raws.push({
       ...e,
       raw: await io.read(`${base}.glb`),
@@ -311,6 +393,15 @@ async function pack(io, skeleton, entries) {
   });
   const file = `rocketbox-anims-${skeleton}.glb`;
   const bytes = await writeCompressed(io, all.doc, join(OUT, file));
+  // read the file back: the seam left after the 16-bit quaternions
+  const packedSeams = loopSeamsOf(await io.readBinary(bytes));
+  for (const c of clips) {
+    if (!c.loop) continue;
+    c.packedSeamDeg = packedSeams.get(c.name);
+    if (!(c.packedSeamDeg <= MAX_PACKED_SEAM_DEG)) {
+      throw new Error(`${skeleton} ${c.name}: the loop is still ${c.packedSeamDeg}° off at its seam`);
+    }
+  }
   return { file, bytes: bytes.byteLength, gzipBytes: gzipSync(bytes).byteLength, restPelvisHeight, legLength: legLength(raws[0].raw), clips };
 }
 
@@ -322,9 +413,15 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
 
   const t0 = Date.now();
-  console.log(`converting ${files.length} clips with up to ${args.jobs} Blender processes`);
-  await convertAll(files, args);
-  console.log(`converted in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  if (args.packOnly) {
+    const missing = files.filter((f) => !existsSync(`${rawBase(f)}.glb`) || !existsSync(`${rawBase(f)}.json`));
+    if (missing.length) throw new Error(`--pack-only: no raw export for ${missing.map((f) => `${f.skeleton} ${f.clip.name}`).join(', ')}`);
+    console.log('--pack-only: packing the raw exports as they are');
+  } else {
+    console.log(`converting ${files.length} clips with up to ${args.jobs} Blender processes`);
+    await convertAll(files, args);
+    console.log(`converted in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  }
   if (args.only) return; // a partial build only refreshes the raw clips
 
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
@@ -367,6 +464,17 @@ async function main() {
           female: { rotation: f.kept.rotation, translation: f.kept.translation, face: f.kept.faceKept.length },
           male: { rotation: m.kept.rotation, translation: m.kept.translation, face: m.kept.faceKept.length },
         },
+        ...(c.loop
+          ? {
+              // degrees, the largest over the bones: in the source, and in the packed file
+              loopSeamDeg: {
+                female: { source: round(f.kept.seamDeg, 3), packed: round(f.packedSeamDeg, 3) },
+                male: { source: round(m.kept.seamDeg, 3), packed: round(m.packedSeamDeg, 3) },
+              },
+              // the pelvis position's seam in mm (its height only for a walk)
+              loopSeamMm: { female: round(f.kept.seamMm, 2), male: round(m.kept.seamMm, 2) },
+            }
+          : {}),
         pelvis: {
           female: { start: f.report.pelvisStart, end: f.report.pelvisEnd, min: f.report.pelvisMinHeight, max: f.report.pelvisMaxHeight },
           male: { start: m.report.pelvisStart, end: m.report.pelvisEnd, min: m.report.pelvisMinHeight, max: m.report.pelvisMaxHeight },

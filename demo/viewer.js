@@ -5,7 +5,7 @@ import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadAvatar, loadClipSet } 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { TALK_SEQUENCE, groupMorphs, morphLabel, snippet } from './avatars.js';
+import { TALK_SEQUENCE, animParams, groupMorphs, morphLabel, snippet } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,9 +28,14 @@ const fmtInt = (n) => Math.round(n).toLocaleString('en-GB');
  * changes the URL and re-routes, `avatarTags(a)` makes the tag chips.
  */
 export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
-  const params = new URLSearchParams(location.search);
+  // The query of the page the viewer opened on: `shot` (screenshots) is read
+  // once, for the renderer. Everything else comes from each load's own URL
+  // (`params`, set by show), so it does not stick to later avatars.
+  const firstParams = new URLSearchParams(location.search);
+  let params = firstParams;
+  let loadParams = firstParams; // the query of the load in progress or last shown
   const canvas = $('scene');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: firstParams.has('shot') });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -99,7 +104,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   let loadToken = 0;
   let morphNames = [];
   const weights = new Map(); // face slider values, kept across avatars
-  for (const [k, v] of params) if (/^(AK|AA_VI|AU|SR|HB)_/.test(k)) weights.set(k, Number(v) || 0);
+  for (const [k, v] of firstParams) if (/^(AK|AA_VI|AU|SR|HB)_/.test(k)) weights.set(k, Number(v) || 0);
   let talking = false;
   let talkStart = 0;
   const seconds = () => performance.now() / 1000;
@@ -217,10 +222,12 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   };
   const anim = {
     category: 'idle',
-    clip: params.get('anim') ?? 'idle',
+    clip: 'idle',
     loop: true,
-    inPlace: params.get('inplace') !== '0',
+    inPlace: true,
     paused: false,
+    /** The pause came from a URL's animTime: the next load without one lifts it. */
+    pausedByUrl: false,
     fade: 0.3,
   };
   let names = []; // clip names of the loaded set, in file order
@@ -237,7 +244,12 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     $('anim-note').textContent = parts.join(' ');
   }
 
-  function buildChips(box, name, values, checked, label, onPick) {
+  /**
+   * Radio chips. `onClick(value)`, when given, runs on every click (mouse,
+   * Space, arrow keys), before the change event, so the state still holds
+   * the old pick: a click on the chip already checked fires no change.
+   */
+  function buildChips(box, name, values, checked, label, onPick, onClick) {
     box.replaceChildren();
     for (const value of values) {
       const id = `${name}-${value}`;
@@ -248,6 +260,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
       input.value = value;
       input.checked = value === checked;
       input.addEventListener('change', () => input.checked && onPick(value));
+      if (onClick) input.addEventListener('click', () => onClick(value));
       const l = document.createElement('label');
       l.htmlFor = id;
       l.textContent = label(value);
@@ -265,7 +278,10 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
         if (first) pickClip(first);
       });
     buildChips($('anim-clips'), 'clip', names.filter((n) => set.info(n)?.category === anim.category),
-      anim.clip, (n) => n, (n) => pickClip(n));
+      anim.clip, (n) => n, (n) => pickClip(n), (n) => {
+        // the clip playing, clicked again: a play-once clip plays again
+        if (n === anim.clip && !anim.loop) playClip({ restart: true });
+      });
   }
 
   /** Plays the chosen clip on the current avatar (crossfading from the last one). */
@@ -277,6 +293,14 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     const action = animator.play(clip, { fade, loop: anim.loop, inPlace: anim.inPlace, restart });
     action.paused = anim.paused;
     animNote(current.record, set, current.skeleton, current.ownSkeleton);
+  }
+
+  /** Pauses or resumes the clip, with the Pause button's state; `byUrl` marks an animTime freeze. */
+  function setPaused(on, byUrl = false) {
+    anim.paused = on;
+    anim.pausedByUrl = on && byUrl;
+    $('anim-pause').setAttribute('aria-pressed', String(on));
+    if (current?.animator?.current) current.animator.current.paused = on;
   }
 
   function pickClip(name) {
@@ -297,7 +321,14 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     const skeleton = own ?? (record.gender === 'male' ? 'male' : 'female');
     const set = await clipSet(skeleton);
     const animator = new AvatarAnimator(avatar, { fade: anim.fade });
-    if (!keepClip && !params.has('anim')) anim.clip = 'idle';
+    // this load's URL: a clip and the in-place switch when it names them
+    const asked = animParams(loadParams);
+    if (asked.anim !== null) anim.clip = asked.anim;
+    else if (!keepClip) anim.clip = 'idle';
+    if (asked.inPlace !== null) {
+      anim.inPlace = asked.inPlace;
+      $('anim-inplace').setAttribute('aria-pressed', String(anim.inPlace));
+    }
     if (!set.get(anim.clip)) anim.clip = 'idle';
     const info = set.info(anim.clip);
     anim.category = info?.category ?? 'idle';
@@ -394,7 +425,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   function frame(root) {
     const box = new THREE.Box3().setFromObject(root);
     const top = box.max.y;
-    const view = params.get('view');
+    const view = loadParams.get('view');
     if (view === 'face') {
       controls.target.set(0, top - 0.12, 0);
       camera.position.set(0.12, top - 0.08, 0.72);
@@ -416,6 +447,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
 
   async function load(record, lod) {
     const token = ++loadToken;
+    loadParams = params;
     document.body.dataset.ready = '';
     $('error').hidden = true;
     setLoading(0);
@@ -477,12 +509,14 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     $('anim-card').hidden = !clips;
     if (clips) {
       buildAnimPanel(clips.set);
+      const { animTime } = animParams(loadParams);
+      // an earlier URL's freeze ends with a load that asks for none
+      if (animTime === null && anim.pausedByUrl) setPaused(false);
       await playClip({ fade: 0 });
-      const t = Number(params.get('animTime'));
-      if (params.has('animTime') && Number.isFinite(t)) {
-        // screenshots: one frozen frame
-        clips.animator.mixer.setTime(t);
-        clips.animator.current.paused = true;
+      if (animTime !== null) {
+        // screenshots: one frozen frame, the Pause button pressed with it
+        clips.animator.mixer.setTime(animTime);
+        setPaused(true, true);
       }
     }
     morphNames = [...avatar.morphs.keys()];
@@ -526,11 +560,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     $('anim-inplace').setAttribute('aria-pressed', String(anim.inPlace));
     playClip({ restart: true });
   });
-  $('anim-pause').addEventListener('click', () => {
-    anim.paused = !anim.paused;
-    $('anim-pause').setAttribute('aria-pressed', String(anim.paused));
-    if (current?.animator?.current) current.animator.current.paused = anim.paused;
-  });
+  $('anim-pause').addEventListener('click', () => setPaused(!anim.paused));
   $('anim-fade').addEventListener('change', (e) => (anim.fade = Number(e.target.value)));
   $('anim-inplace').setAttribute('aria-pressed', String(anim.inPlace));
   $('talk').addEventListener('click', () => setTalking(!talking));
@@ -580,7 +610,9 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
   };
 
   return {
-    async show(record, lod) {
+    /** Shows an avatar; `query` is that URL's search parameters (the page's own when left out). */
+    async show(record, lod, query = new URLSearchParams(location.search)) {
+      params = query;
       resize();
       renderer.setAnimationLoop(tick);
       if (!params.has('shot') && reducedMotion.matches) controls.autoRotate = false;

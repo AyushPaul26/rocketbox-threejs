@@ -466,7 +466,10 @@ per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
 ```ts
 import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
 
-const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? 'female', '/animations/'));
+// Children match neither skeleton: fall back to their gender. `record` is
+// the avatar's entry in the release's index.json.
+const isMale = record.gender === 'male';
+const clips = await loadClipSet(clipSetUrl(clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female'), '/animations/'));
 new AvatarAnimator(avatar).play(clips.clipFor('idle', avatar)!);
 ```
 
@@ -513,3 +516,5 @@ What the build stored on a clip (`clip.userData`): `category`, `loop`,
 ### `scaleRootMotion(clip, scale)`
 
 A copy of the clip with the `Bip01 Pelvis` translation (and `speed`) scaled.
+Only that track is new: the copy shares every other track, and the key times,
+with the source.
