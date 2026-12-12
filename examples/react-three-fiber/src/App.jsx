@@ -1,0 +1,147 @@
+import { Canvas, extend, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
+import { loadAvatar } from 'rocketbox-threejs';
+import { NeutralToneMapping } from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+extend({ OrbitControls });
+
+// Where the .glb files are served from: ?base=<url>, else VITE_AVATAR_BASE,
+// else ./avatars/ (public/avatars/ in this project).
+const AVATAR_BASE =
+  new URLSearchParams(location.search).get('base') ?? import.meta.env.VITE_AVATAR_BASE ?? './avatars/';
+
+/**
+ * Loads one avatar file and keeps it as a template: it is never shown, only
+ * cloned. Disposed when the component using the hook unmounts (or the id
+ * changes). Clones share its GPU data, which is freed when the last user,
+ * template or clone, is disposed, so the order does not matter.
+ */
+function useAvatarTemplate(id) {
+  const [template, setTemplate] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    let loaded = null;
+    loadAvatar({ id, lod: 'mid', baseUrl: AVATAR_BASE })
+      .then((avatar) => {
+        if (cancelled) return avatar.dispose(); // unmounted while loading
+        // Hair and lashes are alpha-blended; the materials are shared by every clone.
+        avatar.scene.traverse((object) => {
+          if (object.isMesh && object.material.transparent) {
+            object.material.alphaTest = 0.02;
+            object.renderOrder = 1;
+          }
+        });
+        loaded = avatar;
+        setTemplate(avatar);
+      })
+      .catch((error) => console.error(`Could not load ${id}:`, error));
+    return () => {
+      cancelled = true;
+      loaded?.dispose();
+      setTemplate(null);
+    };
+  }, [id]);
+  return template;
+}
+
+/** One copy of a template: its own bones and face weights, shared GPU data. */
+function Person({ template, position, smile, jawOpen, blinkOffset }) {
+  const [avatar, setAvatar] = useState(null);
+
+  // Clone in an effect, not in useMemo: StrictMode runs effects twice, and the
+  // cleanup must dispose exactly the copy that effect made.
+  useEffect(() => {
+    const copy = template.clone();
+    setAvatar(copy);
+    return () => copy.dispose();
+  }, [template]);
+
+  // Face shapes from React state.
+  useEffect(() => {
+    if (!avatar) return;
+    avatar.setMorph('AK_44_MouthSmileLeft', smile);
+    avatar.setMorph('AK_45_MouthSmileRight', smile);
+    avatar.setMorph('AK_25_JawOpen', jawOpen);
+  }, [avatar, smile, jawOpen]);
+
+  // Per-frame motion (a blink) goes through useFrame, not state.
+  useFrame(({ clock }) => {
+    if (!avatar) return;
+    const phase = (clock.elapsedTime + blinkOffset) % 4;
+    const blink = phase < 0.15 ? Math.sin((phase / 0.15) * Math.PI) : 0;
+    avatar.setMorph('AK_09_EyeBlinkLeft', blink);
+    avatar.setMorph('AK_10_EyeBlinkRight', blink);
+  });
+
+  // dispose={null}: the Avatar frees its own resources (shared with the other
+  // copies), so React Three Fiber must not dispose them on unmount.
+  return avatar ? <primitive object={avatar.scene} position={position} dispose={null} /> : null;
+}
+
+function People({ smile, jawOpen }) {
+  const female = useAvatarTemplate('Female_Adult_01');
+  const male = useAvatarTemplate('Male_Adult_01');
+  useEffect(() => {
+    if (female && male) document.body.dataset.ready = 'true';
+  }, [female, male]);
+  return (
+    <>
+      {female && <Person template={female} position={[-0.85, 0, -0.3]} smile={smile} jawOpen={jawOpen} blinkOffset={0} />}
+      {male && <Person template={male} position={[0, 0, 0]} smile={smile} jawOpen={jawOpen} blinkOffset={1.3} />}
+      {female && <Person template={female} position={[0.85, 0, -0.3]} smile={smile} jawOpen={jawOpen} blinkOffset={2.1} />}
+    </>
+  );
+}
+
+function Orbit() {
+  const { camera, gl } = useThree();
+  const controls = useRef(null);
+  useFrame(() => controls.current?.update());
+  return <orbitControls ref={controls} args={[camera, gl.domElement]} target={[0, 1.45, 0]} />;
+}
+
+/** Puts the renderer's GPU memory counts on window.__exampleInfo, to check that unmounting frees them. */
+function Stats() {
+  const gl = useThree((state) => state.gl);
+  useFrame(() => {
+    window.__exampleInfo = { ...gl.info.memory };
+  });
+  return null;
+}
+
+export function App() {
+  const [smile, setSmile] = useState(0.7);
+  const [jawOpen, setJawOpen] = useState(0.15);
+  const [shown, setShown] = useState(true);
+  return (
+    <>
+      <div className="panel">
+        <label>
+          Smile <input type="range" min="0" max="1" step="0.01" value={smile} onChange={(e) => setSmile(Number(e.target.value))} />
+        </label>
+        <label>
+          Jaw open <input type="range" min="0" max="1" step="0.01" value={jawOpen} onChange={(e) => setJawOpen(Number(e.target.value))} />
+        </label>
+        <label>
+          <input id="shown" type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} /> Show the people (unchecked:
+          everything is disposed)
+        </label>
+      </div>
+      <Canvas
+        camera={{ position: [0.4, 1.6, 3.4], fov: 35 }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = NeutralToneMapping;
+        }}
+      >
+        <color attach="background" args={['#1f232b']} />
+        <hemisphereLight args={['#ffffff', '#40444c', 1.6]} />
+        <directionalLight position={[1, 3, 2]} intensity={2.2} />
+        <directionalLight position={[-2, 2, -2]} intensity={0.8} />
+        {shown && <People smile={smile} jawOpen={jawOpen} />}
+        <Orbit />
+        <Stats />
+      </Canvas>
+    </>
+  );
+}
