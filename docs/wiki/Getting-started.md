@@ -1,0 +1,213 @@
+# Getting started
+
+This page takes you from nothing to an animated avatar with face shapes and
+two levels of detail. Every call here is part of the `rocketbox-three`
+package; the full reference is
+[docs/api.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/api.md).
+
+## 1. Install the loader
+
+The loader is not on npm yet. Until it is, build it from the repository and
+depend on its `src/` folder:
+
+```bash
+git clone https://github.com/ch-bas/rocketbox-three.git
+cd rocketbox-three
+npm install
+npm run build:lib   # writes src/dist/
+```
+
+Then, in your app, add it as a local dependency (for example
+`npm install ../rocketbox-three/src`).
+
+Once it is published, this will be:
+
+```bash
+npm install rocketbox-three three
+```
+
+`three` is a peer dependency (r160 or later). The package is ES modules only
+and has no side effects on import. It imports `GLTFLoader`,
+`MeshoptDecoder` and `SkeletonUtils` from `three/addons/`.
+
+## 2. Get the avatar files
+
+The `.glb` files are not in git. Today you build them yourself (see
+[[Building from source]]); downloadable files for all 115 avatars are coming in
+phase 2. Serve them from your app, for example from `/avatars/`:
+
+```
+public/avatars/Female_Adult_01.mid.glb
+public/avatars/Female_Adult_01.low.glb
+public/avatars/Female_Adult_01.full.glb
+```
+
+File names are always `<Name>.<level>.glb`. See
+[[Levels of detail and file sizes]] for what each level holds.
+
+## 3. Load an avatar
+
+```ts
+import { loadAvatar } from 'rocketbox-three';
+
+const avatar = await loadAvatar(
+  { id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' },
+  { castShadow: true, receiveShadow: true },
+);
+scene.add(avatar.scene);
+```
+
+- The first argument is either an `AvatarRef` (`{ id, lod?, baseUrl? }`) or a
+  plain URL. `lod` defaults to `'mid'`. `AvatarRef` only knows `'mid'` and
+  `'low'`; load `high` and `full` by URL:
+  `loadAvatar('/avatars/Female_Adult_01.full.glb')`.
+- `avatarUrl(ref)` gives you the URL without loading:
+  `avatarUrl({ id: 'Male_Adult_01' })` is `'Male_Adult_01.mid.glb'`.
+- Options: `castShadow` and `receiveShadow` (set on every mesh), `onProgress`
+  (passed to `GLTFLoader.loadAsync`) and `loader`.
+- To use your own `GLTFLoader` (with a `LoadingManager`, say), set the meshopt
+  decoder on it first, because every converted file uses
+  `EXT_meshopt_compression`:
+
+```ts
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadAvatar } from 'rocketbox-three';
+
+const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+const avatar = await loadAvatar({ id: 'Male_Adult_01' }, { loader });
+```
+
+If you already loaded the glTF yourself, wrap it with `avatarFromGltf(gltf)`.
+The returned `Avatar` then owns the scene's geometries, materials and textures.
+
+The avatar is in metres, stands with its feet on y = 0 and faces +Z.
+
+## 4. Set face shapes
+
+```ts
+avatar.setMorph('AK_44_MouthSmileLeft', 0.8);
+avatar.setMorph('AK_45_MouthSmileRight', 0.8);
+avatar.setMorph('AA_VI_13_O', 0.5); // viseme "O"
+
+avatar.getMorph('AK_44_MouthSmileLeft'); // 0.8
+console.log([...avatar.morphs.keys()]); // every shape in this file
+avatar.resetMorphs(); // all back to 0
+```
+
+`setMorph` sets the shape on every mesh that carries it (the head and the
+eyelashes) and returns `false` when the file has no shape of that name. The
+default files carry the 52 ARKit shapes (`AK_…`) and 15 visemes (`AA_VI_…`);
+`full` carries all 175. See [Face shapes](Face-shapes).
+
+## 5. Play an animation
+
+`AvatarAnimator` plays any `AnimationClip` whose tracks use the Biped bone
+names (`Bip01 Pelvis` or `Bip01_Pelvis`, …), with crossfades. The converted
+avatars carry no clips (`avatar.animations` is empty), and converted shared
+clips are planned for phase 3, so for now you bring your own clip. See
+[[Rig and animation]] for what that means.
+
+```ts
+import { Clock } from 'three';
+import { AvatarAnimator } from 'rocketbox-three';
+
+const animator = new AvatarAnimator(avatar, { fade: 0.3 });
+animator.play(idleClip);
+
+// later: crossfade over 0.5 s to a walk that stays in place
+animator.play(walkClip, { inPlace: true, fade: 0.5 });
+
+const clock = new Clock();
+renderer.setAnimationLoop(() => {
+  animator.update(clock.getDelta());
+  renderer.render(scene, camera);
+});
+```
+
+`play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false`
+plays once and holds the last frame), `inPlace`, `timeScale` and `restart`.
+`animator.stop(fade?)` fades the current clip out; `animator.current` is the
+action playing now.
+
+## 6. Switch levels of detail
+
+Load both levels, put them in one group, and let `avatarLod` show one of them
+each frame:
+
+```ts
+import { Group } from 'three';
+import { avatarLod, loadAvatar } from 'rocketbox-three';
+
+const [mid, low] = await Promise.all([
+  loadAvatar({ id: 'Male_Adult_01', lod: 'mid', baseUrl: '/avatars' }),
+  loadAvatar({ id: 'Male_Adult_01', lod: 'low', baseUrl: '/avatars' }),
+]);
+const person = new Group();
+person.add(mid.scene, low.scene);
+scene.add(person);
+
+renderer.setAnimationLoop(() => {
+  // low beyond 12 m, with a 10% band so it does not flicker at the threshold
+  avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
+  renderer.render(scene, camera);
+});
+```
+
+`avatarLod` sets `visible` on the two copies and returns `'mid'` or `'low'`.
+The distance can also be a plain number (`avatarLod(camera, person, { mid,
+low }, 12)`, hysteresis `0.1`). The 12 m above is an example, not a measured
+recommendation.
+
+Each copy has its own skeleton. Give each its own `AvatarAnimator`, or
+animate only the one showing.
+
+## 7. Copies and clean-up
+
+```ts
+const second = avatar.clone(); // own bones and face weights, shared GPU data
+second.scene.position.x = 1;
+scene.add(second.scene);
+
+second.dispose(); // GPU data stays: the original still uses it
+avatar.dispose(); // last user: geometries, materials and textures are freed
+animator.dispose(); // stops the mixer; does not touch the avatar
+```
+
+`dispose()` removes the avatar's scene from its parent, frees its skeletons'
+bone textures and, when no clone still uses them, its geometries, materials
+and textures. Calling it twice does nothing. `clone()` on a disposed avatar
+throws.
+
+## Without the loader
+
+The files need nothing but three's meshopt decoder:
+
+```js
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltf = await loader.loadAsync('/avatars/Female_Adult_01.mid.glb');
+scene.add(gltf.scene);
+
+gltf.scene.traverse((object) => {
+  const index = object.morphTargetDictionary?.AK_25_JawOpen;
+  if (index !== undefined) object.morphTargetInfluences[index] = 0.4;
+});
+```
+
+Things to know:
+
+- GLTFLoader replaces spaces in node names with underscores: `Bip01 L Thigh`
+  becomes `Bip01_L_Thigh` (the original is kept in `userData.name`).
+- The hair and eyelash material is alpha-blended; see
+  [[Materials and rendering tips]].
+- The body is a separate mesh without morph targets; the head and hair carry
+  the face shapes.
+
+## Next
+
+- [[Materials and rendering tips]] before you ship.
+- The [demo](https://github.com/ch-bas/rocketbox-three/tree/main/demo)
+  (`npm run demo`) shows the loader in a gallery and a viewer.

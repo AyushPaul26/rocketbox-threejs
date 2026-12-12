@@ -1,0 +1,158 @@
+# Materials and rendering tips
+
+## What is in a file
+
+Each avatar has three glTF materials, all `MeshStandardMaterial` in three.js:
+
+| Material | Covers | Maps | Alpha | Sides |
+| --- | --- | --- | --- | --- |
+| `<code>_body` | clothes, hands, legs | colour, normal, roughness | `OPAQUE` | front |
+| `<code>_head` | face, scalp, eyes, mouth | colour, normal, roughness | `OPAQUE` | front |
+| `<code>_opacity` | hair cards and eyelashes | one RGBA colour map | `BLEND` (default build) | double |
+
+All three are metallic 0 with a white base colour factor. Profession avatars
+have extra materials upstream (helmets, equipment); how they convert is
+coming in phase 2.
+
+The demo's viewer (`demo/viewer.js`) is a working example of everything on
+this page.
+
+## Hair transparency: BLEND or clip
+
+GLTFLoader turns the `BLEND` hair material into `transparent: true` with
+`depthWrite: false`. three.js sorts transparent objects by object, not by
+hair card, so from some angles cards can be drawn in the wrong order.
+
+**Option 1: keep BLEND, cut the clear texels, draw the hair last.** This is
+what the demo does:
+
+```ts
+avatar.scene.traverse((object) => {
+  const mesh = object as THREE.Mesh;
+  if (!mesh.isMesh || !(mesh.material as THREE.Material).transparent) return;
+  (mesh.material as THREE.Material).alphaTest = 0.02;
+  mesh.renderOrder = 1; // after the opaque body
+});
+```
+
+Soft edges, and most sorting artefacts gone. The hair and lashes share one
+glTF mesh with the head; GLTFLoader turns its two primitives into two
+`SkinnedMesh` objects under one group, so pick the hair by its material, not
+by the object's name.
+
+**Option 2: alpha clip.** Hard, order-free edges. At runtime:
+
+```ts
+material.transparent = false;
+material.depthWrite = true;
+material.alphaTest = 0.5;
+material.needsUpdate = true;
+```
+
+or build the files that way: `convert.py --alpha clip` writes the hair as
+`MASK` with a cutoff of 0.5. `build.mjs` does not pass that option, so run
+`convert.py` by hand and then `build.mjs --skip-blender` (see
+[[Building from source]]).
+
+With MSAA on (`antialias: true`), `material.alphaToCoverage = true` on the
+clipped material softens the hard edges.
+
+Which looks better has not been decided; it should be judged on more avatars
+(long hair, beards) in phase 2.
+
+## Colour spaces
+
+GLTFLoader already does the right thing: the base colour maps are sRGB, and
+normal and roughness maps are linear. Keep three's defaults:
+
+```ts
+renderer.outputColorSpace = THREE.SRGBColorSpace; // the default since r152
+```
+
+If you replace a texture yourself, set `texture.colorSpace =
+THREE.SRGBColorSpace` on colour maps only, and `texture.flipY = false` for
+glTF UVs.
+
+## Lighting and tone mapping
+
+The materials are physically based and roughness carries most of the look
+(matte skin and cloth, glossier lips and eyes), so they look best with an
+environment map as well as lights. The demo uses:
+
+```ts
+renderer.toneMapping = THREE.NeutralToneMapping;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+```
+
+plus a key light, a rim light and a hemisphere light. `NeutralToneMapping`
+(Khronos PBR Neutral) is made to keep base colours close to their textures,
+which suits skin and clothing; other tone mappers work too, with a different
+look. Without any environment map the avatars still render, lit by your
+lights alone.
+
+## Shadows
+
+```ts
+const avatar = await loadAvatar({ id: 'Female_Adult_01' }, { castShadow: true, receiveShadow: true });
+```
+
+`castShadow` and `receiveShadow` are set on every mesh. The demo's key light
+uses a 1024 px shadow map over a 3 m square around the avatar, with
+`shadow.bias = -0.0005` and `shadow.normalBias = 0.02` against acne on the
+skinned surfaces.
+
+Hair cards cast shadows too. When the hair material has an `alphaTest` above
+0, three.js's shadow pass cuts the cards by the texture's alpha; without one,
+each card casts a shadow as a whole quad.
+
+## Many avatars
+
+**Clone instead of loading again.** `avatar.clone()` gives a copy with its own
+bones and face weights that shares the geometries, materials and textures,
+and so the GPU uploads. The shared resources are reference-counted and freed
+when the last copy is disposed.
+
+```ts
+const crowd = Array.from({ length: 20 }, () => {
+  const copy = template.clone();
+  scene.add(copy.scene);
+  return { copy, animator: new AvatarAnimator(copy) };
+});
+```
+
+Each copy still costs:
+
+- its own skeleton, so its own bone texture and skinning work per frame;
+- its own `AvatarAnimator`, updated every frame;
+- three draw calls (body, head, hair and lashes), more with shadows on.
+
+**Use levels of detail.** `low` has 512 px textures and about 40% fewer
+triangles. `avatarLod` switches `mid` and `low` copies by distance; see
+[[Getting started]]. Copies with `visible = false` cost no draw calls, but
+their animators still run if you update them: update only the one showing.
+
+**Watch GPU memory, not just file size.** At `mid`, the seven 1024 px
+textures take about 39 MB of VRAM uncompressed (RGBA8 with mipmaps); `low`'s
+512 px maps take a quarter of that. The morph texture three.js builds for the
+face was about 15 MB per avatar with all 175 shapes; the default files keep
+67 of them, and the morph data shrinks in that ratio. Use `full` only when you
+need the extra shape sets. All of this is per distinct avatar file: clones
+share it.
+
+Different avatars do not share anything, so 20 different people cost 20
+times the textures and morph data. A KTX2 texture option, which would cut
+texture memory four to eight times, is planned for later (see [[Roadmap]]).
+
+**Check for leaks.** `renderer.info.memory` reports live geometries and
+textures. The repository's `demo/leak-test.mjs` switches avatars and levels
+ten times in a headless browser and checks that these counts, and the live
+WebGL textures and buffers, come back to where they were.
+
+## Clean-up
+
+`avatar.dispose()` removes the avatar from its parent, frees its skeletons'
+bone textures and, after the last copy is disposed, the shared geometries,
+materials and textures. Dispose every `AvatarAnimator` too
+(`animator.dispose()`); it stops the mixer and uncaches its bindings.

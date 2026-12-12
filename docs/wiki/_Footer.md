@@ -1,0 +1,1 @@
+Avatars and animations: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Pipeline, loader and demo: [MIT License](https://github.com/ch-bas/rocketbox-three/blob/main/LICENSE). This project is not affiliated with or endorsed by Microsoft.
