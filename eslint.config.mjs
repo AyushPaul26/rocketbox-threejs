@@ -44,7 +44,8 @@ export default tseslint.config(
   },
   {
     // Playwright runs page.evaluate() callbacks in the browser.
-    files: ['demo/screenshots.mjs'],
+    // Playwright scripts: Node, plus browser code passed to page.evaluate.
+    files: ['demo/screenshots.mjs', 'demo/leak-test.mjs', 'demo/showcase-screenshots.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,
