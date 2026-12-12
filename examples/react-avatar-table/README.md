@@ -21,8 +21,6 @@ npx @frontfamily/cli eject data-grid -f react-mui
 
 `src/DataGridPattern.tsx` is that file. Kept from it: the sortable headers with `aria-sort`, the sort itself, paging with page numbers, the live region and the loading and error states. Changed: the avatar columns, a search field, one selected row in place of the checkboxes, bulk delete and cell editing, and the colours of the main demo's dark theme. The eject also writes a `frontfamily-shared/` folder; the adapted table no longer uses it, so it is not here.
 
-The `data-grid` pattern is the sortable, paged table. FrontFamily's `data-table` pattern (`npx @frontfamily/cli eject data-table -f react-mui`) ejects a grid of cards instead, and has no sorting or paging.
-
 ## Run it
 
 The loader is not on npm yet, so this project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`). Build the library first, from the repository root:
