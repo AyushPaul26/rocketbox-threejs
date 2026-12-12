@@ -39,7 +39,7 @@ Loads an avatar file and wraps it in an [`Avatar`](#avatar).
 - `options.onProgress`: passed to `GLTFLoader.loadAsync`.
 - `options.castShadow`, `options.receiveShadow`, `options.hair`: see [`AvatarOptions`](#avataroptions).
 
-The promise rejects with the loader's error when the file cannot be loaded.
+If loading fails, the error names the URL and keeps the loader's error as `cause`. Check that your host serves a glTF file at that path. Some hosts serve their HTML page for missing files.
 
 ```ts
 const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' });
@@ -71,7 +71,7 @@ Wrap only a glTF that nothing else holds on to. A loader cache such as drei's `u
 function avatarUrl(ref: AvatarRef): string;
 ```
 
-The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to `mid`, and any other value than `high`, `mid`, `low` or `full` throws (so `loadAvatar` rejects before loading anything); the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative file name; a slash is added between `baseUrl` and the file only when `baseUrl` does not already end with one.
+The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to `mid`, and any other value than `high`, `mid`, `low` or `full` throws (so `loadAvatar` rejects before loading anything); the `id` must be nonempty and is URL-encoded. A missing or empty `baseUrl` gives a relative file name. The file name goes after the directory and before any query or fragment.
 
 ```ts
 avatarUrl({ id: 'Male_Adult_01' }); // 'Male_Adult_01.mid.glb'
@@ -243,10 +243,12 @@ Stops every action and uncaches the mixer's bindings. The avatar is not touched.
 ## `avatarLod`
 
 ```ts
+type LodTarget = Object3D | { readonly scene: Object3D };
+
 function avatarLod(
   camera: Camera,
-  avatar: Avatar | Object3D,
-  levels: { mid: Avatar | Object3D; low: Avatar | Object3D },
+  avatar: LodTarget,
+  levels: { mid: LodTarget; low: LodTarget },
   distances: AvatarLodDistances | number,
 ): 'mid' | 'low';
 ```

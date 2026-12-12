@@ -5,6 +5,17 @@ import { Avatar, type AvatarLodLevel, avatarFromGltf, avatarUrl, boneKey, loadAv
 import { buildFixtureGlb, FIXTURE_BONES, loadFixture } from './fixture.js';
 
 describe('avatarUrl', () => {
+  it('refuses an empty id', () => {
+    expect(() => avatarUrl({ id: '' })).toThrow(/id/i);
+  });
+
+  it('keeps the query and fragment after the file name', () => {
+    expect(avatarUrl({ id: 'Name', baseUrl: '/avatars?token=1' })).toBe('/avatars/Name.mid.glb?token=1');
+    expect(avatarUrl({ id: 'A b', baseUrl: 'https://x.test/a/?v=2#mesh' })).toBe(
+      'https://x.test/a/A%20b.mid.glb?v=2#mesh',
+    );
+  });
+
   it('builds <base>/<id>.<lod>.glb', () => {
     expect(avatarUrl({ id: 'Male_Adult_01' })).toBe('Male_Adult_01.mid.glb');
     expect(avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: '/avatars' })).toBe('/avatars/Male_Adult_01.low.glb');
@@ -24,6 +35,15 @@ describe('boneKey', () => {
 });
 
 describe('loadAvatar', () => {
+  it('names the file and preserves the parse error when the host returns HTML', async () => {
+    const cause = new SyntaxError("Unexpected token '<'");
+    const loader = { loadAsync: vi.fn().mockRejectedValue(cause) } as unknown as GLTFLoader;
+    await expect(loadAvatar('/missing.glb', { loader })).rejects.toMatchObject({
+      message: expect.stringMatching(/\/missing\.glb.*not a glTF/),
+      cause,
+    });
+  });
+
   it('resolves an id to a URL and passes it to the loader', async () => {
     const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
     const real = new Loader();

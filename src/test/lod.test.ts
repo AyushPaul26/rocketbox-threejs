@@ -4,6 +4,15 @@ import { avatarLod } from '../lib/index.js';
 import { loadFixture } from './fixture.js';
 
 describe('avatarLod', () => {
+  it('accepts scene wrappers without a shared Avatar constructor', () => {
+    const mid = { scene: new Group() };
+    const low = { scene: new Group() };
+    mid.scene.position.z = -30;
+    expect(avatarLod(new PerspectiveCamera(), mid, { mid, low }, 20)).toBe('low');
+    expect(mid.scene.visible).toBe(false);
+    expect(low.scene.visible).toBe(true);
+  });
+
   it('swaps between mid and low by distance, with a band against flicker', async () => {
     const mid = await loadFixture();
     const low = await loadFixture();
