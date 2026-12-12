@@ -9,6 +9,12 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # The root's TypeScript 5.9 is only ESLint's parser (typescript-eslint
+      # does not support 7 yet); src/ builds with its own TypeScript 7.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
