@@ -38,14 +38,19 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser } },
   },
   {
-    files: ['demo/vite.config.js', 'demo/**/*.mjs', 'pipeline/**/*.mjs'],
+    files: ['scripts/readme-images/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    files: ['demo/vite.config.js', 'demo/**/*.mjs', 'pipeline/**/*.mjs', 'scripts/**/*.mjs'],
     extends: [js.configs.recommended],
     languageOptions: { globals: { ...globals.node } },
   },
   {
     // Playwright runs page.evaluate() callbacks in the browser.
     // Playwright scripts: Node, plus browser code passed to page.evaluate.
-    files: ['demo/screenshots.mjs', 'demo/leak-test.mjs', 'demo/showcase-screenshots.mjs', 'demo/anim-screenshots.mjs'],
+    files: ['demo/screenshots.mjs', 'demo/leak-test.mjs', 'demo/showcase-screenshots.mjs', 'demo/anim-screenshots.mjs', 'scripts/readme-images.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,
