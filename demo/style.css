@@ -69,7 +69,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
   border-top: 1px solid var(--border);
   color: var(--muted); font-size: 13px;
 }
-.site-footer p { margin: 4px 0; max-width: 80ch; }
+.site-footer p { margin: 0; }
 
 main { flex: 1; outline: none; }
 
