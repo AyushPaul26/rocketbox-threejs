@@ -28,7 +28,7 @@ The `.glb` files are not in git. Every example loads them from a base URL that d
 
 Copy the files each example names from a build's `out/` folder (see "Building from source" in the main README). Those `avatars/` folders are ignored by git.
 
-To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the Vite examples. The files will be downloadable from the project's GitHub releases and GitHub Pages; once that URL exists, it can be used as the base (the server must allow cross-origin requests).
+To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the Vite examples. The files are in the [release zips](https://github.com/ch-bas/rocketbox-threejs/releases), and every example also runs live on the [demo site](https://ch-bas.github.io/rocketbox-threejs/#examples), which serves them from its root. GitHub Pages allows cross-origin requests, so `?base=https://ch-bas.github.io/rocketbox-threejs/` works from your own page too.
 
 ## Running them
 
