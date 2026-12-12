@@ -1,0 +1,264 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MEDIAPIPE_TO_AVATAR, otherSide } from './blendshapes.js';
+
+// Where the .glb files are served from. Override with ?base=<url>.
+const AVATAR_BASE = new URLSearchParams(location.search).get('base') ?? './avatars/';
+const AVATAR = 'Male_Adult_01';
+
+// MediaPipe Tasks Vision from its CDN, pinned, loaded only when the camera starts.
+const MEDIAPIPE_VERSION = '1.4.0';
+const MEDIAPIPE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}`;
+const FACE_MODEL =
+  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+const status = document.getElementById('status');
+const cameraButton = document.getElementById('camera');
+const fakeButton = document.getElementById('fake');
+const mirrorBox = document.getElementById('mirror');
+const shapesText = document.getElementById('shapes');
+const video = document.getElementById('video');
+
+// --- scene --------------------------------------------------------------------
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.NeutralToneMapping;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1c1f26);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(1, 2, 2);
+scene.add(sun);
+
+// The avatar is in metres, feet on y = 0, facing +Z: frame the face.
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 20);
+camera.position.set(-0.12, 1.66, 1.15);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-0.12, 1.62, 0); // the face sits right of the panel
+controls.update();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// --- avatar -------------------------------------------------------------------
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const gltf = await loader.loadAsync(`${AVATAR_BASE.replace(/\/?$/, '/')}${AVATAR}.mid.glb`).catch((error) => {
+  status.textContent = `Could not load ${AVATAR}: ${error.message ?? error}`;
+  throw error;
+});
+scene.add(gltf.scene);
+gltf.scene.updateMatrixWorld(true);
+
+const faceMeshes = [];
+gltf.scene.traverse((object) => {
+  if (object.morphTargetDictionary) faceMeshes.push(object);
+  if (object.isMesh && object.material.transparent) {
+    object.material.alphaTest = 0.02;
+    object.renderOrder = 1;
+  }
+});
+
+function setMorph(name, weight) {
+  for (const mesh of faceMeshes) {
+    const index = mesh.morphTargetDictionary[name];
+    if (index !== undefined) mesh.morphTargetInfluences[index] = weight;
+  }
+}
+
+// Head rotation goes on the head bone (face shapes do not turn the head).
+// GLTFLoader names "Bip01 Head" "Bip01_Head".
+const head = gltf.scene.getObjectByName('Bip01_Head');
+const headRest = head.quaternion.clone();
+const headRestWorld = head.getWorldQuaternion(new THREE.Quaternion());
+const headRestWorldInverse = headRestWorld.clone().invert();
+
+// --- from tracker output to the avatar ------------------------------------------
+
+// Smoothed weights by avatar shape name, and the smoothed head rotation.
+const weights = new Map();
+const targets = new Map();
+const headTarget = new THREE.Quaternion();
+const headNow = new THREE.Quaternion();
+const matrix = new THREE.Matrix4();
+const turn = new THREE.Quaternion();
+
+/**
+ * Takes one frame of tracker output in MediaPipe's shape: a list of
+ * { categoryName, score } and a 4x4 face transform (column-major), and sets
+ * the targets the render loop eases towards.
+ */
+function applyTrackerFrame(categories, transform) {
+  const mirror = mirrorBox.checked;
+  targets.clear();
+  for (const { categoryName, score } of categories) {
+    const source = mirror ? otherSide(categoryName) : categoryName;
+    const shape = MEDIAPIPE_TO_AVATAR[source];
+    if (shape) targets.set(shape, score);
+  }
+  if (transform) {
+    // MediaPipe's face space: x right, y up, z towards the camera, like the
+    // avatar facing the viewer. Mirroring flips the turn and the tilt.
+    matrix.fromArray(transform);
+    headTarget.setFromRotationMatrix(matrix);
+    if (mirror) headTarget.set(headTarget.x, -headTarget.y, -headTarget.z, headTarget.w);
+    // Limit the turn to something a neck can do.
+    const angle = 2 * Math.acos(Math.min(1, Math.abs(headTarget.w)));
+    if (angle > 0.9) headTarget.slerp(new THREE.Quaternion(), 1 - 0.9 / angle);
+  }
+}
+
+function updateAvatar(delta) {
+  // Exponential smoothing: tracker scores are noisy.
+  const ease = 1 - Math.exp(-delta * 18);
+  for (const shape of Object.values(MEDIAPIPE_TO_AVATAR)) {
+    const now = weights.get(shape) ?? 0;
+    const next = now + ((targets.get(shape) ?? 0) - now) * ease;
+    weights.set(shape, next);
+    setMorph(shape, next);
+  }
+  headNow.slerp(headTarget, ease);
+  // A world-space turn of the head, written in the bone's own frame.
+  turn.copy(headRestWorldInverse).multiply(headNow).multiply(headRestWorld);
+  head.quaternion.copy(headRest).multiply(turn);
+
+  const top = [...weights].filter(([, w]) => w > 0.05).sort((a, b) => b[1] - a[1]);
+  shapesText.textContent = top
+    .slice(0, 6)
+    .map(([name, w]) => `${name.padEnd(24)} ${w.toFixed(2)}`)
+    .join('\n');
+  window.__exampleInfo = { activeShapes: top.length };
+}
+
+// --- input 1: the webcam through MediaPipe Face Landmarker -----------------------
+
+let source = null; // { next(time): void, stop(): void }
+
+async function startCamera() {
+  stopSource();
+  cameraButton.disabled = true;
+  status.textContent = 'Asking for the camera…';
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+  } catch (error) {
+    status.textContent = `No camera: ${error.message ?? error}. Try the fake input instead.`;
+    cameraButton.disabled = false;
+    return;
+  }
+  video.srcObject = stream;
+  video.hidden = false;
+  await video.play();
+
+  status.textContent = 'Loading MediaPipe…';
+  let landmarker;
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import(`${MEDIAPIPE}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${MEDIAPIPE}/wasm`);
+    landmarker = await FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'GPU' },
+      runningMode: 'VIDEO',
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true,
+    });
+  } catch (error) {
+    for (const track of stream.getTracks()) track.stop();
+    video.hidden = true;
+    status.textContent = `MediaPipe did not load: ${error.message ?? error}`;
+    cameraButton.disabled = false;
+    return;
+  }
+
+  let lastVideoTime = -1;
+  source = {
+    next(time) {
+      if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
+      lastVideoTime = video.currentTime;
+      const result = landmarker.detectForVideo(video, time);
+      const categories = result.faceBlendshapes[0]?.categories;
+      if (categories) applyTrackerFrame(categories, result.facialTransformationMatrixes[0]?.data);
+    },
+    stop() {
+      for (const track of stream.getTracks()) track.stop();
+      video.srcObject = null;
+      video.hidden = true;
+      landmarker.close();
+    },
+  };
+  status.textContent = 'Tracking your face. The video stays on this device.';
+  cameraButton.textContent = 'Stop camera';
+  cameraButton.disabled = false;
+}
+
+// --- input 2: fake blendshapes, no camera ----------------------------------------
+
+// Sine waves in MediaPipe's output shape, through the same mapping, so the
+// page can be tried (and tested) without a camera.
+function startFake() {
+  stopSource();
+  const names = Object.keys(MEDIAPIPE_TO_AVATAR);
+  const euler = new THREE.Euler();
+  const transform = new THREE.Matrix4();
+  source = {
+    next(time) {
+      const t = time / 1000;
+      const wave = (speed, phase = 0) => Math.max(0, Math.sin(t * speed + phase));
+      const scores = {
+        jawOpen: 0.6 * wave(2.1),
+        mouthSmileLeft: 0.8 * wave(0.7, 1),
+        mouthSmileRight: 0.8 * wave(0.7, 1),
+        browInnerUp: 0.7 * wave(0.9, 2),
+        browOuterUpLeft: 0.5 * wave(0.9, 2),
+        browOuterUpRight: 0.5 * wave(0.9, 2),
+        eyeBlinkLeft: (t % 3.5) < 0.15 ? 1 : 0,
+        eyeBlinkRight: (t % 3.5) < 0.15 ? 1 : 0,
+        mouthPucker: 0.7 * wave(1.3, 4),
+        cheekSquintLeft: 0.4 * wave(0.7, 1),
+        cheekSquintRight: 0.4 * wave(0.7, 1),
+      };
+      const categories = names.map((categoryName) => ({ categoryName, score: scores[categoryName] ?? 0 }));
+      euler.set(0.12 * Math.sin(t * 0.8), 0.35 * Math.sin(t * 0.5), 0.08 * Math.sin(t * 0.6));
+      applyTrackerFrame(categories, transform.makeRotationFromEuler(euler).toArray());
+    },
+    stop() {},
+  };
+  status.textContent = 'Fake input: sine-wave blendshapes, no camera.';
+  document.body.dataset.ready = 'true';
+}
+
+function stopSource() {
+  source?.stop();
+  source = null;
+  targets.clear();
+  headTarget.identity();
+  cameraButton.textContent = 'Start camera';
+}
+
+cameraButton.addEventListener('click', () => (source && !video.hidden ? stopSource() : startCamera()));
+fakeButton.addEventListener('click', startFake);
+cameraButton.disabled = false;
+fakeButton.disabled = false;
+status.textContent = `${AVATAR} is ready.`;
+if (new URLSearchParams(location.search).has('fake')) startFake();
+
+const timer = new THREE.Timer();
+timer.connect(document);
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  source?.next(time);
+  updateAvatar(timer.getDelta());
+  controls.update();
+  renderer.render(scene, camera);
+});

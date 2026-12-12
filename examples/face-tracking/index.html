@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rocketbox avatar: face tracking with MediaPipe</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1c1f26;
+        color: #eee;
+        font: 14px system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+      }
+      #panel {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        max-width: 260px;
+        padding: 10px 12px;
+        background: rgb(0 0 0 / 0.6);
+        border-radius: 8px;
+      }
+      #panel p {
+        margin: 6px 0;
+        line-height: 1.35;
+      }
+      #panel button {
+        margin: 4px 4px 0 0;
+      }
+      #privacy {
+        color: #cfd6e0;
+        font-size: 12px;
+      }
+      #shapes {
+        font: 11px ui-monospace, monospace;
+        white-space: pre;
+        color: #b9c2cf;
+      }
+      #video {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        width: 160px;
+        border-radius: 6px;
+        transform: scaleX(-1); /* a selfie view */
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="panel">
+      <div id="status">Loading the avatar…</div>
+      <p id="privacy">
+        The camera starts only when you press the button. The video stays on this device: MediaPipe runs in this
+        page, and no frame is uploaded or stored. The first start downloads MediaPipe's code (jsDelivr) and its face
+        model (Google's storage).
+      </p>
+      <button id="camera" type="button" disabled>Start camera</button>
+      <button id="fake" type="button" disabled>Try without a camera</button>
+      <label><input id="mirror" type="checkbox" checked /> Mirror</label>
+      <div id="shapes"></div>
+    </div>
+    <video id="video" playsinline muted hidden></video>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
