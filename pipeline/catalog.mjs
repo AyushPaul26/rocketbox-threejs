@@ -2,8 +2,12 @@
 // Catalogue the upstream Rocketbox avatars and animations without downloading
 // any asset: one recursive git tree listing at the pinned commit (falling back
 // to per-folder trees if GitHub truncates it), plus the blob text of any Git
-// LFS pointer to read the real size. Needs only Node 24 and an authenticated
-// `gh` CLI.
+// LFS pointer to read the real size and content hash. Needs only Node 22.12+
+// and an authenticated `gh` CLI.
+//
+// Every downloaded file gets a content hash for pipeline/download.mjs to
+// check: `sha`, the git blob sha1 from the tree listing, or, for a file
+// stored in Git LFS, `lfsOid`, the sha256 of the real content.
 //
 //   node pipeline/catalog.mjs
 //
@@ -25,17 +29,20 @@ const LFS_POINTER_MAX = 1024; // pointer files are ~130 bytes
 const ASSET_EXT = /\.(fbx|tga|png|max|jpg|jpeg)$/i;
 
 // Every API call goes through one limiter, so nested walks never multiply the
-// concurrency.
+// concurrency. A finished call hands its slot straight to the next waiter
+// (`active` stays counted), so no new call can slip in between and more than
+// CONCURRENCY calls never run at once.
 let active = 0;
 const waiting = [];
 async function limited(fn) {
-  if (active >= CONCURRENCY) await new Promise((resolve) => waiting.push(resolve));
-  active++;
+  if (active < CONCURRENCY) active++;
+  else await new Promise((resolve) => waiting.push(resolve));
   try {
     return await fn();
   } finally {
-    active--;
-    waiting.shift()?.();
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
   }
 }
 
@@ -104,16 +111,19 @@ async function listAssets() {
   return blobs;
 }
 
-// Replace the size of LFS pointers with the size they point at.
+// Replace the size of LFS pointers with the size they point at, and keep the
+// content's sha256 (the pointer's oid).
 async function resolveLfs(blobs) {
   const suspects = blobs.filter((b) => ASSET_EXT.test(b.path) && b.size < LFS_POINTER_MAX);
   await mapLimit(suspects, CONCURRENCY, async (b) => {
     const blob = await gh(`repos/${repo}/git/blobs/${b.sha}`);
     const text = Buffer.from(blob.content, blob.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
     const m = /^version https:\/\/git-lfs\S*\n(?:[\s\S]*\n)?size (\d+)/m.exec(text);
-    if (m) {
+    const oid = /^oid sha256:([0-9a-f]{64})$/m.exec(text);
+    if (m && oid) {
       b.lfs = true;
       b.size = Number(m[1]);
+      b.lfsOid = oid[1];
     }
   });
   return suspects.filter((b) => b.lfs).length;
@@ -136,7 +146,11 @@ function tgaDimensions(size) {
   return null;
 }
 
-function textureInfo(file, size) {
+// The content hash download.mjs checks: the LFS oid, else the git blob sha.
+const hashOf = (b) => (b.lfsOid ? { lfsOid: b.lfsOid } : { sha: b.sha });
+const fileRef = (b) => ({ path: b.rel, size: b.size, ...hashOf(b) });
+
+function textureInfo(file, size, hash) {
   const name = file.replace(/\.tga$/i, '');
   const map = /opacity/i.test(name) && /color/i.test(name)
     ? 'opacity'
@@ -155,7 +169,7 @@ function textureInfo(file, size) {
   while (tokens.length > 1 && /^(color|normal|specular|wrinkle|acu|blue|a)$/i.test(tokens.at(-1))) tokens.pop();
   if (tokens.length > 1 && /^opacity$/i.test(tokens.at(-1))) tokens.pop();
   const part = tokens.length && !/^(color|normal|specular)$/i.test(tokens[0]) ? tokens.join('_') : 'body';
-  const info = { file, size, map, part };
+  const info = { file, size, ...hash, map, part };
   const dims = /\.tga$/i.test(file) ? tgaDimensions(size) : null;
   if (dims) Object.assign(info, { inferred: dims });
   return info;
@@ -198,11 +212,11 @@ for (const [key, entries] of [...folders].sort(([a], [b]) => a.localeCompare(b))
   const profession = category === 'Professions' && !/^(Female|Male)$/.test(prefix) ? prefix : null;
   const textures = entries
     .filter((e) => e.rel.startsWith('Textures/') && /\.tga$/i.test(e.rel))
-    .map((e) => textureInfo(file(e), e.size))
+    .map((e) => textureInfo(file(e), e.size, hashOf(e)))
     .sort((a, b) => a.file.localeCompare(b.file));
   const extras = entries
     .filter((e) => e.rel.startsWith('Textures/') && !/\.tga$/i.test(e.rel))
-    .map((e) => ({ file: file(e), size: e.size }));
+    .map((e) => ({ file: file(e), size: e.size, ...hashOf(e) }));
   const thumb = entries.find((e) => !e.rel.includes('/') && /\.png$/i.test(e.rel));
   const textureBytes = textures.reduce((s, t) => s + t.size, 0);
   avatars.push({
@@ -212,9 +226,9 @@ for (const [key, entries] of [...folders].sort(([a], [b]) => a.localeCompare(b))
     gender,
     age: category === 'Children' ? 'child' : 'adult',
     profession,
-    body: { path: body.rel, size: body.size },
-    facial: facial ? { path: facial.rel, size: facial.size } : null,
-    thumbnail: thumb ? { path: thumb.rel, size: thumb.size } : null,
+    body: fileRef(body),
+    facial: facial ? fileRef(facial) : null,
+    thumbnail: thumb ? fileRef(thumb) : null,
     textures,
     ...(extras.length ? { otherTextureFiles: extras } : {}),
     totals: {
@@ -292,9 +306,7 @@ await writeFile(
 );
 await writeFile(join(here, 'animations.json'), `${JSON.stringify({ ...header, variants }, null, 2)}\n`);
 
-// Object.groupBy needs Node 21; package.json allows Node 20.
-const byCat = {};
-for (const a of avatars) (byCat[a.category] ??= []).push(a);
+const byCat = Object.groupBy(avatars, (a) => a.category);
 console.log(
   `avatars: ${avatars.length} (${Object.entries(byCat).map(([k, v]) => `${k} ${v.length}`).join(', ')}), ` +
     `anomalies: ${anomalies.length}, LFS pointers: ${lfsCount}`,
