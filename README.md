@@ -327,6 +327,14 @@ Bug reports, avatar problems and pull requests are welcome: see
 [SECURITY.md](SECURITY.md). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
+## Privacy
+
+The demo page counts visits with [GoatCounter](https://www.goatcounter.com/):
+no cookies and no personal data. It records which pages and avatars are
+viewed, at which level, and which controls are used (Talk, Copy, lighting,
+filters, face sliders by shape name). Text typed in the search box is never
+sent. The loader library and the `.glb` files contain no tracking.
+
 ## Credits and licence
 
 The avatars and animations are from the

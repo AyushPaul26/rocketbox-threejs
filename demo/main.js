@@ -132,10 +132,39 @@ async function ensureViewer() {
   return viewer;
 }
 
+// Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
+// the first page load itself; every later view is counted here: the gallery,
+// each avatar at each level. Buttons, filters and face sliders count as events.
+// Free text (the search box) is never sent, only that a search happened.
+let countedPath = null;
+function countVisit(avatar, lod) {
+  const path = avatar ? `${location.pathname}?avatar=${avatar.id}&lod=${lod}` : location.pathname;
+  const title = avatar ? `${avatar.name} (${lod}) · rocketbox-three` : 'Gallery · rocketbox-three';
+  if (countedPath !== null && path !== countedPath) window.goatcounter?.count?.({ path, title });
+  countedPath = path;
+}
+
+function countEvent(name) {
+  window.goatcounter?.count?.({ path: name, title: name, event: true });
+}
+
+const EVENT_BUTTONS = { talk: 'talk', rotate: 'auto-rotate', reset: 'reset-face', copy: 'copy-code', prev: 'previous', next: 'next' };
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('button[id], a[id]');
+  if (el && Object.hasOwn(EVENT_BUTTONS, el.id)) countEvent(EVENT_BUTTONS[el.id]);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.id === 'lighting') countEvent(`lighting:${el.value}`);
+  else if (el.dataset.morph) countEvent(`face:${el.dataset.morph}`);
+  else if (el.closest('#filters')) countEvent(el.name === 'q' ? 'search' : `filter:${el.name}:${el.value || 'all'}`);
+});
+
 async function route() {
   const params = new URLSearchParams(location.search);
   const wanted = params.get('avatar');
   const { avatar, lod } = resolveRequest(avatars, wanted, params.get('lod'));
+  countVisit(avatar, lod);
   if (!avatar) {
     if (wanted !== null) {
       // An unknown avatar: back to the gallery, without the bad parameter.
