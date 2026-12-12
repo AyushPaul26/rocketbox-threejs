@@ -106,7 +106,8 @@ three's `MeshoptDecoder` set. It is created on first use.
 ## `Avatar`
 
 One avatar in the scene. Create it with `loadAvatar` or `avatarFromGltf`, or
-copy one with `clone()`; the constructor is internal.
+copy one with `clone()`; the constructor is protected and throws when called
+any other way.
 
 | Property | Type | |
 |---|---|---|

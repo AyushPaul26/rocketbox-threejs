@@ -1,7 +1,7 @@
 import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene, type SkinnedMesh, Texture } from 'three';
 import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
-import { type AvatarLodLevel, avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
+import { Avatar, type AvatarLodLevel, avatarFromGltf, avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
 import { buildFixtureGlb, FIXTURE_BONES, loadFixture } from './fixture.js';
 
 describe('avatarUrl', () => {
@@ -166,6 +166,11 @@ describe('Avatar', () => {
     expect(close).not.toHaveBeenCalled();
     copy.dispose();
     expect(close).toHaveBeenCalled();
+  });
+
+  it('is created by the library only', () => {
+    // @ts-expect-error the constructor is protected; its declaration names no internal type
+    expect(() => new Avatar(new Scene(), [])).toThrow(/loadAvatar/);
   });
 
   it('two handles on one scene share its resources', async () => {

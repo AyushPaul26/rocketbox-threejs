@@ -124,7 +124,7 @@ export function avatarFromGltf(
     resources = SharedResources.collect(scene);
     owners.set(scene, resources);
   }
-  return new Avatar(scene, gltf.animations ?? [], resources.retain());
+  return createAvatar(scene, gltf.animations ?? [], resources.retain());
 }
 
 /**
@@ -151,8 +151,11 @@ export class Avatar {
   private readonly resources: SharedResources;
   private released = false;
 
-  /** @internal Use `loadAvatar`, `avatarFromGltf` or `clone`. */
-  constructor(scene: Object3D, animations: readonly AnimationClip[], resources: SharedResources) {
+  /** Not for use: create avatars with `loadAvatar`, `avatarFromGltf` or `clone`. */
+  protected constructor(scene: Object3D, animations: readonly AnimationClip[]) {
+    const resources = handoff;
+    if (!resources) throw new Error('rocketbox-threejs: create avatars with loadAvatar, avatarFromGltf or clone');
+    handoff = null;
     this.scene = scene;
     this.animations = animations;
     this.resources = resources;
@@ -222,7 +225,7 @@ export class Avatar {
    */
   clone(): Avatar {
     if (this.released) throw new Error('rocketbox-threejs: cannot clone a disposed avatar');
-    return new Avatar(cloneScene(this.scene), this.animations, this.resources.retain());
+    return createAvatar(cloneScene(this.scene), this.animations, this.resources.retain());
   }
 
   /**
@@ -242,5 +245,26 @@ export class Avatar {
 
   get disposed(): boolean {
     return this.released;
+  }
+}
+
+/**
+ * The resources the next Avatar takes. Passed beside the constructor, so
+ * the public type declarations never name the internal SharedResources.
+ */
+let handoff: SharedResources | null = null;
+
+class AvatarHandle extends Avatar {
+  constructor(scene: Object3D, animations: readonly AnimationClip[]) {
+    super(scene, animations);
+  }
+}
+
+function createAvatar(scene: Object3D, animations: readonly AnimationClip[], resources: SharedResources): Avatar {
+  handoff = resources;
+  try {
+    return new AvatarHandle(scene, animations);
+  } finally {
+    handoff = null;
   }
 }
