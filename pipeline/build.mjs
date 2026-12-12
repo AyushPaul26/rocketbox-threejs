@@ -10,7 +10,7 @@
 // Blender is found through $BLENDER, else the macOS app path.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -33,6 +33,10 @@ const CACHE = join(ROOT, 'cache');
 const OUT = join(ROOT, 'out');
 const RAW = join(OUT, 'raw');
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
+
+// Written into every .glb (asset.copyright) and shipped next to them.
+const COPYRIGHT = 'Copyright (c) 2020 Microsoft. Microsoft Rocketbox, MIT License';
+const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
 
 // Levels of detail. Upstream ships one mesh level (hipoly) in these FBX files,
 // so the levels differ by texture size, and `low` also simplifies the mesh
@@ -85,7 +89,8 @@ function parseMorphs(value) {
 }
 
 // Keep only the face shapes whose names match one of `sets`, on every
-// primitive of every mesh, with the mesh's targetNames and weights in step.
+// primitive of every mesh, with the mesh's and nodes' weights and the
+// targetNames in step.
 function keepMorphs(sets) {
   return (doc) => {
     if (sets === 'all') return;
@@ -99,14 +104,18 @@ function keepMorphs(sets) {
         throw new Error(`mesh ${mesh.getName()}: ${count} targets but no matching targetNames`);
       }
       const kept = names.map((name, i) => (keep(name) ? i : -1)).filter((i) => i >= 0);
+      if (!kept.length) throw new Error(`mesh ${mesh.getName()}: none of its ${count} face shapes is in ${sets.join(', ')}`);
       if (kept.length === count) continue;
       for (const prim of prims) {
         const targets = prim.listTargets();
         if (targets.length !== count) throw new Error(`mesh ${mesh.getName()}: primitives disagree on target count`);
         targets.forEach((t, i) => { if (!kept.includes(i)) prim.removeTarget(t); });
       }
-      const weights = mesh.getWeights();
-      mesh.setWeights(weights.length === count ? kept.map((i) => weights[i]) : []);
+      const pick = (weights) => (weights.length === count ? kept.map((i) => weights[i]) : []);
+      mesh.setWeights(pick(mesh.getWeights()));
+      for (const node of doc.getRoot().listNodes()) {
+        if (node.getMesh() === mesh && node.getWeights().length) node.setWeights(pick(node.getWeights()));
+      }
       mesh.setExtras({ ...mesh.getExtras(), targetNames: kept.map((i) => names[i]) });
     }
   };
@@ -117,14 +126,18 @@ function runBlender(path, name) {
   if (!existsSync(exportDir)) throw new Error(`missing ${exportDir}: download the avatar first`);
   const glb = join(RAW, `${name}.glb`);
   const report = join(RAW, `${name}.json`);
+  // A stale export must never pass for a fresh one.
+  for (const f of [glb, report]) rmSync(f, { force: true });
   const t0 = Date.now();
+  // Without --python-exit-code, a Python exception still exits Blender with 0.
   const res = spawnSync(BLENDER, [
-    '-b', '--factory-startup', '-P', join(ROOT, 'pipeline', 'convert.py'), '--',
+    '-b', '--factory-startup', '--python-exit-code', '1', '-P', join(ROOT, 'pipeline', 'convert.py'), '--',
     '--input', exportDir, '--name', name, '--output', glb, '--report', report,
   ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (res.error) throw new Error(`could not start Blender (${BLENDER}): ${res.error.message}`);
   const lines = `${res.stdout}\n${res.stderr}`.split('\n');
   for (const line of lines) if (line.startsWith('[convert]')) console.log(`  ${line}`);
-  if (res.status !== 0 || !existsSync(glb)) {
+  if (res.status !== 0 || !existsSync(glb) || !existsSync(report)) {
     console.error(lines.filter((l) => !l.includes('User property type')).slice(-40).join('\n'));
     throw new Error(`Blender failed for ${name}`);
   }
@@ -215,6 +228,7 @@ function meshoptKeepMorphNormals() {
 
 async function optimise(io, name, lod, opts, morphs) {
   const doc = await io.read(join(RAW, `${name}.glb`));
+  doc.getRoot().getAsset().copyright = COPYRIGHT;
   const steps = [keepMorphs(opts.morphs ?? morphs), dedup(), prune(), splitStaticMorphs()];
   if (opts.simplify) {
     await MeshoptSimplifier.ready;
@@ -306,6 +320,7 @@ async function main() {
     .map((path) => ({ path, name: basename(path), category: path.split('/')[0] }))
     .filter((a) => !args.only || a.name === args.only);
   mkdirSync(RAW, { recursive: true });
+  for (const f of NOTICES) copyFileSync(join(ROOT, f), join(OUT, f));
 
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
@@ -314,16 +329,20 @@ async function main() {
   });
 
   const rows = [];
-  const report = { upstream, textureFormat: TEXTURE_FORMAT, morphs: args.morphs, lods: LODS, avatars: [] };
+  const report = { upstream, copyright: COPYRIGHT, textureFormat: TEXTURE_FORMAT, morphs: args.morphs, lods: LODS, avatars: [] };
   const reportFile = join(OUT, 'report.json');
   // With --only, keep the other avatars' entries from the last full run.
-  const previous = args.only && existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')).avatars : [];
+  const previousReport = args.only && existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : null;
+  if (previousReport && JSON.stringify(previousReport.morphs) !== JSON.stringify(args.morphs)) {
+    throw new Error(`out/report.json was built with --morphs ${previousReport.morphs}; rebuild all avatars to change it`);
+  }
+  const previous = previousReport?.avatars ?? [];
   for (const a of avatars) {
     console.log(`\n${a.path}`);
     if (!args.skipBlender) runBlender(a.path, a.name);
     const fbx = JSON.parse(readFileSync(join(RAW, `${a.name}.json`), 'utf8'));
     const rawFile = join(RAW, `${a.name}.glb`);
-    const entry = { name: a.name, category: a.category, fbx, lods: {} };
+    const entry = { name: a.name, category: a.category, morphs: args.morphs, fbx, lods: {} };
     entry.raw = stats(await io.read(rawFile), rawFile);
     rows.push({ avatar: a.name, lod: 'raw', ...entry.raw });
     for (const [lod, opts] of Object.entries(LODS)) {
