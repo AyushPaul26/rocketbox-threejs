@@ -135,13 +135,16 @@ function setMorph(name, value) {
   }
 }
 
-// Frame the whole body, or the face with ?view=face.
+// Frame the whole body, or the face with ?view=face, or the back of the head with ?view=back.
 function frame(root) {
   const box = new THREE.Box3().setFromObject(root);
   const top = box.max.y;
   if (params.get('view') === 'face') {
     controls.target.set(0, top - 0.12, 0);
     camera.position.set(0.12, top - 0.08, 0.72);
+  } else if (params.get('view') === 'back') {
+    controls.target.set(0, top - 0.15, 0);
+    camera.position.set(-0.35, top + 0.05, -0.85);
   } else {
     controls.target.set(0, top * 0.53, 0);
     camera.position.set(0.9, top * 0.72, 3.9);

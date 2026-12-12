@@ -34,7 +34,7 @@ try {
   mkdirSync(SHOTS, { recursive: true });
   for (const a of report.avatars) {
     for (const lod of lods) {
-      for (const [suffix, query] of [['', ''], ['-face', '&view=face&AK_44_MouthSmileLeft=1&AK_45_MouthSmileRight=1&AK_25_JawOpen=0.12&AK_03_BrowInnerUp=0.5']]) {
+      for (const [suffix, query] of [['', ''], ['-face', '&view=face&AK_44_MouthSmileLeft=1&AK_45_MouthSmileRight=1&AK_25_JawOpen=0.12&AK_03_BrowInnerUp=0.5'], ['-back', '&view=back']]) {
         await page.goto(`${base}?shot&avatar=${a.name}&lod=${lod}${query}`);
         await page.waitForFunction((n) => document.body.dataset.ready === n, a.name, { timeout: 60_000 });
         await page.waitForTimeout(300);
