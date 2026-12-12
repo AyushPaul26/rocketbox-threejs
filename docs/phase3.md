@@ -360,9 +360,10 @@ an animator per avatar.
 | File | What |
 | --- | --- |
 | `pipeline/clips.json` | the shortlist: upstream id, clip name, category, loop |
-| `pipeline/download-anims.mjs` | downloads the 50 FBX files, resumable, sizes checked against `animations.json` |
+| `pipeline/download-anims.mjs` | downloads the 50 FBX files, resumable, sizes and git blob sha1 checked against `animations.json`; `--check` verifies the cache |
 | `pipeline/convert-anim.py` | Blender: one FBX clip onto the reference rig, baked, exported |
-| `pipeline/build-anims.mjs` | converts (4 Blender processes at most, skips fresh outputs; `--force`, `--only <clip>`) and packs |
+| `pipeline/build-anims.mjs` | converts (4 Blender processes at most, skips outputs newer than the clip, the rig and the script; `--force`, `--only <clip>`) and packs; `--pack-only` packs the raw exports as they are |
+| `pipeline/loop-seam.mjs` | measures and closes the loop seams (tests: `node --test 'pipeline/*.test.mjs'`) |
 | `src/lib/clips.ts` | `ClipSet`, `loadClipSet`, `clipSkeletonFor`, `restMeasures`, `scaleRootMotion` |
-| `src/test/clips.test.ts` | unit tests, including a quantized skin |
+| `src/test/clips.test.ts` | unit tests, including a quantized skin, and `clipFor` with `AvatarAnimator` on a child-sized rig |
 | `demo/anim-screenshots.mjs` | the frame strips in `docs/phase3/` |
