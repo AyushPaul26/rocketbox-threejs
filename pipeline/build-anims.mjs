@@ -47,6 +47,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { animationFiles } from './download-anims.mjs';
 import { closeRotationLoop, closeVectorLoop, rotationSeamDeg, vectorSeam } from './loop-seam.mjs';
+import { checkId, inside } from './paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'out', 'animations');
@@ -124,9 +125,9 @@ async function mapLimit(items, limit, fn) {
 
 const newer = (a, b) => statSync(a).mtimeMs >= statSync(b).mtimeMs;
 
-/** out/animations/raw/<skeleton>/<clip>, without the extension. */
+/** out/animations/raw/<skeleton>/<clip>, without the extension; the clip name is checked first. */
 function rawBase(file) {
-  return join(OUT, 'raw', file.skeleton, file.clip.name);
+  return inside(OUT, 'raw', checkId(file.skeleton, 'skeleton'), checkId(file.clip.name, 'clip name'));
 }
 
 async function convertAll(files, args) {
