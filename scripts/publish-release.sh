@@ -13,13 +13,15 @@
 # The avatars can't be built in CI (Blender, 11 GB of sources), so this runs
 # locally after:
 #
-#   npm run build      # out/<Name>.<level>.glb, out/report.json
-#   npm run package    # out/release/: the zips and index.json
+#   npm run build                    # out/<Name>.<level>.glb, out/report.json
+#   node pipeline/build-anims.mjs    # out/animations/: the two clip sets
+#   npm run package                  # out/release/: the zips and index.json
 #
 # It checks out/release/index.json against the files (every archive's size and
-# sha256, the version against package.json, the avatars against
-# out/report.json), then runs `gh release create v<version>` with every zip,
-# index.json and report.json, on the commit at HEAD, which must be on origin.
+# sha256, the animations archive included, the version against package.json,
+# the avatars against out/report.json), then runs `gh release create
+# v<version>` with every zip, index.json and report.json, on the commit at
+# HEAD, which must be on origin.
 # The Pages workflow deploys from the latest published release; run it by hand
 # after publishing (gh workflow run pages.yml).
 
@@ -34,7 +36,7 @@ DRY_RUN=false
 DRAFT=true
 NOTES_FILE=
 
-usage() { sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while (($#)); do
   case "$1" in
@@ -108,7 +110,7 @@ if [[ "$version" == "$lib_version" ]]; then ok "src/package.json $lib_version"; 
 echo "Archives"
 files=()
 levels=$(jq -r '.levels | keys[]' "$INDEX")
-for part in $levels thumbs; do
+for part in $levels thumbs animations; do
   file=$(jq -r --arg p "$part" '.archives[$p].file // empty' "$INDEX")
   if [[ -z "$file" ]]; then
     fail "index.json lists no archive for $part"
@@ -138,6 +140,11 @@ for extra in "$RELEASE_DIR"/*.zip; do
   name=$(basename "$extra")
   jq -e --arg f "$name" '[.archives[].file] | index($f)' "$INDEX" > /dev/null || warn "$name is not in index.json and is not uploaded"
 done
+
+echo "Animations"
+clips=$(jq '.animations.clips // [] | length' "$INDEX")
+clip_files=$(jq -r '.animations.files // [] | map(.file) | join(", ")' "$INDEX")
+if ((clips > 0)); then ok "$clips clips per skeleton in $(jq -r '.animations.archive' "$INDEX") ($clip_files)"; else fail "index.json lists no animations: run node pipeline/build-anims.mjs, then npm run package"; fi
 
 echo "Avatars"
 avatars=$(jq '.avatars | length' "$INDEX")
