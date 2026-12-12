@@ -4,7 +4,7 @@ What the upstream Microsoft Rocketbox repository holds at the commit this projec
 
 All 115 avatars are converted, in four levels each (see [[Levels of detail and file sizes]]).
 
-![All 115 avatars at the mid level](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase2/contact-sheet.jpg)
+![All 115 avatars at the mid level](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/images/avatars.webp)
 
 ## Counts
 

@@ -4,21 +4,13 @@
 
 The Microsoft Rocketbox avatars, converted to optimised glTF for three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Eleven Rocketbox avatars on one floor, posed with the shared clips: on the phone, walking, waving, talking and drinking" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) is a
-library of 115 rigged, MIT-licensed human avatars with facial blendshapes,
-made for research and VR. Its sources are FBX files and uncompressed TGA
-textures, about 10 GB in all. This project turns them into small `.glb` files
-that three.js loads directly, and adds a small loader for face shapes,
-animation and detail levels.
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) is a library of 115 rigged, MIT-licensed human avatars with facial blendshapes, made for research and VR. Its sources are FBX files and uncompressed TGA textures, about 10 GB in all. This project turns them into small `.glb` files that three.js loads directly, and adds a small loader for face shapes, animation and detail levels.
 
 > **Status:** phases 1, 2 and 3 are done. All 115 avatars convert, none
 > fails, in four levels:
@@ -56,11 +48,7 @@ animation and detail levels.
 
 ## Download
 
-The converted files are published as zips on the
-[releases page](https://github.com/ch-bas/rocketbox-threejs/releases), from
-release `v0.1.0` on (not published yet). Each zip holds every avatar at one
-level, plus `index.json` (each avatar's metadata, file sizes and sha256),
-`LICENSE-ROCKETBOX.md` and `CREDITS.md`:
+The converted files are published as zips on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases), from release `v0.1.0` on (not published yet). Each zip holds every avatar at one level, plus `index.json` (each avatar's metadata, file sizes and sha256), `LICENSE-ROCKETBOX.md` and `CREDITS.md`:
 
 | File                           |     Size |
 | ------------------------------ | -------: |
@@ -71,12 +59,7 @@ level, plus `index.json` (each avatar's metadata, file sizes and sha256),
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-The thumbs zip holds a 256 px WebP preview of each avatar. The animations
-zip holds the two clip files and their own `index.json` (see
-[Animations](#animations)); unzip it into an `animations/` folder. A copy of
-`index.json` next to the zips also lists their sizes and sha256. MB here is
-2^20 bytes. To use one avatar, unzip a level and copy its `.glb` files to
-your app.
+The thumbs zip holds a 256 px WebP preview of each avatar. The animations zip holds the two clip files and their own `index.json` (see [Animations](#animations)); unzip it into an `animations/` folder. A copy of `index.json` next to the zips also lists their sizes and sha256. MB here is 2^20 bytes. To use one avatar, unzip a level and copy its `.glb` files to your app.
 
 ## Contents
 
@@ -95,32 +78,17 @@ your app.
 
 ## Features
 
-- **Small files.** WebP textures and meshopt-compressed geometry: 1.12 MB
-  per avatar at `mid` and 0.51 MB at `low` on average, from 37 to 230 MB of
-  source files per avatar.
-- **Plain glTF.** Standard `.glb` files that load with three.js's own
-  `GLTFLoader` and `MeshoptDecoder`, or in any glTF viewer that reads
-  `EXT_meshopt_compression` and `EXT_texture_webp`.
-- **Clean rigs.** Metres, feet on y = 0, facing +Z, an identity root, and the
-  original 3ds Max Biped bone names and axes, so Rocketbox animations still
-  match bone for bone.
-- **Face shapes.** ARKit blendshapes and visemes in every file, for face
-  tracking and lip sync; all 175 upstream shapes in a separate file.
-- **Fixed materials.** Colour maps no longer tinted, hair cards that do not
-  shine like glass, body and head never transparent, roughness derived from
-  the specular maps.
-- **Shared animations.** 25 clips (idles, walks, sitting, gestures, everyday
-  actions) for both skeletons, in two files of 1.32 and 1.46 MB. They play
-  on all 115 avatars, children included.
-- **A small loader** (`rocketbox-threejs`, TypeScript, no dependencies beyond
-  three.js): load by name, set face shapes by name, play clips with
-  crossfades and in-place walking, fit clips to each body, switch detail
-  levels by distance, and dispose shared GPU resources safely.
+- **Small files.** WebP textures and meshopt-compressed geometry: 1.12 MB per avatar at `mid` and 0.51 MB at `low` on average, from 37 to 230 MB of source files per avatar.
+- **Plain glTF.** Standard `.glb` files that load with three.js's own `GLTFLoader` and `MeshoptDecoder`, or in any glTF viewer that reads `EXT_meshopt_compression` and `EXT_texture_webp`.
+- **Clean rigs.** Metres, feet on y = 0, facing +Z, an identity root, and the original 3ds Max Biped bone names and axes, so Rocketbox animations still match bone for bone.
+- **Face shapes.** ARKit blendshapes and visemes in every file, for face tracking and lip sync; all 175 upstream shapes in a separate file.
+- **Fixed materials.** Colour maps no longer tinted, hair cards that do not shine like glass, body and head never transparent, roughness derived from the specular maps.
+- **Shared animations.** 25 clips (idles, walks, sitting, gestures, everyday actions) for both skeletons, in two files of 1.32 and 1.46 MB. They play on all 115 avatars, children included.
+- **A small loader** (`rocketbox-threejs`, TypeScript, no dependencies beyond three.js): load by name, set face shapes by name, play clips with crossfades and in-place walking, fit clips to each body, switch detail levels by distance, and dispose shared GPU resources safely.
 
 ## The avatars
 
-115 avatars at the pinned upstream commit
-([docs/catalog.md](docs/catalog.md)), all converted:
+115 avatars at the pinned upstream commit ([docs/catalog.md](docs/catalog.md)), all converted:
 
 | Category    | Female |   Male |   Total |
 | ----------- | -----: | -----: | ------: |
@@ -129,9 +97,7 @@ your app.
 | Professions |     20 |     51 |      71 |
 | **All**     | **41** | **74** | **115** |
 
-Professions: business 11, fire 10, construction 9, medical 8, military 8,
-police 8, sports 6, pilot 5, security 2, and one each of chef, delivery,
-gardener and wood (names from the upstream prefixes).
+Professions: business 11, fire 10, construction 9, medical 8, military 8, police 8, sports 6, pilot 5, security 2, and one each of chef, delivery, gardener and wood (names from the upstream prefixes).
 
 <details>
 <summary><b>All 115 avatars</b></summary>
@@ -150,23 +116,16 @@ Each avatar is written as `<Name>.<level>.glb`, in all four levels:
 | `full` | 1024 px  | full                                          |         175 | 0.47 to 2.79 MB |
 | `high` | 2048 px  | full                                          |          67 | 1.16 to 7.24 MB |
 
-`mid` is the default; `low` is meant for crowds and phones; over all 115
-avatars it keeps 62% of the triangles. A server that gzips `.glb` files saves
-another 21% at `mid` and 36% at `low` (totals over all avatars). Sizes in MB
-of 2^20 bytes, from `out/report.json`.
+`mid` is the default; `low` is meant for crowds and phones; over all 115 avatars it keeps 62% of the triangles. A server that gzips `.glb` files saves another 21% at `mid` and 36% at `low` (totals over all avatars). Sizes in MB of 2^20 bytes, from `out/report.json`.
 
 ### Face shapes
 
 The default files keep 67 of the 175 upstream shapes:
 
-- **ARKit** (52): `AK_01_BrowDownLeft` to `AK_52_TongueOut`, the set web face
-  tracking uses;
+- **ARKit** (52): `AK_01_BrowDownLeft` to `AK_52_TongueOut`, the set web face tracking uses;
 - **visemes** (15): `AA_VI_00_Sil` to `AA_VI_14_U`, the Oculus lip-sync set.
 
-`full` adds the FACS action units (`AU_…`, 48), SRanipal (`SR_…`, 42) and the
-Headbox jaw, tongue and nostril extras (`HB_…`, 17), for research and VR face
-trackers. Other selections can be built with `--morphs` (see
-[Building from source](#building-from-source)).
+`full` adds the FACS action units (`AU_…`, 48), SRanipal (`SR_…`, 42) and the Headbox jaw, tongue and nostril extras (`HB_…`, 17), for research and VR face trackers. Other selections can be built with `--morphs` (see [Building from source](#building-from-source)).
 
 ## Animations
 
@@ -174,9 +133,7 @@ trackers. Other selections can be built with `--morphs` (see
   <img src="docs/images/clips.webp" alt="Five avatars playing five clips in a loop: walk, talk, wave, phone_talk and drink">
 </p>
 
-The Rocketbox animations were made on two skeletons, one female and one
-male. 25 clips of the [shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
-are converted for both, one file per skeleton:
+The Rocketbox animations were made on two skeletons, one female and one male. 25 clips of the [shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) are converted for both, one file per skeleton:
 
 | File                         | Clips |    Size |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -184,8 +141,7 @@ are converted for both, one file per skeleton:
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-The source FBX files of these clips are 133.8 MB, so the glTF files are 48
-times smaller. Both files have the same 25 clip names:
+The source FBX files of these clips are 133.8 MB, so the glTF files are 48 times smaller. Both files have the same 25 clip names:
 
 | Category | Clips |
 | -------- | ----- |
@@ -195,30 +151,20 @@ times smaller. Both files have the same 25 clip names:
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` lists every clip with its category, loop flag, root motion,
-duration, walking speed and size. The files hold only animation data: no
-mesh and no skin. The clips play on the avatars of the other skeleton too,
-and on the children, whose hips the loader scales to their size. Details,
-measurements and known problems: [docs/phase3.md](docs/phase3.md).
+`index.json` lists every clip with its category, loop flag, root motion, duration, walking speed and size. The files hold only animation data: no mesh and no skin. The clips play on the avatars of the other skeleton too, and on the children, whose hips the loader scales to their size. Details, measurements and known problems: [docs/phase3.md](docs/phase3.md).
 
 ## Quick start
 
-Runnable examples to copy from are in [`examples/`](examples/): a single
-HTML file without a build step, the loader with Vite (a crowd with two
-levels of detail), React Three Fiber, and MediaPipe face tracking.
+Runnable examples to copy from are in [`examples/`](examples/): a single HTML file without a build step, the loader with Vite (a crowd with two levels of detail), React Three Fiber, and MediaPipe face tracking.
 
-The loader is not on npm yet. Until it is, build it from this repository
-and depend on the `src/` folder:
+The loader is not on npm yet. Until it is, build it from this repository and depend on the `src/` folder:
 
 ```bash
 npm install
 npm run build:lib   # writes src/dist/; a fresh checkout has no dist/ until then
 ```
 
-In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or
-workspace dependency). A linked install like this can resolve a second copy
-of three.js, the one in the repository's own `node_modules`, and two copies
-break `instanceof` checks and shared state. With Vite, dedupe it:
+In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or workspace dependency). A linked install like this can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it:
 
 ```js
 // vite.config.js
@@ -231,9 +177,7 @@ Once published:
 npm install rocketbox-threejs three
 ```
 
-The `.glb` files are not in git. Take them from the [release zips](#download),
-or build them (see [Building from source](#building-from-source)), and serve
-them from your app, for example from `/avatars/`.
+The `.glb` files are not in git. Take them from the [release zips](#download), or build them (see [Building from source](#building-from-source)), and serve them from your app, for example from `/avatars/`.
 
 ### Load an avatar
 
@@ -244,9 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` is `'high'`, `'mid'` (the default), `'low'` or `'full'`. `loadAvatar`
-also takes a plain URL (`'/avatars/Female_Adult_01.full.glb'`) and an optional
-`GLTFLoader` of your own, which must have the meshopt decoder set.
+`lod` is `'high'`, `'mid'` (the default), `'low'` or `'full'`. `loadAvatar` also takes a plain URL (`'/avatars/Female_Adult_01.full.glb'`) and an optional `GLTFLoader` of your own, which must have the meshopt decoder set.
 
 ### Set a face shape
 
@@ -259,14 +201,11 @@ console.log([...avatar.morphs.keys()]); // every shape in the file
 avatar.resetMorphs();
 ```
 
-`setMorph` sets the shape on every mesh that carries it (head, eyelashes)
-and returns `false` when the file has no shape of that name.
+`setMorph` sets the shape on every mesh that carries it (head, eyelashes) and returns `false` when the file has no shape of that name.
 
 ### Play an animation
 
-Serve the clip files from your app, for example from `/animations/`, and
-load the set that fits the avatar. `clipFor` returns a clip fitted to that
-avatar's body; `AvatarAnimator` plays it with crossfades.
+Serve the clip files from your app, for example from `/animations/`, and load the set that fits the avatar. `clipFor` returns a clip fitted to that avatar's body; `AvatarAnimator` plays it with crossfades.
 
 ```ts
 import { Timer } from 'three';
@@ -302,15 +241,9 @@ if (walk) {
 }
 ```
 
-`direction` is a unit `Vector3` on the ground; the avatars face +Z.
-`clipSkeletonFor` returns `'female'`, `'male'` or `null`. Four women are
-built on the male skeleton, and it finds the right set for them. The clip
-files need the meshopt decoder: `loadClipSet` makes a `GLTFLoader` with it,
-or takes your own as `{ loader }`.
+`direction` is a unit `Vector3` on the ground; the avatars face +Z. `clipSkeletonFor` returns `'female'`, `'male'` or `null`. Four women are built on the male skeleton, and it finds the right set for them. The clip files need the meshopt decoder: `loadClipSet` makes a `GLTFLoader` with it, or takes your own as `{ loader }`.
 
-`AvatarAnimator` also plays any other `AnimationClip` whose tracks use the
-Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). `Timer` replaces
-`Clock`, which three.js r187 deprecates (it logs a warning).
+`AvatarAnimator` also plays any other `AnimationClip` whose tracks use the Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). `Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
 ### Switch detail levels
 
@@ -330,8 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-Each copy has its own skeleton, so give each its own `AvatarAnimator`, or
-animate only the one showing.
+Each copy has its own skeleton, so give each its own `AvatarAnimator`, or animate only the one showing.
 
 ### Bones
 
@@ -341,10 +273,7 @@ avatar.getBone('Bip01'); // undefined: Bip01 is the root node, not a bone
 avatar.scene.getObjectByName('Bip01'); // the root node
 ```
 
-112 avatars have 80 bones. Female_Adult_16 has 53 (no face bones),
-Police_Female_01 and Police_Male_02 have 64 (no `Bip01 MNose`): `getBone`
-returns `undefined` for a bone the rig lacks, and `AvatarAnimator` drops the
-tracks of missing bones.
+112 avatars have 80 bones. Female_Adult_16 has 53 (no face bones), Police_Female_01 and Police_Male_02 have 64 (no `Bip01 MNose`): `getBone` returns `undefined` for a bone the rig lacks, and `AvatarAnimator` drops the tracks of missing bones.
 
 ### Copies and clean-up
 
@@ -360,8 +289,7 @@ The whole API, checked against the source: [docs/api.md](docs/api.md).
 
 ## Use the files directly
 
-No loader library is needed to show an avatar; the files only need three's
-meshopt decoder:
+No loader library is needed to show an avatar; the files only need three's meshopt decoder:
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -380,26 +308,17 @@ gltf.scene.traverse((object) => {
 
 Things to know:
 
-- GLTFLoader replaces the spaces in node names with underscores:
-  `Bip01 L Thigh` becomes `Bip01_L_Thigh` (the original is kept in
-  `userData.name`).
-- The hair and eyelash material is alpha-blended. Setting
-  `material.alphaTest = 0.02` and drawing the hair after the body
-  (`renderOrder`) avoids most sorting artefacts; the loader does this by
-  default (its `hair` option).
-- The body is a separate mesh without morph targets, which keeps the GPU
-  morph data small; the head and hair carry the face shapes.
+- GLTFLoader replaces the spaces in node names with underscores: `Bip01 L Thigh` becomes `Bip01_L_Thigh` (the original is kept in `userData.name`).
+- The hair and eyelash material is alpha-blended. Setting `material.alphaTest = 0.02` and drawing the hair after the body (`renderOrder`) avoids most sorting artefacts; the loader does this by default (its `hair` option).
+- The body is a separate mesh without morph targets, which keeps the GPU morph data small; the head and hair carry the face shapes.
 
 ## Building from source
 
 Requirements:
 
 - Node 22.12 or later;
-- [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run
-  without its window. Set `BLENDER` if it is not at
-  `/Applications/Blender.app/Contents/MacOS/Blender`;
-- disk space: 10.24 GB for the sources and about 6 GB for the build output
-  (4.7 GB of it Blender's raw exports in `out/raw/`).
+- [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`;
+- disk space: 10.24 GB for the sources and about 6 GB for the build output (4.7 GB of it Blender's raw exports in `out/raw/`).
 
 ```bash
 npm install
@@ -410,32 +329,14 @@ node pipeline/build-anims.mjs      # the two clip sets, into out/animations/
 npm run package                    # the release zips and index.json, into out/release/
 ```
 
-`npm run download` (`pipeline/download.mjs`) takes the 1,331 source files
-(10.24 GB) of the 115 avatars from the archived Rocketbox repository at a
-fixed commit (`pipeline/upstream.json`) and lays them out in `cache/` as
-upstream does: `cache/<Category>/<Name>/Export/*.fbx`,
-`cache/<Category>/<Name>/Textures/*.tga` and the PNG preview. It checks every
-file's size and content hash against `pipeline/avatars.json`: a file already
-in `cache/` is skipped when both match and fetched again when not, so the
-download can be stopped and run again. Options: `--only <Name>`, `--category adults|children|professions`,
-`--jobs <n>` (default 6), and `--check`, which verifies `cache/` without
-downloading. Neither the sources nor the converted files are committed.
+`npm run download` (`pipeline/download.mjs`) takes the 1,331 source files (10.24 GB) of the 115 avatars from the archived Rocketbox repository at a fixed commit (`pipeline/upstream.json`) and lays them out in `cache/` as upstream does: `cache/<Category>/<Name>/Export/*.fbx`, `cache/<Category>/<Name>/Textures/*.tga` and the PNG preview. It checks every file's size and content hash against `pipeline/avatars.json`: a file already in `cache/` is skipped when both match and fetched again when not, so the download can be stopped and run again. Options: `--only <Name>`, `--category adults|children|professions`, `--jobs <n>` (default 6), and `--check`, which verifies `cache/` without downloading. Neither the sources nor the converted files are committed.
 
 The build has two steps:
 
-1. `pipeline/convert.py` (Blender): FBX to glTF. Rebuilds the materials from
-   the textures on disk, applies the armature's scale and turn so the rest
-   pose stands in metres on the ground, limits skin weights to 4 per vertex
-   and exports the shape keys as morph targets.
-2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): per level,
-   moves the body into a mesh without morph targets, keeps the chosen face
-   shapes, simplifies the `low` mesh, resizes the textures and encodes them
-   as WebP, then quantises and compresses the geometry with meshopt.
+1. `pipeline/convert.py` (Blender): FBX to glTF. Rebuilds the materials from the textures on disk, applies the armature's scale and turn so the rest pose stands in metres on the ground, limits skin weights to 4 per vertex and exports the shape keys as morph targets.
+2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): per level, moves the body into a mesh without morph targets, keeps the chosen face shapes, simplifies the `low` mesh, resizes the textures and encodes them as WebP, then quantises and compresses the geometry with meshopt.
 
-The build runs several avatars at once; one that fails is listed under
-`failed` in the report and makes the run exit 1, without stopping the others.
-The whole library takes about 4 minutes with `--jobs 4` on an Apple M3 Pro.
-Options:
+The build runs several avatars at once; one that fails is listed under `failed` in the report and makes the run exit 1, without stopping the others. The whole library takes about 4 minutes with `--jobs 4` on an Apple M3 Pro. Options:
 
 ```bash
 npm run build -- --only Male_Adult_01          # one avatar, any of the 115
@@ -455,17 +356,9 @@ out/raw/                  Blender's export, what convert.py found, logs
 out/report.json           sizes, triangles, bones, face shapes, textures, failures
 ```
 
-`npm run package` (`pipeline/package.mjs`) then writes `out/release/`: one
-zip per level, the thumbnails zip, the animations zip and `index.json` (see
-[Download](#download)). It refuses an incomplete set: a report with
-failures, a different number of avatars than `pipeline/avatars.json`,
-avatars built with different `--morphs` sets, or clip files that are
-missing or do not match `out/animations/index.json` (see the animation
-steps below). `--allow-partial` packages anyway.
+`npm run package` (`pipeline/package.mjs`) then writes `out/release/`: one zip per level, the thumbnails zip, the animations zip and `index.json` (see [Download](#download)). It refuses an incomplete set: a report with failures, a different number of avatars than `pipeline/avatars.json`, avatars built with different `--morphs` sets, or clip files that are missing or do not match `out/animations/index.json` (see the animation steps below). `--allow-partial` packages anyway.
 
-One avatar by hand in Blender, for the options only `convert.py` has
-(`--alpha clip` for alpha-clipped hair, `--no-roughness` for a flat
-roughness); then optimise it with `--skip-blender`:
+One avatar by hand in Blender, for the options only `convert.py` has (`--alpha clip` for alpha-clipped hair, `--no-roughness` for a flat roughness); then optimise it with `--skip-blender`:
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -474,10 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-The animation clips have their own two steps. They need the FBX files of
-the two reference avatars, `Female_Adult_01` and `Male_Adult_01`, in
-`cache/`, because each clip is transferred onto their rigs. A full
-`npm run download` has them; otherwise download only these two:
+The animation clips have their own two steps. They need the FBX files of the two reference avatars, `Female_Adult_01` and `Male_Adult_01`, in `cache/`, because each clip is transferred onto their rigs. A full `npm run download` has them; otherwise download only these two:
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -486,14 +376,7 @@ node pipeline/download-anims.mjs   # the 50 FBX clips (133.8 MB) into cache/Anim
 node pipeline/build-anims.mjs      # Blender, then packing: out/animations/
 ```
 
-`download-anims.mjs` checks each file's size and skips the files it
-already has, so it can be stopped and run again. `build-anims.mjs` runs 4
-Blender processes at a time (`--jobs <n>`) and skips the clips whose output
-is newer than the source; `--force` converts all of them again and
-`--only <clip>` converts one. It writes the two clip files and
-`index.json` to `out/animations/`. `npm run package` adds them to the
-release as `rocketbox-threejs-animations.zip` and refuses to package when
-a clip file is missing or does not match `index.json`.
+`download-anims.mjs` checks each file's size and skips the files it already has, so it can be stopped and run again. `build-anims.mjs` runs 4 Blender processes at a time (`--jobs <n>`) and skips the clips whose output is newer than the source; `--force` converts all of them again and `--only <clip>` converts one. It writes the two clip files and `index.json` to `out/animations/`. `npm run package` adds them to the release as `rocketbox-threejs-animations.zip` and refuses to package when a clip file is missing or does not match `index.json`.
 
 The demo page browses what the build wrote:
 
@@ -502,9 +385,7 @@ npm run demo          # http://localhost:5173, serves out/
 npm run screenshots   # headless screenshots to docs/phase1/
 ```
 
-The viewer has an animation picker: choose a category and a clip, and
-switch Loop, In place, Pause and the crossfade time. It loads the clip set
-that fits the avatar and says which one it plays.
+The viewer has an animation picker: choose a category and a clip, and switch Loop, In place, Pause and the crossfade time. It loads the clip set that fits the avatar and says which one it plays.
 
 The loader library:
 
@@ -534,45 +415,23 @@ out/        build output: .glb files, thumbs/, animations/, raw/, report.json,
 
 ## Roadmap
 
-- **Phase 1, done:** three trial avatars converted and measured, levels of
-  detail, face-shape sets, the loader library and the demo.
-  [docs/phase1.md](docs/phase1.md)
-- **Phase 2, done:** all 115 avatars converted in four levels (129 MB at
-  `mid`, 59 MB at `low` for all of them), the downloader with hash checks,
-  the parallel build and the release zips. [docs/phase2.md](docs/phase2.md)
-- **Phase 3, done:** 25 shared animation clips for both skeletons, 2.8 MB in
-  all, fitted to each body by the loader, and an animation picker in the
-  demo. [docs/phase3.md](docs/phase3.md)
-- **Next:** more clips from the Rocketbox animation files
-  ([docs/catalog.md](docs/catalog.md#animations) lists all 471), a KTX2
-  texture option for scenes with many avatars, the loader on npm, and the
-  demo on GitHub Pages.
+- **Phase 1, done:** three trial avatars converted and measured, levels of detail, face-shape sets, the loader library and the demo. [docs/phase1.md](docs/phase1.md)
+- **Phase 2, done:** all 115 avatars converted in four levels (129 MB at `mid`, 59 MB at `low` for all of them), the downloader with hash checks, the parallel build and the release zips. [docs/phase2.md](docs/phase2.md)
+- **Phase 3, done:** 25 shared animation clips for both skeletons, 2.8 MB in all, fitted to each body by the loader, and an animation picker in the demo. [docs/phase3.md](docs/phase3.md)
+- **Next:** more clips from the Rocketbox animation files ([docs/catalog.md](docs/catalog.md#animations) lists all 471), a KTX2 texture option for scenes with many avatars, the loader on npm, and the demo on GitHub Pages.
 
 ## Contributing
 
-Bug reports, avatar problems and pull requests are welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md). Security issues:
-[SECURITY.md](SECURITY.md). Changes are listed in
-[CHANGELOG.md](CHANGELOG.md).
+Bug reports, avatar problems and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Security issues: [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-The demo page counts visits with [GoatCounter](https://www.goatcounter.com/):
-no cookies and no personal data. It records which pages and avatars are
-viewed, at which level, and which controls are used (Talk, Copy, lighting,
-filters, face sliders by shape name). Text typed in the search box is never
-sent. The loader library and the `.glb` files contain no tracking.
+The demo page counts visits with [GoatCounter](https://www.goatcounter.com/): no cookies and no personal data. It records which pages and avatars are viewed, at which level, and which controls are used (Talk, Copy, lighting, filters, face sliders by shape name). Text typed in the search box is never sent. The loader library and the `.glb` files contain no tracking.
 
 ## Credits and licence
 
-The avatars and animations are from the
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-library, MIT License, Copyright (c) 2020 Microsoft. Their licence is kept in
-[LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md); credits and the paper to cite
-are in [CREDITS.md](CREDITS.md).
+The avatars and animations are from the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) library, MIT License, Copyright (c) 2020 Microsoft. Their licence is kept in [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md); credits and the paper to cite are in [CREDITS.md](CREDITS.md).
 
-The code in this repository (pipeline, loader, demo) is MIT licensed; see
-[LICENSE](LICENSE).
+The code in this repository (pipeline, loader, demo) is MIT licensed; see [LICENSE](LICENSE).
 
 This project is not affiliated with or endorsed by Microsoft.

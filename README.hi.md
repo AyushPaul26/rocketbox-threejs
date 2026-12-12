@@ -4,21 +4,13 @@
 
 Microsoft Rocketbox के अवतार, three.js के लिए ऑप्टिमाइज़ किए गए glTF में बदले हुए।
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="एक ही फ़र्श पर ग्यारह Rocketbox अवतार, साझा क्लिपों के पोज़ में: फ़ोन पर बात करते, चलते, हाथ हिलाते, बोलते और पीते हुए" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 115 रिग किए
-हुए, MIT लाइसेंस वाले मानव अवतारों की एक लाइब्रेरी है, जिनमें चेहरे के blendshapes
-भी हैं; इसे रिसर्च और VR के लिए बनाया गया था। इसके सोर्स FBX फ़ाइलें और बिना
-कंप्रेस किए TGA टेक्सचर हैं, कुल मिलाकर लगभग 10 GB। यह प्रोजेक्ट उन्हें छोटी `.glb`
-फ़ाइलों में बदलता है, जिन्हें three.js सीधे लोड कर सकता है, और साथ में फ़ेस शेप,
-एनिमेशन और डिटेल लेवल के लिए एक छोटा लोडर देता है।
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 115 रिग किए हुए, MIT लाइसेंस वाले मानव अवतारों की एक लाइब्रेरी है, जिनमें चेहरे के blendshapes भी हैं; इसे रिसर्च और VR के लिए बनाया गया था। इसके सोर्स FBX फ़ाइलें और बिना कंप्रेस किए TGA टेक्सचर हैं, कुल मिलाकर लगभग 10 GB। यह प्रोजेक्ट उन्हें छोटी `.glb` फ़ाइलों में बदलता है, जिन्हें three.js सीधे लोड कर सकता है, और साथ में फ़ेस शेप, एनिमेशन और डिटेल लेवल के लिए एक छोटा लोडर देता है।
 
 > **स्थिति:** फ़ेज़ 1, 2 और 3 पूरे हो चुके हैं। सभी 115 अवतार कन्वर्ट होते हैं,
 > एक भी फ़ेल नहीं होता, चार लेवल में:
@@ -56,11 +48,7 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 
 ## डाउनलोड
 
-कन्वर्ट की गई फ़ाइलें
-[releases पेज](https://github.com/ch-bas/rocketbox-threejs/releases) पर zip के रूप में
-प्रकाशित की जाती हैं, रिलीज़ `v0.1.0` से आगे (अभी प्रकाशित नहीं)। हर zip में एक
-लेवल के सभी अवतार होते हैं, साथ में `index.json` (हर अवतार का मेटाडेटा, फ़ाइल साइज़
-और sha256), `LICENSE-ROCKETBOX.md` और `CREDITS.md`:
+कन्वर्ट की गई फ़ाइलें [releases पेज](https://github.com/ch-bas/rocketbox-threejs/releases) पर zip के रूप में प्रकाशित की जाती हैं, रिलीज़ `v0.1.0` से आगे (अभी प्रकाशित नहीं)। हर zip में एक लेवल के सभी अवतार होते हैं, साथ में `index.json` (हर अवतार का मेटाडेटा, फ़ाइल साइज़ और sha256), `LICENSE-ROCKETBOX.md` और `CREDITS.md`:
 
 | फ़ाइल                          |    साइज़ |
 | ------------------------------ | -------: |
@@ -71,12 +59,7 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-thumbs zip में हर अवतार का 256 px का WebP प्रीव्यू है। animations zip में दो
-क्लिप फ़ाइलें और उनकी अपनी `index.json` है (देखें
-[एनिमेशन](#एनिमेशन)); इसे `animations/` फ़ोल्डर में अनज़िप करें। zip फ़ाइलों के
-साथ रखी `index.json` की एक कॉपी में भी उनके साइज़ और sha256 दिए गए हैं। यहाँ MB का
-मतलब 2^20 बाइट है। किसी एक अवतार का इस्तेमाल करने के लिए, किसी लेवल को अनज़िप
-करें और उसकी `.glb` फ़ाइलें अपने ऐप में कॉपी कर लें।
+thumbs zip में हर अवतार का 256 px का WebP प्रीव्यू है। animations zip में दो क्लिप फ़ाइलें और उनकी अपनी `index.json` है (देखें [एनिमेशन](#एनिमेशन)); इसे `animations/` फ़ोल्डर में अनज़िप करें। zip फ़ाइलों के साथ रखी `index.json` की एक कॉपी में भी उनके साइज़ और sha256 दिए गए हैं। यहाँ MB का मतलब 2^20 बाइट है। किसी एक अवतार का इस्तेमाल करने के लिए, किसी लेवल को अनज़िप करें और उसकी `.glb` फ़ाइलें अपने ऐप में कॉपी कर लें।
 
 ## विषय-सूची
 
@@ -95,33 +78,17 @@ thumbs zip में हर अवतार का 256 px का WebP प्र�
 
 ## विशेषताएँ
 
-- **छोटी फ़ाइलें।** WebP टेक्सचर और meshopt से कंप्रेस की गई ज्योमेट्री: औसतन
-  `mid` पर प्रति अवतार 1.12 MB और `low` पर 0.51 MB, जबकि हर अवतार की सोर्स फ़ाइलें
-  37 से 230 MB की हैं।
-- **सादा glTF।** मानक `.glb` फ़ाइलें, जो three.js के अपने `GLTFLoader` और
-  `MeshoptDecoder` से लोड होती हैं, या किसी भी ऐसे glTF व्यूअर में खुलती हैं जो
-  `EXT_meshopt_compression` और `EXT_texture_webp` पढ़ता हो।
-- **साफ़ रिग।** मीटर में माप, पैर y = 0 पर, चेहरा +Z की ओर, identity root, और
-  3ds Max Biped के मूल bone नाम और axes, ताकि Rocketbox एनिमेशन अब भी हर bone
-  से मेल खाएँ।
-- **फ़ेस शेप।** हर फ़ाइल में ARKit blendshapes और visemes, फ़ेस ट्रैकिंग और लिप
-  सिंक के लिए; upstream के सभी 175 शेप एक अलग फ़ाइल में।
-- **सुधारे गए मटीरियल।** कलर मैप पर अब कोई रंगत नहीं, बालों के कार्ड कांच की तरह
-  नहीं चमकते, शरीर और सिर कभी पारदर्शी नहीं होते, और roughness specular मैप से
-  निकाली जाती है।
-- **साझा एनिमेशन।** दोनों skeletons के लिए 25 क्लिप (idle, चलना, बैठना, हाव-भाव,
-  रोज़मर्रा के काम), 1.32 और 1.46 MB की दो फ़ाइलों में। ये बच्चों समेत सभी 115
-  अवतारों पर चलती हैं।
-- **एक छोटा लोडर** (`rocketbox-threejs`, TypeScript, three.js के अलावा कोई
-  dependency नहीं): नाम से लोड करें, नाम से फ़ेस शेप सेट करें, crossfade और
-  in-place walking के साथ क्लिप चलाएँ, क्लिप को हर शरीर के हिसाब से फ़िट करें,
-  दूरी के हिसाब से डिटेल लेवल बदलें, और साझा GPU रिसोर्स सुरक्षित तरीके से dispose
-  करें।
+- **छोटी फ़ाइलें।** WebP टेक्सचर और meshopt से कंप्रेस की गई ज्योमेट्री: औसतन `mid` पर प्रति अवतार 1.12 MB और `low` पर 0.51 MB, जबकि हर अवतार की सोर्स फ़ाइलें 37 से 230 MB की हैं।
+- **सादा glTF।** मानक `.glb` फ़ाइलें, जो three.js के अपने `GLTFLoader` और `MeshoptDecoder` से लोड होती हैं, या किसी भी ऐसे glTF व्यूअर में खुलती हैं जो `EXT_meshopt_compression` और `EXT_texture_webp` पढ़ता हो।
+- **साफ़ रिग।** मीटर में माप, पैर y = 0 पर, चेहरा +Z की ओर, identity root, और 3ds Max Biped के मूल bone नाम और axes, ताकि Rocketbox एनिमेशन अब भी हर bone से मेल खाएँ।
+- **फ़ेस शेप।** हर फ़ाइल में ARKit blendshapes और visemes, फ़ेस ट्रैकिंग और लिप सिंक के लिए; upstream के सभी 175 शेप एक अलग फ़ाइल में।
+- **सुधारे गए मटीरियल।** कलर मैप पर अब कोई रंगत नहीं, बालों के कार्ड कांच की तरह नहीं चमकते, शरीर और सिर कभी पारदर्शी नहीं होते, और roughness specular मैप से निकाली जाती है।
+- **साझा एनिमेशन।** दोनों skeletons के लिए 25 क्लिप (idle, चलना, बैठना, हाव-भाव, रोज़मर्रा के काम), 1.32 और 1.46 MB की दो फ़ाइलों में। ये बच्चों समेत सभी 115 अवतारों पर चलती हैं।
+- **एक छोटा लोडर** (`rocketbox-threejs`, TypeScript, three.js के अलावा कोई dependency नहीं): नाम से लोड करें, नाम से फ़ेस शेप सेट करें, crossfade और in-place walking के साथ क्लिप चलाएँ, क्लिप को हर शरीर के हिसाब से फ़िट करें, दूरी के हिसाब से डिटेल लेवल बदलें, और साझा GPU रिसोर्स सुरक्षित तरीके से dispose करें।
 
 ## अवतार
 
-पिन किए गए upstream कमिट में 115 अवतार हैं
-([docs/catalog.md](docs/catalog.md)), और सभी कन्वर्ट किए गए हैं:
+पिन किए गए upstream कमिट में 115 अवतार हैं ([docs/catalog.md](docs/catalog.md)), और सभी कन्वर्ट किए गए हैं:
 
 | कैटेगरी     |  महिला |  पुरुष |     कुल |
 | ----------- | -----: | -----: | ------: |
@@ -130,9 +97,7 @@ thumbs zip में हर अवतार का 256 px का WebP प्र�
 | पेशेवर      |     20 |     51 |      71 |
 | **सभी**     | **41** | **74** | **115** |
 
-पेशे: बिज़नेस 11, फ़ायर 10, कंस्ट्रक्शन 9, मेडिकल 8, मिलिट्री 8,
-पुलिस 8, स्पोर्ट्स 6, पायलट 5, सिक्योरिटी 2, और शेफ़, डिलीवरी, माली और
-लकड़ी के काम (wood) का एक-एक (नाम upstream के prefixes से लिए गए हैं)।
+पेशे: बिज़नेस 11, फ़ायर 10, कंस्ट्रक्शन 9, मेडिकल 8, मिलिट्री 8, पुलिस 8, स्पोर्ट्स 6, पायलट 5, सिक्योरिटी 2, और शेफ़, डिलीवरी, माली और लकड़ी के काम (wood) का एक-एक (नाम upstream के prefixes से लिए गए हैं)।
 
 <details>
 <summary><b>सभी 115 अवतार</b></summary>
@@ -151,23 +116,16 @@ thumbs zip में हर अवतार का 256 px का WebP प्र�
 | `full` | 1024 px  | पूरा                                          |         175 | 0.47 से 2.79 MB |
 | `high` | 2048 px  | पूरा                                          |          67 | 1.16 से 7.24 MB |
 
-`mid` डिफ़ॉल्ट है; `low` भीड़ और फ़ोन के लिए है; सभी 115 अवतारों को मिलाकर यह
-62% त्रिभुज रखता है। जो सर्वर `.glb` फ़ाइलों को gzip करता है, वह `mid` पर 21% और
-`low` पर 36% और बचाता है (सभी अवतारों का कुल)। साइज़ 2^20 बाइट वाले MB में हैं,
-`out/report.json` से।
+`mid` डिफ़ॉल्ट है; `low` भीड़ और फ़ोन के लिए है; सभी 115 अवतारों को मिलाकर यह 62% त्रिभुज रखता है। जो सर्वर `.glb` फ़ाइलों को gzip करता है, वह `mid` पर 21% और `low` पर 36% और बचाता है (सभी अवतारों का कुल)। साइज़ 2^20 बाइट वाले MB में हैं, `out/report.json` से।
 
 ### फ़ेस शेप
 
 डिफ़ॉल्ट फ़ाइलें upstream के 175 शेप में से 67 रखती हैं:
 
-- **ARKit** (52): `AK_01_BrowDownLeft` से `AK_52_TongueOut` तक, वही सेट जो वेब
-  फ़ेस ट्रैकिंग इस्तेमाल करती है;
+- **ARKit** (52): `AK_01_BrowDownLeft` से `AK_52_TongueOut` तक, वही सेट जो वेब फ़ेस ट्रैकिंग इस्तेमाल करती है;
 - **visemes** (15): `AA_VI_00_Sil` से `AA_VI_14_U` तक, Oculus का लिप-सिंक सेट।
 
-`full` इसके अलावा FACS action units (`AU_…`, 48), SRanipal (`SR_…`, 42) और
-Headbox के जबड़े, जीभ और नथुनों वाले अतिरिक्त शेप (`HB_…`, 17) जोड़ता है, रिसर्च
-और VR फ़ेस ट्रैकर्स के लिए। दूसरे सेलेक्शन `--morphs` से बिल्ड किए जा सकते हैं
-(देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना))।
+`full` इसके अलावा FACS action units (`AU_…`, 48), SRanipal (`SR_…`, 42) और Headbox के जबड़े, जीभ और नथुनों वाले अतिरिक्त शेप (`HB_…`, 17) जोड़ता है, रिसर्च और VR फ़ेस ट्रैकर्स के लिए। दूसरे सेलेक्शन `--morphs` से बिल्ड किए जा सकते हैं (देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना))।
 
 ## एनिमेशन
 
@@ -175,9 +133,7 @@ Headbox के जबड़े, जीभ और नथुनों वाले
   <img src="docs/images/clips.webp" alt="पाँच अवतार लूप में पाँच क्लिप चलाते हुए: walk, talk, wave, phone_talk और drink">
 </p>
 
-Rocketbox के एनिमेशन दो skeletons पर बनाए गए थे, एक महिला और एक पुरुष।
-[shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) की 25 क्लिप
-दोनों के लिए कन्वर्ट की गई हैं, हर skeleton के लिए एक फ़ाइल:
+Rocketbox के एनिमेशन दो skeletons पर बनाए गए थे, एक महिला और एक पुरुष। [shortlist](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) की 25 क्लिप दोनों के लिए कन्वर्ट की गई हैं, हर skeleton के लिए एक फ़ाइल:
 
 | फ़ाइल                        | क्लिप |   साइज़ |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -185,8 +141,7 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-इन क्लिप की सोर्स FBX फ़ाइलें 133.8 MB की हैं, यानी glTF फ़ाइलें 48 गुना छोटी
-हैं। दोनों फ़ाइलों में वही 25 क्लिप नाम हैं:
+इन क्लिप की सोर्स FBX फ़ाइलें 133.8 MB की हैं, यानी glTF फ़ाइलें 48 गुना छोटी हैं। दोनों फ़ाइलों में वही 25 क्लिप नाम हैं:
 
 | कैटेगरी  | क्लिप |
 | -------- | ----- |
@@ -196,30 +151,20 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` में हर क्लिप की कैटेगरी, loop फ़्लैग, root motion, अवधि, चलने की गति
-और साइज़ दिए गए हैं। इन फ़ाइलों में सिर्फ़ एनिमेशन डेटा है: न मेश, न skin। क्लिप
-दूसरे skeleton वाले अवतारों पर भी चलती हैं, और बच्चों पर भी, जिनके hips को लोडर
-उनके आकार के हिसाब से scale करता है। विवरण, माप और ज्ञात समस्याएँ:
-[docs/phase3.md](docs/phase3.md)।
+`index.json` में हर क्लिप की कैटेगरी, loop फ़्लैग, root motion, अवधि, चलने की गति और साइज़ दिए गए हैं। इन फ़ाइलों में सिर्फ़ एनिमेशन डेटा है: न मेश, न skin। क्लिप दूसरे skeleton वाले अवतारों पर भी चलती हैं, और बच्चों पर भी, जिनके hips को लोडर उनके आकार के हिसाब से scale करता है। विवरण, माप और ज्ञात समस्याएँ: [docs/phase3.md](docs/phase3.md)।
 
 ## क्विक स्टार्ट
 
-कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप
-वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़),
-React Three Fiber, और MediaPipe फ़ेस ट्रैकिंग।
+कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, और MediaPipe फ़ेस ट्रैकिंग।
 
-लोडर अभी npm पर नहीं है। तब तक, इसे इसी रिपॉज़िटरी से बिल्ड करें
-और `src/` फ़ोल्डर को dependency बनाएँ:
+लोडर अभी npm पर नहीं है। तब तक, इसे इसी रिपॉज़िटरी से बिल्ड करें और `src/` फ़ोल्डर को dependency बनाएँ:
 
 ```bash
 npm install
 npm run build:lib   # src/dist/ लिखता है; नए checkout में तब तक dist/ नहीं होता
 ```
 
-अपने ऐप में `npm install ../rocketbox-threejs/src` चलाएँ (या `file:` या workspace
-dependency इस्तेमाल करें)। इस तरह का linked install three.js की दूसरी कॉपी, यानी
-रिपॉज़िटरी के अपने `node_modules` वाली, resolve कर सकता है, और दो कॉपियाँ
-`instanceof` जाँच और साझा state को तोड़ देती हैं। Vite में इसे dedupe करें:
+अपने ऐप में `npm install ../rocketbox-threejs/src` चलाएँ (या `file:` या workspace dependency इस्तेमाल करें)। इस तरह का linked install three.js की दूसरी कॉपी, यानी रिपॉज़िटरी के अपने `node_modules` वाली, resolve कर सकता है, और दो कॉपियाँ `instanceof` जाँच और साझा state को तोड़ देती हैं। Vite में इसे dedupe करें:
 
 ```js
 // vite.config.js
@@ -232,9 +177,7 @@ export default { resolve: { dedupe: ['three'] } };
 npm install rocketbox-threejs three
 ```
 
-`.glb` फ़ाइलें git में नहीं हैं। उन्हें [रिलीज़ zip](#डाउनलोड) से लें,
-या बिल्ड करें (देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना)), और अपने ऐप से
-serve करें, उदाहरण के लिए `/avatars/` से।
+`.glb` फ़ाइलें git में नहीं हैं। उन्हें [रिलीज़ zip](#डाउनलोड) से लें, या बिल्ड करें (देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना)), और अपने ऐप से serve करें, उदाहरण के लिए `/avatars/` से।
 
 ### अवतार लोड करना
 
@@ -245,9 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` का मान `'high'`, `'mid'` (डिफ़ॉल्ट), `'low'` या `'full'` होता है। `loadAvatar`
-एक सादा URL (`'/avatars/Female_Adult_01.full.glb'`) भी लेता है, और वैकल्पिक रूप
-से आपका अपना `GLTFLoader`, जिसमें meshopt डिकोडर सेट होना चाहिए।
+`lod` का मान `'high'`, `'mid'` (डिफ़ॉल्ट), `'low'` या `'full'` होता है। `loadAvatar` एक सादा URL (`'/avatars/Female_Adult_01.full.glb'`) भी लेता है, और वैकल्पिक रूप से आपका अपना `GLTFLoader`, जिसमें meshopt डिकोडर सेट होना चाहिए।
 
 ### फ़ेस शेप सेट करना
 
@@ -260,14 +201,11 @@ console.log([...avatar.morphs.keys()]); // फ़ाइल का हर शे�
 avatar.resetMorphs();
 ```
 
-`setMorph` उस शेप को हर उस मेश पर सेट करता है जिसमें वह है (सिर, पलकें),
-और अगर फ़ाइल में उस नाम का कोई शेप नहीं है तो `false` लौटाता है।
+`setMorph` उस शेप को हर उस मेश पर सेट करता है जिसमें वह है (सिर, पलकें), और अगर फ़ाइल में उस नाम का कोई शेप नहीं है तो `false` लौटाता है।
 
 ### एनिमेशन चलाना
 
-क्लिप फ़ाइलें अपने ऐप से serve करें, उदाहरण के लिए `/animations/` से, और वह सेट
-लोड करें जो अवतार पर फ़िट बैठता है। `clipFor` उस अवतार के शरीर के हिसाब से फ़िट
-की गई क्लिप लौटाता है; `AvatarAnimator` उसे crossfade के साथ चलाता है।
+क्लिप फ़ाइलें अपने ऐप से serve करें, उदाहरण के लिए `/animations/` से, और वह सेट लोड करें जो अवतार पर फ़िट बैठता है। `clipFor` उस अवतार के शरीर के हिसाब से फ़िट की गई क्लिप लौटाता है; `AvatarAnimator` उसे crossfade के साथ चलाता है।
 
 ```ts
 import { Timer } from 'three';
@@ -303,16 +241,9 @@ if (walk) {
 }
 ```
 
-`direction` ज़मीन पर एक unit `Vector3` है; अवतारों का चेहरा +Z की ओर है।
-`clipSkeletonFor` `'female'`, `'male'` या `null` लौटाता है। चार महिलाएँ पुरुष
-skeleton पर बनी हैं, और यह उनके लिए भी सही सेट ढूँढ लेता है। क्लिप फ़ाइलों को
-meshopt डिकोडर चाहिए: `loadClipSet` उसके साथ एक `GLTFLoader` बनाता है, या
-`{ loader }` के रूप में आपका अपना ले लेता है।
+`direction` ज़मीन पर एक unit `Vector3` है; अवतारों का चेहरा +Z की ओर है। `clipSkeletonFor` `'female'`, `'male'` या `null` लौटाता है। चार महिलाएँ पुरुष skeleton पर बनी हैं, और यह उनके लिए भी सही सेट ढूँढ लेता है। क्लिप फ़ाइलों को meshopt डिकोडर चाहिए: `loadClipSet` उसके साथ एक `GLTFLoader` बनाता है, या `{ loader }` के रूप में आपका अपना ले लेता है।
 
-`AvatarAnimator` कोई भी दूसरा `AnimationClip` भी चला सकता है जिसके ट्रैक Biped
-bone नाम (`Bip01 Pelvis` या `Bip01_Pelvis`, …) इस्तेमाल करते हों। `Timer`,
-`Clock` की जगह लेता है, जिसे three.js r187 में deprecate कर दिया गया है (यह एक
-warning लॉग करता है)।
+`AvatarAnimator` कोई भी दूसरा `AnimationClip` भी चला सकता है जिसके ट्रैक Biped bone नाम (`Bip01 Pelvis` या `Bip01_Pelvis`, …) इस्तेमाल करते हों। `Timer`, `Clock` की जगह लेता है, जिसे three.js r187 में deprecate कर दिया गया है (यह एक warning लॉग करता है)।
 
 ### डिटेल लेवल बदलना
 
@@ -332,8 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-हर कॉपी का अपना skeleton होता है, इसलिए हर एक को अपना `AvatarAnimator` दें, या
-सिर्फ़ उसी को एनिमेट करें जो दिख रही है।
+हर कॉपी का अपना skeleton होता है, इसलिए हर एक को अपना `AvatarAnimator` दें, या सिर्फ़ उसी को एनिमेट करें जो दिख रही है।
 
 ### बोन्स
 
@@ -343,10 +273,7 @@ avatar.getBone('Bip01'); // undefined: Bip01 root node है, bone नहीं
 avatar.scene.getObjectByName('Bip01'); // root node
 ```
 
-112 अवतारों में 80 bones हैं। Female_Adult_16 में 53 हैं (चेहरे के bones नहीं),
-Police_Female_01 और Police_Male_02 में 64 हैं (`Bip01 MNose` नहीं): रिग में जो
-bone नहीं है उसके लिए `getBone` `undefined` लौटाता है, और `AvatarAnimator` गायब
-bones के ट्रैक छोड़ देता है।
+112 अवतारों में 80 bones हैं। Female_Adult_16 में 53 हैं (चेहरे के bones नहीं), Police_Female_01 और Police_Male_02 में 64 हैं (`Bip01 MNose` नहीं): रिग में जो bone नहीं है उसके लिए `getBone` `undefined` लौटाता है, और `AvatarAnimator` गायब bones के ट्रैक छोड़ देता है।
 
 ### कॉपी और क्लीन-अप
 
@@ -362,8 +289,7 @@ avatar.dispose(); // आख़िरी उपयोगकर्ता: ज्�
 
 ## फ़ाइलों का सीधा इस्तेमाल
 
-अवतार दिखाने के लिए किसी लोडर लाइब्रेरी की ज़रूरत नहीं है; फ़ाइलों को बस three
-का meshopt डिकोडर चाहिए:
+अवतार दिखाने के लिए किसी लोडर लाइब्रेरी की ज़रूरत नहीं है; फ़ाइलों को बस three का meshopt डिकोडर चाहिए:
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -382,26 +308,17 @@ gltf.scene.traverse((object) => {
 
 ध्यान देने वाली बातें:
 
-- GLTFLoader नोड नामों के spaces को underscores से बदल देता है:
-  `Bip01 L Thigh`, `Bip01_L_Thigh` बन जाता है (मूल नाम
-  `userData.name` में रहता है)।
-- बालों और पलकों का मटीरियल alpha-blended है।
-  `material.alphaTest = 0.02` सेट करने और बालों को शरीर के बाद ड्रॉ करने
-  (`renderOrder`) से sorting की ज़्यादातर गड़बड़ियाँ नहीं आतीं; लोडर डिफ़ॉल्ट रूप से
-  यही करता है (इसका `hair` विकल्प)।
-- शरीर बिना morph targets वाला एक अलग मेश है, जिससे GPU का morph डेटा छोटा रहता
-  है; फ़ेस शेप सिर और बालों में होते हैं।
+- GLTFLoader नोड नामों के spaces को underscores से बदल देता है: `Bip01 L Thigh`, `Bip01_L_Thigh` बन जाता है (मूल नाम `userData.name` में रहता है)।
+- बालों और पलकों का मटीरियल alpha-blended है। `material.alphaTest = 0.02` सेट करने और बालों को शरीर के बाद ड्रॉ करने (`renderOrder`) से sorting की ज़्यादातर गड़बड़ियाँ नहीं आतीं; लोडर डिफ़ॉल्ट रूप से यही करता है (इसका `hair` विकल्प)।
+- शरीर बिना morph targets वाला एक अलग मेश है, जिससे GPU का morph डेटा छोटा रहता है; फ़ेस शेप सिर और बालों में होते हैं।
 
 ## सोर्स से बिल्ड करना
 
 ज़रूरतें:
 
 - Node 22.12 या बाद का;
-- [Blender](https://www.blender.org/) 4.2 या बाद का (5.3.1 के साथ टेस्ट किया गया),
-  बिना विंडो के चलाया गया। अगर यह
-  `/Applications/Blender.app/Contents/MacOS/Blender` पर नहीं है तो `BLENDER` सेट करें;
-- डिस्क स्पेस: सोर्स के लिए 10.24 GB और बिल्ड आउटपुट के लिए लगभग 6 GB
-  (जिसमें से 4.7 GB `out/raw/` में Blender के raw exports हैं)।
+- [Blender](https://www.blender.org/) 4.2 या बाद का (5.3.1 के साथ टेस्ट किया गया), बिना विंडो के चलाया गया। अगर यह `/Applications/Blender.app/Contents/MacOS/Blender` पर नहीं है तो `BLENDER` सेट करें;
+- डिस्क स्पेस: सोर्स के लिए 10.24 GB और बिल्ड आउटपुट के लिए लगभग 6 GB (जिसमें से 4.7 GB `out/raw/` में Blender के raw exports हैं)।
 
 ```bash
 npm install
@@ -412,33 +329,14 @@ node pipeline/build-anims.mjs      # दोनों क्लिप सेट, 
 npm run package                    # रिलीज़ zip और index.json, out/release/ में
 ```
 
-`npm run download` (`pipeline/download.mjs`) 115 अवतारों की 1,331 सोर्स फ़ाइलें
-(10.24 GB) archive किए गए Rocketbox रिपॉज़िटरी के एक तय कमिट
-(`pipeline/upstream.json`) से लेता है और उन्हें `cache/` में upstream की तरह ही
-रखता है: `cache/<Category>/<Name>/Export/*.fbx`,
-`cache/<Category>/<Name>/Textures/*.tga` और PNG प्रीव्यू। यह हर फ़ाइल का साइज़
-और content hash `pipeline/avatars.json` से जाँचता है: `cache/` में पहले से मौजूद
-फ़ाइल दोनों मेल खाने पर छोड़ दी जाती है और न मिलने पर फिर से डाउनलोड होती है, इसलिए
-डाउनलोड को रोककर दोबारा चलाया जा सकता है। विकल्प: `--only <Name>`,
-`--category adults|children|professions`, `--jobs <n>` (डिफ़ॉल्ट 6), और `--check`,
-जो बिना डाउनलोड किए `cache/` की जाँच करता है। न सोर्स और न कन्वर्ट की गई फ़ाइलें
-कमिट की जाती हैं।
+`npm run download` (`pipeline/download.mjs`) 115 अवतारों की 1,331 सोर्स फ़ाइलें (10.24 GB) archive किए गए Rocketbox रिपॉज़िटरी के एक तय कमिट (`pipeline/upstream.json`) से लेता है और उन्हें `cache/` में upstream की तरह ही रखता है: `cache/<Category>/<Name>/Export/*.fbx`, `cache/<Category>/<Name>/Textures/*.tga` और PNG प्रीव्यू। यह हर फ़ाइल का साइज़ और content hash `pipeline/avatars.json` से जाँचता है: `cache/` में पहले से मौजूद फ़ाइल दोनों मेल खाने पर छोड़ दी जाती है और न मिलने पर फिर से डाउनलोड होती है, इसलिए डाउनलोड को रोककर दोबारा चलाया जा सकता है। विकल्प: `--only <Name>`, `--category adults|children|professions`, `--jobs <n>` (डिफ़ॉल्ट 6), और `--check`, जो बिना डाउनलोड किए `cache/` की जाँच करता है। न सोर्स और न कन्वर्ट की गई फ़ाइलें कमिट की जाती हैं।
 
 बिल्ड के दो चरण हैं:
 
-1. `pipeline/convert.py` (Blender): FBX से glTF। डिस्क पर मौजूद टेक्सचर से
-   मटीरियल फिर से बनाता है, armature का scale और rotation लागू करता है ताकि rest
-   pose मीटर में ज़मीन पर खड़ा हो, skin weights को प्रति vertex 4 तक सीमित करता है
-   और shape keys को morph targets के रूप में export करता है।
-2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): हर लेवल के लिए,
-   शरीर को बिना morph targets वाले मेश में ले जाता है, चुने गए फ़ेस शेप रखता है,
-   `low` मेश को सरल करता है, टेक्सचर का साइज़ बदलकर उन्हें WebP में encode करता है,
-   और फिर ज्योमेट्री को quantise करके meshopt से कंप्रेस करता है।
+1. `pipeline/convert.py` (Blender): FBX से glTF। डिस्क पर मौजूद टेक्सचर से मटीरियल फिर से बनाता है, armature का scale और rotation लागू करता है ताकि rest pose मीटर में ज़मीन पर खड़ा हो, skin weights को प्रति vertex 4 तक सीमित करता है और shape keys को morph targets के रूप में export करता है।
+2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): हर लेवल के लिए, शरीर को बिना morph targets वाले मेश में ले जाता है, चुने गए फ़ेस शेप रखता है, `low` मेश को सरल करता है, टेक्सचर का साइज़ बदलकर उन्हें WebP में encode करता है, और फिर ज्योमेट्री को quantise करके meshopt से कंप्रेस करता है।
 
-बिल्ड एक साथ कई अवतार चलाता है; जो फ़ेल होता है वह रिपोर्ट में `failed` के
-अंतर्गत लिखा जाता है और रन को 1 के साथ exit कराता है, बाकी को रोके बिना।
-Apple M3 Pro पर `--jobs 4` के साथ पूरी लाइब्रेरी में लगभग 4 मिनट लगते हैं।
-विकल्प:
+बिल्ड एक साथ कई अवतार चलाता है; जो फ़ेल होता है वह रिपोर्ट में `failed` के अंतर्गत लिखा जाता है और रन को 1 के साथ exit कराता है, बाकी को रोके बिना। Apple M3 Pro पर `--jobs 4` के साथ पूरी लाइब्रेरी में लगभग 4 मिनट लगते हैं। विकल्प:
 
 ```bash
 npm run build -- --only Male_Adult_01          # एक अवतार, 115 में से कोई भी
@@ -458,16 +356,9 @@ out/raw/                  Blender का export, convert.py को क्या 
 out/report.json           साइज़, त्रिभुज, bones, फ़ेस शेप, टेक्सचर, विफलताएँ
 ```
 
-इसके बाद `npm run package` (`pipeline/package.mjs`) `out/release/` लिखता है: हर
-लेवल का एक zip, थंबनेल zip, एनिमेशन zip और `index.json` (देखें
-[डाउनलोड](#डाउनलोड))। यह अधूरे सेट को अस्वीकार करता है: विफलताओं वाली रिपोर्ट,
-`pipeline/avatars.json` से अलग अवतार संख्या, अलग-अलग `--morphs` सेट से बने अवतार,
-या ऐसी क्लिप फ़ाइलें जो गायब हों या `out/animations/index.json` से मेल न खाएँ (नीचे
-एनिमेशन के चरण देखें)। `--allow-partial` फिर भी पैकेज कर देता है।
+इसके बाद `npm run package` (`pipeline/package.mjs`) `out/release/` लिखता है: हर लेवल का एक zip, थंबनेल zip, एनिमेशन zip और `index.json` (देखें [डाउनलोड](#डाउनलोड))। यह अधूरे सेट को अस्वीकार करता है: विफलताओं वाली रिपोर्ट, `pipeline/avatars.json` से अलग अवतार संख्या, अलग-अलग `--morphs` सेट से बने अवतार, या ऐसी क्लिप फ़ाइलें जो गायब हों या `out/animations/index.json` से मेल न खाएँ (नीचे एनिमेशन के चरण देखें)। `--allow-partial` फिर भी पैकेज कर देता है।
 
-उन विकल्पों के लिए जो सिर्फ़ `convert.py` में हैं (alpha-clipped बालों के लिए
-`--alpha clip`, एकसमान roughness के लिए `--no-roughness`), Blender में एक अवतार
-हाथ से कन्वर्ट करें; फिर उसे `--skip-blender` से ऑप्टिमाइज़ करें:
+उन विकल्पों के लिए जो सिर्फ़ `convert.py` में हैं (alpha-clipped बालों के लिए `--alpha clip`, एकसमान roughness के लिए `--no-roughness`), Blender में एक अवतार हाथ से कन्वर्ट करें; फिर उसे `--skip-blender` से ऑप्टिमाइज़ करें:
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -476,10 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-एनिमेशन क्लिप के अपने दो चरण हैं। उन्हें `cache/` में दो reference अवतारों,
-`Female_Adult_01` और `Male_Adult_01`, की FBX फ़ाइलें चाहिए, क्योंकि हर क्लिप उनके
-रिग पर transfer की जाती है। पूरे `npm run download` में ये मौजूद होती हैं; वरना
-सिर्फ़ इन दोनों को डाउनलोड करें:
+एनिमेशन क्लिप के अपने दो चरण हैं। उन्हें `cache/` में दो reference अवतारों, `Female_Adult_01` और `Male_Adult_01`, की FBX फ़ाइलें चाहिए, क्योंकि हर क्लिप उनके रिग पर transfer की जाती है। पूरे `npm run download` में ये मौजूद होती हैं; वरना सिर्फ़ इन दोनों को डाउनलोड करें:
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -488,14 +376,7 @@ node pipeline/download-anims.mjs   # 50 FBX क्लिप (133.8 MB), cache/An
 node pipeline/build-anims.mjs      # पहले Blender, फिर packing: out/animations/
 ```
 
-`download-anims.mjs` हर फ़ाइल का साइज़ जाँचता है और पहले से मौजूद फ़ाइलें छोड़
-देता है, इसलिए इसे रोककर दोबारा चलाया जा सकता है। `build-anims.mjs` एक साथ 4
-Blender प्रोसेस चलाता है (`--jobs <n>`) और उन क्लिप को छोड़ देता है जिनका आउटपुट
-सोर्स से नया है; `--force` सबको फिर से कन्वर्ट करता है और `--only <clip>` एक को।
-यह दोनों क्लिप फ़ाइलें और `index.json` `out/animations/` में लिखता है।
-`npm run package` उन्हें रिलीज़ में `rocketbox-threejs-animations.zip` के रूप में
-जोड़ता है, और अगर कोई क्लिप फ़ाइल गायब हो या `index.json` से मेल न खाए तो पैकेज
-करने से मना कर देता है।
+`download-anims.mjs` हर फ़ाइल का साइज़ जाँचता है और पहले से मौजूद फ़ाइलें छोड़ देता है, इसलिए इसे रोककर दोबारा चलाया जा सकता है। `build-anims.mjs` एक साथ 4 Blender प्रोसेस चलाता है (`--jobs <n>`) और उन क्लिप को छोड़ देता है जिनका आउटपुट सोर्स से नया है; `--force` सबको फिर से कन्वर्ट करता है और `--only <clip>` एक को। यह दोनों क्लिप फ़ाइलें और `index.json` `out/animations/` में लिखता है। `npm run package` उन्हें रिलीज़ में `rocketbox-threejs-animations.zip` के रूप में जोड़ता है, और अगर कोई क्लिप फ़ाइल गायब हो या `index.json` से मेल न खाए तो पैकेज करने से मना कर देता है।
 
 डेमो पेज बिल्ड का आउटपुट ब्राउज़ करने के लिए है:
 
@@ -504,9 +385,7 @@ npm run demo          # http://localhost:5173, out/ को serve करता �
 npm run screenshots   # headless स्क्रीनशॉट, docs/phase1/ में
 ```
 
-व्यूअर में एक एनिमेशन पिकर है: कोई कैटेगरी और क्लिप चुनें, और Loop, In place,
-Pause तथा crossfade का समय बदलें। यह अवतार पर फ़िट बैठने वाला क्लिप सेट लोड
-करता है और बताता है कि कौन-सा चल रहा है।
+व्यूअर में एक एनिमेशन पिकर है: कोई कैटेगरी और क्लिप चुनें, और Loop, In place, Pause तथा crossfade का समय बदलें। यह अवतार पर फ़िट बैठने वाला क्लिप सेट लोड करता है और बताता है कि कौन-सा चल रहा है।
 
 लोडर लाइब्रेरी:
 
@@ -536,46 +415,24 @@ out/        बिल्ड आउटपुट: .glb फ़ाइलें, thum
 
 ## रोडमैप
 
-- **फ़ेज़ 1, पूरा:** तीन ट्रायल अवतार कन्वर्ट करके मापे गए, डिटेल लेवल,
-  फ़ेस शेप सेट, लोडर लाइब्रेरी और डेमो।
-  [docs/phase1.md](docs/phase1.md)
-- **फ़ेज़ 2, पूरा:** सभी 115 अवतार चार लेवल में कन्वर्ट (सभी मिलाकर `mid` पर
-  129 MB, `low` पर 59 MB), hash जाँच वाला downloader, parallel बिल्ड और रिलीज़
-  zip। [docs/phase2.md](docs/phase2.md)
-- **फ़ेज़ 3, पूरा:** दोनों skeletons के लिए 25 साझा एनिमेशन क्लिप, कुल 2.8 MB,
-  लोडर द्वारा हर शरीर पर फ़िट की गईं, और डेमो में एक एनिमेशन पिकर।
-  [docs/phase3.md](docs/phase3.md)
-- **आगे:** Rocketbox की एनिमेशन फ़ाइलों से और क्लिप
-  ([docs/catalog.md](docs/catalog.md#animations) में सभी 471 की सूची है), बहुत सारे
-  अवतारों वाले सीन के लिए KTX2 टेक्सचर विकल्प, npm पर लोडर, और GitHub Pages पर
-  डेमो।
+- **फ़ेज़ 1, पूरा:** तीन ट्रायल अवतार कन्वर्ट करके मापे गए, डिटेल लेवल, फ़ेस शेप सेट, लोडर लाइब्रेरी और डेमो। [docs/phase1.md](docs/phase1.md)
+- **फ़ेज़ 2, पूरा:** सभी 115 अवतार चार लेवल में कन्वर्ट (सभी मिलाकर `mid` पर 129 MB, `low` पर 59 MB), hash जाँच वाला downloader, parallel बिल्ड और रिलीज़ zip। [docs/phase2.md](docs/phase2.md)
+- **फ़ेज़ 3, पूरा:** दोनों skeletons के लिए 25 साझा एनिमेशन क्लिप, कुल 2.8 MB, लोडर द्वारा हर शरीर पर फ़िट की गईं, और डेमो में एक एनिमेशन पिकर। [docs/phase3.md](docs/phase3.md)
+- **आगे:** Rocketbox की एनिमेशन फ़ाइलों से और क्लिप ([docs/catalog.md](docs/catalog.md#animations) में सभी 471 की सूची है), बहुत सारे अवतारों वाले सीन के लिए KTX2 टेक्सचर विकल्प, npm पर लोडर, और GitHub Pages पर डेमो।
 
 ## योगदान
 
-बग रिपोर्ट, अवतारों से जुड़ी समस्याएँ और pull requests का स्वागत है: देखें
-[CONTRIBUTING.md](CONTRIBUTING.md) और
-[आचार संहिता](CODE_OF_CONDUCT.md)। सुरक्षा संबंधी समस्याएँ:
-[SECURITY.md](SECURITY.md)। बदलावों की सूची
-[CHANGELOG.md](CHANGELOG.md) में है।
+बग रिपोर्ट, अवतारों से जुड़ी समस्याएँ और pull requests का स्वागत है: देखें [CONTRIBUTING.md](CONTRIBUTING.md) और [आचार संहिता](CODE_OF_CONDUCT.md)। सुरक्षा संबंधी समस्याएँ: [SECURITY.md](SECURITY.md)। बदलावों की सूची [CHANGELOG.md](CHANGELOG.md) में है।
 
 ## गोपनीयता
 
-डेमो पेज [GoatCounter](https://www.goatcounter.com/) से विज़िट गिनता है:
-न कोई cookie, न कोई निजी डेटा। यह दर्ज करता है कि कौन-से पेज और अवतार देखे गए,
-किस लेवल पर, और कौन-से कंट्रोल इस्तेमाल हुए (Talk, Copy, लाइटिंग, फ़िल्टर, शेप के
-नाम के हिसाब से फ़ेस स्लाइडर)। सर्च बॉक्स में टाइप किया गया टेक्स्ट कभी नहीं भेजा
-जाता। लोडर लाइब्रेरी और `.glb` फ़ाइलों में कोई ट्रैकिंग नहीं है।
+डेमो पेज [GoatCounter](https://www.goatcounter.com/) से विज़िट गिनता है: न कोई cookie, न कोई निजी डेटा। यह दर्ज करता है कि कौन-से पेज और अवतार देखे गए, किस लेवल पर, और कौन-से कंट्रोल इस्तेमाल हुए (Talk, Copy, लाइटिंग, फ़िल्टर, शेप के नाम के हिसाब से फ़ेस स्लाइडर)। सर्च बॉक्स में टाइप किया गया टेक्स्ट कभी नहीं भेजा जाता। लोडर लाइब्रेरी और `.glb` फ़ाइलों में कोई ट्रैकिंग नहीं है।
 
 ## क्रेडिट और लाइसेंस
 
-अवतार और एनिमेशन
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-लाइब्रेरी से हैं, MIT License, Copyright (c) 2020 Microsoft। उनका लाइसेंस
-[LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) में रखा गया है; क्रेडिट और उद्धृत
-करने लायक पेपर [CREDITS.md](CREDITS.md) में हैं।
+अवतार और एनिमेशन [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) लाइब्रेरी से हैं, MIT License, Copyright (c) 2020 Microsoft। उनका लाइसेंस [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) में रखा गया है; क्रेडिट और उद्धृत करने लायक पेपर [CREDITS.md](CREDITS.md) में हैं।
 
-इस रिपॉज़िटरी का कोड (pipeline, लोडर, डेमो) MIT लाइसेंस के तहत है; देखें
-[LICENSE](LICENSE)।
+इस रिपॉज़िटरी का कोड (pipeline, लोडर, डेमो) MIT लाइसेंस के तहत है; देखें [LICENSE](LICENSE)।
 
 यह प्रोजेक्ट Microsoft से संबद्ध नहीं है और न ही Microsoft द्वारा समर्थित है।
 

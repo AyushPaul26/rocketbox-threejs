@@ -4,22 +4,13 @@
 
 Microsoft Rocketbox avatarları, three.js için optimize edilmiş glTF biçiminde.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Aynı zeminde on bir Rocketbox avatarı, ortak kliplerden pozlarla: telefonda, yürürken, el sallarken, konuşurken ve bir şey içerken" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
-araştırma ve VR için hazırlanmış, rig'li, yüz blendshape'lerine sahip ve MIT
-lisanslı 115 insan avatarından oluşan bir kütüphanedir. Kaynak dosyaları FBX
-ve sıkıştırılmamış TGA dokularıdır; toplamda yaklaşık 10 GB tutar. Bu proje
-onları three.js'in doğrudan yükleyebildiği küçük `.glb` dosyalarına
-dönüştürür ve yüz şekilleri, animasyon ve ayrıntı seviyeleri için küçük bir
-yükleyici ekler.
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), araştırma ve VR için hazırlanmış, rig'li, yüz blendshape'lerine sahip ve MIT lisanslı 115 insan avatarından oluşan bir kütüphanedir. Kaynak dosyaları FBX ve sıkıştırılmamış TGA dokularıdır; toplamda yaklaşık 10 GB tutar. Bu proje onları three.js'in doğrudan yükleyebildiği küçük `.glb` dosyalarına dönüştürür ve yüz şekilleri, animasyon ve ayrıntı seviyeleri için küçük bir yükleyici ekler.
 
 > **Durum:** 1., 2. ve 3. aşamalar tamamlandı. 115 avatarın tamamı hatasız
 > dönüştürülüyor, dört seviyede:
@@ -57,12 +48,7 @@ yükleyici ekler.
 
 ## Dosyaları indirme
 
-Dönüştürülmüş dosyalar,
-[sürümler sayfasında](https://github.com/ch-bas/rocketbox-threejs/releases)
-`v0.1.0` sürümünden itibaren zip olarak yayımlanır (henüz yayımlanmadı). Her
-zip, tek bir seviyedeki tüm avatarları, ayrıca `index.json` (her avatarın
-meta verileri, dosya boyutları ve sha256 değeri), `LICENSE-ROCKETBOX.md` ve
-`CREDITS.md` dosyalarını içerir:
+Dönüştürülmüş dosyalar, [sürümler sayfasında](https://github.com/ch-bas/rocketbox-threejs/releases) `v0.1.0` sürümünden itibaren zip olarak yayımlanır (henüz yayımlanmadı). Her zip, tek bir seviyedeki tüm avatarları, ayrıca `index.json` (her avatarın meta verileri, dosya boyutları ve sha256 değeri), `LICENSE-ROCKETBOX.md` ve `CREDITS.md` dosyalarını içerir:
 
 | Dosya                          |    Boyut |
 | ------------------------------ | -------: |
@@ -73,13 +59,7 @@ meta verileri, dosya boyutları ve sha256 değeri), `LICENSE-ROCKETBOX.md` ve
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-Thumbs zip'i her avatar için 256 px boyutunda bir WebP önizleme içerir.
-Animasyon zip'i iki klip dosyasını ve bunlara ait `index.json` dosyasını
-içerir (bkz. [Animasyonlar](#animasyonlar)); bunu bir `animations/`
-klasörüne açın. Zip'lerin yanındaki `index.json` kopyası da onların
-boyutlarını ve sha256 değerlerini listeler. Buradaki MB, 2^20 bayttır. Tek
-bir avatarı kullanmak için bir seviyenin zip'ini açın ve ilgili `.glb`
-dosyalarını uygulamanıza kopyalayın.
+Thumbs zip'i her avatar için 256 px boyutunda bir WebP önizleme içerir. Animasyon zip'i iki klip dosyasını ve bunlara ait `index.json` dosyasını içerir (bkz. [Animasyonlar](#animasyonlar)); bunu bir `animations/` klasörüne açın. Zip'lerin yanındaki `index.json` kopyası da onların boyutlarını ve sha256 değerlerini listeler. Buradaki MB, 2^20 bayttır. Tek bir avatarı kullanmak için bir seviyenin zip'ini açın ve ilgili `.glb` dosyalarını uygulamanıza kopyalayın.
 
 ## İçindekiler
 
@@ -98,36 +78,17 @@ dosyalarını uygulamanıza kopyalayın.
 
 ## Özellikler
 
-- **Küçük dosyalar.** WebP dokular ve meshopt ile sıkıştırılmış geometri:
-  avatar başına ortalama `mid` seviyesinde 1.12 MB, `low` seviyesinde
-  0.51 MB; kaynak dosyalar ise avatar başına 37 ile 230 MB arasında.
-- **Sade glTF.** three.js'in kendi `GLTFLoader` ve `MeshoptDecoder`
-  bileşenleriyle ya da `EXT_meshopt_compression` ve `EXT_texture_webp`
-  uzantılarını okuyabilen herhangi bir glTF görüntüleyicide açılan standart
-  `.glb` dosyaları.
-- **Temiz rig'ler.** Birim metre, ayaklar y = 0 üzerinde, yüz +Z yönüne
-  dönük, birim (identity) kök dönüşümü; orijinal 3ds Max Biped kemik adları
-  ve eksenleri korunduğu için Rocketbox animasyonları kemik kemik uyuşmaya
-  devam eder.
-- **Yüz şekilleri.** Yüz takibi ve dudak senkronu için her dosyada ARKit
-  blendshape'leri ve visemeler; upstream'deki 175 şeklin tamamı ise ayrı bir
-  dosyada.
-- **Düzeltilmiş malzemeler.** Renk haritaları artık renklendirilmiyor, saç
-  kartları cam gibi parlamıyor, gövde ve baş hiçbir zaman saydam değil,
-  pürüzlülük specular haritalarından türetiliyor.
-- **Ortak animasyonlar.** Her iki iskelet için 25 klip (bekleme, yürüme,
-  oturma, jestler, gündelik hareketler), 1.32 ve 1.46 MB'lık iki dosyada.
-  Çocuklar dahil 115 avatarın hepsinde oynatılabilir.
-- **Küçük bir yükleyici** (`rocketbox-threejs`, TypeScript, three.js
-  dışında bağımlılık yok): ada göre yükleme, yüz şekillerini ada göre
-  ayarlama, klipleri geçişli (crossfade) ve yerinde yürüme ile oynatma,
-  klipleri her vücuda uydurma, ayrıntı seviyesini mesafeye göre değiştirme
-  ve paylaşılan GPU kaynaklarını güvenle serbest bırakma.
+- **Küçük dosyalar.** WebP dokular ve meshopt ile sıkıştırılmış geometri: avatar başına ortalama `mid` seviyesinde 1.12 MB, `low` seviyesinde 0.51 MB; kaynak dosyalar ise avatar başına 37 ile 230 MB arasında.
+- **Sade glTF.** three.js'in kendi `GLTFLoader` ve `MeshoptDecoder` bileşenleriyle ya da `EXT_meshopt_compression` ve `EXT_texture_webp` uzantılarını okuyabilen herhangi bir glTF görüntüleyicide açılan standart `.glb` dosyaları.
+- **Temiz rig'ler.** Birim metre, ayaklar y = 0 üzerinde, yüz +Z yönüne dönük, birim (identity) kök dönüşümü; orijinal 3ds Max Biped kemik adları ve eksenleri korunduğu için Rocketbox animasyonları kemik kemik uyuşmaya devam eder.
+- **Yüz şekilleri.** Yüz takibi ve dudak senkronu için her dosyada ARKit blendshape'leri ve visemeler; upstream'deki 175 şeklin tamamı ise ayrı bir dosyada.
+- **Düzeltilmiş malzemeler.** Renk haritaları artık renklendirilmiyor, saç kartları cam gibi parlamıyor, gövde ve baş hiçbir zaman saydam değil, pürüzlülük specular haritalarından türetiliyor.
+- **Ortak animasyonlar.** Her iki iskelet için 25 klip (bekleme, yürüme, oturma, jestler, gündelik hareketler), 1.32 ve 1.46 MB'lık iki dosyada. Çocuklar dahil 115 avatarın hepsinde oynatılabilir.
+- **Küçük bir yükleyici** (`rocketbox-threejs`, TypeScript, three.js dışında bağımlılık yok): ada göre yükleme, yüz şekillerini ada göre ayarlama, klipleri geçişli (crossfade) ve yerinde yürüme ile oynatma, klipleri her vücuda uydurma, ayrıntı seviyesini mesafeye göre değiştirme ve paylaşılan GPU kaynaklarını güvenle serbest bırakma.
 
 ## Avatarlar
 
-Sabitlenmiş upstream commit'inde 115 avatar var
-([docs/catalog.md](docs/catalog.md)) ve hepsi dönüştürüldü:
+Sabitlenmiş upstream commit'inde 115 avatar var ([docs/catalog.md](docs/catalog.md)) ve hepsi dönüştürüldü:
 
 | Kategori    |  Kadın |  Erkek |  Toplam |
 | ----------- | -----: | -----: | ------: |
@@ -136,9 +97,7 @@ Sabitlenmiş upstream commit'inde 115 avatar var
 | Meslekler   |     20 |     51 |      71 |
 | **Tümü**    | **41** | **74** | **115** |
 
-Meslekler: iş dünyası 11, itfaiye 10, inşaat 9, sağlık 8, askeri 8, polis 8,
-spor 6, pilot 5, güvenlik 2; aşçı, kurye, bahçıvan ve ahşap işçiliğinden
-birer tane (adlar upstream öneklerinden alınmıştır).
+Meslekler: iş dünyası 11, itfaiye 10, inşaat 9, sağlık 8, askeri 8, polis 8, spor 6, pilot 5, güvenlik 2; aşçı, kurye, bahçıvan ve ahşap işçiliğinden birer tane (adlar upstream öneklerinden alınmıştır).
 
 <details>
 <summary><b>115 avatarın tamamı</b></summary>
@@ -157,26 +116,16 @@ Her avatar dört seviyenin hepsinde `<Name>.<level>.glb` olarak yazılır:
 | `full` | 1024 px  | tam                                           |           175 |     0.47 – 2.79 MB |
 | `high` | 2048 px  | tam                                           |            67 |     1.16 – 7.24 MB |
 
-Varsayılan seviye `mid`'dir; `low` kalabalıklar ve telefonlar için
-düşünülmüştür ve 115 avatarın genelinde üçgenlerin %62'sini korur. `.glb`
-dosyalarını gzip ile sunan bir sunucu `mid` seviyesinde %21, `low`
-seviyesinde %36 daha tasarruf sağlar (tüm avatarların toplamı üzerinden).
-Boyutlar 2^20 baytlık MB cinsindendir ve `out/report.json` dosyasından
-alınmıştır.
+Varsayılan seviye `mid`'dir; `low` kalabalıklar ve telefonlar için düşünülmüştür ve 115 avatarın genelinde üçgenlerin %62'sini korur. `.glb` dosyalarını gzip ile sunan bir sunucu `mid` seviyesinde %21, `low` seviyesinde %36 daha tasarruf sağlar (tüm avatarların toplamı üzerinden). Boyutlar 2^20 baytlık MB cinsindendir ve `out/report.json` dosyasından alınmıştır.
 
 ### Yüz şekilleri
 
 Varsayılan dosyalar upstream'deki 175 şeklin 67'sini içerir:
 
-- **ARKit** (52): `AK_01_BrowDownLeft` ile `AK_52_TongueOut` arası; web
-  tabanlı yüz takibinin kullandığı set;
-- **visemeler** (15): `AA_VI_00_Sil` ile `AA_VI_14_U` arası; Oculus dudak
-  senkronu seti.
+- **ARKit** (52): `AK_01_BrowDownLeft` ile `AK_52_TongueOut` arası; web tabanlı yüz takibinin kullandığı set;
+- **visemeler** (15): `AA_VI_00_Sil` ile `AA_VI_14_U` arası; Oculus dudak senkronu seti.
 
-`full` seviyesi bunlara araştırma ve VR yüz takipçileri için FACS aksiyon
-birimlerini (`AU_…`, 48), SRanipal'ı (`SR_…`, 42) ve Headbox'ın çene, dil ve
-burun deliği eklerini (`HB_…`, 17) ekler. Başka seçimler `--morphs` ile
-derlenebilir (bkz. [Kaynaktan derleme](#kaynaktan-derleme)).
+`full` seviyesi bunlara araştırma ve VR yüz takipçileri için FACS aksiyon birimlerini (`AU_…`, 48), SRanipal'ı (`SR_…`, 42) ve Headbox'ın çene, dil ve burun deliği eklerini (`HB_…`, 17) ekler. Başka seçimler `--morphs` ile derlenebilir (bkz. [Kaynaktan derleme](#kaynaktan-derleme)).
 
 ## Animasyonlar
 
@@ -184,9 +133,7 @@ derlenebilir (bkz. [Kaynaktan derleme](#kaynaktan-derleme)).
   <img src="docs/images/clips.webp" alt="Beş avatar beş klibi döngüde oynatıyor: walk, talk, wave, phone_talk ve drink">
 </p>
 
-Rocketbox animasyonları biri kadın, biri erkek olmak üzere iki iskelet
-üzerinde hazırlanmıştır. [Kısa listedeki](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
-25 klip her ikisi için de dönüştürülmüştür; iskelet başına bir dosya:
+Rocketbox animasyonları biri kadın, biri erkek olmak üzere iki iskelet üzerinde hazırlanmıştır. [Kısa listedeki](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) 25 klip her ikisi için de dönüştürülmüştür; iskelet başına bir dosya:
 
 | Dosya                        | Klip  |   Boyut |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -194,8 +141,7 @@ Rocketbox animasyonları biri kadın, biri erkek olmak üzere iki iskelet
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-Bu kliplerin kaynak FBX dosyaları 133.8 MB tutar; yani glTF dosyaları 48 kat
-daha küçüktür. İki dosyada da aynı 25 klip adı bulunur:
+Bu kliplerin kaynak FBX dosyaları 133.8 MB tutar; yani glTF dosyaları 48 kat daha küçüktür. İki dosyada da aynı 25 klip adı bulunur:
 
 | Kategori | Klipler |
 | -------- | ----- |
@@ -205,33 +151,20 @@ daha küçüktür. İki dosyada da aynı 25 klip adı bulunur:
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` her klibi kategorisi, döngü bayrağı, kök hareketi, süresi,
-yürüme hızı ve boyutuyla birlikte listeler. Dosyalar yalnızca animasyon
-verisi içerir: mesh ve skin yoktur. Klipler diğer iskeletin avatarlarında da
-oynatılabilir; çocuklarda da öyle, onların kalçasını yükleyici boylarına göre
-ölçekler. Ayrıntılar, ölçümler ve bilinen sorunlar:
-[docs/phase3.md](docs/phase3.md).
+`index.json` her klibi kategorisi, döngü bayrağı, kök hareketi, süresi, yürüme hızı ve boyutuyla birlikte listeler. Dosyalar yalnızca animasyon verisi içerir: mesh ve skin yoktur. Klipler diğer iskeletin avatarlarında da oynatılabilir; çocuklarda da öyle, onların kalçasını yükleyici boylarına göre ölçekler. Ayrıntılar, ölçümler ve bilinen sorunlar: [docs/phase3.md](docs/phase3.md).
 
 ## Hızlı başlangıç
 
-Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/)
-klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile
-yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber ve
-MediaPipe ile yüz takibi.
+Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber ve MediaPipe ile yüz takibi.
 
-Yükleyici henüz npm'de değil. Yayımlanana kadar onu bu depodan derleyin ve
-`src/` klasörüne bağımlılık ekleyin:
+Yükleyici henüz npm'de değil. Yayımlanana kadar onu bu depodan derleyin ve `src/` klasörüne bağımlılık ekleyin:
 
 ```bash
 npm install
 npm run build:lib   # src/dist/ klasörünü yazar; yeni bir checkout'ta bundan önce dist/ yoktur
 ```
 
-Uygulamanızda `npm install ../rocketbox-threejs/src` çalıştırın (ya da bir
-`file:` veya workspace bağımlılığı kullanın). Bu şekilde bağlanan bir kurulum,
-deponun kendi `node_modules` klasöründeki ikinci bir three.js kopyasını
-çözümleyebilir; iki kopya ise `instanceof` kontrollerini ve paylaşılan
-durumu bozar. Vite kullanıyorsanız tekilleştirin:
+Uygulamanızda `npm install ../rocketbox-threejs/src` çalıştırın (ya da bir `file:` veya workspace bağımlılığı kullanın). Bu şekilde bağlanan bir kurulum, deponun kendi `node_modules` klasöründeki ikinci bir three.js kopyasını çözümleyebilir; iki kopya ise `instanceof` kontrollerini ve paylaşılan durumu bozar. Vite kullanıyorsanız tekilleştirin:
 
 ```js
 // vite.config.js
@@ -244,9 +177,7 @@ Yayımlandıktan sonra:
 npm install rocketbox-threejs three
 ```
 
-`.glb` dosyaları git'te değildir. Onları [sürüm zip'lerinden](#dosyaları-indirme)
-alın ya da derleyin (bkz. [Kaynaktan derleme](#kaynaktan-derleme)) ve
-uygulamanızdan, örneğin `/avatars/` altından sunun.
+`.glb` dosyaları git'te değildir. Onları [sürüm zip'lerinden](#dosyaları-indirme) alın ya da derleyin (bkz. [Kaynaktan derleme](#kaynaktan-derleme)) ve uygulamanızdan, örneğin `/avatars/` altından sunun.
 
 ### Avatar yükleme
 
@@ -257,10 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` değeri `'high'`, `'mid'` (varsayılan), `'low'` veya `'full'` olabilir.
-`loadAvatar` düz bir URL'yi de (`'/avatars/Female_Adult_01.full.glb'`) ve
-isteğe bağlı olarak kendi `GLTFLoader` örneğinizi de kabul eder; bu
-örnekte meshopt çözücüsünün ayarlanmış olması gerekir.
+`lod` değeri `'high'`, `'mid'` (varsayılan), `'low'` veya `'full'` olabilir. `loadAvatar` düz bir URL'yi de (`'/avatars/Female_Adult_01.full.glb'`) ve isteğe bağlı olarak kendi `GLTFLoader` örneğinizi de kabul eder; bu örnekte meshopt çözücüsünün ayarlanmış olması gerekir.
 
 ### Yüz şekli ayarlama
 
@@ -273,14 +201,11 @@ console.log([...avatar.morphs.keys()]); // dosyadaki tüm şekiller
 avatar.resetMorphs();
 ```
 
-`setMorph`, şekli onu taşıyan her mesh'e (baş, kirpikler) uygular ve dosyada
-o adda bir şekil yoksa `false` döndürür.
+`setMorph`, şekli onu taşıyan her mesh'e (baş, kirpikler) uygular ve dosyada o adda bir şekil yoksa `false` döndürür.
 
 ### Animasyon oynatma
 
-Klip dosyalarını uygulamanızdan, örneğin `/animations/` altından sunun ve
-avatara uyan seti yükleyin. `clipFor`, o avatarın vücuduna uydurulmuş bir
-klip döndürür; `AvatarAnimator` onu geçişlerle oynatır.
+Klip dosyalarını uygulamanızdan, örneğin `/animations/` altından sunun ve avatara uyan seti yükleyin. `clipFor`, o avatarın vücuduna uydurulmuş bir klip döndürür; `AvatarAnimator` onu geçişlerle oynatır.
 
 ```ts
 import { Timer } from 'three';
@@ -316,17 +241,9 @@ if (walk) {
 }
 ```
 
-`direction`, zemin üzerinde birim uzunlukta bir `Vector3`'tür; avatarlar +Z
-yönüne bakar. `clipSkeletonFor`, `'female'`, `'male'` veya `null` döndürür.
-Dört kadın avatar erkek iskeleti üzerine kurulmuştur ve fonksiyon onlar için
-de doğru seti bulur. Klip dosyaları meshopt çözücüsüne ihtiyaç duyar:
-`loadClipSet` bu çözücüyle bir `GLTFLoader` oluşturur ya da sizinkini
-`{ loader }` olarak alır.
+`direction`, zemin üzerinde birim uzunlukta bir `Vector3`'tür; avatarlar +Z yönüne bakar. `clipSkeletonFor`, `'female'`, `'male'` veya `null` döndürür. Dört kadın avatar erkek iskeleti üzerine kurulmuştur ve fonksiyon onlar için de doğru seti bulur. Klip dosyaları meshopt çözücüsüne ihtiyaç duyar: `loadClipSet` bu çözücüyle bir `GLTFLoader` oluşturur ya da sizinkini `{ loader }` olarak alır.
 
-`AvatarAnimator`, izleri Biped kemik adlarını (`Bip01 Pelvis` veya
-`Bip01_Pelvis`, …) kullanan başka herhangi bir `AnimationClip`'i de oynatır.
-`Timer`, three.js r187'de kullanımdan kaldırılan (uyarı loglayan) `Clock`'un
-yerini alır.
+`AvatarAnimator`, izleri Biped kemik adlarını (`Bip01 Pelvis` veya `Bip01_Pelvis`, …) kullanan başka herhangi bir `AnimationClip`'i de oynatır. `Timer`, three.js r187'de kullanımdan kaldırılan (uyarı loglayan) `Clock`'un yerini alır.
 
 ### Ayrıntı seviyesi değiştirme
 
@@ -346,8 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-Her kopyanın kendi iskeleti vardır; bu yüzden her birine ayrı bir
-`AvatarAnimator` verin ya da yalnızca görünen kopyayı canlandırın.
+Her kopyanın kendi iskeleti vardır; bu yüzden her birine ayrı bir `AvatarAnimator` verin ya da yalnızca görünen kopyayı canlandırın.
 
 ### Kemikler
 
@@ -357,10 +273,7 @@ avatar.getBone('Bip01'); // undefined: Bip01 bir kemik değil, kök düğümdür
 avatar.scene.getObjectByName('Bip01'); // kök düğüm
 ```
 
-112 avatarda 80 kemik vardır. Female_Adult_16'da 53 (yüz kemikleri yok),
-Police_Female_01 ve Police_Male_02'de 64 (`Bip01 MNose` yok) kemik bulunur:
-`getBone`, rig'de olmayan bir kemik için `undefined` döndürür ve
-`AvatarAnimator` eksik kemiklerin izlerini atlar.
+112 avatarda 80 kemik vardır. Female_Adult_16'da 53 (yüz kemikleri yok), Police_Female_01 ve Police_Male_02'de 64 (`Bip01 MNose` yok) kemik bulunur: `getBone`, rig'de olmayan bir kemik için `undefined` döndürür ve `AvatarAnimator` eksik kemiklerin izlerini atlar.
 
 ### Kopyalar ve temizlik
 
@@ -376,8 +289,7 @@ Kaynak koda göre doğrulanmış API'nin tamamı: [docs/api.md](docs/api.md).
 
 ## Dosyaları doğrudan kullanma
 
-Bir avatarı göstermek için yükleyici kütüphanesine gerek yoktur; dosyaların
-tek ihtiyacı three'nin meshopt çözücüsüdür:
+Bir avatarı göstermek için yükleyici kütüphanesine gerek yoktur; dosyaların tek ihtiyacı three'nin meshopt çözücüsüdür:
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -396,27 +308,17 @@ gltf.scene.traverse((object) => {
 
 Bilinmesi gerekenler:
 
-- GLTFLoader düğüm adlarındaki boşlukları alt çizgiyle değiştirir:
-  `Bip01 L Thigh`, `Bip01_L_Thigh` olur (orijinal ad `userData.name` içinde
-  saklanır).
-- Saç ve kirpik malzemesi alfa karışımlıdır (alpha-blended).
-  `material.alphaTest = 0.02` ayarlamak ve saçı gövdeden sonra çizmek
-  (`renderOrder`) sıralama kusurlarının çoğunu önler; yükleyici bunu
-  varsayılan olarak yapar (`hair` seçeneği).
-- Gövde, morph target içermeyen ayrı bir mesh'tir; bu da GPU'daki morph
-  verisini küçük tutar. Yüz şekillerini baş ve saç taşır.
+- GLTFLoader düğüm adlarındaki boşlukları alt çizgiyle değiştirir: `Bip01 L Thigh`, `Bip01_L_Thigh` olur (orijinal ad `userData.name` içinde saklanır).
+- Saç ve kirpik malzemesi alfa karışımlıdır (alpha-blended). `material.alphaTest = 0.02` ayarlamak ve saçı gövdeden sonra çizmek (`renderOrder`) sıralama kusurlarının çoğunu önler; yükleyici bunu varsayılan olarak yapar (`hair` seçeneği).
+- Gövde, morph target içermeyen ayrı bir mesh'tir; bu da GPU'daki morph verisini küçük tutar. Yüz şekillerini baş ve saç taşır.
 
 ## Kaynaktan derleme
 
 Gereksinimler:
 
 - Node 22.12 veya üzeri;
-- [Blender](https://www.blender.org/) 4.2 veya üzeri (5.3.1 ile test edildi),
-  penceresiz çalıştırılır. Blender
-  `/Applications/Blender.app/Contents/MacOS/Blender` konumunda değilse
-  `BLENDER` değişkenini ayarlayın;
-- disk alanı: kaynaklar için 10.24 GB ve derleme çıktısı için yaklaşık 6 GB
-  (bunun 4.7 GB'ı `out/raw/` içindeki ham Blender dışa aktarımlarıdır).
+- [Blender](https://www.blender.org/) 4.2 veya üzeri (5.3.1 ile test edildi), penceresiz çalıştırılır. Blender `/Applications/Blender.app/Contents/MacOS/Blender` konumunda değilse `BLENDER` değişkenini ayarlayın;
+- disk alanı: kaynaklar için 10.24 GB ve derleme çıktısı için yaklaşık 6 GB (bunun 4.7 GB'ı `out/raw/` içindeki ham Blender dışa aktarımlarıdır).
 
 ```bash
 npm install
@@ -427,35 +329,14 @@ node pipeline/build-anims.mjs      # iki klip seti, out/animations/ içine
 npm run package                    # sürüm zip'leri ve index.json, out/release/ içine
 ```
 
-`npm run download` (`pipeline/download.mjs`), 115 avatarın 1,331 kaynak
-dosyasını (10.24 GB) arşivlenmiş Rocketbox deposundan sabit bir commit'te
-(`pipeline/upstream.json`) indirir ve `cache/` içine upstream'deki düzende
-yerleştirir: `cache/<Category>/<Name>/Export/*.fbx`,
-`cache/<Category>/<Name>/Textures/*.tga` ve PNG önizleme. Her dosyanın
-boyutunu ve içerik hash'ini `pipeline/avatars.json` ile karşılaştırır:
-`cache/` içinde zaten bulunan bir dosya ikisi de eşleşiyorsa atlanır,
-eşleşmiyorsa yeniden indirilir; böylece indirme durdurulup yeniden
-başlatılabilir. Seçenekler: `--only <Name>`, `--category adults|children|professions`,
-`--jobs <n>` (varsayılan 6) ve indirme yapmadan `cache/` klasörünü
-doğrulayan `--check`. Ne kaynaklar ne de dönüştürülmüş dosyalar commit'lenir.
+`npm run download` (`pipeline/download.mjs`), 115 avatarın 1,331 kaynak dosyasını (10.24 GB) arşivlenmiş Rocketbox deposundan sabit bir commit'te (`pipeline/upstream.json`) indirir ve `cache/` içine upstream'deki düzende yerleştirir: `cache/<Category>/<Name>/Export/*.fbx`, `cache/<Category>/<Name>/Textures/*.tga` ve PNG önizleme. Her dosyanın boyutunu ve içerik hash'ini `pipeline/avatars.json` ile karşılaştırır: `cache/` içinde zaten bulunan bir dosya ikisi de eşleşiyorsa atlanır, eşleşmiyorsa yeniden indirilir; böylece indirme durdurulup yeniden başlatılabilir. Seçenekler: `--only <Name>`, `--category adults|children|professions`, `--jobs <n>` (varsayılan 6) ve indirme yapmadan `cache/` klasörünü doğrulayan `--check`. Ne kaynaklar ne de dönüştürülmüş dosyalar commit'lenir.
 
 Derleme iki adımdan oluşur:
 
-1. `pipeline/convert.py` (Blender): FBX'ten glTF'e. Malzemeleri diskteki
-   dokulardan yeniden oluşturur, armature'ın ölçeğini ve dönüşünü uygulayarak
-   dinlenme pozunun metre cinsinden zeminde durmasını sağlar, skin
-   ağırlıklarını vertex başına 4 ile sınırlar ve shape key'leri morph target
-   olarak dışa aktarır.
-2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): her seviye
-   için gövdeyi morph target içermeyen bir mesh'e taşır, seçilen yüz
-   şekillerini korur, `low` mesh'ini sadeleştirir, dokuları yeniden
-   boyutlandırıp WebP olarak kodlar, ardından geometriyi kuantize edip
-   meshopt ile sıkıştırır.
+1. `pipeline/convert.py` (Blender): FBX'ten glTF'e. Malzemeleri diskteki dokulardan yeniden oluşturur, armature'ın ölçeğini ve dönüşünü uygulayarak dinlenme pozunun metre cinsinden zeminde durmasını sağlar, skin ağırlıklarını vertex başına 4 ile sınırlar ve shape key'leri morph target olarak dışa aktarır.
+2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): her seviye için gövdeyi morph target içermeyen bir mesh'e taşır, seçilen yüz şekillerini korur, `low` mesh'ini sadeleştirir, dokuları yeniden boyutlandırıp WebP olarak kodlar, ardından geometriyi kuantize edip meshopt ile sıkıştırır.
 
-Derleme birden çok avatarı aynı anda işler; başarısız olan bir avatar
-raporda `failed` altında listelenir ve diğerlerini durdurmadan çalıştırmanın
-1 koduyla çıkmasına yol açar. Kütüphanenin tamamı bir Apple M3 Pro'da
-`--jobs 4` ile yaklaşık 4 dakika sürer. Seçenekler:
+Derleme birden çok avatarı aynı anda işler; başarısız olan bir avatar raporda `failed` altında listelenir ve diğerlerini durdurmadan çalıştırmanın 1 koduyla çıkmasına yol açar. Kütüphanenin tamamı bir Apple M3 Pro'da `--jobs 4` ile yaklaşık 4 dakika sürer. Seçenekler:
 
 ```bash
 npm run build -- --only Male_Adult_01          # tek avatar, 115'ten herhangi biri
@@ -475,19 +356,9 @@ out/raw/                  Blender dışa aktarımı, convert.py'nin bulguları, 
 out/report.json           boyutlar, üçgenler, kemikler, yüz şekilleri, dokular, hatalar
 ```
 
-Ardından `npm run package` (`pipeline/package.mjs`), `out/release/`
-klasörünü yazar: seviye başına bir zip, küçük resim zip'i, animasyon zip'i
-ve `index.json` (bkz. [Dosyaları indirme](#dosyaları-indirme)). Eksik bir
-seti paketlemeyi reddeder: hata içeren bir rapor, `pipeline/avatars.json`
-dosyasındakinden farklı sayıda avatar, farklı `--morphs` setleriyle
-derlenmiş avatarlar ya da eksik olan veya `out/animations/index.json` ile
-eşleşmeyen klip dosyaları (aşağıdaki animasyon adımlarına bakın).
-`--allow-partial` yine de paketler.
+Ardından `npm run package` (`pipeline/package.mjs`), `out/release/` klasörünü yazar: seviye başına bir zip, küçük resim zip'i, animasyon zip'i ve `index.json` (bkz. [Dosyaları indirme](#dosyaları-indirme)). Eksik bir seti paketlemeyi reddeder: hata içeren bir rapor, `pipeline/avatars.json` dosyasındakinden farklı sayıda avatar, farklı `--morphs` setleriyle derlenmiş avatarlar ya da eksik olan veya `out/animations/index.json` ile eşleşmeyen klip dosyaları (aşağıdaki animasyon adımlarına bakın). `--allow-partial` yine de paketler.
 
-Yalnızca `convert.py`'de bulunan seçenekler için (alfa kesmeli saç için
-`--alpha clip`, düz pürüzlülük için `--no-roughness`) tek bir avatarı
-Blender'da elle dönüştürüp ardından `--skip-blender` ile optimize
-edebilirsiniz:
+Yalnızca `convert.py`'de bulunan seçenekler için (alfa kesmeli saç için `--alpha clip`, düz pürüzlülük için `--no-roughness`) tek bir avatarı Blender'da elle dönüştürüp ardından `--skip-blender` ile optimize edebilirsiniz:
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -496,11 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-Animasyon kliplerinin kendi iki adımı vardır. Her klip referans avatarların
-rig'lerine aktarıldığı için bu adımlar, iki referans avatarın
-(`Female_Adult_01` ve `Male_Adult_01`) FBX dosyalarının `cache/` içinde
-bulunmasını gerektirir. Tam bir `npm run download` bunları içerir; aksi
-halde yalnızca bu ikisini indirin:
+Animasyon kliplerinin kendi iki adımı vardır. Her klip referans avatarların rig'lerine aktarıldığı için bu adımlar, iki referans avatarın (`Female_Adult_01` ve `Male_Adult_01`) FBX dosyalarının `cache/` içinde bulunmasını gerektirir. Tam bir `npm run download` bunları içerir; aksi halde yalnızca bu ikisini indirin:
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -509,15 +376,7 @@ node pipeline/download-anims.mjs   # 50 FBX klibi (133.8 MB), cache/Animations/<
 node pipeline/build-anims.mjs      # önce Blender, sonra paketleme: out/animations/
 ```
 
-`download-anims.mjs` her dosyanın boyutunu kontrol eder ve zaten var olan
-dosyaları atlar; bu yüzden durdurulup yeniden çalıştırılabilir.
-`build-anims.mjs` aynı anda 4 Blender süreci çalıştırır (`--jobs <n>`) ve
-çıktısı kaynağından yeni olan klipleri atlar; `--force` hepsini yeniden
-dönüştürür, `--only <clip>` ise tek bir klibi dönüştürür. İki klip
-dosyasını ve `index.json` dosyasını `out/animations/` içine yazar.
-`npm run package` bunları sürüme `rocketbox-threejs-animations.zip` olarak
-ekler ve bir klip dosyası eksikse veya `index.json` ile eşleşmiyorsa
-paketlemeyi reddeder.
+`download-anims.mjs` her dosyanın boyutunu kontrol eder ve zaten var olan dosyaları atlar; bu yüzden durdurulup yeniden çalıştırılabilir. `build-anims.mjs` aynı anda 4 Blender süreci çalıştırır (`--jobs <n>`) ve çıktısı kaynağından yeni olan klipleri atlar; `--force` hepsini yeniden dönüştürür, `--only <clip>` ise tek bir klibi dönüştürür. İki klip dosyasını ve `index.json` dosyasını `out/animations/` içine yazar. `npm run package` bunları sürüme `rocketbox-threejs-animations.zip` olarak ekler ve bir klip dosyası eksikse veya `index.json` ile eşleşmiyorsa paketlemeyi reddeder.
 
 Demo sayfası derlemenin ürettiği dosyalarda gezinmenizi sağlar:
 
@@ -526,9 +385,7 @@ npm run demo          # http://localhost:5173, out/ klasörünü sunar
 npm run screenshots   # docs/phase1/ içine headless ekran görüntüleri
 ```
 
-Görüntüleyicide bir animasyon seçici bulunur: bir kategori ve klip seçin;
-Loop, In place, Pause ve geçiş süresini değiştirin. Avatara uyan klip setini
-yükler ve hangisini oynattığını gösterir.
+Görüntüleyicide bir animasyon seçici bulunur: bir kategori ve klip seçin; Loop, In place, Pause ve geçiş süresini değiştirin. Avatara uyan klip setini yükler ve hangisini oynattığını gösterir.
 
 Yükleyici kütüphanesi:
 
@@ -558,53 +415,25 @@ out/        derleme çıktısı: .glb dosyaları, thumbs/, animations/, raw/, re
 
 ## Yol haritası
 
-- **1. aşama, tamamlandı:** üç deneme avatarı dönüştürülüp ölçüldü; ayrıntı
-  seviyeleri, yüz şekli setleri, yükleyici kütüphanesi ve demo.
-  [docs/phase1.md](docs/phase1.md)
-- **2. aşama, tamamlandı:** 115 avatarın tamamı dört seviyede dönüştürüldü
-  (hepsi için `mid` seviyesinde 129 MB, `low` seviyesinde 59 MB); hash
-  kontrollü indirici, paralel derleme ve sürüm zip'leri.
-  [docs/phase2.md](docs/phase2.md)
-- **3. aşama, tamamlandı:** her iki iskelet için toplam 2.8 MB tutan 25 ortak
-  animasyon klibi, yükleyici tarafından her vücuda uydurulur; demoda bir
-  animasyon seçici. [docs/phase3.md](docs/phase3.md)
-- **Sırada:** Rocketbox animasyon dosyalarından daha fazla klip
-  ([docs/catalog.md](docs/catalog.md#animations) 471'inin tamamını
-  listeler), çok sayıda avatar içeren sahneler için bir KTX2 doku seçeneği,
-  yükleyicinin npm'de yayımlanması ve demonun GitHub Pages'te yayına
-  alınması.
+- **1. aşama, tamamlandı:** üç deneme avatarı dönüştürülüp ölçüldü; ayrıntı seviyeleri, yüz şekli setleri, yükleyici kütüphanesi ve demo. [docs/phase1.md](docs/phase1.md)
+- **2. aşama, tamamlandı:** 115 avatarın tamamı dört seviyede dönüştürüldü (hepsi için `mid` seviyesinde 129 MB, `low` seviyesinde 59 MB); hash kontrollü indirici, paralel derleme ve sürüm zip'leri. [docs/phase2.md](docs/phase2.md)
+- **3. aşama, tamamlandı:** her iki iskelet için toplam 2.8 MB tutan 25 ortak animasyon klibi, yükleyici tarafından her vücuda uydurulur; demoda bir animasyon seçici. [docs/phase3.md](docs/phase3.md)
+- **Sırada:** Rocketbox animasyon dosyalarından daha fazla klip ([docs/catalog.md](docs/catalog.md#animations) 471'inin tamamını listeler), çok sayıda avatar içeren sahneler için bir KTX2 doku seçeneği, yükleyicinin npm'de yayımlanması ve demonun GitHub Pages'te yayına alınması.
 
 ## Katkıda bulunma
 
-Hata bildirimleri, avatar sorunları ve pull request'ler memnuniyetle
-karşılanır: [CONTRIBUTING.md](CONTRIBUTING.md) ve
-[davranış kuralları](CODE_OF_CONDUCT.md) belgelerine bakın. Güvenlik
-sorunları: [SECURITY.md](SECURITY.md). Değişiklikler
-[CHANGELOG.md](CHANGELOG.md) dosyasında listelenir.
+Hata bildirimleri, avatar sorunları ve pull request'ler memnuniyetle karşılanır: [CONTRIBUTING.md](CONTRIBUTING.md) ve [davranış kuralları](CODE_OF_CONDUCT.md) belgelerine bakın. Güvenlik sorunları: [SECURITY.md](SECURITY.md). Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında listelenir.
 
 ## Gizlilik
 
-Demo sayfası ziyaretleri [GoatCounter](https://www.goatcounter.com/) ile
-sayar: çerez yok, kişisel veri yok. Hangi sayfaların ve avatarların hangi
-seviyede görüntülendiğini ve hangi kontrollerin kullanıldığını (Talk, Copy,
-aydınlatma, filtreler, şekil adına göre yüz kaydırıcıları) kaydeder. Arama
-kutusuna yazılan metin asla gönderilmez. Yükleyici kütüphanesi ve `.glb`
-dosyaları hiçbir izleme içermez.
+Demo sayfası ziyaretleri [GoatCounter](https://www.goatcounter.com/) ile sayar: çerez yok, kişisel veri yok. Hangi sayfaların ve avatarların hangi seviyede görüntülendiğini ve hangi kontrollerin kullanıldığını (Talk, Copy, aydınlatma, filtreler, şekil adına göre yüz kaydırıcıları) kaydeder. Arama kutusuna yazılan metin asla gönderilmez. Yükleyici kütüphanesi ve `.glb` dosyaları hiçbir izleme içermez.
 
 ## Emeği geçenler ve lisans
 
-Avatarlar ve animasyonlar
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-kütüphanesinden alınmıştır; MIT License, Copyright (c) 2020 Microsoft.
-Lisansları [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) dosyasında
-korunmaktadır; emeği geçenler ve atıf yapılacak makale
-[CREDITS.md](CREDITS.md) dosyasındadır.
+Avatarlar ve animasyonlar [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) kütüphanesinden alınmıştır; MIT License, Copyright (c) 2020 Microsoft. Lisansları [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) dosyasında korunmaktadır; emeği geçenler ve atıf yapılacak makale [CREDITS.md](CREDITS.md) dosyasındadır.
 
-Bu depodaki kod (pipeline, yükleyici, demo) MIT lisanslıdır; bkz.
-[LICENSE](LICENSE).
+Bu depodaki kod (pipeline, yükleyici, demo) MIT lisanslıdır; bkz. [LICENSE](LICENSE).
 
-Bu proje Microsoft ile bağlantılı değildir ve Microsoft tarafından
-onaylanmamıştır.
+Bu proje Microsoft ile bağlantılı değildir ve Microsoft tarafından onaylanmamıştır.
 
-Bu çeviri kolaylık amacıyla sunulmuştur; esas alınacak metin İngilizce
-README'dir.
+Bu çeviri kolaylık amacıyla sunulmuştur; esas alınacak metin İngilizce README'dir.

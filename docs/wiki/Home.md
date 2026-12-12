@@ -2,7 +2,7 @@
 
 The [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars, converted to optimised glTF for three.js, with a small loader for face shapes, animation and levels of detail.
 
-![All 115 avatars at the mid level](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase2/contact-sheet.jpg)
+![Rocketbox avatars posed with the converted clips](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/images/hero.webp)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/demo/gallery-desktop.jpg" alt="The demo's gallery" width="400">

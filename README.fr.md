@@ -4,22 +4,13 @@
 
 Les avatars Microsoft Rocketbox, convertis en glTF optimisé pour three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Onze avatars Rocketbox sur un même sol, posés avec les clips partagés : au téléphone, en marche, saluant, parlant et buvant" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) est
-une bibliothèque de 115 avatars humains riggés, sous licence MIT, dotés de
-blendshapes faciales, conçue pour la recherche et la VR. Ses sources sont
-des fichiers FBX et des textures TGA non compressées, environ 10 GB au
-total. Ce projet les transforme en petits fichiers `.glb` que three.js
-charge directement, et y ajoute un chargeur léger pour les blendshapes,
-les animations et les niveaux de détail.
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) est une bibliothèque de 115 avatars humains riggés, sous licence MIT, dotés de blendshapes faciales, conçue pour la recherche et la VR. Ses sources sont des fichiers FBX et des textures TGA non compressées, environ 10 GB au total. Ce projet les transforme en petits fichiers `.glb` que three.js charge directement, et y ajoute un chargeur léger pour les blendshapes, les animations et les niveaux de détail.
 
 > **État :** les phases 1, 2 et 3 sont terminées. Les 115 avatars sont
 > convertis, sans aucun échec, en quatre niveaux :
@@ -57,12 +48,7 @@ les animations et les niveaux de détail.
 
 ## Téléchargement
 
-Les fichiers convertis sont publiés sous forme d’archives zip sur la
-[page des releases](https://github.com/ch-bas/rocketbox-threejs/releases),
-à partir de la release `v0.1.0` (pas encore publiée). Chaque archive
-contient tous les avatars à un niveau donné, ainsi que `index.json` (les
-métadonnées, tailles de fichiers et sha256 de chaque avatar),
-`LICENSE-ROCKETBOX.md` et `CREDITS.md` :
+Les fichiers convertis sont publiés sous forme d’archives zip sur la [page des releases](https://github.com/ch-bas/rocketbox-threejs/releases), à partir de la release `v0.1.0` (pas encore publiée). Chaque archive contient tous les avatars à un niveau donné, ainsi que `index.json` (les métadonnées, tailles de fichiers et sha256 de chaque avatar), `LICENSE-ROCKETBOX.md` et `CREDITS.md` :
 
 | Fichier                        |   Taille |
 | ------------------------------ | -------: |
@@ -73,13 +59,7 @@ métadonnées, tailles de fichiers et sha256 de chaque avatar),
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-L’archive thumbs contient un aperçu WebP de 256 px pour chaque avatar.
-L’archive animations contient les deux fichiers de clips et leur propre
-`index.json` (voir [Animations](#animations)) ; décompressez-la dans un
-dossier `animations/`. Une copie de `index.json` placée à côté des
-archives indique aussi leurs tailles et leur sha256. Ici, MB désigne
-2^20 octets. Pour utiliser un avatar, décompressez un niveau et copiez
-ses fichiers `.glb` dans votre application.
+L’archive thumbs contient un aperçu WebP de 256 px pour chaque avatar. L’archive animations contient les deux fichiers de clips et leur propre `index.json` (voir [Animations](#animations)) ; décompressez-la dans un dossier `animations/`. Une copie de `index.json` placée à côté des archives indique aussi leurs tailles et leur sha256. Ici, MB désigne 2^20 octets. Pour utiliser un avatar, décompressez un niveau et copiez ses fichiers `.glb` dans votre application.
 
 ## Sommaire
 
@@ -98,37 +78,17 @@ ses fichiers `.glb` dans votre application.
 
 ## Fonctionnalités
 
-- **Des fichiers légers.** Textures WebP et géométrie compressée avec
-  meshopt : en moyenne 1.12 MB par avatar en `mid` et 0.51 MB en `low`,
-  contre 37 à 230 MB de fichiers sources par avatar.
-- **Du glTF standard.** Des fichiers `.glb` classiques qui se chargent avec
-  le `GLTFLoader` et le `MeshoptDecoder` de three.js, ou dans n’importe
-  quelle visionneuse glTF prenant en charge `EXT_meshopt_compression` et
-  `EXT_texture_webp`.
-- **Des rigs propres.** En mètres, pieds sur y = 0, orientés vers +Z, une
-  racine identité, et les noms et axes d’os d’origine du Biped de 3ds Max,
-  pour que les animations Rocketbox correspondent toujours os pour os.
-- **Blendshapes.** Blendshapes ARKit et visèmes dans chaque fichier, pour le
-  suivi du visage et la synchronisation labiale ; les 175 formes d’origine
-  dans un fichier séparé.
-- **Des matériaux corrigés.** Des textures de couleur qui ne sont plus
-  teintées, des cartes de cheveux qui ne brillent plus comme du verre, un
-  corps et une tête jamais transparents, une rugosité dérivée des maps
-  spéculaires.
-- **Des animations partagées.** 25 clips (attente, marche, position assise,
-  gestes, actions du quotidien) pour les deux squelettes, dans deux
-  fichiers de 1.32 et 1.46 MB. Ils fonctionnent sur les 115 avatars, enfants
-  compris.
-- **Un chargeur léger** (`rocketbox-threejs`, TypeScript, aucune dépendance
-  hormis three.js) : chargement par nom, blendshapes par nom, lecture de
-  clips avec fondus enchaînés et marche sur place, adaptation des clips à
-  chaque morphologie, changement de niveau de détail selon la distance, et
-  libération sûre des ressources GPU partagées.
+- **Des fichiers légers.** Textures WebP et géométrie compressée avec meshopt : en moyenne 1.12 MB par avatar en `mid` et 0.51 MB en `low`, contre 37 à 230 MB de fichiers sources par avatar.
+- **Du glTF standard.** Des fichiers `.glb` classiques qui se chargent avec le `GLTFLoader` et le `MeshoptDecoder` de three.js, ou dans n’importe quelle visionneuse glTF prenant en charge `EXT_meshopt_compression` et `EXT_texture_webp`.
+- **Des rigs propres.** En mètres, pieds sur y = 0, orientés vers +Z, une racine identité, et les noms et axes d’os d’origine du Biped de 3ds Max, pour que les animations Rocketbox correspondent toujours os pour os.
+- **Blendshapes.** Blendshapes ARKit et visèmes dans chaque fichier, pour le suivi du visage et la synchronisation labiale ; les 175 formes d’origine dans un fichier séparé.
+- **Des matériaux corrigés.** Des textures de couleur qui ne sont plus teintées, des cartes de cheveux qui ne brillent plus comme du verre, un corps et une tête jamais transparents, une rugosité dérivée des maps spéculaires.
+- **Des animations partagées.** 25 clips (attente, marche, position assise, gestes, actions du quotidien) pour les deux squelettes, dans deux fichiers de 1.32 et 1.46 MB. Ils fonctionnent sur les 115 avatars, enfants compris.
+- **Un chargeur léger** (`rocketbox-threejs`, TypeScript, aucune dépendance hormis three.js) : chargement par nom, blendshapes par nom, lecture de clips avec fondus enchaînés et marche sur place, adaptation des clips à chaque morphologie, changement de niveau de détail selon la distance, et libération sûre des ressources GPU partagées.
 
 ## Les avatars
 
-115 avatars au commit upstream épinglé
-([docs/catalog.md](docs/catalog.md)), tous convertis :
+115 avatars au commit upstream épinglé ([docs/catalog.md](docs/catalog.md)), tous convertis :
 
 | Catégorie   | Femmes | Hommes |   Total |
 | ----------- | -----: | -----: | ------: |
@@ -137,9 +97,7 @@ ses fichiers `.glb` dans votre application.
 | Professions |     20 |     51 |      71 |
 | **Tous**    | **41** | **74** | **115** |
 
-Professions : affaires 11, pompiers 10, bâtiment 9, médical 8, militaire 8,
-police 8, sport 6, pilote 5, sécurité 2, et un seul pour cuisinier,
-livreur, jardinier et bûcheron (noms tirés des préfixes upstream).
+Professions : affaires 11, pompiers 10, bâtiment 9, médical 8, militaire 8, police 8, sport 6, pilote 5, sécurité 2, et un seul pour cuisinier, livreur, jardinier et bûcheron (noms tirés des préfixes upstream).
 
 <details>
 <summary><b>Les 115 avatars</b></summary>
@@ -149,8 +107,7 @@ livreur, jardinier et bûcheron (noms tirés des préfixes upstream).
 
 ### Niveaux de détail
 
-Chaque avatar est écrit sous la forme `<Name>.<level>.glb`, dans les quatre
-niveaux :
+Chaque avatar est écrit sous la forme `<Name>.<level>.glb`, dans les quatre niveaux :
 
 | Niveau | Textures | Maillage                                        | Blendshapes | Taille par avatar |
 | ------ | -------- | ----------------------------------------------- | ----------: | ----------------: |
@@ -159,26 +116,16 @@ niveaux :
 | `full` | 1024 px  | complet                                         |         175 |   0.47 à 2.79 MB |
 | `high` | 2048 px  | complet                                         |          67 |   1.16 à 7.24 MB |
 
-`mid` est le niveau par défaut ; `low` est destiné aux foules et aux
-téléphones ; sur l’ensemble des 115 avatars, il conserve 62% des
-triangles. Un serveur qui compresse les fichiers `.glb` en gzip économise
-encore 21% en `mid` et 36% en `low` (totaux sur tous les avatars). Tailles
-en MB de 2^20 octets, issues de `out/report.json`.
+`mid` est le niveau par défaut ; `low` est destiné aux foules et aux téléphones ; sur l’ensemble des 115 avatars, il conserve 62% des triangles. Un serveur qui compresse les fichiers `.glb` en gzip économise encore 21% en `mid` et 36% en `low` (totaux sur tous les avatars). Tailles en MB de 2^20 octets, issues de `out/report.json`.
 
 ### Blendshapes du visage
 
 Les fichiers par défaut conservent 67 des 175 formes d’origine :
 
-- **ARKit** (52) : de `AK_01_BrowDownLeft` à `AK_52_TongueOut`, le jeu
-  utilisé par le suivi du visage sur le web ;
-- **visèmes** (15) : de `AA_VI_00_Sil` à `AA_VI_14_U`, le jeu de
-  synchronisation labiale d’Oculus.
+- **ARKit** (52) : de `AK_01_BrowDownLeft` à `AK_52_TongueOut`, le jeu utilisé par le suivi du visage sur le web ;
+- **visèmes** (15) : de `AA_VI_00_Sil` à `AA_VI_14_U`, le jeu de synchronisation labiale d’Oculus.
 
-`full` ajoute les unités d’action FACS (`AU_…`, 48), SRanipal (`SR_…`, 42)
-et les extras Headbox pour la mâchoire, la langue et les narines (`HB_…`,
-17), pour la recherche et les traqueurs faciaux VR. D’autres sélections
-peuvent être compilées avec `--morphs` (voir
-[Compiler depuis les sources](#compiler-depuis-les-sources)).
+`full` ajoute les unités d’action FACS (`AU_…`, 48), SRanipal (`SR_…`, 42) et les extras Headbox pour la mâchoire, la langue et les narines (`HB_…`, 17), pour la recherche et les traqueurs faciaux VR. D’autres sélections peuvent être compilées avec `--morphs` (voir [Compiler depuis les sources](#compiler-depuis-les-sources)).
 
 ## Animations
 
@@ -186,10 +133,7 @@ peuvent être compilées avec `--morphs` (voir
   <img src="docs/images/clips.webp" alt="Cinq avatars jouent cinq clips en boucle : walk, talk, wave, phone_talk et drink">
 </p>
 
-Les animations Rocketbox ont été créées sur deux squelettes, l’un féminin,
-l’autre masculin. 25 clips de la
-[liste restreinte](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
-sont convertis pour les deux, un fichier par squelette :
+Les animations Rocketbox ont été créées sur deux squelettes, l’un féminin, l’autre masculin. 25 clips de la [liste restreinte](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) sont convertis pour les deux, un fichier par squelette :
 
 | Fichier                      | Clips |  Taille |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -197,9 +141,7 @@ sont convertis pour les deux, un fichier par squelette :
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-Les fichiers FBX sources de ces clips pèsent 133.8 MB : les fichiers glTF
-sont donc 48 fois plus petits. Les deux fichiers ont les mêmes 25 noms de
-clips :
+Les fichiers FBX sources de ces clips pèsent 133.8 MB : les fichiers glTF sont donc 48 fois plus petits. Les deux fichiers ont les mêmes 25 noms de clips :
 
 | Catégorie | Clips |
 | --------- | ----- |
@@ -209,33 +151,20 @@ clips :
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` décrit chaque clip : catégorie, indicateur de boucle, root
-motion, durée, vitesse de marche et taille. Les fichiers ne contiennent que
-des données d’animation : ni maillage ni skin. Les clips fonctionnent aussi
-sur les avatars de l’autre squelette, ainsi que sur les enfants, dont le
-chargeur adapte les hanches à leur taille. Détails, mesures et problèmes
-connus : [docs/phase3.md](docs/phase3.md).
+`index.json` décrit chaque clip : catégorie, indicateur de boucle, root motion, durée, vitesse de marche et taille. Les fichiers ne contiennent que des données d’animation : ni maillage ni skin. Les clips fonctionnent aussi sur les avatars de l’autre squelette, ainsi que sur les enfants, dont le chargeur adapte les hanches à leur taille. Détails, mesures et problèmes connus : [docs/phase3.md](docs/phase3.md).
 
 ## Démarrage rapide
 
-Des exemples exécutables à copier se trouvent dans [`examples/`](examples/) :
-un simple fichier HTML sans étape de build, le chargeur avec Vite (une
-foule avec deux niveaux de détail), React Three Fiber, et le suivi du
-visage avec MediaPipe.
+Des exemples exécutables à copier se trouvent dans [`examples/`](examples/) : un simple fichier HTML sans étape de build, le chargeur avec Vite (une foule avec deux niveaux de détail), React Three Fiber, et le suivi du visage avec MediaPipe.
 
-Le chargeur n’est pas encore sur npm. En attendant, compilez-le depuis ce
-dépôt et ajoutez le dossier `src/` comme dépendance :
+Le chargeur n’est pas encore sur npm. En attendant, compilez-le depuis ce dépôt et ajoutez le dossier `src/` comme dépendance :
 
 ```bash
 npm install
 npm run build:lib   # écrit src/dist/ ; un checkout neuf n'a pas de dist/ avant cela
 ```
 
-Dans votre application, `npm install ../rocketbox-threejs/src` (ou une
-dépendance `file:` ou de workspace). Une installation liée de ce type peut
-résoudre une seconde copie de three.js, celle du `node_modules` du dépôt,
-et deux copies cassent les vérifications `instanceof` et l’état partagé.
-Avec Vite, dédupliquez-la :
+Dans votre application, `npm install ../rocketbox-threejs/src` (ou une dépendance `file:` ou de workspace). Une installation liée de ce type peut résoudre une seconde copie de three.js, celle du `node_modules` du dépôt, et deux copies cassent les vérifications `instanceof` et l’état partagé. Avec Vite, dédupliquez-la :
 
 ```js
 // vite.config.js
@@ -248,10 +177,7 @@ Une fois le paquet publié :
 npm install rocketbox-threejs three
 ```
 
-Les fichiers `.glb` ne sont pas dans git. Récupérez-les dans les
-[archives de release](#téléchargement), ou compilez-les (voir
-[Compiler depuis les sources](#compiler-depuis-les-sources)), puis servez-les
-depuis votre application, par exemple depuis `/avatars/`.
+Les fichiers `.glb` ne sont pas dans git. Récupérez-les dans les [archives de release](#téléchargement), ou compilez-les (voir [Compiler depuis les sources](#compiler-depuis-les-sources)), puis servez-les depuis votre application, par exemple depuis `/avatars/`.
 
 ### Charger un avatar
 
@@ -262,10 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` vaut `'high'`, `'mid'` (par défaut), `'low'` ou `'full'`.
-`loadAvatar` accepte aussi une URL simple
-(`'/avatars/Female_Adult_01.full.glb'`) et, en option, votre propre
-`GLTFLoader`, sur lequel le décodeur meshopt doit être défini.
+`lod` vaut `'high'`, `'mid'` (par défaut), `'low'` ou `'full'`. `loadAvatar` accepte aussi une URL simple (`'/avatars/Female_Adult_01.full.glb'`) et, en option, votre propre `GLTFLoader`, sur lequel le décodeur meshopt doit être défini.
 
 ### Appliquer une blendshape
 
@@ -278,15 +201,11 @@ console.log([...avatar.morphs.keys()]); // toutes les formes du fichier
 avatar.resetMorphs();
 ```
 
-`setMorph` applique la forme sur chaque maillage qui la porte (tête, cils)
-et renvoie `false` si le fichier ne contient aucune forme de ce nom.
+`setMorph` applique la forme sur chaque maillage qui la porte (tête, cils) et renvoie `false` si le fichier ne contient aucune forme de ce nom.
 
 ### Lancer une animation
 
-Servez les fichiers de clips depuis votre application, par exemple depuis
-`/animations/`, et chargez le jeu qui correspond à l’avatar. `clipFor`
-renvoie un clip adapté à la morphologie de cet avatar ; `AvatarAnimator`
-le joue avec des fondus enchaînés.
+Servez les fichiers de clips depuis votre application, par exemple depuis `/animations/`, et chargez le jeu qui correspond à l’avatar. `clipFor` renvoie un clip adapté à la morphologie de cet avatar ; `AvatarAnimator` le joue avec des fondus enchaînés.
 
 ```ts
 import { Timer } from 'three';
@@ -322,17 +241,9 @@ if (walk) {
 }
 ```
 
-`direction` est un `Vector3` unitaire au sol ; les avatars regardent vers
-+Z. `clipSkeletonFor` renvoie `'female'`, `'male'` ou `null`. Quatre
-femmes sont construites sur le squelette masculin, et la fonction trouve
-le bon jeu pour elles. Les fichiers de clips nécessitent le décodeur
-meshopt : `loadClipSet` crée un `GLTFLoader` qui l’utilise, ou accepte le
-vôtre via `{ loader }`.
+`direction` est un `Vector3` unitaire au sol ; les avatars regardent vers +Z. `clipSkeletonFor` renvoie `'female'`, `'male'` ou `null`. Quatre femmes sont construites sur le squelette masculin, et la fonction trouve le bon jeu pour elles. Les fichiers de clips nécessitent le décodeur meshopt : `loadClipSet` crée un `GLTFLoader` qui l’utilise, ou accepte le vôtre via `{ loader }`.
 
-`AvatarAnimator` joue aussi tout autre `AnimationClip` dont les pistes
-utilisent les noms d’os Biped (`Bip01 Pelvis` ou `Bip01_Pelvis`, …).
-`Timer` remplace `Clock`, que three.js r187 déclare obsolète (il affiche
-un avertissement).
+`AvatarAnimator` joue aussi tout autre `AnimationClip` dont les pistes utilisent les noms d’os Biped (`Bip01 Pelvis` ou `Bip01_Pelvis`, …). `Timer` remplace `Clock`, que three.js r187 déclare obsolète (il affiche un avertissement).
 
 ### Changer de niveau de détail
 
@@ -352,8 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-Chaque copie a son propre squelette : donnez donc à chacune son propre
-`AvatarAnimator`, ou n’animez que celle qui est affichée.
+Chaque copie a son propre squelette : donnez donc à chacune son propre `AvatarAnimator`, ou n’animez que celle qui est affichée.
 
 ### Os
 
@@ -363,10 +273,7 @@ avatar.getBone('Bip01'); // undefined : Bip01 est le nœud racine, pas un os
 avatar.scene.getObjectByName('Bip01'); // le nœud racine
 ```
 
-112 avatars ont 80 os. Female_Adult_16 en a 53 (pas d’os du visage),
-Police_Female_01 et Police_Male_02 en ont 64 (pas de `Bip01 MNose`) :
-`getBone` renvoie `undefined` pour un os absent du rig, et
-`AvatarAnimator` ignore les pistes des os manquants.
+112 avatars ont 80 os. Female_Adult_16 en a 53 (pas d’os du visage), Police_Female_01 et Police_Male_02 en ont 64 (pas de `Bip01 MNose`) : `getBone` renvoie `undefined` pour un os absent du rig, et `AvatarAnimator` ignore les pistes des os manquants.
 
 ### Copies et libération des ressources
 
@@ -378,13 +285,11 @@ second.dispose(); // les données GPU restent : l'original les utilise encore
 avatar.dispose(); // dernier utilisateur : géométries, matériaux et textures sont libérés
 ```
 
-L’API complète, vérifiée par rapport au code source :
-[docs/api.md](docs/api.md).
+L’API complète, vérifiée par rapport au code source : [docs/api.md](docs/api.md).
 
 ## Utiliser les fichiers directement
 
-Aucune bibliothèque de chargement n’est nécessaire pour afficher un
-avatar ; les fichiers n’ont besoin que du décodeur meshopt de three :
+Aucune bibliothèque de chargement n’est nécessaire pour afficher un avatar ; les fichiers n’ont besoin que du décodeur meshopt de three :
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -403,27 +308,17 @@ gltf.scene.traverse((object) => {
 
 À savoir :
 
-- GLTFLoader remplace les espaces des noms de nœuds par des tirets bas :
-  `Bip01 L Thigh` devient `Bip01_L_Thigh` (l’original est conservé dans
-  `userData.name`).
-- Le matériau des cheveux et des cils utilise l’alpha blending. Définir
-  `material.alphaTest = 0.02` et dessiner les cheveux après le corps
-  (`renderOrder`) évite la plupart des artefacts de tri ; le chargeur le
-  fait par défaut (son option `hair`).
-- Le corps est un maillage séparé sans morph targets, ce qui limite la
-  taille des données de morphing sur le GPU ; la tête et les cheveux
-  portent les blendshapes.
+- GLTFLoader remplace les espaces des noms de nœuds par des tirets bas : `Bip01 L Thigh` devient `Bip01_L_Thigh` (l’original est conservé dans `userData.name`).
+- Le matériau des cheveux et des cils utilise l’alpha blending. Définir `material.alphaTest = 0.02` et dessiner les cheveux après le corps (`renderOrder`) évite la plupart des artefacts de tri ; le chargeur le fait par défaut (son option `hair`).
+- Le corps est un maillage séparé sans morph targets, ce qui limite la taille des données de morphing sur le GPU ; la tête et les cheveux portent les blendshapes.
 
 ## Compiler depuis les sources
 
 Prérequis :
 
 - Node 22.12 ou ultérieur ;
-- [Blender](https://www.blender.org/) 4.2 ou ultérieur (testé avec 5.3.1),
-  exécuté sans fenêtre. Définissez `BLENDER` s’il ne se trouve pas dans
-  `/Applications/Blender.app/Contents/MacOS/Blender` ;
-- espace disque : 10.24 GB pour les sources et environ 6 GB pour la sortie
-  du build (dont 4.7 GB d’exports bruts de Blender dans `out/raw/`).
+- [Blender](https://www.blender.org/) 4.2 ou ultérieur (testé avec 5.3.1), exécuté sans fenêtre. Définissez `BLENDER` s’il ne se trouve pas dans `/Applications/Blender.app/Contents/MacOS/Blender` ;
+- espace disque : 10.24 GB pour les sources et environ 6 GB pour la sortie du build (dont 4.7 GB d’exports bruts de Blender dans `out/raw/`).
 
 ```bash
 npm install
@@ -434,36 +329,14 @@ node pipeline/build-anims.mjs      # les deux jeux de clips, dans out/animations
 npm run package                    # les archives de release et index.json, dans out/release/
 ```
 
-`npm run download` (`pipeline/download.mjs`) récupère les 1,331 fichiers
-sources (10.24 GB) des 115 avatars depuis le dépôt Rocketbox archivé, à un
-commit fixe (`pipeline/upstream.json`), et les range dans `cache/` comme
-le fait upstream : `cache/<Category>/<Name>/Export/*.fbx`,
-`cache/<Category>/<Name>/Textures/*.tga` et l’aperçu PNG. Il vérifie la
-taille et le hash du contenu de chaque fichier par rapport à
-`pipeline/avatars.json` : un fichier déjà présent dans `cache/` est ignoré
-si les deux correspondent, et téléchargé à nouveau sinon ; le
-téléchargement peut donc être interrompu puis relancé. Options :
-`--only <Name>`, `--category adults|children|professions`, `--jobs <n>`
-(6 par défaut) et `--check`, qui vérifie `cache/` sans rien télécharger.
-Ni les sources ni les fichiers convertis ne sont versionnés.
+`npm run download` (`pipeline/download.mjs`) récupère les 1,331 fichiers sources (10.24 GB) des 115 avatars depuis le dépôt Rocketbox archivé, à un commit fixe (`pipeline/upstream.json`), et les range dans `cache/` comme le fait upstream : `cache/<Category>/<Name>/Export/*.fbx`, `cache/<Category>/<Name>/Textures/*.tga` et l’aperçu PNG. Il vérifie la taille et le hash du contenu de chaque fichier par rapport à `pipeline/avatars.json` : un fichier déjà présent dans `cache/` est ignoré si les deux correspondent, et téléchargé à nouveau sinon ; le téléchargement peut donc être interrompu puis relancé. Options : `--only <Name>`, `--category adults|children|professions`, `--jobs <n>` (6 par défaut) et `--check`, qui vérifie `cache/` sans rien télécharger. Ni les sources ni les fichiers convertis ne sont versionnés.
 
 Le build comporte deux étapes :
 
-1. `pipeline/convert.py` (Blender) : de FBX à glTF. Reconstruit les
-   matériaux à partir des textures présentes sur le disque, applique
-   l’échelle et la rotation de l’armature pour que la pose de repos se
-   tienne en mètres sur le sol, limite les poids de skin à 4 par sommet et
-   exporte les shape keys en morph targets.
-2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp) : pour
-   chaque niveau, déplace le corps dans un maillage sans morph targets,
-   conserve les blendshapes choisies, simplifie le maillage `low`,
-   redimensionne les textures et les encode en WebP, puis quantifie et
-   compresse la géométrie avec meshopt.
+1. `pipeline/convert.py` (Blender) : de FBX à glTF. Reconstruit les matériaux à partir des textures présentes sur le disque, applique l’échelle et la rotation de l’armature pour que la pose de repos se tienne en mètres sur le sol, limite les poids de skin à 4 par sommet et exporte les shape keys en morph targets.
+2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp) : pour chaque niveau, déplace le corps dans un maillage sans morph targets, conserve les blendshapes choisies, simplifie le maillage `low`, redimensionne les textures et les encode en WebP, puis quantifie et compresse la géométrie avec meshopt.
 
-Le build traite plusieurs avatars en parallèle ; un avatar en échec est
-listé sous `failed` dans le rapport et fait sortir l’exécution avec le
-code 1, sans interrompre les autres. La bibliothèque complète prend
-environ 4 minutes avec `--jobs 4` sur un Apple M3 Pro. Options :
+Le build traite plusieurs avatars en parallèle ; un avatar en échec est listé sous `failed` dans le rapport et fait sortir l’exécution avec le code 1, sans interrompre les autres. La bibliothèque complète prend environ 4 minutes avec `--jobs 4` sur un Apple M3 Pro. Options :
 
 ```bash
 npm run build -- --only Male_Adult_01          # un seul avatar, n'importe lequel des 115
@@ -483,19 +356,9 @@ out/raw/                  l'export de Blender, ce que convert.py a trouvé, logs
 out/report.json           tailles, triangles, os, blendshapes, textures, échecs
 ```
 
-`npm run package` (`pipeline/package.mjs`) écrit ensuite `out/release/` :
-une archive par niveau, l’archive des miniatures, l’archive des animations
-et `index.json` (voir [Téléchargement](#téléchargement)). Il refuse un
-ensemble incomplet : un rapport contenant des échecs, un nombre d’avatars
-différent de celui de `pipeline/avatars.json`, des avatars compilés avec
-des jeux `--morphs` différents, ou des fichiers de clips manquants ou qui
-ne correspondent pas à `out/animations/index.json` (voir les étapes
-d’animation ci-dessous). `--allow-partial` force l’empaquetage malgré tout.
+`npm run package` (`pipeline/package.mjs`) écrit ensuite `out/release/` : une archive par niveau, l’archive des miniatures, l’archive des animations et `index.json` (voir [Téléchargement](#téléchargement)). Il refuse un ensemble incomplet : un rapport contenant des échecs, un nombre d’avatars différent de celui de `pipeline/avatars.json`, des avatars compilés avec des jeux `--morphs` différents, ou des fichiers de clips manquants ou qui ne correspondent pas à `out/animations/index.json` (voir les étapes d’animation ci-dessous). `--allow-partial` force l’empaquetage malgré tout.
 
-Un avatar à la main dans Blender, pour les options que seul `convert.py`
-propose (`--alpha clip` pour des cheveux en alpha clipping,
-`--no-roughness` pour une rugosité uniforme) ; optimisez-le ensuite avec
-`--skip-blender` :
+Un avatar à la main dans Blender, pour les options que seul `convert.py` propose (`--alpha clip` pour des cheveux en alpha clipping, `--no-roughness` pour une rugosité uniforme) ; optimisez-le ensuite avec `--skip-blender` :
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -504,11 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-Les clips d’animation ont leurs propres deux étapes. Ils nécessitent les
-fichiers FBX des deux avatars de référence, `Female_Adult_01` et
-`Male_Adult_01`, dans `cache/`, car chaque clip est transféré sur leurs
-rigs. Un `npm run download` complet les contient ; sinon, téléchargez
-uniquement ces deux-là :
+Les clips d’animation ont leurs propres deux étapes. Ils nécessitent les fichiers FBX des deux avatars de référence, `Female_Adult_01` et `Male_Adult_01`, dans `cache/`, car chaque clip est transféré sur leurs rigs. Un `npm run download` complet les contient ; sinon, téléchargez uniquement ces deux-là :
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -517,15 +376,7 @@ node pipeline/download-anims.mjs   # les 50 clips FBX (133.8 MB) dans cache/Anim
 node pipeline/build-anims.mjs      # Blender, puis empaquetage : out/animations/
 ```
 
-`download-anims.mjs` vérifie la taille de chaque fichier et ignore ceux
-qu’il possède déjà ; il peut donc être interrompu puis relancé.
-`build-anims.mjs` lance 4 processus Blender à la fois (`--jobs <n>`) et
-ignore les clips dont la sortie est plus récente que la source ; `--force`
-les reconvertit tous et `--only <clip>` n’en convertit qu’un. Il écrit les
-deux fichiers de clips et `index.json` dans `out/animations/`.
-`npm run package` les ajoute à la release sous le nom
-`rocketbox-threejs-animations.zip` et refuse d’empaqueter si un fichier de
-clips manque ou ne correspond pas à `index.json`.
+`download-anims.mjs` vérifie la taille de chaque fichier et ignore ceux qu’il possède déjà ; il peut donc être interrompu puis relancé. `build-anims.mjs` lance 4 processus Blender à la fois (`--jobs <n>`) et ignore les clips dont la sortie est plus récente que la source ; `--force` les reconvertit tous et `--only <clip>` n’en convertit qu’un. Il écrit les deux fichiers de clips et `index.json` dans `out/animations/`. `npm run package` les ajoute à la release sous le nom `rocketbox-threejs-animations.zip` et refuse d’empaqueter si un fichier de clips manque ou ne correspond pas à `index.json`.
 
 La page de démo permet de parcourir ce que le build a produit :
 
@@ -534,10 +385,7 @@ npm run demo          # http://localhost:5173, sert out/
 npm run screenshots   # captures d'écran headless dans docs/phase1/
 ```
 
-La visionneuse dispose d’un sélecteur d’animation : choisissez une
-catégorie et un clip, et basculez Loop, In place, Pause et la durée du
-fondu. Elle charge le jeu de clips adapté à l’avatar et indique lequel
-elle joue.
+La visionneuse dispose d’un sélecteur d’animation : choisissez une catégorie et un clip, et basculez Loop, In place, Pause et la durée du fondu. Elle charge le jeu de clips adapté à l’avatar et indique lequel elle joue.
 
 La bibliothèque de chargement :
 
@@ -567,50 +415,24 @@ out/        sortie du build : fichiers .glb, thumbs/, animations/, raw/, report.
 
 ## Feuille de route
 
-- **Phase 1, terminée :** trois avatars d’essai convertis et mesurés,
-  niveaux de détail, jeux de blendshapes, la bibliothèque de chargement et
-  la démo. [docs/phase1.md](docs/phase1.md)
-- **Phase 2, terminée :** les 115 avatars convertis en quatre niveaux
-  (129 MB en `mid`, 59 MB en `low` pour l’ensemble), le téléchargeur avec
-  vérification des hashes, le build parallèle et les archives de release.
-  [docs/phase2.md](docs/phase2.md)
-- **Phase 3, terminée :** 25 clips d’animation partagés pour les deux
-  squelettes, 2.8 MB au total, adaptés à chaque morphologie par le
-  chargeur, et un sélecteur d’animation dans la démo.
-  [docs/phase3.md](docs/phase3.md)
-- **Ensuite :** davantage de clips issus des fichiers d’animation
-  Rocketbox ([docs/catalog.md](docs/catalog.md#animations) les liste tous
-  les 471), une option de textures KTX2 pour les scènes comptant de
-  nombreux avatars, le chargeur sur npm, et la démo sur GitHub Pages.
+- **Phase 1, terminée :** trois avatars d’essai convertis et mesurés, niveaux de détail, jeux de blendshapes, la bibliothèque de chargement et la démo. [docs/phase1.md](docs/phase1.md)
+- **Phase 2, terminée :** les 115 avatars convertis en quatre niveaux (129 MB en `mid`, 59 MB en `low` pour l’ensemble), le téléchargeur avec vérification des hashes, le build parallèle et les archives de release. [docs/phase2.md](docs/phase2.md)
+- **Phase 3, terminée :** 25 clips d’animation partagés pour les deux squelettes, 2.8 MB au total, adaptés à chaque morphologie par le chargeur, et un sélecteur d’animation dans la démo. [docs/phase3.md](docs/phase3.md)
+- **Ensuite :** davantage de clips issus des fichiers d’animation Rocketbox ([docs/catalog.md](docs/catalog.md#animations) les liste tous les 471), une option de textures KTX2 pour les scènes comptant de nombreux avatars, le chargeur sur npm, et la démo sur GitHub Pages.
 
 ## Contribuer
 
-Les rapports de bugs, les problèmes d’avatars et les pull requests sont les
-bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md) et le
-[code de conduite](CODE_OF_CONDUCT.md). Problèmes de sécurité :
-[SECURITY.md](SECURITY.md). Les changements sont listés dans
-[CHANGELOG.md](CHANGELOG.md).
+Les rapports de bugs, les problèmes d’avatars et les pull requests sont les bienvenus : voir [CONTRIBUTING.md](CONTRIBUTING.md) et le [code de conduite](CODE_OF_CONDUCT.md). Problèmes de sécurité : [SECURITY.md](SECURITY.md). Les changements sont listés dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Confidentialité
 
-La page de démo compte les visites avec
-[GoatCounter](https://www.goatcounter.com/) : sans cookies et sans données
-personnelles. Elle enregistre les pages et avatars consultés, à quel
-niveau, et les contrôles utilisés (Talk, Copy, éclairage, filtres,
-curseurs de blendshapes par nom de forme). Le texte saisi dans le champ de
-recherche n’est jamais envoyé. La bibliothèque de chargement et les
-fichiers `.glb` ne contiennent aucun pistage.
+La page de démo compte les visites avec [GoatCounter](https://www.goatcounter.com/) : sans cookies et sans données personnelles. Elle enregistre les pages et avatars consultés, à quel niveau, et les contrôles utilisés (Talk, Copy, éclairage, filtres, curseurs de blendshapes par nom de forme). Le texte saisi dans le champ de recherche n’est jamais envoyé. La bibliothèque de chargement et les fichiers `.glb` ne contiennent aucun pistage.
 
 ## Crédits et licence
 
-Les avatars et les animations proviennent de la bibliothèque
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
-MIT License, Copyright (c) 2020 Microsoft. Leur licence est conservée dans
-[LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) ; les crédits et l’article à
-citer se trouvent dans [CREDITS.md](CREDITS.md).
+Les avatars et les animations proviennent de la bibliothèque [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Leur licence est conservée dans [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) ; les crédits et l’article à citer se trouvent dans [CREDITS.md](CREDITS.md).
 
-Le code de ce dépôt (pipeline, chargeur, démo) est sous licence MIT ; voir
-[LICENSE](LICENSE).
+Le code de ce dépôt (pipeline, chargeur, démo) est sous licence MIT ; voir [LICENSE](LICENSE).
 
 Ce projet n’est ni affilié à Microsoft ni approuvé par Microsoft.
 

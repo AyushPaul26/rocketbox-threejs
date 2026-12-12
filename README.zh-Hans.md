@@ -4,20 +4,13 @@
 
 将 Microsoft Rocketbox 虚拟形象转换为面向 three.js 优化的 glTF。
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="十一个 Rocketbox 虚拟形象站在同一块地面上，摆出共享动画片段中的姿势：打电话、走路、挥手、说话和喝水" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 是一个包含
-115 个已绑定骨骼、采用 MIT 许可的人物虚拟形象库，带有面部混合形状，
-面向科研和 VR 场景。它的源文件是 FBX 文件和未压缩的 TGA 纹理，总计约 10 GB。
-本项目把它们转换成 three.js 可以直接加载的小体积 `.glb` 文件，
-并提供一个轻量的加载器，用于处理面部形态键、动画和细节层级。
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 是一个包含 115 个已绑定骨骼、采用 MIT 许可的人物虚拟形象库，带有面部混合形状， 面向科研和 VR 场景。它的源文件是 FBX 文件和未压缩的 TGA 纹理，总计约 10 GB。 本项目把它们转换成 three.js 可以直接加载的小体积 `.glb` 文件， 并提供一个轻量的加载器，用于处理面部形态键、动画和细节层级。
 
 > **状态：** 第 1、2、3 阶段均已完成。全部 115 个虚拟形象转换成功，
 > 无一失败，共四个级别：
@@ -55,11 +48,7 @@
 
 ## 下载
 
-转换后的文件以 zip 形式发布在
-[Releases 页面](https://github.com/ch-bas/rocketbox-threejs/releases)上，
-从 `v0.1.0` 版本开始提供（尚未发布）。每个 zip 包含某一级别下的全部虚拟形象，
-另附 `index.json`（每个虚拟形象的元数据、文件大小和 sha256）、
-`LICENSE-ROCKETBOX.md` 和 `CREDITS.md`：
+转换后的文件以 zip 形式发布在 [Releases 页面](https://github.com/ch-bas/rocketbox-threejs/releases)上， 从 `v0.1.0` 版本开始提供（尚未发布）。每个 zip 包含某一级别下的全部虚拟形象， 另附 `index.json`（每个虚拟形象的元数据、文件大小和 sha256）、 `LICENSE-ROCKETBOX.md` 和 `CREDITS.md`：
 
 | 文件                           |     大小 |
 | ------------------------------ | -------: |
@@ -70,12 +59,7 @@
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。animations
-压缩包包含两个动画片段文件及其自己的 `index.json`（见
-[动画](#动画)），请解压到 `animations/` 文件夹中。与各 zip 放在一起的
-`index.json` 副本同样列出了它们的大小和 sha256。此处的 MB 指
-2^20 字节。如果只需要某个虚拟形象，解压对应级别后，把它的 `.glb` 文件复制到
-你的应用中即可。
+thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。animations 压缩包包含两个动画片段文件及其自己的 `index.json`（见 [动画](#动画)），请解压到 `animations/` 文件夹中。与各 zip 放在一起的 `index.json` 副本同样列出了它们的大小和 sha256。此处的 MB 指 2^20 字节。如果只需要某个虚拟形象，解压对应级别后，把它的 `.glb` 文件复制到 你的应用中即可。
 
 ## 目录
 
@@ -94,30 +78,17 @@ thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。an
 
 ## 功能特性
 
-- **文件小。** WebP 纹理加 meshopt 压缩的几何体：平均每个虚拟形象在 `mid`
-  级别为 1.12 MB，在 `low` 级别为 0.51 MB，而每个虚拟形象的源文件有
-  37 到 230 MB。
-- **标准 glTF。** 标准的 `.glb` 文件，可直接用 three.js 自带的
-  `GLTFLoader` 和 `MeshoptDecoder` 加载，也可在任何支持
-  `EXT_meshopt_compression` 和 `EXT_texture_webp` 的 glTF 查看器中打开。
-- **干净的骨骼绑定。** 单位为米，双脚位于 y = 0，面朝 +Z，根节点为单位变换，
-  并保留原始的 3ds Max Biped 骨骼名称和坐标轴，因此 Rocketbox 动画依然
-  能逐根骨骼对应。
-- **面部形态键。** 每个文件都包含 ARKit 混合形状和视位（viseme），可用于面部
-  捕捉和口型同步；上游全部 175 个形态键放在单独的文件中。
-- **修正后的材质。** 颜色贴图不再被染色，头发面片不再像玻璃一样反光，
-  身体和头部始终不透明，粗糙度由高光贴图推导而来。
-- **共享动画。** 两套骨骼各有 25 个片段（待机、行走、坐下、手势、日常动作），
-  分别存放在 1.32 MB 和 1.46 MB 的两个文件中。它们可在全部 115 个虚拟形象上
-  播放，儿童也包括在内。
-- **轻量加载器**（`rocketbox-threejs`，TypeScript，除 three.js 外无其他依赖）：
-  按名称加载，按名称设置面部形态键，以交叉淡入淡出和原地行走方式播放片段，
-  让片段适配每个身体，根据距离切换细节层级，并安全释放共享的 GPU 资源。
+- **文件小。** WebP 纹理加 meshopt 压缩的几何体：平均每个虚拟形象在 `mid` 级别为 1.12 MB，在 `low` 级别为 0.51 MB，而每个虚拟形象的源文件有 37 到 230 MB。
+- **标准 glTF。** 标准的 `.glb` 文件，可直接用 three.js 自带的 `GLTFLoader` 和 `MeshoptDecoder` 加载，也可在任何支持 `EXT_meshopt_compression` 和 `EXT_texture_webp` 的 glTF 查看器中打开。
+- **干净的骨骼绑定。** 单位为米，双脚位于 y = 0，面朝 +Z，根节点为单位变换， 并保留原始的 3ds Max Biped 骨骼名称和坐标轴，因此 Rocketbox 动画依然 能逐根骨骼对应。
+- **面部形态键。** 每个文件都包含 ARKit 混合形状和视位（viseme），可用于面部 捕捉和口型同步；上游全部 175 个形态键放在单独的文件中。
+- **修正后的材质。** 颜色贴图不再被染色，头发面片不再像玻璃一样反光， 身体和头部始终不透明，粗糙度由高光贴图推导而来。
+- **共享动画。** 两套骨骼各有 25 个片段（待机、行走、坐下、手势、日常动作）， 分别存放在 1.32 MB 和 1.46 MB 的两个文件中。它们可在全部 115 个虚拟形象上 播放，儿童也包括在内。
+- **轻量加载器**（`rocketbox-threejs`，TypeScript，除 three.js 外无其他依赖）： 按名称加载，按名称设置面部形态键，以交叉淡入淡出和原地行走方式播放片段， 让片段适配每个身体，根据距离切换细节层级，并安全释放共享的 GPU 资源。
 
 ## 虚拟形象
 
-固定的上游提交中共有 115 个虚拟形象
-（[docs/catalog.md](docs/catalog.md)），已全部转换：
+固定的上游提交中共有 115 个虚拟形象 （[docs/catalog.md](docs/catalog.md)），已全部转换：
 
 | 类别        |   女性 |   男性 |    合计 |
 | ----------- | -----: | -----: | ------: |
@@ -126,9 +97,7 @@ thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。an
 | 职业        |     20 |     51 |      71 |
 | **全部**    | **41** | **74** | **115** |
 
-职业：商务 11、消防 10、建筑 9、医疗 8、军人 8、
-警察 8、运动 6、飞行员 5、安保 2，厨师、快递员、园丁和木工各 1
-（名称取自上游的文件名前缀）。
+职业：商务 11、消防 10、建筑 9、医疗 8、军人 8、 警察 8、运动 6、飞行员 5、安保 2，厨师、快递员、园丁和木工各 1 （名称取自上游的文件名前缀）。
 
 <details>
 <summary><b>全部 115 个虚拟形象</b></summary>
@@ -147,23 +116,16 @@ thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。an
 | `full` | 1024 px  | 完整                                          |         175 | 0.47 至 2.79 MB |
 | `high` | 2048 px  | 完整                                          |          67 | 1.16 至 7.24 MB |
 
-`mid` 是默认级别；`low` 适用于人群场景和手机；在全部 115 个虚拟形象上，
-它平均保留 62% 的三角形。如果服务器对 `.glb` 文件启用 gzip，`mid` 还能再节省
-21%，`low` 再节省 36%（按全部虚拟形象合计）。大小以 MB（2^20 字节）计，
-数据来自 `out/report.json`。
+`mid` 是默认级别；`low` 适用于人群场景和手机；在全部 115 个虚拟形象上， 它平均保留 62% 的三角形。如果服务器对 `.glb` 文件启用 gzip，`mid` 还能再节省 21%，`low` 再节省 36%（按全部虚拟形象合计）。大小以 MB（2^20 字节）计， 数据来自 `out/report.json`。
 
 ### 面部形态键
 
 默认文件保留了上游 175 个形态键中的 67 个：
 
-- **ARKit**（52 个）：`AK_01_BrowDownLeft` 至 `AK_52_TongueOut`，即 Web 面部
-  捕捉所用的那一套；
+- **ARKit**（52 个）：`AK_01_BrowDownLeft` 至 `AK_52_TongueOut`，即 Web 面部 捕捉所用的那一套；
 - **视位**（15 个）：`AA_VI_00_Sil` 至 `AA_VI_14_U`，即 Oculus 口型同步那一套。
 
-`full` 级别另外包含 FACS 动作单元（`AU_…`，48 个）、SRanipal（`SR_…`，42 个）以及
-Headbox 的下颌、舌头和鼻孔附加形态键（`HB_…`，17 个），供科研和 VR 面部
-追踪设备使用。其他组合可以通过 `--morphs` 构建（见
-[从源码构建](#从源码构建)）。
+`full` 级别另外包含 FACS 动作单元（`AU_…`，48 个）、SRanipal（`SR_…`，42 个）以及 Headbox 的下颌、舌头和鼻孔附加形态键（`HB_…`，17 个），供科研和 VR 面部 追踪设备使用。其他组合可以通过 `--morphs` 构建（见 [从源码构建](#从源码构建)）。
 
 ## 动画
 
@@ -171,9 +133,7 @@ Headbox 的下颌、舌头和鼻孔附加形态键（`HB_…`，17 个），供�
   <img src="docs/images/clips.webp" alt="五个虚拟形象循环播放五个动画片段：walk、talk、wave、phone_talk 和 drink">
 </p>
 
-Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。
-[候选清单](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)中的 25 个片段
-已为两套骨骼分别转换，每套骨骼一个文件：
+Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。 [候选清单](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)中的 25 个片段 已为两套骨骼分别转换，每套骨骼一个文件：
 
 | 文件                         | 片段数 |    大小 |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -181,8 +141,7 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-这些片段的 FBX 源文件共 133.8 MB，glTF 文件因此小了 48 倍。
-两个文件中的 25 个片段名称完全相同：
+这些片段的 FBX 源文件共 133.8 MB，glTF 文件因此小了 48 倍。 两个文件中的 25 个片段名称完全相同：
 
 | 类别     | 片段 |
 | -------- | ----- |
@@ -192,29 +151,20 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` 列出了每个片段的类别、是否循环、根运动、时长、行走速度和大小。
-这些文件只包含动画数据：没有网格，也没有蒙皮。片段同样可以在另一套骨骼的
-虚拟形象上播放，也能用于儿童，加载器会按儿童的体型缩放髋部。详情、
-测量数据和已知问题：[docs/phase3.md](docs/phase3.md)。
+`index.json` 列出了每个片段的类别、是否循环、根运动、时长、行走速度和大小。 这些文件只包含动画数据：没有网格，也没有蒙皮。片段同样可以在另一套骨骼的 虚拟形象上播放，也能用于儿童，加载器会按儿童的体型缩放髋部。详情、 测量数据和已知问题：[docs/phase3.md](docs/phase3.md)。
 
 ## 快速上手
 
-可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的
-HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、
-React Three Fiber，以及 MediaPipe 面部捕捉。
+可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、 React Three Fiber，以及 MediaPipe 面部捕捉。
 
-加载器尚未发布到 npm。在此之前，请从本仓库构建，
-并依赖 `src/` 文件夹：
+加载器尚未发布到 npm。在此之前，请从本仓库构建， 并依赖 `src/` 文件夹：
 
 ```bash
 npm install
 npm run build:lib   # 生成 src/dist/；全新检出的仓库在此之前没有 dist/
 ```
 
-在你的应用中执行 `npm install ../rocketbox-threejs/src`（或使用 `file:` 依赖、
-workspace 依赖）。这种链接式安装可能会解析出第二份 three.js，即仓库自身
-`node_modules` 中的那一份，而两份副本会破坏 `instanceof` 检查和共享状态。
-使用 Vite 时，可以这样去重：
+在你的应用中执行 `npm install ../rocketbox-threejs/src`（或使用 `file:` 依赖、 workspace 依赖）。这种链接式安装可能会解析出第二份 three.js，即仓库自身 `node_modules` 中的那一份，而两份副本会破坏 `instanceof` 检查和共享状态。 使用 Vite 时，可以这样去重：
 
 ```js
 // vite.config.js
@@ -227,9 +177,7 @@ export default { resolve: { dedupe: ['three'] } };
 npm install rocketbox-threejs three
 ```
 
-`.glb` 文件不在 git 中。请从 [Release 压缩包](#下载)获取，
-或自行构建（见[从源码构建](#从源码构建)），然后由你的应用提供这些文件，
-例如放在 `/avatars/` 下。
+`.glb` 文件不在 git 中。请从 [Release 压缩包](#下载)获取， 或自行构建（见[从源码构建](#从源码构建)），然后由你的应用提供这些文件， 例如放在 `/avatars/` 下。
 
 ### 加载虚拟形象
 
@@ -240,9 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` 可取 `'high'`、`'mid'`（默认）、`'low'` 或 `'full'`。`loadAvatar`
-也接受普通 URL（`'/avatars/Female_Adult_01.full.glb'`），以及一个可选的、
-你自己的 `GLTFLoader`，它必须已设置 meshopt 解码器。
+`lod` 可取 `'high'`、`'mid'`（默认）、`'low'` 或 `'full'`。`loadAvatar` 也接受普通 URL（`'/avatars/Female_Adult_01.full.glb'`），以及一个可选的、 你自己的 `GLTFLoader`，它必须已设置 meshopt 解码器。
 
 ### 设置面部形态键
 
@@ -255,14 +201,11 @@ console.log([...avatar.morphs.keys()]); // 文件中的所有形态键
 avatar.resetMorphs();
 ```
 
-`setMorph` 会在所有带有该形态键的网格（头部、睫毛）上设置它，
-如果文件中没有该名称的形态键则返回 `false`。
+`setMorph` 会在所有带有该形态键的网格（头部、睫毛）上设置它， 如果文件中没有该名称的形态键则返回 `false`。
 
 ### 播放动画
 
-由你的应用提供片段文件，例如放在 `/animations/` 下，并加载与虚拟形象
-匹配的那一套。`clipFor` 返回适配该虚拟形象体型的片段；`AvatarAnimator`
-以交叉淡入淡出的方式播放它。
+由你的应用提供片段文件，例如放在 `/animations/` 下，并加载与虚拟形象 匹配的那一套。`clipFor` 返回适配该虚拟形象体型的片段；`AvatarAnimator` 以交叉淡入淡出的方式播放它。
 
 ```ts
 import { Timer } from 'three';
@@ -298,15 +241,9 @@ if (walk) {
 }
 ```
 
-`direction` 是地面上的单位 `Vector3`；虚拟形象面朝 +Z。
-`clipSkeletonFor` 返回 `'female'`、`'male'` 或 `null`。有四名女性是基于
-男性骨骼制作的，它也能为她们找到正确的片段集。片段文件需要 meshopt
-解码器：`loadClipSet` 会创建一个带解码器的 `GLTFLoader`，
-也可以通过 `{ loader }` 传入你自己的加载器。
+`direction` 是地面上的单位 `Vector3`；虚拟形象面朝 +Z。 `clipSkeletonFor` 返回 `'female'`、`'male'` 或 `null`。有四名女性是基于 男性骨骼制作的，它也能为她们找到正确的片段集。片段文件需要 meshopt 解码器：`loadClipSet` 会创建一个带解码器的 `GLTFLoader`， 也可以通过 `{ loader }` 传入你自己的加载器。
 
-`AvatarAnimator` 也能播放其他任何轨道使用 Biped 骨骼名称（`Bip01 Pelvis` 或
-`Bip01_Pelvis` 等）的 `AnimationClip`。`Timer` 取代了 `Clock`，
-后者在 three.js r187 中已被弃用（会输出警告）。
+`AvatarAnimator` 也能播放其他任何轨道使用 Biped 骨骼名称（`Bip01 Pelvis` 或 `Bip01_Pelvis` 等）的 `AnimationClip`。`Timer` 取代了 `Clock`， 后者在 three.js r187 中已被弃用（会输出警告）。
 
 ### 切换细节层级
 
@@ -326,8 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-每个副本都有自己的骨骼，因此要为每个副本单独创建 `AvatarAnimator`，
-或者只为当前显示的那个播放动画。
+每个副本都有自己的骨骼，因此要为每个副本单独创建 `AvatarAnimator`， 或者只为当前显示的那个播放动画。
 
 ### 骨骼
 
@@ -337,9 +273,7 @@ avatar.getBone('Bip01'); // undefined：Bip01 是根节点，不是骨骼
 avatar.scene.getObjectByName('Bip01'); // 根节点
 ```
 
-112 个虚拟形象有 80 根骨骼。Female_Adult_16 有 53 根（没有面部骨骼），
-Police_Female_01 和 Police_Male_02 有 64 根（没有 `Bip01 MNose`）：对于绑定中
-缺失的骨骼，`getBone` 返回 `undefined`，`AvatarAnimator` 会丢弃缺失骨骼的轨道。
+112 个虚拟形象有 80 根骨骼。Female_Adult_16 有 53 根（没有面部骨骼）， Police_Female_01 和 Police_Male_02 有 64 根（没有 `Bip01 MNose`）：对于绑定中 缺失的骨骼，`getBone` 返回 `undefined`，`AvatarAnimator` 会丢弃缺失骨骼的轨道。
 
 ### 复制与清理
 
@@ -355,8 +289,7 @@ avatar.dispose(); // 最后一个使用者：释放几何体、材质和纹理
 
 ## 直接使用文件
 
-显示虚拟形象并不需要加载器库；这些文件只需要 three 的
-meshopt 解码器：
+显示虚拟形象并不需要加载器库；这些文件只需要 three 的 meshopt 解码器：
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -375,26 +308,17 @@ gltf.scene.traverse((object) => {
 
 需要注意：
 
-- GLTFLoader 会把节点名称中的空格替换为下划线：
-  `Bip01 L Thigh` 会变成 `Bip01_L_Thigh`（原名保存在
-  `userData.name` 中）。
-- 头发和睫毛的材质使用 Alpha 混合。设置
-  `material.alphaTest = 0.02` 并让头发在身体之后绘制
-  （`renderOrder`）可以避免大部分排序问题；加载器默认会这样做
-  （即它的 `hair` 选项）。
-- 身体是一个不带变形目标的独立网格，这样可以减小 GPU 上的
-  变形数据；面部形态键由头部和头发承载。
+- GLTFLoader 会把节点名称中的空格替换为下划线： `Bip01 L Thigh` 会变成 `Bip01_L_Thigh`（原名保存在 `userData.name` 中）。
+- 头发和睫毛的材质使用 Alpha 混合。设置 `material.alphaTest = 0.02` 并让头发在身体之后绘制 （`renderOrder`）可以避免大部分排序问题；加载器默认会这样做 （即它的 `hair` 选项）。
+- 身体是一个不带变形目标的独立网格，这样可以减小 GPU 上的 变形数据；面部形态键由头部和头发承载。
 
 ## 从源码构建
 
 环境要求：
 
 - Node 22.12 或更高版本；
-- [Blender](https://www.blender.org/) 4.2 或更高版本（已在 5.3.1 上测试），
-  以无窗口模式运行。如果它不在
-  `/Applications/Blender.app/Contents/MacOS/Blender`，请设置 `BLENDER`；
-- 磁盘空间：源文件需要 10.24 GB，构建输出约需 6 GB
-  （其中 4.7 GB 是 `out/raw/` 中 Blender 的原始导出）。
+- [Blender](https://www.blender.org/) 4.2 或更高版本（已在 5.3.1 上测试）， 以无窗口模式运行。如果它不在 `/Applications/Blender.app/Contents/MacOS/Blender`，请设置 `BLENDER`；
+- 磁盘空间：源文件需要 10.24 GB，构建输出约需 6 GB （其中 4.7 GB 是 `out/raw/` 中 Blender 的原始导出）。
 
 ```bash
 npm install
@@ -405,30 +329,14 @@ node pipeline/build-anims.mjs      # 两套片段集，输出到 out/animations/
 npm run package                    # Release 压缩包和 index.json，输出到 out/release/
 ```
 
-`npm run download`（`pipeline/download.mjs`）会从已归档的 Rocketbox 仓库的
-某个固定提交（`pipeline/upstream.json`）获取 115 个虚拟形象的 1,331 个源文件
-（10.24 GB），并按上游的方式放入 `cache/`：
-`cache/<Category>/<Name>/Export/*.fbx`、
-`cache/<Category>/<Name>/Textures/*.tga` 以及 PNG 预览图。它会对照
-`pipeline/avatars.json` 检查每个文件的大小和内容哈希：`cache/` 中已有的文件
-两者都匹配时跳过，否则重新获取，因此下载可以中途停止后再次运行。
-选项：`--only <Name>`、`--category adults|children|professions`、
-`--jobs <n>`（默认 6），以及 `--check`，它只校验 `cache/` 而不下载。
-源文件和转换后的文件都不会提交到仓库。
+`npm run download`（`pipeline/download.mjs`）会从已归档的 Rocketbox 仓库的 某个固定提交（`pipeline/upstream.json`）获取 115 个虚拟形象的 1,331 个源文件 （10.24 GB），并按上游的方式放入 `cache/`： `cache/<Category>/<Name>/Export/*.fbx`、 `cache/<Category>/<Name>/Textures/*.tga` 以及 PNG 预览图。它会对照 `pipeline/avatars.json` 检查每个文件的大小和内容哈希：`cache/` 中已有的文件 两者都匹配时跳过，否则重新获取，因此下载可以中途停止后再次运行。 选项：`--only <Name>`、`--category adults|children|professions`、 `--jobs <n>`（默认 6），以及 `--check`，它只校验 `cache/` 而不下载。 源文件和转换后的文件都不会提交到仓库。
 
 构建分两步：
 
-1. `pipeline/convert.py`（Blender）：FBX 转 glTF。根据磁盘上的纹理重建材质，
-   应用骨架的缩放和旋转，使静止姿势以米为单位站在地面上，将每个顶点的
-   蒙皮权重限制为 4 个，并把形态键导出为变形目标。
-2. `pipeline/build.mjs`（glTF-Transform、meshoptimizer、sharp）：针对每个级别，
-   把身体移到不带变形目标的网格中，保留所选的面部形态键，简化 `low` 网格，
-   缩放纹理并编码为 WebP，然后用 meshopt 对几何体进行量化和压缩。
+1. `pipeline/convert.py`（Blender）：FBX 转 glTF。根据磁盘上的纹理重建材质， 应用骨架的缩放和旋转，使静止姿势以米为单位站在地面上，将每个顶点的 蒙皮权重限制为 4 个，并把形态键导出为变形目标。
+2. `pipeline/build.mjs`（glTF-Transform、meshoptimizer、sharp）：针对每个级别， 把身体移到不带变形目标的网格中，保留所选的面部形态键，简化 `low` 网格， 缩放纹理并编码为 WebP，然后用 meshopt 对几何体进行量化和压缩。
 
-构建会同时处理多个虚拟形象；失败的虚拟形象会列在报告的 `failed` 中，
-并使本次运行以 1 退出，但不会中断其他虚拟形象。在 Apple M3 Pro 上使用
-`--jobs 4` 构建整个库约需 4 分钟。
-选项：
+构建会同时处理多个虚拟形象；失败的虚拟形象会列在报告的 `failed` 中， 并使本次运行以 1 退出，但不会中断其他虚拟形象。在 Apple M3 Pro 上使用 `--jobs 4` 构建整个库约需 4 分钟。 选项：
 
 ```bash
 npm run build -- --only Male_Adult_01          # 单个虚拟形象，115 个中任意一个
@@ -448,16 +356,9 @@ out/raw/                  Blender 的导出、convert.py 的发现、日志
 out/report.json           大小、三角形、骨骼、面部形态键、纹理、失败项
 ```
 
-随后 `npm run package`（`pipeline/package.mjs`）会写入 `out/release/`：
-每个级别一个 zip、缩略图 zip、动画 zip 以及 `index.json`（见
-[下载](#下载)）。它会拒绝不完整的集合：报告中有失败项、虚拟形象数量与
-`pipeline/avatars.json` 不一致、虚拟形象使用了不同的 `--morphs` 集合构建，
-或者片段文件缺失、与 `out/animations/index.json` 不匹配（见下文的动画
-构建步骤）。使用 `--allow-partial` 可以强制打包。
+随后 `npm run package`（`pipeline/package.mjs`）会写入 `out/release/`： 每个级别一个 zip、缩略图 zip、动画 zip 以及 `index.json`（见 [下载](#下载)）。它会拒绝不完整的集合：报告中有失败项、虚拟形象数量与 `pipeline/avatars.json` 不一致、虚拟形象使用了不同的 `--morphs` 集合构建， 或者片段文件缺失、与 `out/animations/index.json` 不匹配（见下文的动画 构建步骤）。使用 `--allow-partial` 可以强制打包。
 
-如需使用只有 `convert.py` 才有的选项（`--alpha clip` 用于 Alpha 裁剪的头发，
-`--no-roughness` 用于统一的粗糙度），可以在 Blender 中手动转换单个虚拟形象；
-然后用 `--skip-blender` 对其进行优化：
+如需使用只有 `convert.py` 才有的选项（`--alpha clip` 用于 Alpha 裁剪的头发， `--no-roughness` 用于统一的粗糙度），可以在 Blender 中手动转换单个虚拟形象； 然后用 `--skip-blender` 对其进行优化：
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -466,10 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-动画片段有自己的两个步骤。它们需要 `cache/` 中有两个参考虚拟形象
-`Female_Adult_01` 和 `Male_Adult_01` 的 FBX 文件，因为每个片段都要
-迁移到它们的骨骼绑定上。完整执行过 `npm run download` 就已包含这两个；
-否则只下载这两个即可：
+动画片段有自己的两个步骤。它们需要 `cache/` 中有两个参考虚拟形象 `Female_Adult_01` 和 `Male_Adult_01` 的 FBX 文件，因为每个片段都要 迁移到它们的骨骼绑定上。完整执行过 `npm run download` 就已包含这两个； 否则只下载这两个即可：
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -478,13 +376,7 @@ node pipeline/download-anims.mjs   # 50 个 FBX 片段（133.8 MB），下载到
 node pipeline/build-anims.mjs      # 先 Blender，再打包：out/animations/
 ```
 
-`download-anims.mjs` 会检查每个文件的大小并跳过已有的文件，
-因此可以中途停止后再次运行。`build-anims.mjs` 同时运行 4 个
-Blender 进程（`--jobs <n>`），并跳过输出比源文件更新的片段；
-`--force` 重新转换全部片段，`--only <clip>` 只转换一个。它把两个片段文件和
-`index.json` 写入 `out/animations/`。`npm run package` 会把它们作为
-`rocketbox-threejs-animations.zip` 加入 Release；如果片段文件缺失或与
-`index.json` 不匹配，则拒绝打包。
+`download-anims.mjs` 会检查每个文件的大小并跳过已有的文件， 因此可以中途停止后再次运行。`build-anims.mjs` 同时运行 4 个 Blender 进程（`--jobs <n>`），并跳过输出比源文件更新的片段； `--force` 重新转换全部片段，`--only <clip>` 只转换一个。它把两个片段文件和 `index.json` 写入 `out/animations/`。`npm run package` 会把它们作为 `rocketbox-threejs-animations.zip` 加入 Release；如果片段文件缺失或与 `index.json` 不匹配，则拒绝打包。
 
 演示页面用于浏览构建输出：
 
@@ -493,9 +385,7 @@ npm run demo          # http://localhost:5173，提供 out/ 目录
 npm run screenshots   # 无头模式截图，保存到 docs/phase1/
 ```
 
-查看器带有动画选择器：选择类别和片段，并可切换循环（Loop）、原地（In place）、
-暂停（Pause）以及交叉淡入淡出时长。它会加载与虚拟形象匹配的片段集，
-并显示当前播放的是哪一套。
+查看器带有动画选择器：选择类别和片段，并可切换循环（Loop）、原地（In place）、 暂停（Pause）以及交叉淡入淡出时长。它会加载与虚拟形象匹配的片段集， 并显示当前播放的是哪一套。
 
 加载器库：
 
@@ -525,46 +415,24 @@ out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.j
 
 ## 路线图
 
-- **第 1 阶段，已完成：** 转换并测量了三个试验虚拟形象，完成细节层级、
-  面部形态键集合、加载器库和演示页面。
-  [docs/phase1.md](docs/phase1.md)
-- **第 2 阶段，已完成：** 全部 115 个虚拟形象转换为四个级别（全部合计
-  `mid` 129 MB、`low` 59 MB），带哈希校验的下载器、
-  并行构建以及 Release 压缩包。[docs/phase2.md](docs/phase2.md)
-- **第 3 阶段，已完成：** 两套骨骼共 25 个共享动画片段，总计 2.8 MB，
-  由加载器适配到每个身体，并在演示中加入了动画选择器。
-  [docs/phase3.md](docs/phase3.md)
-- **下一步：** 从 Rocketbox 动画文件中转换更多片段
-  （[docs/catalog.md](docs/catalog.md#animations) 列出了全部 471 个），为包含大量
-  虚拟形象的场景提供 KTX2 纹理选项，把加载器发布到 npm，并把演示部署到
-  GitHub Pages。
+- **第 1 阶段，已完成：** 转换并测量了三个试验虚拟形象，完成细节层级、 面部形态键集合、加载器库和演示页面。 [docs/phase1.md](docs/phase1.md)
+- **第 2 阶段，已完成：** 全部 115 个虚拟形象转换为四个级别（全部合计 `mid` 129 MB、`low` 59 MB），带哈希校验的下载器、 并行构建以及 Release 压缩包。[docs/phase2.md](docs/phase2.md)
+- **第 3 阶段，已完成：** 两套骨骼共 25 个共享动画片段，总计 2.8 MB， 由加载器适配到每个身体，并在演示中加入了动画选择器。 [docs/phase3.md](docs/phase3.md)
+- **下一步：** 从 Rocketbox 动画文件中转换更多片段 （[docs/catalog.md](docs/catalog.md#animations) 列出了全部 471 个），为包含大量 虚拟形象的场景提供 KTX2 纹理选项，把加载器发布到 npm，并把演示部署到 GitHub Pages。
 
 ## 参与贡献
 
-欢迎提交 Bug 报告、虚拟形象问题和 Pull Request：请参阅
-[CONTRIBUTING.md](CONTRIBUTING.md) 和
-[行为准则](CODE_OF_CONDUCT.md)。安全问题请见
-[SECURITY.md](SECURITY.md)。变更记录见
-[CHANGELOG.md](CHANGELOG.md)。
+欢迎提交 Bug 报告、虚拟形象问题和 Pull Request：请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [行为准则](CODE_OF_CONDUCT.md)。安全问题请见 [SECURITY.md](SECURITY.md)。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 隐私
 
-演示页面使用 [GoatCounter](https://www.goatcounter.com/) 统计访问量：
-不使用 Cookie，不收集个人数据。它会记录浏览了哪些页面和虚拟形象、
-使用的级别，以及使用了哪些控件（Talk、Copy、光照、
-筛选、按形态键名称区分的面部滑块）。在搜索框中输入的文字永远不会被
-发送。加载器库和 `.glb` 文件不包含任何跟踪代码。
+演示页面使用 [GoatCounter](https://www.goatcounter.com/) 统计访问量： 不使用 Cookie，不收集个人数据。它会记录浏览了哪些页面和虚拟形象、 使用的级别，以及使用了哪些控件（Talk、Copy、光照、 筛选、按形态键名称区分的面部滑块）。在搜索框中输入的文字永远不会被 发送。加载器库和 `.glb` 文件不包含任何跟踪代码。
 
 ## 致谢与许可
 
-虚拟形象和动画来自
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-库，MIT License，Copyright (c) 2020 Microsoft。其许可证保存在
-[LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) 中；致谢信息和应引用的论文
-见 [CREDITS.md](CREDITS.md)。
+虚拟形象和动画来自 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) 库，MIT License，Copyright (c) 2020 Microsoft。其许可证保存在 [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md) 中；致谢信息和应引用的论文 见 [CREDITS.md](CREDITS.md)。
 
-本仓库中的代码（转换流程、加载器、演示）采用 MIT 许可；见
-[LICENSE](LICENSE)。
+本仓库中的代码（转换流程、加载器、演示）采用 MIT 许可；见 [LICENSE](LICENSE)。
 
 本项目与 Microsoft 无关，也未获得 Microsoft 的认可。
 

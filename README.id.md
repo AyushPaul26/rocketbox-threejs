@@ -4,22 +4,13 @@
 
 Avatar Microsoft Rocketbox, dikonversi ke glTF yang dioptimalkan untuk three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Sebelas avatar Rocketbox di satu lantai, berpose dengan klip bersama: menelepon, berjalan, melambai, berbicara, dan minum" width="100%">
 </p>
 
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
-adalah pustaka berisi 115 avatar manusia yang sudah di-rig, memiliki
-blendshape wajah, dan berlisensi MIT, yang dibuat untuk riset dan VR. Berkas
-sumbernya berupa FBX dan tekstur TGA tanpa kompresi, sekitar 10 GB
-seluruhnya. Proyek ini mengubahnya menjadi berkas `.glb` berukuran kecil
-yang dapat dimuat langsung oleh three.js, serta menambahkan loader ringkas
-untuk bentuk wajah, animasi, dan level detail.
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) adalah pustaka berisi 115 avatar manusia yang sudah di-rig, memiliki blendshape wajah, dan berlisensi MIT, yang dibuat untuk riset dan VR. Berkas sumbernya berupa FBX dan tekstur TGA tanpa kompresi, sekitar 10 GB seluruhnya. Proyek ini mengubahnya menjadi berkas `.glb` berukuran kecil yang dapat dimuat langsung oleh three.js, serta menambahkan loader ringkas untuk bentuk wajah, animasi, dan level detail.
 
 > **Status:** fase 1, 2, dan 3 telah selesai. Seluruh 115 avatar berhasil
 > dikonversi tanpa ada yang gagal, dalam empat level:
@@ -57,11 +48,7 @@ untuk bentuk wajah, animasi, dan level detail.
 
 ## Unduhan
 
-Berkas hasil konversi dipublikasikan sebagai zip di
-[halaman rilis](https://github.com/ch-bas/rocketbox-threejs/releases), mulai
-dari rilis `v0.1.0` (belum dipublikasikan). Setiap zip berisi semua avatar
-pada satu level, ditambah `index.json` (metadata, ukuran berkas, dan sha256
-setiap avatar), `LICENSE-ROCKETBOX.md`, dan `CREDITS.md`:
+Berkas hasil konversi dipublikasikan sebagai zip di [halaman rilis](https://github.com/ch-bas/rocketbox-threejs/releases), mulai dari rilis `v0.1.0` (belum dipublikasikan). Setiap zip berisi semua avatar pada satu level, ditambah `index.json` (metadata, ukuran berkas, dan sha256 setiap avatar), `LICENSE-ROCKETBOX.md`, dan `CREDITS.md`:
 
 | Berkas                         |   Ukuran |
 | ------------------------------ | -------: |
@@ -72,12 +59,7 @@ setiap avatar), `LICENSE-ROCKETBOX.md`, dan `CREDITS.md`:
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-Zip thumbs berisi pratinjau WebP 256 px untuk setiap avatar. Zip animasi
-berisi dua berkas klip beserta `index.json`-nya sendiri (lihat
-[Animasi](#animasi)); ekstrak ke dalam folder `animations/`. Salinan
-`index.json` di samping zip juga mencantumkan ukuran dan sha256 masing-masing
-zip. MB di sini berarti 2^20 byte. Untuk menggunakan satu avatar, ekstrak
-satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
+Zip thumbs berisi pratinjau WebP 256 px untuk setiap avatar. Zip animasi berisi dua berkas klip beserta `index.json`-nya sendiri (lihat [Animasi](#animasi)); ekstrak ke dalam folder `animations/`. Salinan `index.json` di samping zip juga mencantumkan ukuran dan sha256 masing-masing zip. MB di sini berarti 2^20 byte. Untuk menggunakan satu avatar, ekstrak satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
 
 ## Daftar isi
 
@@ -96,35 +78,17 @@ satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
 
 ## Fitur
 
-- **Berkas kecil.** Tekstur WebP dan geometri yang dikompresi dengan
-  meshopt: rata-rata 1.12 MB per avatar pada level `mid` dan 0.51 MB pada
-  `low`, dari berkas sumber sebesar 37 hingga 230 MB per avatar.
-- **glTF standar.** Berkas `.glb` standar yang dapat dimuat dengan
-  `GLTFLoader` dan `MeshoptDecoder` bawaan three.js, atau di penampil glTF
-  mana pun yang mendukung `EXT_meshopt_compression` dan `EXT_texture_webp`.
-- **Rig yang rapi.** Satuan meter, kaki di y = 0, menghadap +Z, root dengan
-  transformasi identitas, serta nama tulang dan sumbu asli 3ds Max Biped,
-  sehingga animasi Rocketbox tetap cocok tulang demi tulang.
-- **Bentuk wajah.** Blendshape ARKit dan viseme di setiap berkas, untuk face
-  tracking dan lip sync; seluruh 175 bentuk dari upstream tersedia dalam
-  berkas terpisah.
-- **Material yang diperbaiki.** Color map tidak lagi berwarna rona, kartu
-  rambut tidak lagi berkilau seperti kaca, tubuh dan kepala tidak pernah
-  transparan, dan roughness diturunkan dari specular map.
-- **Animasi bersama.** 25 klip (idle, berjalan, duduk, gestur, aktivitas
-  sehari-hari) untuk kedua kerangka, dalam dua berkas berukuran 1.32 dan
-  1.46 MB. Klip ini dapat diputar pada seluruh 115 avatar, termasuk
-  anak-anak.
-- **Loader ringkas** (`rocketbox-threejs`, TypeScript, tanpa dependensi
-  selain three.js): memuat berdasarkan nama, mengatur bentuk wajah
-  berdasarkan nama, memutar klip dengan crossfade dan berjalan di tempat,
-  menyesuaikan klip dengan setiap tubuh, berganti level detail berdasarkan
-  jarak, serta melepaskan sumber daya GPU bersama dengan aman.
+- **Berkas kecil.** Tekstur WebP dan geometri yang dikompresi dengan meshopt: rata-rata 1.12 MB per avatar pada level `mid` dan 0.51 MB pada `low`, dari berkas sumber sebesar 37 hingga 230 MB per avatar.
+- **glTF standar.** Berkas `.glb` standar yang dapat dimuat dengan `GLTFLoader` dan `MeshoptDecoder` bawaan three.js, atau di penampil glTF mana pun yang mendukung `EXT_meshopt_compression` dan `EXT_texture_webp`.
+- **Rig yang rapi.** Satuan meter, kaki di y = 0, menghadap +Z, root dengan transformasi identitas, serta nama tulang dan sumbu asli 3ds Max Biped, sehingga animasi Rocketbox tetap cocok tulang demi tulang.
+- **Bentuk wajah.** Blendshape ARKit dan viseme di setiap berkas, untuk face tracking dan lip sync; seluruh 175 bentuk dari upstream tersedia dalam berkas terpisah.
+- **Material yang diperbaiki.** Color map tidak lagi berwarna rona, kartu rambut tidak lagi berkilau seperti kaca, tubuh dan kepala tidak pernah transparan, dan roughness diturunkan dari specular map.
+- **Animasi bersama.** 25 klip (idle, berjalan, duduk, gestur, aktivitas sehari-hari) untuk kedua kerangka, dalam dua berkas berukuran 1.32 dan 1.46 MB. Klip ini dapat diputar pada seluruh 115 avatar, termasuk anak-anak.
+- **Loader ringkas** (`rocketbox-threejs`, TypeScript, tanpa dependensi selain three.js): memuat berdasarkan nama, mengatur bentuk wajah berdasarkan nama, memutar klip dengan crossfade dan berjalan di tempat, menyesuaikan klip dengan setiap tubuh, berganti level detail berdasarkan jarak, serta melepaskan sumber daya GPU bersama dengan aman.
 
 ## Avatar
 
-115 avatar pada commit upstream yang dipatok
-([docs/catalog.md](docs/catalog.md)), semuanya telah dikonversi:
+115 avatar pada commit upstream yang dipatok ([docs/catalog.md](docs/catalog.md)), semuanya telah dikonversi:
 
 | Kategori    | Wanita |   Pria |  Jumlah |
 | ----------- | -----: | -----: | ------: |
@@ -133,10 +97,7 @@ satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
 | Profesi     |     20 |     51 |      71 |
 | **Semua**   | **41** | **74** | **115** |
 
-Profesi: bisnis 11, pemadam kebakaran 10, konstruksi 9, medis 8, militer 8,
-polisi 8, olahraga 6, pilot 5, keamanan 2, serta masing-masing satu untuk
-koki, kurir, tukang kebun, dan tukang kayu (nama diambil dari prefiks
-upstream).
+Profesi: bisnis 11, pemadam kebakaran 10, konstruksi 9, medis 8, militer 8, polisi 8, olahraga 6, pilot 5, keamanan 2, serta masing-masing satu untuk koki, kurir, tukang kebun, dan tukang kayu (nama diambil dari prefiks upstream).
 
 <details>
 <summary><b>Seluruh 115 avatar</b></summary>
@@ -155,24 +116,16 @@ Setiap avatar ditulis sebagai `<Name>.<level>.glb`, dalam keempat level:
 | `full` | 1024 px  | penuh                                         |          175 | 0.47 hingga 2.79 MB |
 | `high` | 2048 px  | penuh                                         |           67 | 1.16 hingga 7.24 MB |
 
-`mid` adalah level bawaan; `low` ditujukan untuk kerumunan dan ponsel; dari
-seluruh 115 avatar, level ini mempertahankan 62% segitiga. Server yang
-menyajikan berkas `.glb` dengan gzip menghemat 21% lagi pada `mid` dan 36%
-pada `low` (total dari semua avatar). Ukuran dalam MB sebesar 2^20 byte,
-diambil dari `out/report.json`.
+`mid` adalah level bawaan; `low` ditujukan untuk kerumunan dan ponsel; dari seluruh 115 avatar, level ini mempertahankan 62% segitiga. Server yang menyajikan berkas `.glb` dengan gzip menghemat 21% lagi pada `mid` dan 36% pada `low` (total dari semua avatar). Ukuran dalam MB sebesar 2^20 byte, diambil dari `out/report.json`.
 
 ### Bentuk wajah
 
 Berkas bawaan mempertahankan 67 dari 175 bentuk upstream:
 
-- **ARKit** (52): `AK_01_BrowDownLeft` hingga `AK_52_TongueOut`, set yang
-  digunakan oleh face tracking berbasis web;
+- **ARKit** (52): `AK_01_BrowDownLeft` hingga `AK_52_TongueOut`, set yang digunakan oleh face tracking berbasis web;
 - **viseme** (15): `AA_VI_00_Sil` hingga `AA_VI_14_U`, set lip sync Oculus.
 
-Level `full` menambahkan action unit FACS (`AU_…`, 48), SRanipal (`SR_…`,
-42), serta bentuk tambahan Headbox untuk rahang, lidah, dan lubang hidung
-(`HB_…`, 17), untuk riset dan face tracker VR. Pilihan lain dapat dibangun
-dengan `--morphs` (lihat [Membangun dari sumber](#membangun-dari-sumber)).
+Level `full` menambahkan action unit FACS (`AU_…`, 48), SRanipal (`SR_…`, 42), serta bentuk tambahan Headbox untuk rahang, lidah, dan lubang hidung (`HB_…`, 17), untuk riset dan face tracker VR. Pilihan lain dapat dibangun dengan `--morphs` (lihat [Membangun dari sumber](#membangun-dari-sumber)).
 
 ## Animasi
 
@@ -180,9 +133,7 @@ dengan `--morphs` (lihat [Membangun dari sumber](#membangun-dari-sumber)).
   <img src="docs/images/clips.webp" alt="Lima avatar memutar lima klip berulang: walk, talk, wave, phone_talk, dan drink">
 </p>
 
-Animasi Rocketbox dibuat pada dua kerangka, satu wanita dan satu pria. 25
-klip dari [daftar pilihan](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
-dikonversi untuk keduanya, satu berkas per kerangka:
+Animasi Rocketbox dibuat pada dua kerangka, satu wanita dan satu pria. 25 klip dari [daftar pilihan](docs/catalog.md#shortlist-for-a-house-or-walkthrough-app) dikonversi untuk keduanya, satu berkas per kerangka:
 
 | Berkas                       | Klip  |  Ukuran |    gzip |
 | ---------------------------- | ----: | ------: | ------: |
@@ -190,8 +141,7 @@ dikonversi untuk keduanya, satu berkas per kerangka:
 | `rocketbox-anims-male.glb`   |    25 | 1.46 MB | 0.94 MB |
 | `index.json`                 |       |   30 KB |         |
 
-Berkas FBX sumber dari klip-klip ini berukuran 133.8 MB, sehingga berkas
-glTF-nya 48 kali lebih kecil. Kedua berkas memiliki 25 nama klip yang sama:
+Berkas FBX sumber dari klip-klip ini berukuran 133.8 MB, sehingga berkas glTF-nya 48 kali lebih kecil. Kedua berkas memiliki 25 nama klip yang sama:
 
 | Kategori | Klip |
 | -------- | ----- |
@@ -201,33 +151,20 @@ glTF-nya 48 kali lebih kecil. Kedua berkas memiliki 25 nama klip yang sama:
 | gesture  | `talk`, `listen`, `wave` |
 | action   | `phone_talk`, `phone_text`, `drink`, `newspaper`, `knock_door`, `work_table` |
 
-`index.json` mencantumkan setiap klip beserta kategori, penanda loop, root
-motion, durasi, kecepatan berjalan, dan ukurannya. Berkas-berkas ini hanya
-berisi data animasi: tanpa mesh dan tanpa skin. Klip juga dapat diputar pada
-avatar dengan kerangka yang lain, serta pada anak-anak, yang pinggulnya
-diskalakan oleh loader sesuai ukuran tubuh mereka. Detail, hasil pengukuran,
-dan masalah yang diketahui: [docs/phase3.md](docs/phase3.md).
+`index.json` mencantumkan setiap klip beserta kategori, penanda loop, root motion, durasi, kecepatan berjalan, dan ukurannya. Berkas-berkas ini hanya berisi data animasi: tanpa mesh dan tanpa skin. Klip juga dapat diputar pada avatar dengan kerangka yang lain, serta pada anak-anak, yang pinggulnya diskalakan oleh loader sesuai ukuran tubuh mereka. Detail, hasil pengukuran, dan masalah yang diketahui: [docs/phase3.md](docs/phase3.md).
 
 ## Mulai cepat
 
-Contoh siap jalan yang dapat Anda salin tersedia di
-[`examples/`](examples/): satu berkas HTML tanpa langkah build, loader
-dengan Vite (kerumunan dengan dua level detail), React Three Fiber, dan face
-tracking dengan MediaPipe.
+Contoh siap jalan yang dapat Anda salin tersedia di [`examples/`](examples/): satu berkas HTML tanpa langkah build, loader dengan Vite (kerumunan dengan dua level detail), React Three Fiber, dan face tracking dengan MediaPipe.
 
-Loader ini belum tersedia di npm. Sampai saat itu, build dari repositori ini
-dan jadikan folder `src/` sebagai dependensi:
+Loader ini belum tersedia di npm. Sampai saat itu, build dari repositori ini dan jadikan folder `src/` sebagai dependensi:
 
 ```bash
 npm install
 npm run build:lib   # menulis src/dist/; checkout baru belum memiliki dist/ sebelum perintah ini
 ```
 
-Di aplikasi Anda, jalankan `npm install ../rocketbox-threejs/src` (atau
-gunakan dependensi `file:` atau workspace). Instalasi tertaut seperti ini
-dapat me-resolve salinan kedua three.js, yaitu yang ada di `node_modules`
-milik repositori ini, dan dua salinan akan merusak pemeriksaan `instanceof`
-serta state bersama. Dengan Vite, lakukan dedupe:
+Di aplikasi Anda, jalankan `npm install ../rocketbox-threejs/src` (atau gunakan dependensi `file:` atau workspace). Instalasi tertaut seperti ini dapat me-resolve salinan kedua three.js, yaitu yang ada di `node_modules` milik repositori ini, dan dua salinan akan merusak pemeriksaan `instanceof` serta state bersama. Dengan Vite, lakukan dedupe:
 
 ```js
 // vite.config.js
@@ -240,9 +177,7 @@ Setelah dipublikasikan:
 npm install rocketbox-threejs three
 ```
 
-Berkas `.glb` tidak disimpan di git. Ambil dari [zip rilis](#unduhan), atau
-build sendiri (lihat [Membangun dari sumber](#membangun-dari-sumber)), lalu
-sajikan dari aplikasi Anda, misalnya dari `/avatars/`.
+Berkas `.glb` tidak disimpan di git. Ambil dari [zip rilis](#unduhan), atau build sendiri (lihat [Membangun dari sumber](#membangun-dari-sumber)), lalu sajikan dari aplikasi Anda, misalnya dari `/avatars/`.
 
 ### Memuat avatar
 
@@ -253,10 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` bernilai `'high'`, `'mid'` (bawaan), `'low'`, atau `'full'`.
-`loadAvatar` juga menerima URL biasa (`'/avatars/Female_Adult_01.full.glb'`)
-dan, secara opsional, `GLTFLoader` milik Anda sendiri, yang harus sudah
-diatur dengan decoder meshopt.
+`lod` bernilai `'high'`, `'mid'` (bawaan), `'low'`, atau `'full'`. `loadAvatar` juga menerima URL biasa (`'/avatars/Female_Adult_01.full.glb'`) dan, secara opsional, `GLTFLoader` milik Anda sendiri, yang harus sudah diatur dengan decoder meshopt.
 
 ### Mengatur bentuk wajah
 
@@ -269,16 +201,11 @@ console.log([...avatar.morphs.keys()]); // semua bentuk dalam berkas
 avatar.resetMorphs();
 ```
 
-`setMorph` mengatur bentuk pada setiap mesh yang memilikinya (kepala, bulu
-mata) dan mengembalikan `false` jika berkas tidak memiliki bentuk dengan
-nama tersebut.
+`setMorph` mengatur bentuk pada setiap mesh yang memilikinya (kepala, bulu mata) dan mengembalikan `false` jika berkas tidak memiliki bentuk dengan nama tersebut.
 
 ### Memutar animasi
 
-Sajikan berkas klip dari aplikasi Anda, misalnya dari `/animations/`, lalu
-muat set yang sesuai dengan avatar. `clipFor` mengembalikan klip yang sudah
-disesuaikan dengan tubuh avatar tersebut; `AvatarAnimator` memutarnya
-dengan crossfade.
+Sajikan berkas klip dari aplikasi Anda, misalnya dari `/animations/`, lalu muat set yang sesuai dengan avatar. `clipFor` mengembalikan klip yang sudah disesuaikan dengan tubuh avatar tersebut; `AvatarAnimator` memutarnya dengan crossfade.
 
 ```ts
 import { Timer } from 'three';
@@ -314,17 +241,9 @@ if (walk) {
 }
 ```
 
-`direction` adalah `Vector3` satuan di bidang tanah; avatar menghadap +Z.
-`clipSkeletonFor` mengembalikan `'female'`, `'male'`, atau `null`. Empat
-avatar wanita dibangun di atas kerangka pria, dan fungsi ini menemukan set
-yang tepat untuk mereka. Berkas klip memerlukan decoder meshopt:
-`loadClipSet` membuat `GLTFLoader` dengan decoder tersebut, atau menerima
-milik Anda sendiri sebagai `{ loader }`.
+`direction` adalah `Vector3` satuan di bidang tanah; avatar menghadap +Z. `clipSkeletonFor` mengembalikan `'female'`, `'male'`, atau `null`. Empat avatar wanita dibangun di atas kerangka pria, dan fungsi ini menemukan set yang tepat untuk mereka. Berkas klip memerlukan decoder meshopt: `loadClipSet` membuat `GLTFLoader` dengan decoder tersebut, atau menerima milik Anda sendiri sebagai `{ loader }`.
 
-`AvatarAnimator` juga dapat memutar `AnimationClip` lain yang track-nya
-menggunakan nama tulang Biped (`Bip01 Pelvis` atau `Bip01_Pelvis`, …).
-`Timer` menggantikan `Clock`, yang dinyatakan usang di three.js r187 (dan
-memunculkan peringatan).
+`AvatarAnimator` juga dapat memutar `AnimationClip` lain yang track-nya menggunakan nama tulang Biped (`Bip01 Pelvis` atau `Bip01_Pelvis`, …). `Timer` menggantikan `Clock`, yang dinyatakan usang di three.js r187 (dan memunculkan peringatan).
 
 ### Berganti level detail
 
@@ -344,9 +263,7 @@ scene.add(person);
 avatarLod(camera, person, { mid, low }, { low: 12, hysteresis: 0.1 });
 ```
 
-Setiap salinan memiliki kerangkanya sendiri, jadi berikan masing-masing
-`AvatarAnimator` tersendiri, atau animasikan hanya salinan yang sedang
-ditampilkan.
+Setiap salinan memiliki kerangkanya sendiri, jadi berikan masing-masing `AvatarAnimator` tersendiri, atau animasikan hanya salinan yang sedang ditampilkan.
 
 ### Tulang
 
@@ -356,11 +273,7 @@ avatar.getBone('Bip01'); // undefined: Bip01 adalah node root, bukan tulang
 avatar.scene.getObjectByName('Bip01'); // node root
 ```
 
-112 avatar memiliki 80 tulang. Female_Adult_16 memiliki 53 (tanpa tulang
-wajah), sedangkan Police_Female_01 dan Police_Male_02 memiliki 64 (tanpa
-`Bip01 MNose`): `getBone` mengembalikan `undefined` untuk tulang yang tidak
-ada pada rig, dan `AvatarAnimator` mengabaikan track milik tulang yang tidak
-ada.
+112 avatar memiliki 80 tulang. Female_Adult_16 memiliki 53 (tanpa tulang wajah), sedangkan Police_Female_01 dan Police_Male_02 memiliki 64 (tanpa `Bip01 MNose`): `getBone` mengembalikan `undefined` untuk tulang yang tidak ada pada rig, dan `AvatarAnimator` mengabaikan track milik tulang yang tidak ada.
 
 ### Salinan dan pembersihan
 
@@ -376,8 +289,7 @@ API lengkap, yang telah dicocokkan dengan kode sumber: [docs/api.md](docs/api.md
 
 ## Menggunakan berkas secara langsung
 
-Pustaka loader tidak diperlukan untuk menampilkan avatar; berkasnya hanya
-membutuhkan decoder meshopt dari three:
+Pustaka loader tidak diperlukan untuk menampilkan avatar; berkasnya hanya membutuhkan decoder meshopt dari three:
 
 ```js
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -396,26 +308,17 @@ gltf.scene.traverse((object) => {
 
 Hal-hal yang perlu diketahui:
 
-- GLTFLoader mengganti spasi pada nama node dengan garis bawah:
-  `Bip01 L Thigh` menjadi `Bip01_L_Thigh` (nama aslinya disimpan di
-  `userData.name`).
-- Material rambut dan bulu mata menggunakan alpha blending. Mengatur
-  `material.alphaTest = 0.02` dan menggambar rambut setelah tubuh
-  (`renderOrder`) menghindari sebagian besar artefak pengurutan; loader
-  melakukannya secara bawaan (opsi `hair`).
-- Tubuh adalah mesh terpisah tanpa morph target, sehingga data morph di GPU
-  tetap kecil; kepala dan rambut yang membawa bentuk wajah.
+- GLTFLoader mengganti spasi pada nama node dengan garis bawah: `Bip01 L Thigh` menjadi `Bip01_L_Thigh` (nama aslinya disimpan di `userData.name`).
+- Material rambut dan bulu mata menggunakan alpha blending. Mengatur `material.alphaTest = 0.02` dan menggambar rambut setelah tubuh (`renderOrder`) menghindari sebagian besar artefak pengurutan; loader melakukannya secara bawaan (opsi `hair`).
+- Tubuh adalah mesh terpisah tanpa morph target, sehingga data morph di GPU tetap kecil; kepala dan rambut yang membawa bentuk wajah.
 
 ## Membangun dari sumber
 
 Persyaratan:
 
 - Node 22.12 atau yang lebih baru;
-- [Blender](https://www.blender.org/) 4.2 atau yang lebih baru (diuji dengan
-  5.3.1), dijalankan tanpa jendela. Atur `BLENDER` jika Blender tidak berada
-  di `/Applications/Blender.app/Contents/MacOS/Blender`;
-- ruang disk: 10.24 GB untuk berkas sumber dan sekitar 6 GB untuk hasil
-  build (4.7 GB di antaranya adalah ekspor mentah Blender di `out/raw/`).
+- [Blender](https://www.blender.org/) 4.2 atau yang lebih baru (diuji dengan 5.3.1), dijalankan tanpa jendela. Atur `BLENDER` jika Blender tidak berada di `/Applications/Blender.app/Contents/MacOS/Blender`;
+- ruang disk: 10.24 GB untuk berkas sumber dan sekitar 6 GB untuk hasil build (4.7 GB di antaranya adalah ekspor mentah Blender di `out/raw/`).
 
 ```bash
 npm install
@@ -426,34 +329,14 @@ node pipeline/build-anims.mjs      # dua set klip, ke out/animations/
 npm run package                    # zip rilis dan index.json, ke out/release/
 ```
 
-`npm run download` (`pipeline/download.mjs`) mengambil 1,331 berkas sumber
-(10.24 GB) dari 115 avatar dari repositori Rocketbox yang telah diarsipkan
-pada commit tetap (`pipeline/upstream.json`) dan menatanya di `cache/`
-seperti di upstream: `cache/<Category>/<Name>/Export/*.fbx`,
-`cache/<Category>/<Name>/Textures/*.tga`, dan pratinjau PNG. Perintah ini
-memeriksa ukuran dan hash konten setiap berkas terhadap
-`pipeline/avatars.json`: berkas yang sudah ada di `cache/` dilewati jika
-keduanya cocok dan diunduh ulang jika tidak, sehingga unduhan dapat
-dihentikan lalu dijalankan kembali. Opsi: `--only <Name>`, `--category adults|children|professions`,
-`--jobs <n>` (bawaan 6), dan `--check`, yang memverifikasi `cache/` tanpa
-mengunduh. Baik berkas sumber maupun berkas hasil konversi tidak di-commit.
+`npm run download` (`pipeline/download.mjs`) mengambil 1,331 berkas sumber (10.24 GB) dari 115 avatar dari repositori Rocketbox yang telah diarsipkan pada commit tetap (`pipeline/upstream.json`) dan menatanya di `cache/` seperti di upstream: `cache/<Category>/<Name>/Export/*.fbx`, `cache/<Category>/<Name>/Textures/*.tga`, dan pratinjau PNG. Perintah ini memeriksa ukuran dan hash konten setiap berkas terhadap `pipeline/avatars.json`: berkas yang sudah ada di `cache/` dilewati jika keduanya cocok dan diunduh ulang jika tidak, sehingga unduhan dapat dihentikan lalu dijalankan kembali. Opsi: `--only <Name>`, `--category adults|children|professions`, `--jobs <n>` (bawaan 6), dan `--check`, yang memverifikasi `cache/` tanpa mengunduh. Baik berkas sumber maupun berkas hasil konversi tidak di-commit.
 
 Proses build terdiri dari dua langkah:
 
-1. `pipeline/convert.py` (Blender): FBX ke glTF. Membangun ulang material
-   dari tekstur di disk, menerapkan skala dan rotasi armature agar rest pose
-   berdiri di atas tanah dalam satuan meter, membatasi bobot skin hingga 4
-   per vertex, dan mengekspor shape key sebagai morph target.
-2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): untuk setiap
-   level, memindahkan tubuh ke mesh tanpa morph target, mempertahankan
-   bentuk wajah yang dipilih, menyederhanakan mesh `low`, mengubah ukuran
-   tekstur dan mengodekannya sebagai WebP, lalu melakukan kuantisasi dan
-   mengompresi geometri dengan meshopt.
+1. `pipeline/convert.py` (Blender): FBX ke glTF. Membangun ulang material dari tekstur di disk, menerapkan skala dan rotasi armature agar rest pose berdiri di atas tanah dalam satuan meter, membatasi bobot skin hingga 4 per vertex, dan mengekspor shape key sebagai morph target.
+2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): untuk setiap level, memindahkan tubuh ke mesh tanpa morph target, mempertahankan bentuk wajah yang dipilih, menyederhanakan mesh `low`, mengubah ukuran tekstur dan mengodekannya sebagai WebP, lalu melakukan kuantisasi dan mengompresi geometri dengan meshopt.
 
-Build memproses beberapa avatar sekaligus; avatar yang gagal dicantumkan di
-bawah `failed` dalam laporan dan membuat proses keluar dengan kode 1, tanpa
-menghentikan avatar lainnya. Seluruh pustaka membutuhkan sekitar 4 menit
-dengan `--jobs 4` pada Apple M3 Pro. Opsi:
+Build memproses beberapa avatar sekaligus; avatar yang gagal dicantumkan di bawah `failed` dalam laporan dan membuat proses keluar dengan kode 1, tanpa menghentikan avatar lainnya. Seluruh pustaka membutuhkan sekitar 4 menit dengan `--jobs 4` pada Apple M3 Pro. Opsi:
 
 ```bash
 npm run build -- --only Male_Adult_01          # satu avatar, salah satu dari 115
@@ -473,19 +356,9 @@ out/raw/                  ekspor Blender, temuan convert.py, log
 out/report.json           ukuran, segitiga, tulang, bentuk wajah, tekstur, kegagalan
 ```
 
-Selanjutnya `npm run package` (`pipeline/package.mjs`) menulis
-`out/release/`: satu zip per level, zip thumbnail, zip animasi, dan
-`index.json` (lihat [Unduhan](#unduhan)). Perintah ini menolak set yang
-tidak lengkap: laporan yang berisi kegagalan, jumlah avatar yang berbeda
-dari `pipeline/avatars.json`, avatar yang dibangun dengan set `--morphs`
-berbeda, atau berkas klip yang hilang atau tidak cocok dengan
-`out/animations/index.json` (lihat langkah animasi di bawah).
-`--allow-partial` tetap membuat paket.
+Selanjutnya `npm run package` (`pipeline/package.mjs`) menulis `out/release/`: satu zip per level, zip thumbnail, zip animasi, dan `index.json` (lihat [Unduhan](#unduhan)). Perintah ini menolak set yang tidak lengkap: laporan yang berisi kegagalan, jumlah avatar yang berbeda dari `pipeline/avatars.json`, avatar yang dibangun dengan set `--morphs` berbeda, atau berkas klip yang hilang atau tidak cocok dengan `out/animations/index.json` (lihat langkah animasi di bawah). `--allow-partial` tetap membuat paket.
 
-Satu avatar secara manual di Blender, untuk opsi yang hanya dimiliki
-`convert.py` (`--alpha clip` untuk rambut dengan alpha clip,
-`--no-roughness` untuk roughness datar); lalu optimalkan dengan
-`--skip-blender`:
+Satu avatar secara manual di Blender, untuk opsi yang hanya dimiliki `convert.py` (`--alpha clip` untuk rambut dengan alpha clip, `--no-roughness` untuk roughness datar); lalu optimalkan dengan `--skip-blender`:
 
 ```bash
 Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
@@ -494,10 +367,7 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 npm run build -- --skip-blender --only Male_Adult_01
 ```
 
-Klip animasi memiliki dua langkahnya sendiri. Langkah ini memerlukan berkas
-FBX dari dua avatar referensi, `Female_Adult_01` dan `Male_Adult_01`, di
-`cache/`, karena setiap klip ditransfer ke rig mereka. `npm run download`
-penuh sudah menyertakannya; jika tidak, unduh dua avatar ini saja:
+Klip animasi memiliki dua langkahnya sendiri. Langkah ini memerlukan berkas FBX dari dua avatar referensi, `Female_Adult_01` dan `Male_Adult_01`, di `cache/`, karena setiap klip ditransfer ke rig mereka. `npm run download` penuh sudah menyertakannya; jika tidak, unduh dua avatar ini saja:
 
 ```bash
 npm run download -- --only Female_Adult_01
@@ -506,15 +376,7 @@ node pipeline/download-anims.mjs   # 50 klip FBX (133.8 MB) ke cache/Animations/
 node pipeline/build-anims.mjs      # Blender, lalu pengemasan: out/animations/
 ```
 
-`download-anims.mjs` memeriksa ukuran setiap berkas dan melewati berkas yang
-sudah ada, sehingga dapat dihentikan lalu dijalankan kembali.
-`build-anims.mjs` menjalankan 4 proses Blender sekaligus (`--jobs <n>`) dan
-melewati klip yang output-nya lebih baru daripada sumbernya; `--force`
-mengonversi ulang semuanya dan `--only <clip>` mengonversi satu klip saja.
-Perintah ini menulis dua berkas klip dan `index.json` ke `out/animations/`.
-`npm run package` menambahkannya ke rilis sebagai
-`rocketbox-threejs-animations.zip` dan menolak membuat paket jika ada berkas
-klip yang hilang atau tidak cocok dengan `index.json`.
+`download-anims.mjs` memeriksa ukuran setiap berkas dan melewati berkas yang sudah ada, sehingga dapat dihentikan lalu dijalankan kembali. `build-anims.mjs` menjalankan 4 proses Blender sekaligus (`--jobs <n>`) dan melewati klip yang output-nya lebih baru daripada sumbernya; `--force` mengonversi ulang semuanya dan `--only <clip>` mengonversi satu klip saja. Perintah ini menulis dua berkas klip dan `index.json` ke `out/animations/`. `npm run package` menambahkannya ke rilis sebagai `rocketbox-threejs-animations.zip` dan menolak membuat paket jika ada berkas klip yang hilang atau tidak cocok dengan `index.json`.
 
 Halaman demo menampilkan hasil yang ditulis oleh build:
 
@@ -523,9 +385,7 @@ npm run demo          # http://localhost:5173, menyajikan out/
 npm run screenshots   # tangkapan layar headless ke docs/phase1/
 ```
 
-Penampil memiliki pemilih animasi: pilih kategori dan klip, lalu atur Loop,
-In place, Pause, dan durasi crossfade. Penampil memuat set klip yang sesuai
-dengan avatar dan menunjukkan set mana yang sedang diputar.
+Penampil memiliki pemilih animasi: pilih kategori dan klip, lalu atur Loop, In place, Pause, dan durasi crossfade. Penampil memuat set klip yang sesuai dengan avatar dan menunjukkan set mana yang sedang diputar.
 
 Pustaka loader:
 
@@ -555,51 +415,25 @@ out/        hasil build: berkas .glb, thumbs/, animations/, raw/, report.json,
 
 ## Peta jalan
 
-- **Fase 1, selesai:** tiga avatar uji coba dikonversi dan diukur, level
-  detail, set bentuk wajah, pustaka loader, dan demo.
-  [docs/phase1.md](docs/phase1.md)
-- **Fase 2, selesai:** seluruh 115 avatar dikonversi dalam empat level
-  (129 MB pada `mid`, 59 MB pada `low` untuk semuanya), pengunduh dengan
-  pemeriksaan hash, build paralel, dan zip rilis.
-  [docs/phase2.md](docs/phase2.md)
-- **Fase 3, selesai:** 25 klip animasi bersama untuk kedua kerangka, total
-  2.8 MB, disesuaikan dengan setiap tubuh oleh loader, serta pemilih animasi
-  di demo. [docs/phase3.md](docs/phase3.md)
-- **Berikutnya:** lebih banyak klip dari berkas animasi Rocketbox
-  ([docs/catalog.md](docs/catalog.md#animations) mencantumkan seluruh 471
-  klip), opsi tekstur KTX2 untuk adegan dengan banyak avatar, loader di npm,
-  dan demo di GitHub Pages.
+- **Fase 1, selesai:** tiga avatar uji coba dikonversi dan diukur, level detail, set bentuk wajah, pustaka loader, dan demo. [docs/phase1.md](docs/phase1.md)
+- **Fase 2, selesai:** seluruh 115 avatar dikonversi dalam empat level (129 MB pada `mid`, 59 MB pada `low` untuk semuanya), pengunduh dengan pemeriksaan hash, build paralel, dan zip rilis. [docs/phase2.md](docs/phase2.md)
+- **Fase 3, selesai:** 25 klip animasi bersama untuk kedua kerangka, total 2.8 MB, disesuaikan dengan setiap tubuh oleh loader, serta pemilih animasi di demo. [docs/phase3.md](docs/phase3.md)
+- **Berikutnya:** lebih banyak klip dari berkas animasi Rocketbox ([docs/catalog.md](docs/catalog.md#animations) mencantumkan seluruh 471 klip), opsi tekstur KTX2 untuk adegan dengan banyak avatar, loader di npm, dan demo di GitHub Pages.
 
 ## Berkontribusi
 
-Laporan bug, masalah avatar, dan pull request sangat diterima: lihat
-[CONTRIBUTING.md](CONTRIBUTING.md) dan
-[kode etik](CODE_OF_CONDUCT.md). Masalah keamanan:
-[SECURITY.md](SECURITY.md). Perubahan dicatat di
-[CHANGELOG.md](CHANGELOG.md).
+Laporan bug, masalah avatar, dan pull request sangat diterima: lihat [CONTRIBUTING.md](CONTRIBUTING.md) dan [kode etik](CODE_OF_CONDUCT.md). Masalah keamanan: [SECURITY.md](SECURITY.md). Perubahan dicatat di [CHANGELOG.md](CHANGELOG.md).
 
 ## Privasi
 
-Halaman demo menghitung kunjungan dengan
-[GoatCounter](https://www.goatcounter.com/): tanpa cookie dan tanpa data
-pribadi. Halaman ini mencatat halaman dan avatar mana yang dilihat, pada
-level apa, serta kontrol mana yang digunakan (Talk, Copy, pencahayaan,
-filter, slider wajah berdasarkan nama bentuk). Teks yang diketik di kotak
-pencarian tidak pernah dikirim. Pustaka loader dan berkas `.glb` tidak
-berisi pelacakan apa pun.
+Halaman demo menghitung kunjungan dengan [GoatCounter](https://www.goatcounter.com/): tanpa cookie dan tanpa data pribadi. Halaman ini mencatat halaman dan avatar mana yang dilihat, pada level apa, serta kontrol mana yang digunakan (Talk, Copy, pencahayaan, filter, slider wajah berdasarkan nama bentuk). Teks yang diketik di kotak pencarian tidak pernah dikirim. Pustaka loader dan berkas `.glb` tidak berisi pelacakan apa pun.
 
 ## Kredit dan lisensi
 
-Avatar dan animasi berasal dari pustaka
-[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox),
-MIT License, Copyright (c) 2020 Microsoft. Lisensinya disimpan di
-[LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md); kredit dan makalah yang perlu
-dikutip ada di [CREDITS.md](CREDITS.md).
+Avatar dan animasi berasal dari pustaka [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft. Lisensinya disimpan di [LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md); kredit dan makalah yang perlu dikutip ada di [CREDITS.md](CREDITS.md).
 
-Kode dalam repositori ini (pipeline, loader, demo) berlisensi MIT; lihat
-[LICENSE](LICENSE).
+Kode dalam repositori ini (pipeline, loader, demo) berlisensi MIT; lihat [LICENSE](LICENSE).
 
 Proyek ini tidak berafiliasi dengan maupun didukung oleh Microsoft.
 
-Terjemahan ini disediakan untuk kemudahan; README berbahasa Inggris adalah
-acuan resmi.
+Terjemahan ini disediakan untuk kemudahan; README berbahasa Inggris adalah acuan resmi.
