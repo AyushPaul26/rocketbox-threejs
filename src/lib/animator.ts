@@ -3,6 +3,7 @@ import {
   AnimationClip,
   AnimationMixer,
   type Bone,
+  type InterpolationModes,
   type KeyframeTrack,
   LoopOnce,
   LoopRepeat,
@@ -49,6 +50,28 @@ export interface PlayOptions {
 interface Bound {
   normal?: AnimationClip;
   inPlace?: AnimationClip;
+}
+
+type TrackConstructor = new (
+  name: string,
+  times: ArrayLike<number>,
+  values: ArrayLike<number>,
+  interpolation?: InterpolationModes,
+) => KeyframeTrack;
+
+/**
+ * A track under a new name that shares the source's keyframe arrays (or
+ * takes `values` of its own), so binding one clip for many avatars costs no
+ * copies of the keyframes.
+ */
+function retarget(track: KeyframeTrack, name: string, values: ArrayLike<number> = track.values): KeyframeTrack {
+  const Track = track.constructor as TrackConstructor;
+  return new Track(name, track.times, values, track.getInterpolation());
+}
+
+/** The name a track uses for this node: its own, or its uuid when the name holds characters track paths reserve. */
+function trackNodeName(node: Object3D): string {
+  return /[[\].:/]/.test(node.name) ? node.uuid : node.name;
 }
 
 /**
@@ -118,19 +141,30 @@ export class AvatarAnimator {
     const tracks: KeyframeTrack[] = [];
     for (const track of clip.tracks) {
       const parsed = PropertyBinding.parseTrackName(track.name);
-      const bone = this.nodes.get(boneKey(parsed.nodeName));
+      // `.morphTargetInfluences[…]` and the like have no node name: they target the root as they are.
+      const nodeName: string = parsed.nodeName ?? '';
+      if (nodeName === '') {
+        tracks.push(retarget(track, track.name));
+        continue;
+      }
+      const bone = this.nodes.get(boneKey(nodeName));
       if (!bone) {
         // Not a bone: keep it only when something of that name exists (a face-shape track on a mesh).
-        if (parsed.nodeName && this.root.getObjectByName(parsed.nodeName)) tracks.push(track.clone());
+        if (this.root.getObjectByName(nodeName)) tracks.push(retarget(track, track.name));
         continue;
       }
       const isRoot = this.motionNodes.has(bone);
       if (parsed.propertyName === 'position' && !isRoot && this.options.rootPositionOnly) continue;
-      const copy = track.clone();
       const index = parsed.propertyIndex === undefined ? '' : `[${parsed.propertyIndex}]`;
-      copy.name = `${bone.name}.${parsed.propertyName}${index}`;
-      if (inPlace && isRoot && parsed.propertyName === 'position') this.holdHorizontal(copy, bone);
-      tracks.push(copy);
+      const name = `${trackNodeName(bone)}.${parsed.propertyName}${index}`;
+      if (inPlace && isRoot && parsed.propertyName === 'position') {
+        // The only rewrite: this track gets its own copy of the values.
+        const copy = retarget(track, name, track.values.slice());
+        this.holdHorizontal(copy, bone);
+        tracks.push(copy);
+      } else {
+        tracks.push(retarget(track, name));
+      }
     }
     const out = new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
     out.userData = { ...clip.userData };

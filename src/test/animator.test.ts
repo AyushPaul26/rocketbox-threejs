@@ -1,4 +1,13 @@
-import { AnimationClip, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three';
+import {
+  AnimationClip,
+  Bone,
+  Group,
+  NumberKeyframeTrack,
+  Quaternion,
+  QuaternionKeyframeTrack,
+  Vector3,
+  VectorKeyframeTrack,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { AvatarAnimator } from '../lib/index.js';
 import { loadFixture } from './fixture.js';
@@ -191,5 +200,51 @@ describe('AvatarAnimator on a rig without face bones', () => {
     const animator = new AvatarAnimator(avatar, { rootBone: 'Bip01 MNose', fade: 0 });
     animator.play(talkClip());
     expect(() => animator.update(0.5)).not.toThrow();
+  });
+});
+
+describe('AvatarAnimator.bind, review fixes', () => {
+  it('keeps tracks without a node name as they are', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = new AnimationClip('face', 1, [
+      new NumberKeyframeTrack('.morphTargetInfluences[AK_25_JawOpen]', [0, 1], [0, 1]),
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)]),
+    ]);
+    expect(animator.bind(clip).tracks.map((t) => t.name)).toEqual([
+      '.morphTargetInfluences[AK_25_JawOpen]',
+      'Bip01_Spine.quaternion',
+    ]);
+  });
+
+  it('shares the keyframe arrays; only an in-place root track gets its own values', async () => {
+    const clip = walkClip();
+    const animator = new AvatarAnimator(await loadFixture());
+    const [rootTrack, spineTrack] = clip.tracks;
+    const normal = animator.bind(clip);
+    expect(normal.tracks[0]?.times).toBe(rootTrack?.times);
+    expect(normal.tracks[0]?.values).toBe(rootTrack?.values);
+    expect(normal.tracks[1]?.values).toBe(spineTrack?.values);
+    const inPlace = animator.bind(clip, true);
+    expect(inPlace.tracks[0]?.values).not.toBe(rootTrack?.values);
+    expect(inPlace.tracks[0]?.times).toBe(rootTrack?.times);
+    expect(inPlace.tracks[1]?.values).toBe(spineTrack?.values);
+    // twenty avatars, one copy of the spine keyframes
+    for (let i = 0; i < 20; i++) {
+      const other = new AvatarAnimator((await loadFixture()).scene).bind(clip);
+      expect(other.tracks[1]?.values).toBe(spineTrack?.values);
+    }
+  });
+
+  it('binds bones whose names hold characters track paths reserve', () => {
+    const root = new Group();
+    const bone = new Bone();
+    bone.name = 'rig:Bip01 Spine';
+    root.add(bone);
+    const animator = new AvatarAnimator(root, { fade: 0 });
+    animator.play(
+      new AnimationClip('s', 1, [new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)])]),
+    );
+    animator.update(0.5);
+    expect(bone.quaternion.z).toBeGreaterThan(0);
   });
 });
