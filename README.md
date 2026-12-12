@@ -141,8 +141,24 @@ trackers. Other selections can be built with `--morphs` (see
 ## Quick start
 
 The loader is not on npm yet. Until it is, build it from this repository
-(`npm install && npm run build:lib`, output in `src/dist/`) and depend on the
-`src/` folder. Once published:
+and depend on the `src/` folder:
+
+```bash
+npm install
+npm run build:lib   # writes src/dist/; a fresh checkout has no dist/ until then
+```
+
+In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or
+workspace dependency). A linked install like this can resolve a second copy
+of three.js, the one in the repository's own `node_modules`, and two copies
+break `instanceof` checks and shared state. With Vite, dedupe it:
+
+```js
+// vite.config.js
+export default { resolve: { dedupe: ['three'] } };
+```
+
+Once published:
 
 ```bash
 npm install rocketbox-threejs three

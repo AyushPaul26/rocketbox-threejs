@@ -17,8 +17,18 @@ npm install
 npm run build:lib   # writes src/dist/
 ```
 
-Then, in your app, add it as a local dependency (for example
-`npm install ../rocketbox-threejs/src`).
+A fresh checkout has no `src/dist/`: run `npm run build:lib` before using
+the library, and again after pulling changes. Then, in your app, add it as a
+local dependency (for example `npm install ../rocketbox-threejs/src`, or a
+`file:` or workspace dependency).
+
+A linked install like this can resolve a second copy of three.js, the one in
+the repository's own `node_modules`, and two copies break `instanceof`
+checks and shared state. With Vite, dedupe it in `vite.config.js`:
+
+```js
+export default { resolve: { dedupe: ['three'] } };
+```
 
 Once it is published, this will be:
 
