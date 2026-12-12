@@ -1,5 +1,6 @@
 import { type Camera, type Object3D, Vector3 } from 'three';
-import { Avatar } from './avatar.js';
+
+type LodTarget = Object3D | { readonly scene: Object3D };
 
 export interface AvatarLodDistances {
   /** Beyond this distance (world units, metres for these avatars) the low level shows. */
@@ -16,8 +17,8 @@ const MAX_HYSTERESIS = 0.9;
 const cameraPosition = new Vector3();
 const anchorPosition = new Vector3();
 
-function objectOf(target: Avatar | Object3D): Object3D {
-  return target instanceof Avatar ? target.scene : target;
+function objectOf(target: LodTarget): Object3D {
+  return 'scene' in target ? target.scene : target;
 }
 
 /**
@@ -35,8 +36,8 @@ function objectOf(target: Avatar | Object3D): Object3D {
  */
 export function avatarLod(
   camera: Camera,
-  avatar: Avatar | Object3D,
-  levels: { mid: Avatar | Object3D; low: Avatar | Object3D },
+  avatar: LodTarget,
+  levels: { mid: LodTarget; low: LodTarget },
   distances: AvatarLodDistances | number,
 ): 'mid' | 'low' {
   const { low: threshold, hysteresis = 0.1 } = typeof distances === 'number' ? { low: distances } : distances;

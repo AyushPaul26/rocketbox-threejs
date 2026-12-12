@@ -84,16 +84,19 @@ export interface MorphBinding {
 
 const LEVELS: readonly AvatarLodLevel[] = ['high', 'mid', 'low', 'full'];
 
-/** The URL of an avatar file. Throws on a level the pipeline does not write (plain JavaScript can pass anything). */
+/** The URL of an avatar file. Throws on an empty id or a level the pipeline does not write. */
 export function avatarUrl(ref: AvatarRef): string {
+  if (!ref.id) throw new Error('rocketbox-threejs: avatar id must not be empty');
   const lod = ref.lod ?? 'mid';
   if (!LEVELS.includes(lod)) {
     throw new Error(`rocketbox-threejs: unknown level ${JSON.stringify(lod)}; expected ${LEVELS.join(', ')}`);
   }
   const file = `${encodeURIComponent(ref.id)}.${lod}.glb`;
   const base = ref.baseUrl ?? '';
-  if (base === '') return file;
-  return base.endsWith('/') ? base + file : `${base}/${file}`;
+  const suffix = base.search(/[?#]/);
+  const path = suffix < 0 ? base : base.slice(0, suffix);
+  const separator = path === '' || path.endsWith('/') ? '' : '/';
+  return path + separator + file + base.slice(path.length);
 }
 
 let sharedLoader: GLTFLoader | undefined;
@@ -108,7 +111,15 @@ export function defaultAvatarLoader(): GLTFLoader {
 export async function loadAvatar(source: string | AvatarRef, options: LoadAvatarOptions = {}): Promise<Avatar> {
   const url = typeof source === 'string' ? source : avatarUrl(source);
   const loader = options.loader ?? defaultAvatarLoader();
-  const gltf = await loader.loadAsync(url, options.onProgress);
+  let gltf: GLTF;
+  try {
+    gltf = await loader.loadAsync(url, options.onProgress);
+  } catch (cause) {
+    throw new Error(
+      `rocketbox-threejs: could not load ${url}. Check the path: the response may be HTML, not a glTF file.`,
+      { cause },
+    );
+  }
   return avatarFromGltf(gltf, options);
 }
 

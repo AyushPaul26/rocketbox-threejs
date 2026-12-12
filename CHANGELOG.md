@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Avatar loading now rejects empty ids, keeps query strings after the file name and reports the URL and original cause on load failure. `avatarLod` also accepts avatars from another copy of the package.
+
 ## [0.1.1] - 2026-12-12
 
 ### Added

@@ -188,7 +188,7 @@ const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/
 scene.add(avatar.scene);
 ```
 
-`lod` is `'high'`, `'mid'` (the default), `'low'` or `'full'`. `loadAvatar` also takes a plain URL (`'/avatars/Female_Adult_01.full.glb'`) and an optional `GLTFLoader` of your own, which must have the meshopt decoder set.
+`lod` is `'high'`, `'mid'` (the default), `'low'` or `'full'`. Use a nonempty `id`. A query on `baseUrl` stays at the end of the file URL. `loadAvatar` also takes a plain URL (`'/avatars/Female_Adult_01.full.glb'`) and an optional `GLTFLoader` of your own, which must have the meshopt decoder set.
 
 ### Set a face shape
 
