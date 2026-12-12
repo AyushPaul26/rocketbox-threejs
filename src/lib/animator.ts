@@ -90,6 +90,8 @@ export class AvatarAnimator {
   private readonly nodes = new Map<string, Object3D>();
   /** Nodes whose position tracks carry the travel: the root node and the top bone(s). */
   private readonly motionNodes = new Set<Object3D>();
+  /** Each motion node's "up", in its parent's space, captured at rest in the constructor. */
+  private readonly restUp = new Map<Object3D, Vector3>();
   private readonly bound = new WeakMap<AnimationClip, Bound>();
   private active: AnimationAction | null = null;
 
@@ -117,6 +119,23 @@ export class AvatarAnimator {
       if (rootNode) this.nodes.set(rootKey, rootNode);
     }
     if (rootNode) this.motionNodes.add(rootNode);
+
+    // "Up" for in-place travel: the avatar's up axis in each motion node's
+    // parent space, from the pose the avatar is in now (its rest pose when
+    // the animator is made on a freshly loaded avatar). Never read again
+    // later, so a clip that turns the armature does not change it.
+    this.root.updateWorldMatrix(true, true);
+    const rootQ = this.root.getWorldQuaternion(new Quaternion());
+    for (const node of this.motionNodes) {
+      const up = new Vector3(0, 1, 0);
+      if (node.parent) {
+        const parentQ = node.parent.getWorldQuaternion(new Quaternion());
+        // parent orientation relative to the avatar root, inverted: avatar up -> parent space
+        const relative = rootQ.clone().invert().multiply(parentQ);
+        up.applyQuaternion(relative.invert()).normalize();
+      }
+      this.restUp.set(node, up);
+    }
   }
 
   /** The action playing now (or fading in), if any. */
@@ -220,21 +239,13 @@ export class AvatarAnimator {
 
   /**
    * Holds the horizontal part of a root position track at its first value.
-   * "Up" is the avatar's up axis expressed in the root bone's parent space,
-   * so a Biped rig under a rotated armature (Z up in Max) still works.
+   * "Up" is the avatar's up axis expressed in the root bone's parent space at
+   * rest, so a Biped rig under a rotated armature (Z up in Max) still works.
    */
   private holdHorizontal(track: KeyframeTrack, bone: Object3D): void {
     const values = track.values;
     if (values.length < 3) return;
-    const up = new Vector3(0, 1, 0);
-    if (bone.parent) {
-      this.root.updateWorldMatrix(true, true);
-      const rootQ = this.root.getWorldQuaternion(new Quaternion());
-      const parentQ = bone.parent.getWorldQuaternion(new Quaternion());
-      // parent orientation relative to the avatar root, inverted: avatar up -> parent space
-      const relative = rootQ.invert().multiply(parentQ);
-      up.applyQuaternion(relative.invert()).normalize();
-    }
+    const up = this.restUp.get(bone) ?? new Vector3(0, 1, 0);
     const x0 = values[0] ?? 0;
     const y0 = values[1] ?? 0;
     const z0 = values[2] ?? 0;

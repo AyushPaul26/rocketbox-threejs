@@ -248,3 +248,22 @@ describe('AvatarAnimator.bind, review fixes', () => {
     expect(bone.quaternion.z).toBeGreaterThan(0);
   });
 });
+
+describe('AvatarAnimator in place, review fixes', () => {
+  it('takes "up" from the rest pose, not from the pose at bind time', async () => {
+    const avatar = await loadFixture({ bip01AsArmature: true });
+    const animator = new AvatarAnimator(avatar, { fade: 0 });
+    const walk = () =>
+      new AnimationClip('walk', 1, [new VectorKeyframeTrack('Bip01 Pelvis.position', [0, 1], [0, 0, 1, 2, 2, 1.2])]);
+    const fresh = [...(animator.bind(walk(), true).tracks[0]?.values ?? [])];
+    // a clip that turns the armature (Bip01) away from its rest rotation
+    const level = new AnimationClip('level', 1, [
+      new QuaternionKeyframeTrack('Bip01.quaternion', [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]),
+    ]);
+    animator.play(level);
+    animator.update(0.5);
+    const later = [...(animator.bind(walk(), true).tracks[0]?.values ?? [])];
+    expect(later.map((v) => v.toFixed(6))).toEqual(fresh.map((v) => v.toFixed(6)));
+    expect(fresh.map((v) => Math.round(v * 1e6) / 1e6 + 0)).toEqual([0, 0, 1, 0, 0, 1.2]);
+  });
+});
