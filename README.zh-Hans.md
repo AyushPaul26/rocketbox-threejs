@@ -420,6 +420,10 @@ out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.j
 - **第 3 阶段，已完成：** 两套骨骼共 25 个共享动画片段，总计 2.8 MB，由加载器适配到每个身体，并在演示中加入了动画选择器。[docs/phase3.md](docs/phase3.md)
 - **下一步：** 从 Rocketbox 动画文件中转换更多片段（[docs/catalog.md](docs/catalog.md#animations) 列出了全部 471 个），为包含大量虚拟形象的场景提供 KTX2 纹理选项，并为 Release 中的 `index.json` 提供 TypeScript 类型。
 
+## 使用案例
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)**（[源代码](https://github.com/ch-bas/threejs-sims-house-builder)）：一款在浏览器中运行的房屋搭建工具，人物会在你搭建的房子里走动、坐下和生活。rocketbox-threejs 正是为了给它带来逼真的人物而创建的。
+
 ## 参与贡献
 
 欢迎提交 Bug 报告、虚拟形象问题和 Pull Request：请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [行为准则](CODE_OF_CONDUCT.md)。安全问题请见 [SECURITY.md](SECURITY.md)。变更记录见 [CHANGELOG.md](CHANGELOG.md)。

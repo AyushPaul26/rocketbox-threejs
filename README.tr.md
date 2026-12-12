@@ -420,6 +420,10 @@ out/        derleme çıktısı: .glb dosyaları, thumbs/, animations/, raw/, re
 - **3. aşama, tamamlandı:** her iki iskelet için toplam 2.8 MB tutan 25 ortak animasyon klibi, yükleyici tarafından her vücuda uydurulur; demoda bir animasyon seçici. [docs/phase3.md](docs/phase3.md)
 - **Sırada:** Rocketbox animasyon dosyalarından daha fazla klip ([docs/catalog.md](docs/catalog.md#animations) 471'inin tamamını listeler), çok sayıda avatar içeren sahneler için bir KTX2 doku seçeneği ve sürümdeki `index.json` için TypeScript türleri.
 
+## Kullanıldığı yerler
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([kaynak kod](https://github.com/ch-bas/threejs-sims-house-builder)): tarayıcıda çalışan, kurduğunuz evlerde insanların yürüdüğü, oturduğu ve yaşadığı bir ev tasarım aracı. rocketbox-threejs, ona gerçekçi insanlar kazandırmak için başlatıldı.
+
 ## Katkıda bulunma
 
 Hata bildirimleri, avatar sorunları ve pull request'ler memnuniyetle karşılanır: [CONTRIBUTING.md](CONTRIBUTING.md) ve [davranış kuralları](CODE_OF_CONDUCT.md) belgelerine bakın. Güvenlik sorunları: [SECURITY.md](SECURITY.md). Değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında listelenir.

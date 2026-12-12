@@ -420,6 +420,10 @@ out/        hasil build: berkas .glb, thumbs/, animations/, raw/, report.json,
 - **Fase 3, selesai:** 25 klip animasi bersama untuk kedua kerangka, total 2.8 MB, disesuaikan dengan setiap tubuh oleh loader, serta pemilih animasi di demo. [docs/phase3.md](docs/phase3.md)
 - **Berikutnya:** lebih banyak klip dari berkas animasi Rocketbox ([docs/catalog.md](docs/catalog.md#animations) mencantumkan seluruh 471 klip), opsi tekstur KTX2 untuk adegan dengan banyak avatar, dan tipe TypeScript untuk `index.json` rilis.
 
+## Digunakan di
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([kode sumber](https://github.com/ch-bas/threejs-sims-house-builder)): pembuat rumah yang berjalan di browser, tempat orang berjalan, duduk, dan tinggal di rumah yang Anda bangun. rocketbox-threejs dimulai untuk memberinya manusia yang realistis.
+
 ## Berkontribusi
 
 Laporan bug, masalah avatar, dan pull request sangat diterima: lihat [CONTRIBUTING.md](CONTRIBUTING.md) dan [kode etik](CODE_OF_CONDUCT.md). Masalah keamanan: [SECURITY.md](SECURITY.md). Perubahan dicatat di [CHANGELOG.md](CHANGELOG.md).

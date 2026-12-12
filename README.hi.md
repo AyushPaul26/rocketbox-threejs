@@ -420,6 +420,10 @@ out/        बिल्ड आउटपुट: .glb फ़ाइलें, thum
 - **फ़ेज़ 3, पूरा:** दोनों skeletons के लिए 25 साझा एनिमेशन क्लिप, कुल 2.8 MB, लोडर द्वारा हर शरीर पर फ़िट की गईं, और डेमो में एक एनिमेशन पिकर। [docs/phase3.md](docs/phase3.md)
 - **आगे:** Rocketbox की एनिमेशन फ़ाइलों से और क्लिप ([docs/catalog.md](docs/catalog.md#animations) में सभी 471 की सूची है), बहुत सारे अवतारों वाले सीन के लिए KTX2 टेक्सचर विकल्प, और रिलीज़ के `index.json` के लिए TypeScript types।
 
+## जहाँ इस्तेमाल होता है
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([सोर्स कोड](https://github.com/ch-bas/threejs-sims-house-builder)): ब्राउज़र में चलने वाला घर बनाने का टूल, जिसमें लोग आपके बनाए घरों में चलते, बैठते और रहते हैं। rocketbox-threejs को इसे असली जैसे दिखने वाले लोग देने के लिए शुरू किया गया था।
+
 ## योगदान
 
 बग रिपोर्ट, अवतारों से जुड़ी समस्याएँ और pull requests का स्वागत है: देखें [CONTRIBUTING.md](CONTRIBUTING.md) और [आचार संहिता](CODE_OF_CONDUCT.md)। सुरक्षा संबंधी समस्याएँ: [SECURITY.md](SECURITY.md)। बदलावों की सूची [CHANGELOG.md](CHANGELOG.md) में है।

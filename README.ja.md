@@ -420,6 +420,10 @@ out/        ビルド出力：.glb ファイル、thumbs/、animations/、raw/�
 - **フェーズ 3（完了）：** 両スケルトン向けの共通アニメーションクリップ 25 個（合計 2.8 MB）、ローダーによる体格への調整、デモのアニメーションピッカー。[docs/phase3.md](docs/phase3.md)
 - **次の予定：** Rocketbox のアニメーションファイルからのクリップ追加（[docs/catalog.md](docs/catalog.md#animations) に全 471 個を掲載）、多数のアバターを置くシーン向けの KTX2 テクスチャオプション、リリースの `index.json` 用の TypeScript 型。
 
+## 使用例
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)**（[ソースコード](https://github.com/ch-bas/threejs-sims-house-builder)）：ブラウザで動く家づくりツールで、建てた家の中を人が歩き、座り、暮らします。rocketbox-threejs は、このツールにリアルな人物を持たせるために始まりました。
+
 ## コントリビュート
 
 バグ報告、アバターの不具合報告、プルリクエストを歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) と [行動規範](CODE_OF_CONDUCT.md)をご覧ください。セキュリティの問題については [SECURITY.md](SECURITY.md) を参照してください。変更内容は [CHANGELOG.md](CHANGELOG.md) に記載しています。

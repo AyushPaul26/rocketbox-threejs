@@ -420,6 +420,10 @@ out/        Build-Ausgabe: .glb-Dateien, thumbs/, animations/, raw/, report.json
 - **Phase 3, abgeschlossen:** 25 gemeinsame Animationsclips für beide Skelette, insgesamt 2.8 MB, vom Loader an jeden Körper angepasst, und eine Animationsauswahl in der Demo. [docs/phase3.md](docs/phase3.md)
 - **Als Nächstes:** weitere Clips aus den Rocketbox-Animationsdateien ([docs/catalog.md](docs/catalog.md#animations) listet alle 471 auf), eine KTX2-Texturoption für Szenen mit vielen Avataren und TypeScript-Typen für die `index.json` des Releases.
 
+## Verwendet in
+
+**[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([Quellcode](https://github.com/ch-bas/threejs-sims-house-builder)): ein Hausbau-Programm im Browser, in dem Menschen durch die gebauten Häuser gehen, sich setzen und darin leben. rocketbox-threejs ist entstanden, um ihm realistische Menschen zu geben.
+
 ## Mitwirken
 
 Fehlerberichte, Probleme mit Avataren und Pull Requests sind willkommen: siehe [CONTRIBUTING.md](CONTRIBUTING.md) und den [Verhaltenskodex](CODE_OF_CONDUCT.md). Sicherheitsprobleme: [SECURITY.md](SECURITY.md). Änderungen sind in [CHANGELOG.md](CHANGELOG.md) aufgeführt.
