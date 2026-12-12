@@ -4,7 +4,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-// A few of the 175 face shapes (ARKit-style "AK_", visemes "AA_VI_", FACS "AU_").
+// A few face shapes: ARKit ("AK_") and visemes ("AA_VI_"), in every file.
+// The `full` files also carry FACS ("AU_"), SRanipal ("SR_") and extras ("HB_").
 const FACE_SLIDERS = [
   ['AK_25_JawOpen', 'Jaw open'],
   ['AK_44_MouthSmileLeft', 'Smile left'],
@@ -12,7 +13,7 @@ const FACE_SLIDERS = [
   ['AK_09_EyeBlinkLeft', 'Blink left'],
   ['AK_10_EyeBlinkRight', 'Blink right'],
   ['AK_03_BrowInnerUp', 'Brows up'],
-  ['AU_04_BrowLowerer', 'Frown'],
+  ['AK_01_BrowDownLeft', 'Brow down left'],
   ['AA_VI_13_O', 'Viseme O'],
 ];
 

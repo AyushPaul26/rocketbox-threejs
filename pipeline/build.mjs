@@ -36,10 +36,23 @@ const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS
 // Levels of detail. Upstream ships one mesh level (hipoly) in these FBX files,
 // so the levels differ by texture size, and `low` also simplifies the mesh
 // (meshoptimizer, half the triangles; skin weights and morph targets follow).
+//
+// Face shapes: the default files keep the ARKit set (52) and the visemes (15),
+// what web face tracking and lip sync use. `full` keeps all 175 upstream
+// shapes (also FACS, SRanipal and the Headbox extras) for research and VR.
+const MORPH_SETS = {
+  arkit: /^AK_/,
+  visemes: /^AA_VI_/,
+  facs: /^AU_/,
+  sranipal: /^SR_/,
+  extras: /^HB_/,
+};
+const DEFAULT_MORPHS = ['arkit', 'visemes'];
 const LODS = {
   high: { texture: 2048, simplify: null },
   mid: { texture: 1024, simplify: null },
   low: { texture: 512, simplify: { ratio: 0.5, error: 0.002 } },
+  full: { texture: 1024, simplify: null, morphs: 'all' },
 };
 
 // WebP: the smallest download, decoded by every browser three.js supports and
@@ -49,13 +62,53 @@ const TEXTURE_FORMAT = 'webp';
 const QUALITY = { color: 85, normal: 90 };
 
 function parseArgs(argv) {
-  const args = { skipBlender: false, only: null };
+  const args = { skipBlender: false, only: null, morphs: DEFAULT_MORPHS };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--skip-blender') args.skipBlender = true;
     else if (argv[i] === '--only') args.only = argv[++i];
+    else if (argv[i] === '--morphs') args.morphs = parseMorphs(argv[++i]);
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return args;
+}
+
+// `--morphs arkit,visemes` (the default) or `--morphs all`.
+function parseMorphs(value) {
+  if (value === 'all') return 'all';
+  const sets = String(value ?? '').split(',').filter(Boolean);
+  const unknown = sets.filter((set) => !Object.hasOwn(MORPH_SETS, set));
+  if (!sets.length || unknown.length) {
+    throw new Error(`--morphs takes "all" or a list of: ${Object.keys(MORPH_SETS).join(', ')}`);
+  }
+  return sets;
+}
+
+// Keep only the face shapes whose names match one of `sets`, on every
+// primitive of every mesh, with the mesh's targetNames and weights in step.
+function keepMorphs(sets) {
+  return (doc) => {
+    if (sets === 'all') return;
+    const keep = (name) => sets.some((set) => MORPH_SETS[set].test(name));
+    for (const mesh of doc.getRoot().listMeshes()) {
+      const prims = mesh.listPrimitives();
+      const count = prims[0]?.listTargets().length ?? 0;
+      if (!count) continue;
+      const names = mesh.getExtras()?.targetNames;
+      if (!Array.isArray(names) || names.length !== count) {
+        throw new Error(`mesh ${mesh.getName()}: ${count} targets but no matching targetNames`);
+      }
+      const kept = names.map((name, i) => (keep(name) ? i : -1)).filter((i) => i >= 0);
+      if (kept.length === count) continue;
+      for (const prim of prims) {
+        const targets = prim.listTargets();
+        if (targets.length !== count) throw new Error(`mesh ${mesh.getName()}: primitives disagree on target count`);
+        targets.forEach((t, i) => { if (!kept.includes(i)) prim.removeTarget(t); });
+      }
+      const weights = mesh.getWeights();
+      mesh.setWeights(weights.length === count ? kept.map((i) => weights[i]) : []);
+      mesh.setExtras({ ...mesh.getExtras(), targetNames: kept.map((i) => names[i]) });
+    }
+  };
 }
 
 function runBlender(path, name) {
@@ -115,9 +168,9 @@ function splitStaticMorphs() {
   };
 }
 
-async function optimise(io, name, lod, opts) {
+async function optimise(io, name, lod, opts, morphs) {
   const doc = await io.read(join(RAW, `${name}.glb`));
-  const steps = [dedup(), prune(), splitStaticMorphs()];
+  const steps = [keepMorphs(opts.morphs ?? morphs), dedup(), prune(), splitStaticMorphs()];
   if (opts.simplify) {
     await MeshoptSimplifier.ready;
     steps.push(weld(), simplify({ simplifier: MeshoptSimplifier, ...opts.simplify }));
@@ -218,7 +271,7 @@ async function main() {
   });
 
   const rows = [];
-  const report = { upstream, textureFormat: TEXTURE_FORMAT, lods: LODS, avatars: [] };
+  const report = { upstream, textureFormat: TEXTURE_FORMAT, morphs: args.morphs, lods: LODS, avatars: [] };
   const reportFile = join(OUT, 'report.json');
   // With --only, keep the other avatars' entries from the last full run.
   const previous = args.only && existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')).avatars : [];
@@ -232,7 +285,7 @@ async function main() {
     rows.push({ avatar: a.name, lod: 'raw', ...entry.raw });
     for (const [lod, opts] of Object.entries(LODS)) {
       const t0 = Date.now();
-      const file = await optimise(io, a.name, lod, opts);
+      const file = await optimise(io, a.name, lod, opts, args.morphs);
       const s = stats(await io.read(file), file);
       entry.lods[lod] = s;
       rows.push({ avatar: a.name, lod, ...s });

@@ -263,3 +263,21 @@ times 115; children may be a little smaller):
   Pages limit) for the demo. Serve `.glb` with gzip or brotli where possible:
   meshopt data is built to be compressed again, and the files shrink by
   another 28% (`mid`) to 45% (`low`).
+
+## Update: face-shape sets
+
+The default files now keep only the ARKit shapes (52) and the visemes (15);
+a fourth file per avatar, `full`, keeps all 175 at `mid` texture size. Measured
+on the three trial avatars:
+
+| Avatar | mid (67 shapes) | low (67) | full (175) | mid before |
+|---|--:|--:|--:|--:|
+| Female_Adult_01 | 1.19 MB | 0.54 MB | 1.64 MB | 1.64 MB |
+| Male_Adult_01 | 1.08 MB | 0.52 MB | 1.50 MB | 1.50 MB |
+| Business_Female_01 | 1.12 MB | 0.51 MB | 1.57 MB | 1.57 MB |
+
+Geometry drops from about 0.85 MB to 0.39 MB at `mid` and from 0.67 MB to
+0.31 MB at `low`; the GPU morph data shrinks in the same ratio (67/175).
+Estimated for all 115 avatars: `mid` about 130 MB, `low` about 60 MB, `full`
+about 180 MB. The demo's "Frown" slider (FACS `AU_04`) became the ARKit
+"Brow down left" so it works on every file.

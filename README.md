@@ -7,8 +7,9 @@ optimised glTF (`.glb`) files, with a small three.js loader, shared animations
 and facial blendshapes.
 
 > **Status:** phase 1 done. Three trial avatars convert to glTF with their
-> skin and 175 face shapes, in three levels of detail (about 1.6 MB at
-> `mid`, 0.9 MB at `low`). The whole library comes next. Findings and sizes:
+> skin and face shapes, in three levels of detail (about 1.1 MB at `mid`,
+> 0.5 MB at `low`), plus a `full` file with every upstream face shape. The
+> whole library comes next. Findings and sizes:
 > [docs/phase1.md](docs/phase1.md).
 
 ## What this repository contains
@@ -50,7 +51,15 @@ Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
 
 Levels of detail: `high` (2048 textures), `mid` (1024), `low` (512 textures,
 mesh simplified to about 60% of the triangles); WebP textures, meshopt
-geometry. Load them in three.js with `GLTFLoader` and
+geometry.
+
+Face shapes: `high`, `mid` and `low` keep 67 of the 175 upstream shapes, the
+ARKit set (52, `AK_…`) and the visemes (15, `AA_VI_…`), which is what web
+face tracking and lip sync use. `full` (1024 textures) keeps all 175, adding
+FACS (`AU_…`), SRanipal (`SR_…`) and the Headbox extras (`HB_…`) for research
+and VR trackers. Choose other sets with `node pipeline/build.mjs --morphs
+arkit,visemes,facs` (sets: arkit, visemes, facs, sranipal, extras) or
+`--morphs all`. Load them in three.js with `GLTFLoader` and
 `setMeshoptDecoder(MeshoptDecoder)`.
 
 **Demo.** After a build:
