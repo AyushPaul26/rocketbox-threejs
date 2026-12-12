@@ -155,7 +155,7 @@ O `index.json` lista cada clipe com sua categoria, flag de loop, root motion, du
 
 ## Primeiros passos
 
-Exemplos executáveis para você copiar estão em [`examples/`](examples/): um único arquivo HTML sem etapa de build, o loader com Vite (uma multidão com dois níveis de detalhe), React Three Fiber, face tracking com MediaPipe e uma tabela de avatares feita com FrontFamily ao lado de um visualizador three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
+Exemplos executáveis para você copiar estão em [`examples/`](examples/): um único arquivo HTML sem etapa de build, o loader com Vite (uma multidão com dois níveis de detalhe), React Three Fiber, face tracking com MediaPipe e uma tabela de avatares feita com FrontFamily ao lado de um visualizador three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)). Você também pode [testá-los ao vivo no site de demonstração](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Instale o loader pelo npm; o three.js é uma peer dependency:
 

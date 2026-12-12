@@ -155,7 +155,7 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 
 ## क्विक स्टार्ट
 
-कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))।
+कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))। आप इन्हें [डेमो साइट पर लाइव आज़मा भी सकते हैं](https://ch-bas.github.io/rocketbox-threejs/#examples)।
 
 लोडर को npm से इंस्टॉल करें; three.js एक peer dependency है:
 

@@ -155,7 +155,7 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。[候
 
 ## 快速上手
 
-可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。
+可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。也可以[在演示网站上在线试用](https://ch-bas.github.io/rocketbox-threejs/#examples)。
 
 从 npm 安装加载器；three.js 是 peer dependency：
 

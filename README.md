@@ -155,7 +155,7 @@ The source FBX files of these clips are 133.8 MB, so the glTF files are 48 times
 
 ## Quick start
 
-Runnable examples to copy from are in [`examples/`](examples/): a single HTML file without a build step, the loader with Vite (a crowd with two levels of detail), React Three Fiber, MediaPipe face tracking, and an avatar table built with FrontFamily next to a three.js viewer ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
+Runnable examples to copy from are in [`examples/`](examples/): a single HTML file without a build step, the loader with Vite (a crowd with two levels of detail), React Three Fiber, MediaPipe face tracking, and an avatar table built with FrontFamily next to a three.js viewer ([`examples/react-avatar-table/`](examples/react-avatar-table/)). You can also [try them live on the demo site](https://ch-bas.github.io/rocketbox-threejs/#examples).
 
 Install the loader from npm; three.js is a peer dependency:
 
