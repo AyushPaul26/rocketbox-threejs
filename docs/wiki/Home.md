@@ -19,15 +19,17 @@ archived. Its sources are 3ds Max FBX files and uncompressed TGA textures,
 10.24 GB in all (GB of 2^30 bytes), and one avatar's sources run from 37 MB
 to 230 MB.
 
-This project does two things:
+This project does three things:
 
 - **A conversion pipeline** (Blender, then glTF-Transform) that turns each
   avatar into small `.glb` files: 1.12 MB on average at the default `mid`
   level and 0.51 MB at `low`, measured on all 115 avatars (MB of 2^20 bytes).
+- **Shared animation clips**: 25 clips (idles, walks, sitting, gestures,
+  everyday actions) converted for both Rocketbox skeletons.
 - **A loader library**, `rocketbox-threejs` (TypeScript, no dependencies beyond
   three.js), that loads an avatar by name, sets face shapes by name, plays
-  clips with crossfades and in-place walking, switches detail levels by
-  distance and frees shared GPU resources safely.
+  clips with crossfades and in-place walking, fits clips to each body,
+  switches detail levels by distance and frees shared GPU resources safely.
 
 The files are plain glTF. They load with three.js's own `GLTFLoader` plus
 `MeshoptDecoder`; the loader library is a convenience, not a requirement.
@@ -41,13 +43,14 @@ helps.
 
 ## Status
 
-Phases 1 and 2 are done: all 115 avatars convert, 0 fail, in four levels
-(`high`, `mid`, `low`, `full`), and the loader library is written and tested.
-The files are packaged as one zip per level for the GitHub release `v0.1.0`
-(to be published on the
+Phases 1, 2 and 3 are done: all 115 avatars convert, 0 fail, in four levels
+(`high`, `mid`, `low`, `full`); 25 shared animation clips play on every
+avatar, from one file per skeleton (1.32 MB female, 1.46 MB male); and the
+loader library is written and tested. The files are packaged as one zip per
+level plus an animations zip for the GitHub release `v0.1.0` (to be
+published on the
 [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)).
-Phase 3, shared animation clips, is next. The loader is not on npm yet. See
-[[Roadmap]].
+The loader is not on npm yet. See [[Roadmap]].
 
 ## Where to go next
 
@@ -58,7 +61,7 @@ Phase 3, shared animation clips, is next. The loader is not on npm yet. See
 | See which avatars exist and how they are named | [[The avatar library]] |
 | Pick between `high`, `mid`, `low` and `full` | [[Levels of detail and file sizes]] |
 | Drive the face: expressions, lip sync, face tracking | [Face shapes](Face-shapes) |
-| Play animations on the Biped skeleton | [[Rig and animation]] |
+| Play the shared clips, or your own, on the Biped skeleton | [[Rig and animation]] |
 | Understand what the pipeline does to the FBX files | [[How the conversion works]] |
 | Fix hair sorting, colours, shadows, crowd performance | [[Materials and rendering tips]] |
 | Build the `.glb` files yourself | [[Building from source]] |
