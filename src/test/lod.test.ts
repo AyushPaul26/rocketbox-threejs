@@ -38,4 +38,20 @@ describe('avatarLod', () => {
     expect(avatarLod(camera, mid, { mid, low }, 20)).toBe('low');
     expect(avatarLod(camera, mid, { mid, low }, { low: 50, hysteresis: 0 })).toBe('mid');
   });
+
+  it('rejects a negative or NaN distance and clamps the band', () => {
+    const mid = new Group();
+    const low = new Group();
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 0, 100);
+    camera.updateMatrixWorld();
+    expect(() => avatarLod(camera, mid, { mid, low }, -1)).toThrow(RangeError);
+    expect(() => avatarLod(camera, mid, { mid, low }, Number.NaN)).toThrow(RangeError);
+    expect(avatarLod(camera, mid, { mid, low }, Infinity)).toBe('mid');
+    // a band of 1.5 would never let the low copy go: it is clamped to 0.9
+    expect(avatarLod(camera, mid, { mid, low }, { low: 10, hysteresis: 1.5 })).toBe('low');
+    camera.position.set(0, 0, 0.5);
+    camera.updateMatrixWorld();
+    expect(avatarLod(camera, mid, { mid, low }, { low: 10, hysteresis: 1.5 })).toBe('mid');
+  });
 });

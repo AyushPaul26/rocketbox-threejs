@@ -309,6 +309,11 @@ it is given; the near copy may be any level (`high` or `full`, say) passed as
 
 Each copy keeps its own skeleton: animate both, or the one showing.
 
+`avatarLod` sets `visible` on both copies on every call, so to hide the
+avatar, hide the group they sit in, not the copies. A negative or NaN
+distance throws a `RangeError` (`Infinity` keeps the `mid` copy), and
+`hysteresis` is clamped to 0 to 0.9.
+
 ## `boneKey`
 
 ```ts
