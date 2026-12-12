@@ -61,7 +61,7 @@ function zip(entries) {
         h.writeUInt16LE(0, o); o += 2; // disk
         h.writeUInt16LE(0, o); o += 2; // internal attributes
         h.writeUInt32LE((0o100644 << 16) >>> 0, o); o += 4; // external: a regular file
-        h.writeUInt32LE(offset, o); o += 4;
+        h.writeUInt32LE(offset, o);
       }
       return h;
     };
