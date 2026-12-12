@@ -1,17 +1,34 @@
-// Convert the trial avatars with Blender, then optimise them for three.js.
+// Convert the Rocketbox avatars with Blender, then optimise them for three.js.
 //
-//   node pipeline/build.mjs [--skip-blender] [--only Female_Adult_01]
+//   node pipeline/build.mjs [--only Female_Adult_01] [--category adults]
+//                           [--jobs 4] [--resume] [--skip-blender] [--morphs arkit,visemes]
 //
-// Input:  cache/<Category>/<Name>/Export/*.fbx and Textures/*.tga
+// The avatars are the ones in pipeline/avatars.json (download them first with
+// `node pipeline/download.mjs`).
+//
+// Input:  cache/<Category>/<Name>/Export/*.fbx, Textures/*.tga, <Name>.png
 // Output: out/raw/<Name>.glb        Blender's export (2048 PNG textures)
+//         out/raw/<Name>.json       what convert.py found in the FBX
+//         out/raw/<Name>.entry.json the avatar's report entry
 //         out/<Name>.<lod>.glb      optimised levels of detail
-//         out/report.json           sizes, triangles, bones, morphs, textures
+//         out/thumbs/<Name>.webp    the upstream preview, 256 px
+//         out/report.json           sizes, triangles, bones, morphs, textures, failures
+//
+// Several avatars are built at once (`--jobs`, default 4): each runs Blender in
+// its own process, then optimises in a Node worker process of its own. One
+// failing avatar does not stop the run: it is listed under `failed` in the
+// report, and the script exits non-zero at the end.
+//
+// `--resume` skips the steps whose outputs are newer than their inputs (the
+// downloaded sources and convert.py for Blender's export; the export and this
+// script for the levels of detail).
 //
 // Blender is found through $BLENDER, else the macOS app path.
 
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { cpus, freemem, totalmem } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { NodeIO } from '@gltf-transform/core';
@@ -27,12 +44,18 @@ import {
 } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { avatarFiles } from './download.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SCRIPT = fileURLToPath(import.meta.url);
+const ROOT = resolve(dirname(SCRIPT), '..');
 const CACHE = join(ROOT, 'cache');
 const OUT = join(ROOT, 'out');
 const RAW = join(OUT, 'raw');
+const THUMBS = join(OUT, 'thumbs');
+const CONVERT = join(ROOT, 'pipeline', 'convert.py');
 const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
+const CATALOGUE = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'avatars.json'), 'utf8'));
+const UPSTREAM = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'upstream.json'), 'utf8'));
 
 // Written into every .glb (asset.copyright) and shipped next to them.
 const COPYRIGHT = 'Copyright (c) 2020 Microsoft. Microsoft Rocketbox, MIT License';
@@ -65,13 +88,21 @@ const LODS = {
 // pays off in GPU memory, not in download size (see docs/phase1.md).
 const TEXTURE_FORMAT = 'webp';
 const QUALITY = { color: 85, normal: 90 };
+const THUMB_SIZE = 256;
 
 function parseArgs(argv) {
-  const args = { skipBlender: false, only: null, morphs: DEFAULT_MORPHS };
+  const args = {
+    skipBlender: false, only: null, category: null, jobs: 4, resume: false,
+    morphs: DEFAULT_MORPHS, worker: null,
+  };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--skip-blender') args.skipBlender = true;
     else if (argv[i] === '--only') args.only = argv[++i];
+    else if (argv[i] === '--category') args.category = argv[++i]?.toLowerCase();
+    else if (argv[i] === '--jobs') args.jobs = Math.max(1, Number(argv[++i]) || 1);
+    else if (argv[i] === '--resume') args.resume = true;
     else if (argv[i] === '--morphs') args.morphs = parseMorphs(argv[++i]);
+    else if (argv[i] === '--worker') args.worker = argv[++i];
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return args;
@@ -87,6 +118,22 @@ function parseMorphs(value) {
   }
   return sets;
 }
+
+const sameMorphs = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function avatarList() {
+  return CATALOGUE.avatars.map((a) => ({
+    name: a.id,
+    folder: a.path.replace(/^Assets\/Avatars\//, ''),
+    category: a.category,
+    gender: a.gender,
+    age: a.age,
+    profession: a.profession,
+    source: a,
+  }));
+}
+
+// --------------------------------------------------------------------------- optimise (worker)
 
 // Keep only the face shapes whose names match one of `sets`, on every
 // primitive of every mesh, with the mesh's and nodes' weights and the
@@ -119,29 +166,6 @@ function keepMorphs(sets) {
       mesh.setExtras({ ...mesh.getExtras(), targetNames: kept.map((i) => names[i]) });
     }
   };
-}
-
-function runBlender(path, name) {
-  const exportDir = join(CACHE, path, 'Export');
-  if (!existsSync(exportDir)) throw new Error(`missing ${exportDir}: download the avatar first`);
-  const glb = join(RAW, `${name}.glb`);
-  const report = join(RAW, `${name}.json`);
-  // A stale export must never pass for a fresh one.
-  for (const f of [glb, report]) rmSync(f, { force: true });
-  const t0 = Date.now();
-  // Without --python-exit-code, a Python exception still exits Blender with 0.
-  const res = spawnSync(BLENDER, [
-    '-b', '--factory-startup', '--python-exit-code', '1', '-P', join(ROOT, 'pipeline', 'convert.py'), '--',
-    '--input', exportDir, '--name', name, '--output', glb, '--report', report,
-  ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (res.error) throw new Error(`could not start Blender (${BLENDER}): ${res.error.message}`);
-  const lines = `${res.stdout}\n${res.stderr}`.split('\n');
-  for (const line of lines) if (line.startsWith('[convert]')) console.log(`  ${line}`);
-  if (res.status !== 0 || !existsSync(glb) || !existsSync(report)) {
-    console.error(lines.filter((l) => !l.includes('User property type')).slice(-40).join('\n'));
-    throw new Error(`Blender failed for ${name}`);
-  }
-  console.log(`  blender: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 
 // Below these a target delta is export noise: 0.01 mm, or a normal turned by 0.06 degrees.
@@ -282,7 +306,7 @@ function stats(doc, file) {
   const textureBytes = textures.reduce((s, t) => s + t.bytes, 0);
   const bytes = statSync(file).size;
   return {
-    file: basename(file),
+    file: file.split('/').pop(),
     bytes,
     // What a server that gzips .glb sends (meshopt data is built to be gzipped).
     gzipBytes: gzipSync(readFileSync(file), { level: 9 }).byteLength,
@@ -293,74 +317,254 @@ function stats(doc, file) {
     bones: Math.max(0, ...root.listSkins().map((s) => s.listJoints().length)),
     morphTargets,
     morphTargetNames: morphNames,
+    materials: root.listMaterials().map((m) => m.getName()),
     textures,
     extensions: root.listExtensionsUsed().map((e) => e.extensionName),
   };
 }
 
-const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
-
-function printTable(rows) {
-  const head = ['avatar', 'lod', 'size', 'gzip', 'textures', 'geometry', 'tris', 'verts', 'bones', 'morphs', 'texture sizes'];
-  const body = rows.map((r) => [
-    r.avatar, r.lod, mb(r.bytes), mb(r.gzipBytes), mb(r.textureBytes), mb(r.otherBytes),
-    String(r.triangles), String(r.vertices), String(r.bones), String(r.morphTargets),
-    [...new Set(r.textures.map((t) => `${t.width}`))].join('/') + ` ${r.textures[0]?.mimeType.split('/')[1] ?? ''} x${r.textures.length}`,
-  ]);
-  const widths = head.map((h, i) => Math.max(h.length, ...body.map((b) => b[i].length)));
-  const line = (cells) => cells.map((c, i) => (i < 2 || i === 10 ? c.padEnd(widths[i]) : c.padStart(widths[i]))).join('  ');
-  console.log(`\n${line(head)}\n${widths.map((w) => '-'.repeat(w)).join('  ')}`);
-  for (const b of body) console.log(line(b));
+async function makeThumbnail(avatar) {
+  const thumb = avatar.source.thumbnail;
+  if (!thumb) return null;
+  const src = join(CACHE, avatar.folder, thumb.path);
+  const file = join(THUMBS, `${avatar.name}.webp`);
+  await sharp(src).resize(THUMB_SIZE, THUMB_SIZE, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 80 }).toFile(file);
+  return `thumbs/${avatar.name}.webp`;
 }
 
-async function main() {
-  const args = parseArgs(process.argv.slice(2));
-  const upstream = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'upstream.json'), 'utf8'));
-  const avatars = upstream.trial
-    .map((path) => ({ path, name: basename(path), category: path.split('/')[0] }))
-    .filter((a) => !args.only || a.name === args.only);
-  mkdirSync(RAW, { recursive: true });
-  for (const f of NOTICES) copyFileSync(join(ROOT, f), join(OUT, f));
-
+// One avatar's levels of detail, in its own process: writes out/raw/<Name>.entry.json.
+async function worker(name, morphs) {
+  const avatar = avatarList().find((a) => a.name === name);
+  if (!avatar) throw new Error(`${name} is not in avatars.json`);
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
     'meshopt.encoder': MeshoptEncoder,
     'meshopt.decoder': MeshoptDecoder,
   });
-
-  const rows = [];
-  const report = { upstream, copyright: COPYRIGHT, textureFormat: TEXTURE_FORMAT, morphs: args.morphs, lods: LODS, avatars: [] };
-  const reportFile = join(OUT, 'report.json');
-  // With --only, keep the other avatars' entries from the last full run.
-  const previousReport = args.only && existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : null;
-  if (previousReport && JSON.stringify(previousReport.morphs) !== JSON.stringify(args.morphs)) {
-    throw new Error(`out/report.json was built with --morphs ${previousReport.morphs}; rebuild all avatars to change it`);
+  const fbx = JSON.parse(readFileSync(join(RAW, `${name}.json`), 'utf8'));
+  const rawFile = join(RAW, `${name}.glb`);
+  const t0 = Date.now();
+  const entry = {
+    name,
+    category: avatar.category,
+    gender: avatar.gender,
+    age: avatar.age,
+    profession: avatar.profession,
+    morphs,
+    thumbnail: await makeThumbnail(avatar),
+    fbx,
+    raw: stats(await io.read(rawFile), rawFile),
+    lods: {},
+  };
+  for (const [lod, opts] of Object.entries(LODS)) {
+    const file = await optimise(io, name, lod, opts, morphs);
+    entry.lods[lod] = stats(await io.read(file), file);
   }
-  const previous = previousReport?.avatars ?? [];
-  for (const a of avatars) {
-    console.log(`\n${a.path}`);
-    if (!args.skipBlender) runBlender(a.path, a.name);
-    const fbx = JSON.parse(readFileSync(join(RAW, `${a.name}.json`), 'utf8'));
-    const rawFile = join(RAW, `${a.name}.glb`);
-    const entry = { name: a.name, category: a.category, morphs: args.morphs, fbx, lods: {} };
-    entry.raw = stats(await io.read(rawFile), rawFile);
-    rows.push({ avatar: a.name, lod: 'raw', ...entry.raw });
-    for (const [lod, opts] of Object.entries(LODS)) {
-      const t0 = Date.now();
-      const file = await optimise(io, a.name, lod, opts, args.morphs);
-      const s = stats(await io.read(file), file);
-      entry.lods[lod] = s;
-      rows.push({ avatar: a.name, lod, ...s });
-      console.log(`  ${lod}: ${mb(s.bytes)} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  entry.optimiseSeconds = +((Date.now() - t0) / 1000).toFixed(1);
+  writeFileSync(join(RAW, `${name}.entry.json`), `${JSON.stringify(entry, null, 2)}\n`);
+}
+
+// --------------------------------------------------------------------------- orchestration
+
+function run(cmd, argv, logFile) {
+  return new Promise((done) => {
+    const child = spawn(cmd, argv, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const chunks = [];
+    child.stdout.on('data', (c) => chunks.push(c));
+    child.stderr.on('data', (c) => chunks.push(c));
+    child.on('error', (error) => done({ status: null, error, output: '' }));
+    child.on('close', (status, signal) => {
+      const output = Buffer.concat(chunks).toString('utf8');
+      if (logFile) writeFileSync(logFile, output);
+      done({ status, signal, output, error: null });
+    });
+  });
+}
+
+const tail = (output, n = 15) => output.split('\n')
+  .filter((l) => l.trim() && !l.includes('User property type')).slice(-n).join('\n');
+
+async function runBlender(avatar) {
+  const exportDir = join(CACHE, avatar.folder, 'Export');
+  if (!existsSync(exportDir)) throw new Error(`missing ${exportDir}: download the avatar first`);
+  const glb = join(RAW, `${avatar.name}.glb`);
+  const report = join(RAW, `${avatar.name}.json`);
+  // A stale export must never pass for a fresh one.
+  for (const f of [glb, report]) rmSync(f, { force: true });
+  // Without --python-exit-code, a Python exception still exits Blender with 0.
+  const res = await run(BLENDER, [
+    '-b', '--factory-startup', '--python-exit-code', '1', '-P', CONVERT, '--',
+    '--input', exportDir, '--name', avatar.name, '--output', glb, '--report', report,
+  ], join(RAW, `${avatar.name}.blender.log`));
+  if (res.error) throw new Error(`could not start Blender (${BLENDER}): ${res.error.message}`);
+  if (res.status !== 0 || !existsSync(glb) || !existsSync(report)) {
+    throw new Error(`Blender exited with ${res.status ?? res.signal}:\n${tail(res.output)}`);
+  }
+  return res.output.split('\n').filter((l) => l.startsWith('[convert] warning'));
+}
+
+async function runWorker(avatar, morphs) {
+  const res = await run(process.execPath, [SCRIPT, '--worker', avatar.name, '--morphs', morphs === 'all' ? 'all' : morphs.join(',')]);
+  if (res.error || res.status !== 0) throw new Error(`optimise failed (${res.status ?? res.signal}):\n${tail(res.output || String(res.error))}`);
+}
+
+const mtime = (f) => (existsSync(f) ? statSync(f).mtimeMs : -1);
+
+function rawIsFresh(avatar) {
+  const inputs = [...avatarFiles(avatar.source).map((f) => f.local), CONVERT];
+  const newest = Math.max(...inputs.map(mtime));
+  const oldest = Math.min(...[`${avatar.name}.glb`, `${avatar.name}.json`].map((f) => mtime(join(RAW, f))));
+  return oldest > 0 && oldest > newest;
+}
+
+function lodsAreFresh(avatar, morphs) {
+  const entryFile = join(RAW, `${avatar.name}.entry.json`);
+  if (!existsSync(entryFile)) return false;
+  const entry = JSON.parse(readFileSync(entryFile, 'utf8'));
+  if (!sameMorphs(entry.morphs, morphs)) return false;
+  const newest = Math.max(mtime(join(RAW, `${avatar.name}.glb`)), mtime(SCRIPT));
+  const outputs = [entryFile, ...Object.keys(LODS).map((lod) => join(OUT, `${avatar.name}.${lod}.glb`))];
+  return outputs.every((f) => mtime(f) > newest);
+}
+
+// A material without a colour map renders white: that is a failed conversion.
+function checkConversion(avatar) {
+  const fbx = JSON.parse(readFileSync(join(RAW, `${avatar.name}.json`), 'utf8'));
+  const missing = fbx.missingColor ?? [];
+  if (missing.length) throw new Error(`no colour texture for material(s) ${missing.join(', ')}`);
+}
+
+function semaphore(limit) {
+  let active = 0;
+  const queue = [];
+  const next = () => {
+    if (active >= limit || !queue.length) return;
+    active++;
+    const { fn, done, fail } = queue.shift();
+    fn().then(done, fail).finally(() => { active--; next(); });
+  };
+  return (fn) => new Promise((done, fail) => { queue.push({ fn, done, fail }); next(); });
+}
+
+const mb = (n) => `${(n / 1024 / 1024).toFixed(2)} MB`;
+const seconds = (t0) => ((Date.now() - t0) / 1000).toFixed(1);
+
+function printTable(entries) {
+  const head = ['avatar', 'lod', 'size', 'gzip', 'textures', 'geometry', 'tris', 'verts', 'bones', 'morphs', 'maps'];
+  const rows = entries.flatMap((e) => Object.entries({ raw: e.raw, ...e.lods }).map(([lod, r]) => [
+    e.name, lod, mb(r.bytes), mb(r.gzipBytes), mb(r.textureBytes), mb(r.otherBytes),
+    String(r.triangles), String(r.vertices), String(r.bones), String(r.morphTargets), String(r.textures.length),
+  ]));
+  const widths = head.map((h, i) => Math.max(h.length, ...rows.map((b) => b[i].length)));
+  const line = (cells) => cells.map((c, i) => (i < 2 ? c.padEnd(widths[i]) : c.padStart(widths[i]))).join('  ');
+  console.log(`\n${line(head)}\n${widths.map((w) => '-'.repeat(w)).join('  ')}`);
+  for (const b of rows) console.log(line(b));
+}
+
+function totals(entries) {
+  const sum = {};
+  for (const e of entries) {
+    for (const [lod, s] of Object.entries(e.lods)) {
+      sum[lod] ??= { avatars: 0, bytes: 0, gzipBytes: 0 };
+      sum[lod].avatars++;
+      sum[lod].bytes += s.bytes;
+      sum[lod].gzipBytes += s.gzipBytes;
     }
-    report.avatars.push(entry);
   }
-  for (const old of previous) if (!report.avatars.some((a) => a.name === old.name)) report.avatars.push(old);
-  report.avatars.sort((a, b) => upstream.trial.findIndex((p) => p.endsWith(`/${a.name}`)) - upstream.trial.findIndex((p) => p.endsWith(`/${b.name}`)));
+  return sum;
+}
 
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.worker) return worker(args.worker, args.morphs);
+
+  const all = avatarList();
+  const selected = all
+    .filter((a) => !args.only || a.name === args.only)
+    .filter((a) => !args.category || a.category === args.category);
+  if (!selected.length) throw new Error('no avatar matches --only/--category');
+  mkdirSync(RAW, { recursive: true });
+  mkdirSync(THUMBS, { recursive: true });
+  for (const f of NOTICES) copyFileSync(join(ROOT, f), join(OUT, f));
+
+  const reportFile = join(OUT, 'report.json');
+  const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
+  const blenderSlot = semaphore(args.jobs);
+  const optimiseSlot = semaphore(args.jobs);
+  const failed = [];
+  const timings = {};
+  const t0 = Date.now();
+  console.log(`${selected.length} avatars, ${args.jobs} jobs (${cpus().length} cores, ${(freemem() / 2 ** 30).toFixed(1)} of ${(totalmem() / 2 ** 30).toFixed(0)} GB free)`);
+
+  let finished = 0;
+  await Promise.all(selected.map(async (avatar) => {
+    const t = { blender: 0, optimise: 0 };
+    let stage = 'blender';
+    try {
+      if (!args.skipBlender && !(args.resume && rawIsFresh(avatar))) {
+        await blenderSlot(async () => {
+          const t1 = Date.now();
+          const warnings = await runBlender(avatar);
+          t.blender = +seconds(t1);
+          for (const w of warnings) console.log(`  ${avatar.name}: ${w.replace('[convert] ', '')}`);
+        });
+      }
+      stage = 'check';
+      checkConversion(avatar);
+      stage = 'optimise';
+      if (!(args.resume && lodsAreFresh(avatar, args.morphs))) {
+        await optimiseSlot(async () => {
+          const t1 = Date.now();
+          await runWorker(avatar, args.morphs);
+          t.optimise = +seconds(t1);
+        });
+      }
+      timings[avatar.name] = t;
+      console.log(`[${++finished}/${selected.length}] ${avatar.name}: blender ${t.blender} s, optimise ${t.optimise} s`);
+    } catch (err) {
+      const error = String(err.message ?? err);
+      failed.push({ name: avatar.name, stage, error });
+      // Never leave a failed avatar's old files where they could pass for new ones.
+      for (const f of [`${avatar.name}.entry.json`]) rmSync(join(RAW, f), { force: true });
+      for (const lod of Object.keys(LODS)) rmSync(join(OUT, `${avatar.name}.${lod}.glb`), { force: true });
+      console.error(`[${++finished}/${selected.length}] ${avatar.name} FAILED at ${stage}: ${error.split('\n')[0]}`);
+    }
+  }));
+
+  // The report lists every avatar with a current entry on disk, so a run with
+  // --only or --category keeps the others.
+  const entries = all
+    .map((a) => join(RAW, `${a.name}.entry.json`))
+    .filter(existsSync)
+    .map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  for (const e of entries) {
+    if (timings[e.name]) e.buildSeconds = timings[e.name];
+    else if (previous.avatars) e.buildSeconds = previous.avatars.find((p) => p.name === e.name)?.buildSeconds;
+  }
+  const selectedNames = new Set(selected.map((a) => a.name));
+  const keptFailures = (previous.failed ?? [])
+    .filter((f) => !selectedNames.has(f.name) && !entries.some((e) => e.name === f.name));
+  const morphSets = [...new Set(entries.map((e) => JSON.stringify(e.morphs)))];
+  const report = {
+    upstream: { repository: CATALOGUE.repository, commit: CATALOGUE.commit, trial: UPSTREAM.trial },
+    copyright: COPYRIGHT,
+    textureFormat: TEXTURE_FORMAT,
+    // Per avatar in each entry; here when all agree.
+    morphs: morphSets.length === 1 ? JSON.parse(morphSets[0]) : 'mixed',
+    lods: LODS,
+    totals: totals(entries),
+    avatars: entries,
+    failed: [...failed, ...keptFailures].sort((a, b) => a.name.localeCompare(b.name)),
+  };
+  if (report.morphs === 'mixed') console.warn('warning: avatars in out/ were built with different --morphs sets');
   writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`);
-  printTable(rows);
-  console.log(`\nwrote ${join('out', 'report.json')}`);
+
+  if (selected.length <= 6) printTable(entries.filter((e) => selectedNames.has(e.name)));
+  console.log(`\n${entries.length} avatars in out/report.json, ${report.failed.length} failed; this run: ${selected.length - failed.length} built, ${failed.length} failed in ${seconds(t0)} s`);
+  for (const [lod, s] of Object.entries(report.totals)) console.log(`  ${lod.padEnd(5)} ${mb(s.bytes).padStart(11)}  gzip ${mb(s.gzipBytes).padStart(11)}`);
+  for (const f of failed) console.error(`failed: ${f.name} (${f.stage}): ${f.error}`);
+  if (failed.length) process.exitCode = 1;
 }
 
 main().catch((err) => {
