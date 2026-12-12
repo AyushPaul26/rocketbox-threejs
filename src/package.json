@@ -35,24 +35,28 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "lib"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "prepack": "npm run build"
+    "prepack": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && npm run build"
   },
   "peerDependencies": {
+    "@types/three": ">=0.160.0",
     "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/three": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/three": "0.187.0",
     "three": "0.187.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
-  },
-  "engines": {
-    "node": ">=22.12"
   }
 }
