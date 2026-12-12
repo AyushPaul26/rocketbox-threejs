@@ -6,8 +6,10 @@ The Microsoft Rocketbox avatars, converted for three.js.
 optimised glTF (`.glb`) files, with a small three.js loader, shared animations
 and facial blendshapes.
 
-> **Status:** early work. Phase 1 converts three avatars and measures their
-> size before the whole library is converted.
+> **Status:** phase 1 done. Three trial avatars convert to glTF with their
+> skin and 175 face shapes, in three levels of detail (about 1.6 MB at
+> `mid`, 0.9 MB at `low`). The whole library comes next. Findings and sizes:
+> [docs/phase1.md](docs/phase1.md).
 
 ## What this repository contains
 
@@ -17,6 +19,49 @@ and facial blendshapes.
 - `src/`: a small three.js loader: load an avatar by name and detail level,
   play the shared animations, drive the face shapes.
 - `demo/`: a page to browse the avatars in the browser.
+
+## Usage
+
+Requirements: Node 20 or later, [Blender](https://www.blender.org/) 4.2 or
+later (tested with 5.3.1; set `BLENDER` if it is not at
+`/Applications/Blender.app/Contents/MacOS/Blender`).
+
+```bash
+npm install
+```
+
+**Pipeline.** The source FBX and TGA files go in `cache/` (not committed),
+laid out as upstream: `cache/<Category>/<Name>/Export/<Name>_facial.fbx`,
+`<Name>.fbx` and `cache/<Category>/<Name>/Textures/*.tga`. The avatars to
+build are the `trial` list in `pipeline/upstream.json`.
+
+```bash
+npm run build                         # Blender, then optimise: out/<Name>.<lod>.glb, out/report.json
+node pipeline/build.mjs --skip-blender  # optimise again from out/raw/ without Blender
+node pipeline/build.mjs --only Male_Adult_01
+```
+
+One avatar by hand, in Blender without its window:
+
+```bash
+Blender -b -P pipeline/convert.py -- --input cache/Adults/Male_Adult_01/Export \
+  --name Male_Adult_01 --output out/raw/Male_Adult_01.glb [--alpha clip] [--no-roughness]
+```
+
+Levels of detail: `high` (2048 textures), `mid` (1024), `low` (512 textures,
+mesh simplified to about 60% of the triangles); WebP textures, meshopt
+geometry. Load them in three.js with `GLTFLoader` and
+`setMeshoptDecoder(MeshoptDecoder)`.
+
+**Demo.** After a build:
+
+```bash
+npm run demo          # http://localhost:5173, serves out/
+npm run screenshots   # headless screenshots to docs/phase1/
+```
+
+Pick an avatar and a level, orbit around it, move a few face shapes, and see
+the file size and triangle count.
 
 The original FBX and TGA files are never committed. Converted `.glb` files are
 published as release assets, not kept in git history.
