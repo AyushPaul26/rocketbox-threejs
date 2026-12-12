@@ -98,13 +98,27 @@ function rigFbx(skeleton) {
   return path;
 }
 
+/** Blender processes still running, so a failure can stop the others. */
+const children = new Set();
+
+function killChildren() {
+  for (const child of children) child.kill('SIGTERM');
+  children.clear();
+}
+
 function run(cmd, args) {
   return new Promise((ok, fail) => {
     const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    children.add(child);
     let log = '';
     child.stdout.on('data', (d) => (log += d));
     child.stderr.on('data', (d) => (log += d));
+    child.on('error', (err) => {
+      children.delete(child);
+      fail(err);
+    });
     child.on('close', (code) => {
+      children.delete(child);
       // Blender exits 0 after a Python error: the traceback is the tell.
       if (code !== 0 || /Traceback \(most recent call last\)/.test(log)) fail(new Error(log.slice(-3000)));
       else ok(log);
@@ -112,12 +126,19 @@ function run(cmd, args) {
   });
 }
 
+/** Runs `fn` over `items`, `limit` at a time; after the first failure no new item starts. */
 async function mapLimit(items, limit, fn) {
   let next = 0;
+  let failed = false;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
+    while (!failed && next < items.length) {
       const i = next++;
-      await fn(items[i], i);
+      try {
+        await fn(items[i], i);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   });
   await Promise.all(workers);
@@ -133,22 +154,33 @@ function rawBase(file) {
 async function convertAll(files, args) {
   const blender = findBlender();
   let done = 0;
-  await mapLimit(files, args.jobs, async (file) => {
-    const base = rawBase(file);
-    const glb = `${base}.glb`;
-    const json = `${base}.json`;
-    if (!existsSync(file.local)) throw new Error(`missing ${file.local}: node pipeline/download-anims.mjs`);
-    const fresh =
-      !args.force && existsSync(glb) && existsSync(json) && newer(glb, file.local) && newer(glb, SCRIPT);
-    if (!fresh) {
-      mkdirSync(dirname(glb), { recursive: true });
-      const t0 = Date.now();
-      await run(blender, ['-b', '--factory-startup', '-P', SCRIPT, '--', '--input', file.local,
-        '--rig', rigFbx(file.skeleton), '--name', file.clip.name, '--output', glb, '--report', json]);
-      console.log(`  ${file.skeleton} ${file.clip.name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-    }
-    done++;
-  });
+  try {
+    await mapLimit(files, args.jobs, async (file) => {
+      const base = rawBase(file);
+      const glb = `${base}.glb`;
+      const json = `${base}.json`;
+      if (!existsSync(file.local)) throw new Error(`missing ${file.local}: node pipeline/download-anims.mjs`);
+      const rig = rigFbx(file.skeleton);
+      const fresh =
+        !args.force &&
+        existsSync(glb) &&
+        existsSync(json) &&
+        newer(glb, file.local) &&
+        newer(glb, SCRIPT) &&
+        newer(glb, rig);
+      if (!fresh) {
+        mkdirSync(dirname(glb), { recursive: true });
+        const t0 = Date.now();
+        await run(blender, ['-b', '--factory-startup', '-P', SCRIPT, '--', '--input', file.local,
+          '--rig', rig, '--name', file.clip.name, '--output', glb, '--report', json]);
+        console.log(`  ${file.skeleton} ${file.clip.name}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+      }
+      done++;
+    });
+  } catch (err) {
+    killChildren();
+    throw err;
+  }
   return done;
 }
 
