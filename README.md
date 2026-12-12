@@ -424,6 +424,8 @@ out/        build output: .glb files, thumbs/, animations/, raw/, report.json,
 
 ## Used in
 
+[![Rocketbox people walking, texting and standing in a room of the Three.js House Builder](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([source](https://github.com/ch-bas/threejs-sims-house-builder)): a house builder that runs in the browser, where people walk, sit and live in the homes you build. rocketbox-threejs was started to give it realistic people.
 
 ## Contributing

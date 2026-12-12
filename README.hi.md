@@ -424,6 +424,8 @@ out/        बिल्ड आउटपुट: .glb फ़ाइलें, thum
 
 ## जहाँ इस्तेमाल होता है
 
+[![Three.js House Builder के एक कमरे में चलते, मैसेज करते और खड़े Rocketbox लोग](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([सोर्स कोड](https://github.com/ch-bas/threejs-sims-house-builder)): ब्राउज़र में चलने वाला घर बनाने का टूल, जिसमें लोग आपके बनाए घरों में चलते, बैठते और रहते हैं। rocketbox-threejs को इसे असली जैसे दिखने वाले लोग देने के लिए शुरू किया गया था।
 
 ## योगदान

@@ -424,6 +424,8 @@ out/        ビルド出力：.glb ファイル、thumbs/、animations/、raw/�
 
 ## 使用例
 
+[![Three.js House Builder の部屋で歩き、メールを打ち、立っている Rocketbox の人物](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)**（[ソースコード](https://github.com/ch-bas/threejs-sims-house-builder)）：ブラウザで動く家づくりツールで、建てた家の中を人が歩き、座り、暮らします。rocketbox-threejs は、このツールにリアルな人物を持たせるために始まりました。
 
 ## コントリビュート

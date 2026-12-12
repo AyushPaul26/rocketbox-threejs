@@ -424,6 +424,8 @@ out/        derleme çıktısı: .glb dosyaları, thumbs/, animations/, raw/, re
 
 ## Kullanıldığı yerler
 
+[![Three.js House Builder’da bir odada yürüyen, mesajlaşan ve duran Rocketbox insanları](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([kaynak kod](https://github.com/ch-bas/threejs-sims-house-builder)): tarayıcıda çalışan, kurduğunuz evlerde insanların yürüdüğü, oturduğu ve yaşadığı bir ev tasarım aracı. rocketbox-threejs, ona gerçekçi insanlar kazandırmak için başlatıldı.
 
 ## Katkıda bulunma

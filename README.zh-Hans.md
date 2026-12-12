@@ -424,6 +424,8 @@ out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.j
 
 ## 使用案例
 
+[![Rocketbox 人物在 Three.js House Builder 的房间里走动、发消息和站立](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)**（[源代码](https://github.com/ch-bas/threejs-sims-house-builder)）：一款在浏览器中运行的房屋搭建工具，人物会在你搭建的房子里走动、坐下和生活。rocketbox-threejs 正是为了给它带来逼真的人物而创建的。
 
 ## 参与贡献

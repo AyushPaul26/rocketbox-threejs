@@ -424,6 +424,8 @@ out/        hasil build: berkas .glb, thumbs/, animations/, raw/, report.json,
 
 ## Digunakan di
 
+[![Orang Rocketbox berjalan, mengetik, dan berdiri di sebuah ruangan Three.js House Builder](docs/images/used-in-house-builder.webp)](https://ch-bas.github.io/threejs-sims-house-builder/)
+
 **[Three.js House Builder](https://ch-bas.github.io/threejs-sims-house-builder/)** ([kode sumber](https://github.com/ch-bas/threejs-sims-house-builder)): pembuat rumah yang berjalan di browser, tempat orang berjalan, duduk, dan tinggal di rumah yang Anda bangun. rocketbox-threejs dimulai untuk memberinya manusia yang realistis.
 
 ## Berkontribusi
