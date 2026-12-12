@@ -15,11 +15,12 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import {
   dedup,
-  meshopt,
   prune,
+  quantize,
+  reorder,
   simplify,
   textureCompress,
   weld,
@@ -168,6 +169,50 @@ function splitStaticMorphs() {
   };
 }
 
+// meshopt() at level 'medium' quantizes every attribute of the morph targets
+// too, and morph NORMAL deltas are stored as normalized integers there, so
+// they are clamped to [-1, 1]; the raw deltas reach about 2 (a normal that
+// flips), which bent jaw and eyelid normals by up to 60 degrees. So this is
+// meshopt() with the morph normals left as float (meshopt still compresses
+// them): reorder, quantize (positions 14 bits, normals 10, UVs 12, weights 8;
+// morph positions too), EXT_meshopt_compression.
+//
+// Float data compresses poorly unless its low mantissa bits are zero, so the
+// morph normal deltas are first rounded to a grid of 2^-10 (about the step of
+// 10-bit normals, without the clamp), and vertex deltas shorter than 1e-3
+// (0.06 degrees, export noise) are zeroed.
+const MORPH_NORMAL_STEP = 2 ** -10;
+function roundMorphNormals() {
+  return (doc) => {
+    for (const mesh of doc.getRoot().listMeshes()) {
+      for (const prim of mesh.listPrimitives()) {
+        for (const target of prim.listTargets()) {
+          const normal = target.getAttribute('NORMAL');
+          if (!normal) continue;
+          const a = normal.getArray().slice();
+          for (let i = 0; i < a.length; i += 3) {
+            if (Math.hypot(a[i], a[i + 1], a[i + 2]) < NOISE.NORMAL) a[i] = a[i + 1] = a[i + 2] = 0;
+            else for (let k = i; k < i + 3; k++) a[k] = Math.round(a[k] / MORPH_NORMAL_STEP) * MORPH_NORMAL_STEP;
+          }
+          normal.setArray(a);
+        }
+      }
+    }
+  };
+}
+
+function meshoptKeepMorphNormals() {
+  return async (doc) => {
+    await doc.transform(
+      roundMorphNormals(),
+      reorder({ encoder: MeshoptEncoder, target: 'size' }),
+      quantize({ pattern: /.*/, patternTargets: /^(POSITION|TEXCOORD_\d+)$/ }),
+    );
+    doc.createExtension(EXTMeshoptCompression).setRequired(true)
+      .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+  };
+}
+
 async function optimise(io, name, lod, opts, morphs) {
   const doc = await io.read(join(RAW, `${name}.glb`));
   const steps = [keepMorphs(opts.morphs ?? morphs), dedup(), prune(), splitStaticMorphs()];
@@ -184,9 +229,7 @@ async function optimise(io, name, lod, opts, morphs) {
       encoder: sharp, targetFormat: TEXTURE_FORMAT, resize: [opts.texture, opts.texture],
       quality: QUALITY.color, slots: /^(baseColorTexture|metallicRoughnessTexture)$/,
     }),
-    // Reorders, quantizes (positions 14 bit, normals 10, UVs 12, weights 8;
-    // skins and morph targets are handled) and adds EXT_meshopt_compression.
-    meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
+    meshoptKeepMorphNormals(),
     prune(),
   );
   await doc.transform(...steps);
