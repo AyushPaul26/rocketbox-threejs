@@ -102,6 +102,23 @@ describe('scaleRootMotion', () => {
     expect(clip.tracks[0]?.values[1]).toBeCloseTo(0.9); // the source is untouched
     expect(scaleRootMotion(clip, 1)).toBe(clip);
   });
+
+  it('copies only the pelvis values: every other track and all key times are shared', () => {
+    const clip = walk();
+    clip.tracks.push(new VectorKeyframeTrack('Bip01_L_Thigh.position', [0, 1], [0, 0.1, 0, 0, 0.1, 0]));
+    const half = scaleRootMotion(clip, 0.5);
+    expect(half.tracks).toHaveLength(3);
+    expect(half.tracks[1]).toBe(clip.tracks[1]); // rotation: the same track object
+    expect(half.tracks[2]).toBe(clip.tracks[2]); // another bone's position: left alone
+    expect(half.tracks[0]).not.toBe(clip.tracks[0]);
+    expect(half.tracks[0]?.times).toBe(clip.tracks[0]?.times);
+    expect(half.tracks[0]?.values).not.toBe(clip.tracks[0]?.values);
+    expect(half.tracks[0]).toBeInstanceOf(VectorKeyframeTrack);
+    expect(half.tracks[0]?.getInterpolation()).toBe(clip.tracks[0]?.getInterpolation());
+    expect(half.duration).toBe(clip.duration);
+    expect(half.name).toBe('walk');
+    expect(half.userData['loop']).toBe(true);
+  });
 });
 
 describe('rest measures', () => {
