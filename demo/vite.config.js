@@ -38,7 +38,7 @@ function catalog() {
 }
 
 // The demo serves the pipeline's output folder (out/) as its static files:
-// /report.json, /<Name>.<lod>.glb and /thumbs/<Name>.webp. A build copies only
+// /report.json, /<Name>.<lod>.glb, /thumbs/<Name>.webp and /animations/. A build copies only
 // those, never out/raw (Blender's unoptimised exports, ~40 MB per avatar) or
 // out/release.
 function copyAvatars() {
@@ -53,6 +53,18 @@ function copyAvatars() {
         const from = join(out, name);
         if (statSync(from).isFile() && (name.endsWith('.glb') || name === 'report.json')) {
           copyFileSync(from, join(dist, name));
+        }
+      }
+      // The shared animation clips (pipeline/build-anims.mjs): the two clip
+      // sets and their index, never the raw per-clip exports.
+      const anims = join(out, 'animations');
+      if (existsSync(anims) && statSync(anims).isDirectory()) {
+        mkdirSync(join(dist, 'animations'), { recursive: true });
+        for (const name of readdirSync(anims)) {
+          const from = join(anims, name);
+          if (statSync(from).isFile() && (name.endsWith('.glb') || name === 'index.json')) {
+            copyFileSync(from, join(dist, 'animations', name));
+          }
         }
       }
       const thumbs = join(out, 'thumbs');

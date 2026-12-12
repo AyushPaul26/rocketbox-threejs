@@ -107,6 +107,26 @@
             </label>
           </div>
 
+          <details class="card" id="anim-card" open>
+            <summary>Animation</summary>
+            <div class="chips" id="anim-cats" role="radiogroup" aria-label="Animation category"></div>
+            <div class="chips chips-clips" id="anim-clips" role="radiogroup" aria-label="Animation"></div>
+            <div class="row-controls anim-controls">
+              <button class="btn btn-toggle btn-small" type="button" id="anim-loop" aria-pressed="true">Loop</button>
+              <button class="btn btn-toggle btn-small" type="button" id="anim-inplace" aria-pressed="true">In place</button>
+              <button class="btn btn-toggle btn-small" type="button" id="anim-pause" aria-pressed="false">Pause</button>
+              <label class="inline-select">
+                <span>Crossfade</span>
+                <select id="anim-fade">
+                  <option value="0">None</option>
+                  <option value="0.3" selected>0.3 s</option>
+                  <option value="0.8">0.8 s</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint" id="anim-note" aria-live="polite"></p>
+          </details>
+
           <details class="card" open>
             <summary>Stats</summary>
             <dl id="stats" class="stats"></dl>
