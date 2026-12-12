@@ -44,12 +44,26 @@ export class SharedResources {
     this.freed = true;
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
-    for (const t of this.textures) t.dispose();
+    for (const t of this.textures) {
+      t.dispose();
+      closeBitmap(t);
+    }
   }
 
   get disposed(): boolean {
     return this.freed;
   }
+}
+
+/**
+ * Frees the decoded image behind a texture: GLTFLoader decodes into
+ * ImageBitmaps in browsers that have them, and those hold memory until
+ * closed, beyond the GPU copy that `dispose()` frees. Called only on the
+ * final release, when nothing renders the texture any more.
+ */
+function closeBitmap(texture: Texture): void {
+  const data = (texture.source?.data ?? texture.image) as { close?: () => void } | null | undefined;
+  if (data && typeof data.close === 'function') data.close();
 }
 
 /** Every texture a material holds, in any slot (map, normalMap, uniforms, …). */

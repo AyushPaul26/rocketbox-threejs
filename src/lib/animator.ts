@@ -3,6 +3,7 @@ import {
   AnimationClip,
   AnimationMixer,
   type Bone,
+  type InterpolationModes,
   type KeyframeTrack,
   LoopOnce,
   LoopRepeat,
@@ -51,6 +52,35 @@ interface Bound {
   inPlace?: AnimationClip;
 }
 
+interface Ramp {
+  from: number;
+  to: number;
+  duration: number;
+  elapsed: number;
+}
+
+type TrackConstructor = new (
+  name: string,
+  times: ArrayLike<number>,
+  values: ArrayLike<number>,
+  interpolation?: InterpolationModes,
+) => KeyframeTrack;
+
+/**
+ * A track under a new name that shares the source's keyframe arrays (or
+ * takes `values` of its own), so binding one clip for many avatars costs no
+ * copies of the keyframes.
+ */
+function retarget(track: KeyframeTrack, name: string, values: ArrayLike<number> = track.values): KeyframeTrack {
+  const Track = track.constructor as TrackConstructor;
+  return new Track(name, track.times, values, track.getInterpolation());
+}
+
+/** The name a track uses for this node: its own, or its uuid when the name holds characters track paths reserve. */
+function trackNodeName(node: Object3D): string {
+  return /[[\].:/]/.test(node.name) ? node.uuid : node.name;
+}
+
 /**
  * Plays shared clips on one avatar, matched by bone name (Biped "Bip01 …"
  * names, with or without GLTFLoader's underscores), with crossfades. Call
@@ -67,7 +97,11 @@ export class AvatarAnimator {
   private readonly nodes = new Map<string, Object3D>();
   /** Nodes whose position tracks carry the travel: the root node and the top bone(s). */
   private readonly motionNodes = new Set<Object3D>();
+  /** Each motion node's "up", in its parent's space, captured at rest in the constructor. */
+  private readonly restUp = new Map<Object3D, Vector3>();
   private readonly bound = new WeakMap<AnimationClip, Bound>();
+  /** Weight ramps run by `update`: crossfades and fade-outs. */
+  private readonly ramps = new Map<AnimationAction, Ramp>();
   private active: AnimationAction | null = null;
 
   constructor(target: Avatar | Object3D, options: AvatarAnimatorOptions = {}) {
@@ -94,6 +128,23 @@ export class AvatarAnimator {
       if (rootNode) this.nodes.set(rootKey, rootNode);
     }
     if (rootNode) this.motionNodes.add(rootNode);
+
+    // "Up" for in-place travel: the avatar's up axis in each motion node's
+    // parent space, from the pose the avatar is in now (its rest pose when
+    // the animator is made on a freshly loaded avatar). Never read again
+    // later, so a clip that turns the armature does not change it.
+    this.root.updateWorldMatrix(true, true);
+    const rootQ = this.root.getWorldQuaternion(new Quaternion());
+    for (const node of this.motionNodes) {
+      const up = new Vector3(0, 1, 0);
+      if (node.parent) {
+        const parentQ = node.parent.getWorldQuaternion(new Quaternion());
+        // parent orientation relative to the avatar root, inverted: avatar up -> parent space
+        const relative = rootQ.clone().invert().multiply(parentQ);
+        up.applyQuaternion(relative.invert()).normalize();
+      }
+      this.restUp.set(node, up);
+    }
   }
 
   /** The action playing now (or fading in), if any. */
@@ -118,19 +169,30 @@ export class AvatarAnimator {
     const tracks: KeyframeTrack[] = [];
     for (const track of clip.tracks) {
       const parsed = PropertyBinding.parseTrackName(track.name);
-      const bone = this.nodes.get(boneKey(parsed.nodeName));
+      // `.morphTargetInfluences[…]` and the like have no node name: they target the root as they are.
+      const nodeName: string = parsed.nodeName ?? '';
+      if (nodeName === '') {
+        tracks.push(retarget(track, track.name));
+        continue;
+      }
+      const bone = this.nodes.get(boneKey(nodeName));
       if (!bone) {
         // Not a bone: keep it only when something of that name exists (a face-shape track on a mesh).
-        if (parsed.nodeName && this.root.getObjectByName(parsed.nodeName)) tracks.push(track.clone());
+        if (this.root.getObjectByName(nodeName)) tracks.push(retarget(track, track.name));
         continue;
       }
       const isRoot = this.motionNodes.has(bone);
       if (parsed.propertyName === 'position' && !isRoot && this.options.rootPositionOnly) continue;
-      const copy = track.clone();
       const index = parsed.propertyIndex === undefined ? '' : `[${parsed.propertyIndex}]`;
-      copy.name = `${bone.name}.${parsed.propertyName}${index}`;
-      if (inPlace && isRoot && parsed.propertyName === 'position') this.holdHorizontal(copy, bone);
-      tracks.push(copy);
+      const name = `${trackNodeName(bone)}.${parsed.propertyName}${index}`;
+      if (inPlace && isRoot && parsed.propertyName === 'position') {
+        // The only rewrite: this track gets its own copy of the values.
+        const copy = retarget(track, name, track.values.slice());
+        this.holdHorizontal(copy, bone);
+        tracks.push(copy);
+      } else {
+        tracks.push(retarget(track, name));
+      }
     }
     const out = new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
     out.userData = { ...clip.userData };
@@ -138,26 +200,40 @@ export class AvatarAnimator {
     return out;
   }
 
-  /** Plays a clip, crossfading from the one playing now. */
+  /**
+   * Plays a clip, crossfading from what plays now. A crossfade that
+   * interrupts another starts from the weights each action has at that
+   * moment, so nothing snaps; a clip that is still fading out is taken back
+   * where it is, without starting over. Playing the clip that is already
+   * playing changes nothing (not even `loop` or `timeScale`) unless
+   * `restart` is set.
+   */
   play(clip: AnimationClip, options: PlayOptions = {}): AnimationAction {
-    const fade = options.fade ?? this.options.fade;
+    const fade = Math.max(0, options.fade ?? this.options.fade);
     const action = this.mixer.clipAction(this.bind(clip, options.inPlace ?? this.options.inPlace));
+    const previous = this.active;
+    if (previous === action && action.isRunning() && !options.restart) return action;
+
     const loop = options.loop ?? true;
     action.setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
     action.clampWhenFinished = !loop;
     action.timeScale = options.timeScale ?? 1;
 
-    const previous = this.active;
-    if (previous === action && action.isRunning() && !options.restart) return action;
-
-    action.reset();
-    if (previous && previous !== action && fade > 0) {
+    // Taken back while fading out: keep its time and weight.
+    const takeBack = !options.restart && this.ramps.has(action) && action.isRunning();
+    const others = [...this.playing()].filter((a) => a !== action);
+    if (!takeBack) {
+      action.reset();
+      action.setEffectiveWeight(fade > 0 && others.length ? 0 : 1);
       action.play();
-      previous.crossFadeTo(action, fade, false);
+    }
+    if (fade > 0) {
+      this.rampTo(action, 1, fade);
+      for (const other of others) this.rampTo(other, 0, fade);
     } else {
-      if (previous && previous !== action) previous.stop();
+      this.ramps.delete(action);
       action.setEffectiveWeight(1);
-      action.play();
+      for (const other of others) this.halt(other);
     }
     this.active = action;
     return action;
@@ -168,39 +244,62 @@ export class AvatarAnimator {
     const action = this.active;
     this.active = null;
     if (!action) return;
-    if (fade > 0) action.fadeOut(fade);
-    else action.stop();
+    if (fade > 0) this.rampTo(action, 0, fade);
+    else this.halt(action);
   }
 
-  /** Advances the animation; call once per frame with seconds since the last. */
+  /**
+   * Advances the animation; call once per frame with seconds since the last.
+   * Runs the crossfades too, and stops an action once it has faded out.
+   */
   update(delta: number): void {
+    for (const [action, ramp] of this.ramps) {
+      ramp.elapsed += delta;
+      const t = ramp.duration > 0 ? Math.min(1, ramp.elapsed / ramp.duration) : 1;
+      action.setEffectiveWeight(ramp.from + (ramp.to - ramp.from) * t);
+      if (t < 1) continue;
+      this.ramps.delete(action);
+      if (ramp.to === 0) this.halt(action);
+    }
     this.mixer.update(delta);
   }
 
   /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
   dispose(): void {
+    this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.active = null;
   }
 
+  /** Actions that contribute to the pose now. */
+  private *playing(): Iterable<AnimationAction> {
+    const seen = new Set<AnimationAction>();
+    if (this.active) seen.add(this.active);
+    for (const action of this.ramps.keys()) seen.add(action);
+    for (const action of seen) if (action.isScheduled() && action.getEffectiveWeight() > 0) yield action;
+  }
+
+  private rampTo(action: AnimationAction, to: number, duration: number): void {
+    action.stopFading();
+    this.ramps.set(action, { from: action.getEffectiveWeight(), to, duration, elapsed: 0 });
+  }
+
+  private halt(action: AnimationAction): void {
+    this.ramps.delete(action);
+    action.setEffectiveWeight(0);
+    action.stop();
+  }
+
   /**
    * Holds the horizontal part of a root position track at its first value.
-   * "Up" is the avatar's up axis expressed in the root bone's parent space,
-   * so a Biped rig under a rotated armature (Z up in Max) still works.
+   * "Up" is the avatar's up axis expressed in the root bone's parent space at
+   * rest, so a Biped rig under a rotated armature (Z up in Max) still works.
    */
   private holdHorizontal(track: KeyframeTrack, bone: Object3D): void {
     const values = track.values;
     if (values.length < 3) return;
-    const up = new Vector3(0, 1, 0);
-    if (bone.parent) {
-      this.root.updateWorldMatrix(true, true);
-      const rootQ = this.root.getWorldQuaternion(new Quaternion());
-      const parentQ = bone.parent.getWorldQuaternion(new Quaternion());
-      // parent orientation relative to the avatar root, inverted: avatar up -> parent space
-      const relative = rootQ.invert().multiply(parentQ);
-      up.applyQuaternion(relative.invert()).normalize();
-    }
+    const up = this.restUp.get(bone) ?? new Vector3(0, 1, 0);
     const x0 = values[0] ?? 0;
     const y0 = values[1] ?? 0;
     const z0 = values[2] ?? 0;

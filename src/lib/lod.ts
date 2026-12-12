@@ -6,11 +6,13 @@ export interface AvatarLodDistances {
   low: number;
   /**
    * A band around `low`, as a fraction of it, inside which the level does not
-   * change, so an avatar at the threshold does not flicker. Default 0.1.
+   * change, so an avatar at the threshold does not flicker. Default 0.1;
+   * clamped to 0 to 0.9.
    */
   hysteresis?: number;
 }
 
+const MAX_HYSTERESIS = 0.9;
 const cameraPosition = new Vector3();
 const anchorPosition = new Vector3();
 
@@ -26,6 +28,10 @@ function objectOf(target: Avatar | Object3D): Object3D {
  * group both copies sit in, or the mid copy itself.
  *
  * Both copies keep their own skeleton: animate both, or the shown one.
+ *
+ * It sets `visible` on the two copies every call, so to hide the avatar, hide
+ * the group they sit in, not the copies. Throws when the distance is negative
+ * or NaN; `Infinity` keeps the near copy.
  */
 export function avatarLod(
   camera: Camera,
@@ -34,6 +40,8 @@ export function avatarLod(
   distances: AvatarLodDistances | number,
 ): 'mid' | 'low' {
   const { low: threshold, hysteresis = 0.1 } = typeof distances === 'number' ? { low: distances } : distances;
+  if (!(threshold >= 0))
+    throw new RangeError(`rocketbox-threejs: avatarLod distance must be 0 or more, got ${threshold}`);
   const mid = objectOf(levels.mid);
   const low = objectOf(levels.low);
 
@@ -42,7 +50,7 @@ export function avatarLod(
   const distance = cameraPosition.distanceTo(anchorPosition);
 
   const showingLow = low.visible && !mid.visible;
-  const band = Math.max(0, hysteresis) * threshold;
+  const band = Math.min(MAX_HYSTERESIS, Math.max(0, hysteresis || 0)) * threshold;
   const useLow = showingLow ? distance > threshold - band : distance > threshold + band;
 
   mid.visible = !useLow;

@@ -73,7 +73,8 @@ function avatarFromGltf(
 
 Wraps a glTF you loaded yourself (or anything with a `scene`). From then on
 the returned `Avatar` owns the scene's geometries, materials and textures and
-frees them in `dispose()`.
+frees them in `dispose()`. A second handle on the same scene shares them with
+the first: they are freed when the last handle or clone is disposed.
 
 ### `avatarUrl(ref)`
 
@@ -82,7 +83,8 @@ function avatarUrl(ref: AvatarRef): string;
 ```
 
 The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to
-`mid`; the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
+`mid`, and any other value than `high`, `mid`, `low` or `full` throws (so
+`loadAvatar` rejects before loading anything); the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
 file name; a slash is added between `baseUrl` and the file only when
 `baseUrl` does not already end with one.
 
@@ -104,7 +106,8 @@ three's `MeshoptDecoder` set. It is created on first use.
 ## `Avatar`
 
 One avatar in the scene. Create it with `loadAvatar` or `avatarFromGltf`, or
-copy one with `clone()`; the constructor is internal.
+copy one with `clone()`; the constructor is protected and throws when called
+any other way.
 
 | Property | Type | |
 |---|---|---|
@@ -220,7 +223,11 @@ Police_Male_02) works too: tracks for the missing bones are dropped (see
 play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
 ```
 
-Binds the clip (see `bind`) and plays it, crossfading from the current action.
+Binds the clip (see `bind`) and plays it, crossfading from what plays now.
+The animator runs the crossfades itself, in `update`: each action fades from
+the weight it has at that moment, so a crossfade that interrupts another does
+not snap, and a clip that is still fading out is taken back where it is,
+without starting over. Actions are stopped once they have faded out.
 
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
@@ -228,7 +235,7 @@ Binds the clip (see `bind`) and plays it, crossfading from the current action.
 | `loop` | `true` | `false` plays once and holds the last frame. |
 | `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
 | `timeScale` | `1` | Playback speed. |
-| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing. |
+| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
 
 ### `bind(clip, inPlace?)`
 
@@ -236,12 +243,18 @@ Binds the clip (see `bind`) and plays it, crossfading from the current action.
 bind(clip: AnimationClip, inPlace?: boolean): AnimationClip;
 ```
 
-The clip rewritten for this avatar: track names point at its bones, tracks for
+The clip rewritten for this avatar: track names point at its bones (by uuid
+when a bone's name holds a character track paths reserve, `[ ] . : /`), tracks for
 bones it lacks are dropped (a track for a non-bone node is kept when a node of
 that name exists, such as a face-shape track on a mesh), position tracks stay
 only on the root nodes unless `rootPositionOnly` is `false`, and with
-`inPlace` the root's horizontal travel is held at the first frame. The result
-is cached per clip and per `inPlace` value; the source clip is not changed.
+`inPlace` the root's horizontal travel is held at the first frame. Tracks
+without a node name (`.morphTargetInfluences[…]`) are kept as they are. The
+rewritten tracks share the source clip's keyframe arrays; only an in-place
+root position track gets values of its own. "Up" for `inPlace` is taken from
+the pose the avatar is in when the animator is made, its rest pose on a
+freshly loaded avatar. The result is cached per clip and per `inPlace` value;
+the source clip is not changed.
 
 ### `stop(fade?)`
 
@@ -258,7 +271,8 @@ left out), or stops it at once with `0`.
 update(delta: number): void;
 ```
 
-Advances the mixer. Call it once per frame with the seconds since the last.
+Runs the crossfades and advances the mixer. Call it once per frame with the
+seconds since the last.
 
 ### `dispose()`
 
@@ -295,6 +309,11 @@ it is given; the near copy may be any level (`high` or `full`, say) passed as
   the threshold does not flicker.
 
 Each copy keeps its own skeleton: animate both, or the one showing.
+
+`avatarLod` sets `visible` on both copies on every call, so to hide the
+avatar, hide the group they sit in, not the copies. A negative or NaN
+distance throws a `RangeError` (`Infinity` keeps the `mid` copy), and
+`hysteresis` is clamped to 0 to 0.9.
 
 ## `boneKey`
 

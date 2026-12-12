@@ -42,9 +42,15 @@ export interface MorphBinding {
   readonly index: number;
 }
 
-/** The URL of an avatar file. */
+const LEVELS: readonly AvatarLodLevel[] = ['high', 'mid', 'low', 'full'];
+
+/** The URL of an avatar file. Throws on a level the pipeline does not write (plain JavaScript can pass anything). */
 export function avatarUrl(ref: AvatarRef): string {
-  const file = `${encodeURIComponent(ref.id)}.${ref.lod ?? 'mid'}.glb`;
+  const lod = ref.lod ?? 'mid';
+  if (!LEVELS.includes(lod)) {
+    throw new Error(`rocketbox-threejs: unknown level ${JSON.stringify(lod)}; expected ${LEVELS.join(', ')}`);
+  }
+  const file = `${encodeURIComponent(ref.id)}.${lod}.glb`;
   const base = ref.baseUrl ?? '';
   if (base === '') return file;
   return base.endsWith('/') ? base + file : `${base}/${file}`;
@@ -66,7 +72,41 @@ export async function loadAvatar(source: string | AvatarRef, options: LoadAvatar
   return avatarFromGltf(gltf, options);
 }
 
-/** Wraps a glTF you loaded yourself. The handle owns its GPU resources from here on. */
+/**
+ * SkeletonUtils.clone, then one skeleton per source skeleton: SkeletonUtils
+ * gives every skinned mesh a skeleton of its own, which multiplies the bone
+ * matrix updates (Police_Female_01's 2 skeletons became 8 per clone).
+ */
+function cloneScene(source: Object3D): Object3D {
+  const clone = cloneSkinned(source);
+  const sourceMeshes: SkinnedMesh[] = [];
+  const clonedMeshes: SkinnedMesh[] = [];
+  source.traverse((o) => {
+    if ((o as SkinnedMesh).isSkinnedMesh) sourceMeshes.push(o as SkinnedMesh);
+  });
+  clone.traverse((o) => {
+    if ((o as SkinnedMesh).isSkinnedMesh) clonedMeshes.push(o as SkinnedMesh);
+  });
+  if (sourceMeshes.length !== clonedMeshes.length) return clone;
+  const shared = new Map<Skeleton, Skeleton>();
+  sourceMeshes.forEach((sourceMesh, i) => {
+    const mesh = clonedMeshes[i];
+    if (!mesh) return;
+    const skeleton = shared.get(sourceMesh.skeleton);
+    if (skeleton) mesh.bind(skeleton, mesh.bindMatrix);
+    else shared.set(sourceMesh.skeleton, mesh.skeleton);
+  });
+  return clone;
+}
+
+/** The resources of every scene a handle was made for, so two handles on one scene share one count. */
+const owners = new WeakMap<Object3D, SharedResources>();
+
+/**
+ * Wraps a glTF you loaded yourself. The handle owns its GPU resources from
+ * here on. A second handle on the same scene shares them: they are freed when
+ * the last handle (or clone) is disposed.
+ */
 export function avatarFromGltf(
   gltf: { scene: Object3D; animations?: readonly AnimationClip[] } | GLTF,
   options: AvatarOptions = {},
@@ -79,7 +119,12 @@ export function avatarFromGltf(
       if (options.receiveShadow !== undefined) object.receiveShadow = options.receiveShadow;
     });
   }
-  return new Avatar(scene, gltf.animations ?? [], SharedResources.collect(scene).retain());
+  let resources = owners.get(scene);
+  if (!resources || resources.disposed) {
+    resources = SharedResources.collect(scene);
+    owners.set(scene, resources);
+  }
+  return createAvatar(scene, gltf.animations ?? [], resources.retain());
 }
 
 /**
@@ -106,8 +151,11 @@ export class Avatar {
   private readonly resources: SharedResources;
   private released = false;
 
-  /** @internal Use `loadAvatar`, `avatarFromGltf` or `clone`. */
-  constructor(scene: Object3D, animations: readonly AnimationClip[], resources: SharedResources) {
+  /** Not for use: create avatars with `loadAvatar`, `avatarFromGltf` or `clone`. */
+  protected constructor(scene: Object3D, animations: readonly AnimationClip[]) {
+    const resources = handoff;
+    if (!resources) throw new Error('rocketbox-threejs: create avatars with loadAvatar, avatarFromGltf or clone');
+    handoff = null;
     this.scene = scene;
     this.animations = animations;
     this.resources = resources;
@@ -177,7 +225,7 @@ export class Avatar {
    */
   clone(): Avatar {
     if (this.released) throw new Error('rocketbox-threejs: cannot clone a disposed avatar');
-    return new Avatar(cloneSkinned(this.scene), this.animations, this.resources.retain());
+    return createAvatar(cloneScene(this.scene), this.animations, this.resources.retain());
   }
 
   /**
@@ -197,5 +245,26 @@ export class Avatar {
 
   get disposed(): boolean {
     return this.released;
+  }
+}
+
+/**
+ * The resources the next Avatar takes. Passed beside the constructor, so
+ * the public type declarations never name the internal SharedResources.
+ */
+let handoff: SharedResources | null = null;
+
+class AvatarHandle extends Avatar {
+  constructor(scene: Object3D, animations: readonly AnimationClip[]) {
+    super(scene, animations);
+  }
+}
+
+function createAvatar(scene: Object3D, animations: readonly AnimationClip[], resources: SharedResources): Avatar {
+  handoff = resources;
+  try {
+    return new AvatarHandle(scene, animations);
+  } finally {
+    handoff = null;
   }
 }

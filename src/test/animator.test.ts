@@ -1,4 +1,14 @@
-import { AnimationClip, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three';
+import {
+  AnimationClip,
+  Bone,
+  Group,
+  LoopRepeat,
+  NumberKeyframeTrack,
+  Quaternion,
+  QuaternionKeyframeTrack,
+  Vector3,
+  VectorKeyframeTrack,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { AvatarAnimator } from '../lib/index.js';
 import { loadFixture } from './fixture.js';
@@ -191,5 +201,133 @@ describe('AvatarAnimator on a rig without face bones', () => {
     const animator = new AvatarAnimator(avatar, { rootBone: 'Bip01 MNose', fade: 0 });
     animator.play(talkClip());
     expect(() => animator.update(0.5)).not.toThrow();
+  });
+});
+
+describe('AvatarAnimator.bind, review fixes', () => {
+  it('keeps tracks without a node name as they are', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = new AnimationClip('face', 1, [
+      new NumberKeyframeTrack('.morphTargetInfluences[AK_25_JawOpen]', [0, 1], [0, 1]),
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)]),
+    ]);
+    expect(animator.bind(clip).tracks.map((t) => t.name)).toEqual([
+      '.morphTargetInfluences[AK_25_JawOpen]',
+      'Bip01_Spine.quaternion',
+    ]);
+  });
+
+  it('shares the keyframe arrays; only an in-place root track gets its own values', async () => {
+    const clip = walkClip();
+    const animator = new AvatarAnimator(await loadFixture());
+    const [rootTrack, spineTrack] = clip.tracks;
+    const normal = animator.bind(clip);
+    expect(normal.tracks[0]?.times).toBe(rootTrack?.times);
+    expect(normal.tracks[0]?.values).toBe(rootTrack?.values);
+    expect(normal.tracks[1]?.values).toBe(spineTrack?.values);
+    const inPlace = animator.bind(clip, true);
+    expect(inPlace.tracks[0]?.values).not.toBe(rootTrack?.values);
+    expect(inPlace.tracks[0]?.times).toBe(rootTrack?.times);
+    expect(inPlace.tracks[1]?.values).toBe(spineTrack?.values);
+    // twenty avatars, one copy of the spine keyframes
+    for (let i = 0; i < 20; i++) {
+      const other = new AvatarAnimator((await loadFixture()).scene).bind(clip);
+      expect(other.tracks[1]?.values).toBe(spineTrack?.values);
+    }
+  });
+
+  it('binds bones whose names hold characters track paths reserve', () => {
+    const root = new Group();
+    const bone = new Bone();
+    bone.name = 'rig:Bip01 Spine';
+    root.add(bone);
+    const animator = new AvatarAnimator(root, { fade: 0 });
+    animator.play(
+      new AnimationClip('s', 1, [new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)])]),
+    );
+    animator.update(0.5);
+    expect(bone.quaternion.z).toBeGreaterThan(0);
+  });
+});
+
+describe('AvatarAnimator in place, review fixes', () => {
+  it('takes "up" from the rest pose, not from the pose at bind time', async () => {
+    const avatar = await loadFixture({ bip01AsArmature: true });
+    const animator = new AvatarAnimator(avatar, { fade: 0 });
+    const walk = () =>
+      new AnimationClip('walk', 1, [new VectorKeyframeTrack('Bip01 Pelvis.position', [0, 1], [0, 0, 1, 2, 2, 1.2])]);
+    const fresh = [...(animator.bind(walk(), true).tracks[0]?.values ?? [])];
+    // a clip that turns the armature (Bip01) away from its rest rotation
+    const level = new AnimationClip('level', 1, [
+      new QuaternionKeyframeTrack('Bip01.quaternion', [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]),
+    ]);
+    animator.play(level);
+    animator.update(0.5);
+    const later = [...(animator.bind(walk(), true).tracks[0]?.values ?? [])];
+    expect(later.map((v) => v.toFixed(6))).toEqual(fresh.map((v) => v.toFixed(6)));
+    expect(fresh.map((v) => Math.round(v * 1e6) / 1e6 + 0)).toEqual([0, 0, 1, 0, 0, 1.2]);
+  });
+});
+
+describe('AvatarAnimator crossfades, review fixes', () => {
+  const hold = (name: string, angle: number, duration = 9) =>
+    new AnimationClip(name, duration, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, duration], [...q(angle), ...q(angle)]),
+    ]);
+
+  it('a crossfade that interrupts a crossfade does not snap', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.3 });
+    animator.play(hold('A', 0), { fade: 0 });
+    animator.update(1);
+    animator.play(hold('B', 1));
+    animator.update(0.1);
+    const spine = avatar.getBone('Bip01 Spine');
+    const before = spine?.quaternion.clone();
+    animator.play(hold('C', 1));
+    animator.update(1e-6);
+    expect(before && spine ? before.angleTo(spine.quaternion) : NaN).toBeLessThan(0.01);
+    animator.update(0.3);
+    expect(spine?.quaternion.z).toBeCloseTo(Math.sin(0.5), 5);
+  });
+
+  it('takes back a clip that is fading out where it is', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.4 });
+    const A = new AnimationClip('A', 10, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 10], [...q(0), ...q(1)]),
+    ]);
+    const a = animator.play(A, { fade: 0 });
+    animator.update(2);
+    animator.play(hold('B', -1, 10));
+    animator.update(0.2);
+    const spine = avatar.getBone('Bip01 Spine');
+    const before = spine?.quaternion.clone();
+    expect(animator.play(A)).toBe(a);
+    animator.update(1e-6);
+    expect(a.time).toBeGreaterThan(2);
+    expect(before && spine ? before.angleTo(spine.quaternion) : NaN).toBeLessThan(0.01);
+    animator.update(0.4);
+    expect(a.getEffectiveWeight()).toBe(1);
+  });
+
+  it('replaying the running clip changes nothing, not even loop or speed', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = hold('A', 1, 5);
+    const action = animator.play(clip);
+    animator.update(1);
+    animator.play(clip, { timeScale: 0, loop: false });
+    expect(action.timeScale).toBe(1);
+    expect(action.loop).toBe(LoopRepeat);
+    expect(action.isRunning()).toBe(true);
+  });
+
+  it('stops actions once they have faded out', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.1 });
+    for (let i = 0; i < 20; i++) {
+      animator.play(hold(`c${i}`, i / 20));
+      animator.update(0.5);
+    }
+    expect(animator.mixer.stats.actions.inUse).toBe(1);
   });
 });
