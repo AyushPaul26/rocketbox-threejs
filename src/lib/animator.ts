@@ -1,0 +1,214 @@
+import {
+  type AnimationAction,
+  AnimationClip,
+  AnimationMixer,
+  type Bone,
+  type KeyframeTrack,
+  LoopOnce,
+  LoopRepeat,
+  type Object3D,
+  PropertyBinding,
+  Quaternion,
+  Vector3,
+} from 'three';
+import { Avatar } from './avatar.js';
+import { boneKey } from './names.js';
+
+export interface AvatarAnimatorOptions {
+  /**
+   * The node that carries the walk (root motion): `Bip01` when left out. It
+   * may be a bone or, when the converter turned it into the armature, a
+   * plain node. The skeleton's top bone counts as a root too.
+   */
+  rootBone?: string;
+  /** Default for `play`: hold the root bone's horizontal travel so a walk stays in place. Default false. */
+  inPlace?: boolean;
+  /** Default crossfade, in seconds. Default 0.3. */
+  fade?: number;
+  /**
+   * Keep position tracks only on the root bone (default true), so every bone
+   * keeps the length of this avatar's own skeleton, not the one the clip was
+   * made on. Set false to apply every position track.
+   */
+  rootPositionOnly?: boolean;
+}
+
+export interface PlayOptions {
+  /** Crossfade from the clip playing now, in seconds. 0 cuts. */
+  fade?: number;
+  /** Loop (default) or play once and hold the last frame. */
+  loop?: boolean;
+  /** Hold the root bone's horizontal travel. Defaults to the animator's `inPlace`. */
+  inPlace?: boolean;
+  /** Playback speed; 1 by default. */
+  timeScale?: number;
+  /** Start again from the first frame when this clip is already playing. */
+  restart?: boolean;
+}
+
+interface Bound {
+  normal?: AnimationClip;
+  inPlace?: AnimationClip;
+}
+
+/**
+ * Plays shared clips on one avatar, matched by bone name (Biped "Bip01 …"
+ * names, with or without GLTFLoader's underscores), with crossfades. Call
+ * `update(delta)` every frame.
+ */
+export class AvatarAnimator {
+  readonly mixer: AnimationMixer;
+  readonly root: Object3D;
+  private readonly options: Required<Omit<AvatarAnimatorOptions, 'rootBone'>>;
+  /** Bones (and the root node) by `boneKey`. */
+  private readonly nodes = new Map<string, Object3D>();
+  /** Nodes whose position tracks carry the travel: the root node and the top bone(s). */
+  private readonly motionNodes = new Set<Object3D>();
+  private readonly bound = new WeakMap<AnimationClip, Bound>();
+  private active: AnimationAction | null = null;
+
+  constructor(target: Avatar | Object3D, options: AvatarAnimatorOptions = {}) {
+    this.root = target instanceof Avatar ? target.scene : target;
+    this.mixer = new AnimationMixer(this.root);
+    this.options = {
+      inPlace: options.inPlace ?? false,
+      fade: options.fade ?? 0.3,
+      rootPositionOnly: options.rootPositionOnly ?? true,
+    };
+    this.root.traverse((object) => {
+      if (!(object as Bone).isBone) return;
+      const key = boneKey(object.name);
+      if (!this.nodes.has(key)) this.nodes.set(key, object);
+      // the top bone: Bip01, or Bip01 Pelvis when the converter made Bip01 the armature
+      if (!(object.parent as Bone | null)?.isBone) this.motionNodes.add(object);
+    });
+    const rootKey = boneKey(options.rootBone ?? 'Bip01');
+    let rootNode = this.nodes.get(rootKey);
+    if (!rootNode) {
+      this.root.traverse((object) => {
+        if (!rootNode && object !== this.root && boneKey(object.name) === rootKey) rootNode = object;
+      });
+      if (rootNode) this.nodes.set(rootKey, rootNode);
+    }
+    if (rootNode) this.motionNodes.add(rootNode);
+  }
+
+  /** The action playing now (or fading in), if any. */
+  get current(): AnimationAction | null {
+    return this.active;
+  }
+
+  /**
+   * The clip rewritten for this avatar: track names point at its bones,
+   * tracks for bones it lacks are dropped, position tracks are kept only on
+   * the root nodes (see `rootPositionOnly`), and with `inPlace` their
+   * horizontal travel is held at the first frame (vertical bob kept).
+   * Cached per clip.
+   */
+  bind(clip: AnimationClip, inPlace = this.options.inPlace): AnimationClip {
+    let entry = this.bound.get(clip);
+    if (!entry) this.bound.set(clip, (entry = {}));
+    const slot = inPlace ? 'inPlace' : 'normal';
+    const cached = entry[slot];
+    if (cached) return cached;
+
+    const tracks: KeyframeTrack[] = [];
+    for (const track of clip.tracks) {
+      const parsed = PropertyBinding.parseTrackName(track.name);
+      const bone = this.nodes.get(boneKey(parsed.nodeName));
+      if (!bone) {
+        // Not a bone: keep it only when something of that name exists (a face-shape track on a mesh).
+        if (parsed.nodeName && this.root.getObjectByName(parsed.nodeName)) tracks.push(track.clone());
+        continue;
+      }
+      const isRoot = this.motionNodes.has(bone);
+      if (parsed.propertyName === 'position' && !isRoot && this.options.rootPositionOnly) continue;
+      const copy = track.clone();
+      const index = parsed.propertyIndex === undefined ? '' : `[${parsed.propertyIndex}]`;
+      copy.name = `${bone.name}.${parsed.propertyName}${index}`;
+      if (inPlace && isRoot && parsed.propertyName === 'position') this.holdHorizontal(copy, bone);
+      tracks.push(copy);
+    }
+    const out = new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
+    out.userData = { ...clip.userData };
+    entry[slot] = out;
+    return out;
+  }
+
+  /** Plays a clip, crossfading from the one playing now. */
+  play(clip: AnimationClip, options: PlayOptions = {}): AnimationAction {
+    const fade = options.fade ?? this.options.fade;
+    const action = this.mixer.clipAction(this.bind(clip, options.inPlace ?? this.options.inPlace));
+    const loop = options.loop ?? true;
+    action.setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
+    action.clampWhenFinished = !loop;
+    action.timeScale = options.timeScale ?? 1;
+
+    const previous = this.active;
+    if (previous === action && action.isRunning() && !options.restart) return action;
+
+    action.reset();
+    if (previous && previous !== action && fade > 0) {
+      action.play();
+      previous.crossFadeTo(action, fade, false);
+    } else {
+      if (previous && previous !== action) previous.stop();
+      action.setEffectiveWeight(1);
+      action.play();
+    }
+    this.active = action;
+    return action;
+  }
+
+  /** Fades the current clip out (or stops it at once with 0). */
+  stop(fade = this.options.fade): void {
+    const action = this.active;
+    this.active = null;
+    if (!action) return;
+    if (fade > 0) action.fadeOut(fade);
+    else action.stop();
+  }
+
+  /** Advances the animation; call once per frame with seconds since the last. */
+  update(delta: number): void {
+    this.mixer.update(delta);
+  }
+
+  /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
+  dispose(): void {
+    this.mixer.stopAllAction();
+    this.mixer.uncacheRoot(this.root);
+    this.active = null;
+  }
+
+  /**
+   * Holds the horizontal part of a root position track at its first value.
+   * "Up" is the avatar's up axis expressed in the root bone's parent space,
+   * so a Biped rig under a rotated armature (Z up in Max) still works.
+   */
+  private holdHorizontal(track: KeyframeTrack, bone: Object3D): void {
+    const values = track.values;
+    if (values.length < 3) return;
+    const up = new Vector3(0, 1, 0);
+    if (bone.parent) {
+      this.root.updateWorldMatrix(true, true);
+      const rootQ = this.root.getWorldQuaternion(new Quaternion());
+      const parentQ = bone.parent.getWorldQuaternion(new Quaternion());
+      // parent orientation relative to the avatar root, inverted: avatar up -> parent space
+      const relative = rootQ.invert().multiply(parentQ);
+      up.applyQuaternion(relative.invert()).normalize();
+    }
+    const x0 = values[0] ?? 0;
+    const y0 = values[1] ?? 0;
+    const z0 = values[2] ?? 0;
+    for (let i = 0; i + 2 < values.length; i += 3) {
+      const dx = (values[i] ?? 0) - x0;
+      const dy = (values[i + 1] ?? 0) - y0;
+      const dz = (values[i + 2] ?? 0) - z0;
+      const rise = dx * up.x + dy * up.y + dz * up.z;
+      values[i] = x0 + rise * up.x;
+      values[i + 1] = y0 + rise * up.y;
+      values[i + 2] = z0 + rise * up.z;
+    }
+  }
+}

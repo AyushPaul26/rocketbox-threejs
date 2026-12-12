@@ -1,0 +1,156 @@
+import { AnimationClip, Quaternion, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three';
+import { describe, expect, it } from 'vitest';
+import { AvatarAnimator } from '../lib/index.js';
+import { loadFixture } from './fixture.js';
+
+const q = (angle: number) => new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), angle).toArray();
+
+/** A clip as a shared animation file would carry it: Max names with spaces. */
+function walkClip(): AnimationClip {
+  return new AnimationClip('walk', 1, [
+    // root travels 2 units along local X and Y (horizontal under the rotated armature) and bobs on Z (up)
+    new VectorKeyframeTrack('Bip01.position', [0, 0.5, 1], [0, 0, 1, 1, 0.5, 1.1, 2, 1, 1]),
+    new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)]),
+    new VectorKeyframeTrack('Bip01 Pelvis.position', [0, 1], [0, 0, 5, 0, 0, 5]),
+    new QuaternionKeyframeTrack('Bip01 L Thigh.quaternion', [0, 1], [...q(0), ...q(1)]),
+  ]);
+}
+
+function idleClip(): AnimationClip {
+  return new AnimationClip('idle', 2, [new QuaternionKeyframeTrack('Bip01_Spine.quaternion', [0, 2], [...q(0), ...q(0.2)])]);
+}
+
+describe('AvatarAnimator.bind', () => {
+  it('points tracks at the avatar bones and drops the ones it lacks', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const bound = animator.bind(walkClip());
+    expect(bound.tracks.map((t) => t.name)).toEqual(['Bip01.position', 'Bip01_Spine.quaternion']);
+    expect(bound.duration).toBe(1);
+    expect(animator.bind(walkClip())).not.toBe(bound); // a different clip object
+  });
+
+  it('caches per clip and keeps non-root position tracks when asked', async () => {
+    const clip = walkClip();
+    const animator = new AvatarAnimator(await loadFixture(), { rootPositionOnly: false });
+    const bound = animator.bind(clip);
+    expect(animator.bind(clip)).toBe(bound);
+    expect(bound.tracks.map((t) => t.name)).toContain('Bip01_Pelvis.position');
+  });
+
+  it('in place holds horizontal travel and keeps the vertical bob', async () => {
+    const clip = walkClip();
+    const animator = new AvatarAnimator(await loadFixture());
+    const inPlace = animator.bind(clip, true);
+    const values = [...(inPlace.tracks[0]?.values ?? [])];
+    expect(values.map((v) => Math.round(v * 1e6) / 1e6 + 0)).toEqual([0, 0, 1, 0, 0, 1.1, 0, 0, 1]);
+    // the source clip is untouched
+    expect([...(clip.tracks[0]?.values ?? [])].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0, 0, 1, 1, 0.5, 1.1, 2, 1, 1]);
+  });
+});
+
+describe('AvatarAnimator with Bip01 as the armature', () => {
+  it('treats the Bip01 node and the top bone as roots', async () => {
+    const avatar = await loadFixture({ bip01AsArmature: true });
+    expect(avatar.getBone('Bip01')).toBeUndefined();
+    const animator = new AvatarAnimator(avatar, { inPlace: true, fade: 0 });
+    const clip = new AnimationClip('walk', 1, [
+      new VectorKeyframeTrack('Bip01.position', [0, 1], [0, 0, 0, 3, 3, 0.5]),
+      new VectorKeyframeTrack('Bip01 Pelvis.position', [0, 1], [0, 0, 1, 2, 2, 1.2]),
+      new VectorKeyframeTrack('Bip01 Spine.position', [0, 1], [0, 0, 9, 0, 0, 9]),
+    ]);
+    const bound = animator.bind(clip);
+    expect(bound.tracks.map((t) => t.name)).toEqual(['Bip01.position', 'Bip01_Pelvis.position']);
+    animator.play(clip, { loop: false });
+    animator.update(1);
+    const armature = avatar.scene.getObjectByName('Bip01');
+    const pelvis = avatar.getBone('Bip01 Pelvis');
+    // the armature is unrotated relative to the avatar: Y is up
+    expect(armature?.position.x).toBeCloseTo(0);
+    expect(armature?.position.y).toBeCloseTo(3);
+    expect(armature?.position.z).toBeCloseTo(0);
+    // the pelvis sits under the rotated armature: its Z is up
+    expect(pelvis?.position.x).toBeCloseTo(0);
+    expect(pelvis?.position.y).toBeCloseTo(0);
+    expect(pelvis?.position.z).toBeCloseTo(1.2);
+  });
+});
+
+describe('AvatarAnimator.play', () => {
+  it('moves the bones by name', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar);
+    animator.play(walkClip(), { fade: 0 });
+    animator.update(0.5);
+    const p = avatar.getBone('Bip01')?.position;
+    expect([p?.x, p?.y]).toEqual([1, 0.5]);
+    expect(p?.z).toBeCloseTo(1.1);
+    expect(avatar.getBone('Bip01 Spine')?.quaternion.z).toBeGreaterThan(0);
+  });
+
+  it('crossfades from one clip to the next', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const walk = animator.play(walkClip(), { fade: 0 });
+    animator.update(0.1);
+    const idle = animator.play(idleClip(), { fade: 0.4 });
+    expect(animator.current).toBe(idle);
+    animator.update(0.2);
+    expect(walk.getEffectiveWeight()).toBeCloseTo(0.5, 5);
+    expect(idle.getEffectiveWeight()).toBeCloseTo(0.5, 5);
+    animator.update(0.3);
+    expect(walk.getEffectiveWeight()).toBe(0);
+    expect(idle.getEffectiveWeight()).toBe(1);
+  });
+
+  it('replaying the current clip is a no-op unless restarted', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const clip = walkClip();
+    const a = animator.play(clip);
+    animator.update(0.4);
+    expect(animator.play(clip)).toBe(a);
+    expect(a.time).toBeCloseTo(0.4);
+    animator.play(clip, { restart: true });
+    expect(a.time).toBe(0);
+  });
+
+  it('plays once and holds the last frame', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0 });
+    const action = animator.play(walkClip(), { loop: false });
+    animator.update(5);
+    expect(action.isRunning()).toBe(false);
+    expect(avatar.getBone('Bip01')?.position.toArray()).toEqual([2, 1, 1]);
+  });
+
+  it('in place keeps a walk on the spot', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { inPlace: true, fade: 0 });
+    animator.play(walkClip());
+    animator.update(0.5);
+    const p = avatar.getBone('Bip01')?.position;
+    expect(p?.x).toBeCloseTo(0);
+    expect(p?.y).toBeCloseTo(0);
+    expect(p?.z).toBeCloseTo(1.1);
+  });
+
+  it('works on a clone and on its own bones only', async () => {
+    const avatar = await loadFixture();
+    const copy = avatar.clone();
+    const animator = new AvatarAnimator(copy, { fade: 0 });
+    animator.play(walkClip());
+    animator.update(0.5);
+    expect(copy.getBone('Bip01')?.position.x).toBeCloseTo(1);
+    expect(avatar.getBone('Bip01')?.position.x).toBe(0);
+  });
+
+  it('stop fades out and dispose stops everything', async () => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const action = animator.play(walkClip(), { fade: 0 });
+    animator.stop(0.2);
+    expect(animator.current).toBeNull();
+    animator.update(0.3);
+    expect(action.getEffectiveWeight()).toBe(0);
+    animator.play(idleClip());
+    animator.dispose();
+    expect(animator.current).toBeNull();
+  });
+});

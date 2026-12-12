@@ -1,0 +1,41 @@
+import { Group, PerspectiveCamera } from 'three';
+import { describe, expect, it } from 'vitest';
+import { avatarLod } from '../lib/index.js';
+import { loadFixture } from './fixture.js';
+
+describe('avatarLod', () => {
+  it('swaps between mid and low by distance, with a band against flicker', async () => {
+    const mid = await loadFixture();
+    const low = await loadFixture();
+    const anchor = new Group();
+    anchor.add(mid.scene, low.scene);
+    anchor.position.set(0, 0, -1);
+    const camera = new PerspectiveCamera();
+    const at = (z: number) => {
+      camera.position.set(0, 0, z - 1);
+      camera.updateMatrixWorld();
+      anchor.updateMatrixWorld();
+      return avatarLod(camera, anchor, { mid, low }, { low: 10 });
+    };
+
+    expect(at(5)).toBe('mid');
+    expect(mid.scene.visible).toBe(true);
+    expect(low.scene.visible).toBe(false);
+    expect(at(10.5)).toBe('mid'); // inside the band: no change
+    expect(at(11.5)).toBe('low');
+    expect(mid.scene.visible).toBe(false);
+    expect(low.scene.visible).toBe(true);
+    expect(at(9.5)).toBe('low'); // inside the band: no change
+    expect(at(8.5)).toBe('mid');
+  });
+
+  it('takes a plain number and plain objects', () => {
+    const mid = new Group();
+    const low = new Group();
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 0, 30);
+    camera.updateMatrixWorld();
+    expect(avatarLod(camera, mid, { mid, low }, 20)).toBe('low');
+    expect(avatarLod(camera, mid, { mid, low }, { low: 50, hysteresis: 0 })).toBe('mid');
+  });
+});

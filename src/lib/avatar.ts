@@ -1,0 +1,183 @@
+import type { AnimationClip, Bone, Mesh, Object3D, Skeleton, SkinnedMesh } from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { SharedResources } from './dispose.js';
+import { boneKey } from './names.js';
+
+/** The two detail levels the pipeline writes: `out/<name>.<lod>.glb`. */
+export type AvatarLodLevel = 'mid' | 'low';
+
+/** An avatar by name instead of URL: resolves to `<baseUrl>/<id>.<lod>.glb`. */
+export interface AvatarRef {
+  /** File name without the suffix, such as `Business_Female_01`. */
+  id: string;
+  /** Detail level; `mid` when left out. */
+  lod?: AvatarLodLevel;
+  /** Folder or URL the files are served from; the page's own folder when left out. */
+  baseUrl?: string;
+}
+
+export interface AvatarOptions {
+  /** Sets `castShadow` on every mesh. Left as loaded when undefined. */
+  castShadow?: boolean;
+  /** Sets `receiveShadow` on every mesh. Left as loaded when undefined. */
+  receiveShadow?: boolean;
+}
+
+export interface LoadAvatarOptions extends AvatarOptions {
+  /** A loader of your own (say, with a LoadingManager or KTX2 support). The default has the meshopt decoder set. */
+  loader?: GLTFLoader;
+  onProgress?: (event: ProgressEvent) => void;
+}
+
+/** Where one face shape lives: a mesh and its morph target index. */
+export interface MorphBinding {
+  readonly mesh: Mesh;
+  readonly index: number;
+}
+
+/** The URL of an avatar file. */
+export function avatarUrl(ref: AvatarRef): string {
+  const file = `${encodeURIComponent(ref.id)}.${ref.lod ?? 'mid'}.glb`;
+  const base = ref.baseUrl ?? '';
+  if (base === '') return file;
+  return base.endsWith('/') ? base + file : `${base}/${file}`;
+}
+
+let sharedLoader: GLTFLoader | undefined;
+
+/** The loader `loadAvatar` uses when none is given: GLTFLoader with the meshopt decoder. */
+export function defaultAvatarLoader(): GLTFLoader {
+  sharedLoader ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  return sharedLoader;
+}
+
+/** Loads an avatar by URL or by name and detail level. */
+export async function loadAvatar(source: string | AvatarRef, options: LoadAvatarOptions = {}): Promise<Avatar> {
+  const url = typeof source === 'string' ? source : avatarUrl(source);
+  const loader = options.loader ?? defaultAvatarLoader();
+  const gltf = await loader.loadAsync(url, options.onProgress);
+  return avatarFromGltf(gltf, options);
+}
+
+/** Wraps a glTF you loaded yourself. The handle owns its GPU resources from here on. */
+export function avatarFromGltf(
+  gltf: { scene: Object3D; animations?: readonly AnimationClip[] } | GLTF,
+  options: AvatarOptions = {},
+): Avatar {
+  const { scene } = gltf;
+  if (options.castShadow !== undefined || options.receiveShadow !== undefined) {
+    scene.traverse((object) => {
+      if (!(object as Mesh).isMesh) return;
+      if (options.castShadow !== undefined) object.castShadow = options.castShadow;
+      if (options.receiveShadow !== undefined) object.receiveShadow = options.receiveShadow;
+    });
+  }
+  return new Avatar(scene, gltf.animations ?? [], SharedResources.collect(scene).retain());
+}
+
+/**
+ * One avatar in the scene. Add `avatar.scene` to your scene; drive the face
+ * with `setMorph`, the body with an `AvatarAnimator`.
+ */
+export class Avatar {
+  /** The avatar's root object. */
+  readonly scene: Object3D;
+  /** The body's skeleton (the first skinned mesh's); null when the file has no skin. */
+  readonly skeleton: Skeleton | null;
+  /** Every skinned mesh. Rocketbox bodies, heads and eyes are separate meshes on one set of bones. */
+  readonly skinnedMeshes: readonly SkinnedMesh[];
+  /** Face shapes by name. One shape can live on several meshes (head, eyelashes, teeth); `setMorph` sets them all. */
+  readonly morphs: ReadonlyMap<string, readonly MorphBinding[]>;
+  /** Clips stored in the file itself, if any. */
+  readonly animations: readonly AnimationClip[];
+
+  private readonly bones = new Map<string, Bone>();
+  private readonly resources: SharedResources;
+  private released = false;
+
+  /** @internal Use `loadAvatar`, `avatarFromGltf` or `clone`. */
+  constructor(scene: Object3D, animations: readonly AnimationClip[], resources: SharedResources) {
+    this.scene = scene;
+    this.animations = animations;
+    this.resources = resources;
+
+    const skinned: SkinnedMesh[] = [];
+    const morphs = new Map<string, MorphBinding[]>();
+    scene.traverse((object) => {
+      if ((object as Bone).isBone) {
+        const key = boneKey(object.name);
+        if (!this.bones.has(key)) this.bones.set(key, object as Bone);
+      }
+      if ((object as SkinnedMesh).isSkinnedMesh) skinned.push(object as SkinnedMesh);
+      const mesh = object as Mesh;
+      if (mesh.isMesh && mesh.morphTargetDictionary) {
+        for (const [name, index] of Object.entries(mesh.morphTargetDictionary)) {
+          let list = morphs.get(name);
+          if (!list) morphs.set(name, (list = []));
+          list.push({ mesh, index });
+        }
+      }
+    });
+    this.skinnedMeshes = skinned;
+    this.skeleton = skinned[0]?.skeleton ?? null;
+    this.morphs = morphs;
+  }
+
+  /** The bone of that name; spaces and underscores count alike ("Bip01 Head" = "Bip01_Head"). */
+  getBone(name: string): Bone | undefined {
+    return this.bones.get(boneKey(name));
+  }
+
+  /** Sets a face shape on every mesh that has it. Returns false when no mesh has it. */
+  setMorph(name: string, weight: number): boolean {
+    const bindings = this.morphs.get(name);
+    if (!bindings || this.released) return false;
+    for (const { mesh, index } of bindings) {
+      const influences = mesh.morphTargetInfluences;
+      if (influences) influences[index] = weight;
+    }
+    return true;
+  }
+
+  /** A face shape's weight (from the first mesh that has it), or undefined. */
+  getMorph(name: string): number | undefined {
+    const first = this.morphs.get(name)?.[0];
+    return first ? first.mesh.morphTargetInfluences?.[first.index] : undefined;
+  }
+
+  /** Sets every face shape back to 0. */
+  resetMorphs(): void {
+    for (const name of this.morphs.keys()) this.setMorph(name, 0);
+  }
+
+  /**
+   * A second copy of this avatar with its own bones and face weights
+   * (SkeletonUtils.clone). Geometry, materials and textures are shared; they
+   * are freed when the last copy is disposed.
+   */
+  clone(): Avatar {
+    if (this.released) throw new Error('rocketbox-three: cannot clone a disposed avatar');
+    return new Avatar(cloneSkinned(this.scene), this.animations, this.resources.retain());
+  }
+
+  /**
+   * Removes the avatar from its parent and frees its skeleton textures. Its
+   * geometries, materials and textures are freed too, unless a clone still
+   * uses them. Safe to call twice.
+   */
+  dispose(): void {
+    if (this.released) return;
+    this.released = true;
+    this.scene.removeFromParent();
+    const skeletons = new Set<Skeleton>();
+    for (const mesh of this.skinnedMeshes) skeletons.add(mesh.skeleton);
+    for (const skeleton of skeletons) skeleton.dispose();
+    this.resources.release();
+  }
+
+  get disposed(): boolean {
+    return this.released;
+  }
+}

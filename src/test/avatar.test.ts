@@ -1,0 +1,120 @@
+import { DataTexture, type Material, type Mesh, MeshStandardMaterial, Scene } from 'three';
+import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { describe, expect, it, vi } from 'vitest';
+import { avatarUrl, boneKey, loadAvatar } from '../lib/index.js';
+import { buildFixtureGlb, FIXTURE_BONES, loadFixture } from './fixture.js';
+
+describe('avatarUrl', () => {
+  it('builds <base>/<id>.<lod>.glb', () => {
+    expect(avatarUrl({ id: 'Male_Adult_01' })).toBe('Male_Adult_01.mid.glb');
+    expect(avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: '/avatars' })).toBe('/avatars/Male_Adult_01.low.glb');
+    expect(avatarUrl({ id: 'A b', lod: 'mid', baseUrl: 'https://x.test/a/' })).toBe('https://x.test/a/A%20b.mid.glb');
+  });
+});
+
+describe('boneKey', () => {
+  it('matches Biped names however they were written', () => {
+    expect(boneKey('Bip01 L Thigh')).toBe(boneKey('Bip01_L_Thigh'));
+    expect(boneKey('Armature|Bip01 Pelvis')).toBe('bip01 pelvis');
+    expect(boneKey('Bip01 Head')).not.toBe(boneKey('Bip01 HeadNub'));
+  });
+});
+
+describe('loadAvatar', () => {
+  it('resolves an id to a URL and passes it to the loader', async () => {
+    const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
+    const real = new Loader();
+    const loadAsync = vi.fn((_url: string) => real.parseAsync(buildFixtureGlb(), ''));
+    const loader = { loadAsync } as unknown as GLTFLoader;
+    const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'low', baseUrl: 'assets' }, { loader, castShadow: true });
+    expect(loadAsync.mock.calls[0]?.[0]).toBe('assets/Female_Adult_01.low.glb');
+    expect(avatar.skinnedMeshes.every((m) => m.castShadow)).toBe(true);
+  });
+});
+
+describe('Avatar', () => {
+  it('exposes the scene, skeleton and bones', async () => {
+    const avatar = await loadFixture();
+    expect(avatar.skinnedMeshes).toHaveLength(2);
+    expect(avatar.skeleton?.bones.map((b) => b.name)).toEqual(['Bip01', 'Bip01_Pelvis', 'Bip01_Spine']);
+    for (const name of FIXTURE_BONES) expect(avatar.getBone(name)?.isBone).toBe(true);
+    expect(avatar.getBone('Bip01 Head')).toBeUndefined();
+  });
+
+  it('maps each face shape to every mesh that has it', async () => {
+    const avatar = await loadFixture();
+    expect([...avatar.morphs.keys()].sort()).toEqual(['AK_09_EyeBlinkLeft', 'AK_25_JawOpen', 'Body_Only']);
+    const jaw = avatar.morphs.get('AK_25_JawOpen') ?? [];
+    expect(jaw.map((b) => b.mesh.name).sort()).toEqual(['Body', 'Head']);
+    expect(avatar.morphs.get('AK_09_EyeBlinkLeft')).toEqual([{ mesh: expect.objectContaining({ name: 'Head' }), index: 1 }]);
+  });
+
+  it('setMorph sets the shape on all its meshes', async () => {
+    const avatar = await loadFixture();
+    expect(avatar.setMorph('AK_25_JawOpen', 0.75)).toBe(true);
+    for (const { mesh, index } of avatar.morphs.get('AK_25_JawOpen') ?? []) {
+      expect(mesh.morphTargetInfluences?.[index]).toBe(0.75);
+    }
+    expect(avatar.getMorph('AK_25_JawOpen')).toBe(0.75);
+    expect(avatar.getMorph('Body_Only')).toBe(0);
+    expect(avatar.setMorph('Missing', 1)).toBe(false);
+    avatar.resetMorphs();
+    expect(avatar.getMorph('AK_25_JawOpen')).toBe(0);
+  });
+
+  it('clone has its own bones and face weights', async () => {
+    const avatar = await loadFixture();
+    const copy = avatar.clone();
+    expect(copy.scene).not.toBe(avatar.scene);
+    expect(copy.skeleton).not.toBe(avatar.skeleton);
+    const bone = copy.getBone('Bip01 Spine');
+    expect(bone).toBeDefined();
+    expect(bone).not.toBe(avatar.getBone('Bip01 Spine'));
+    // the cloned meshes are bound to the cloned bones
+    for (const mesh of copy.skinnedMeshes) expect(mesh.skeleton.bones).toContain(bone);
+
+    copy.setMorph('AK_25_JawOpen', 1);
+    expect(copy.getMorph('AK_25_JawOpen')).toBe(1);
+    expect(avatar.getMorph('AK_25_JawOpen')).toBe(0);
+    // geometry is shared, not copied
+    expect(copy.skinnedMeshes[0]?.geometry).toBe(avatar.skinnedMeshes[0]?.geometry);
+  });
+
+  it('dispose frees geometries, materials and textures, after the last clone', async () => {
+    const avatar = await loadFixture();
+    const body = avatar.skinnedMeshes[0] as Mesh;
+    const material = body.material as MeshStandardMaterial;
+    const texture = new DataTexture(new Uint8Array(4), 1, 1);
+    material.map = texture;
+    const multi = avatar.skinnedMeshes[1] as Mesh;
+    const extra = new MeshStandardMaterial();
+    multi.material = [multi.material as Material, extra];
+    const freed: string[] = [];
+    body.geometry.addEventListener('dispose', () => freed.push('geometry'));
+    material.addEventListener('dispose', () => freed.push('material'));
+    texture.addEventListener('dispose', () => freed.push('texture'));
+
+    // the collected set was built before the edits above, so rebuild the handle to own them
+    const { avatarFromGltf } = await import('../lib/index.js');
+    const owner = avatarFromGltf({ scene: avatar.scene });
+    const extraFreed = vi.fn();
+    extra.addEventListener('dispose', extraFreed);
+
+    const scene = new Scene();
+    const copy = owner.clone();
+    scene.add(owner.scene, copy.scene);
+
+    owner.dispose();
+    expect(owner.disposed).toBe(true);
+    expect(owner.scene.parent).toBeNull();
+    expect(freed).toEqual([]); // the clone still uses them
+    expect(owner.setMorph('AK_25_JawOpen', 1)).toBe(false);
+    expect(() => owner.clone()).toThrow();
+
+    copy.dispose();
+    expect(freed.sort()).toEqual(['geometry', 'material', 'texture']);
+    expect(extraFreed).toHaveBeenCalledOnce();
+    expect(scene.children).toHaveLength(0);
+    copy.dispose(); // twice is safe
+  });
+});
