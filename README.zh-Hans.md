@@ -252,7 +252,7 @@ import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } fr
 
 // 基于该虚拟形象骨骼制作的片段集。儿童与两套骨骼都不匹配：
 // 对儿童，请按性别选择对应的片段集。
-const skeleton = clipSkeletonFor(avatar) ?? 'female';
+const skeleton = clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female');
 const clips = await loadClipSet(clipSetUrl(skeleton, '/animations/'));
 console.log(clips.names); // ['idle', 'idle_breathe', …, 'work_table']
 

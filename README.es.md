@@ -272,7 +272,7 @@ import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } fr
 
 // El conjunto de clips creado sobre el esqueleto de este avatar. Los niños no
 // encajan con ningún esqueleto: para ellos, elige el conjunto de su género.
-const skeleton = clipSkeletonFor(avatar) ?? 'female';
+const skeleton = clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female');
 const clips = await loadClipSet(clipSetUrl(skeleton, '/animations/'));
 console.log(clips.names); // ['idle', 'idle_breathe', …, 'work_table']
 

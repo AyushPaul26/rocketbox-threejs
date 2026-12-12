@@ -257,7 +257,7 @@ import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } fr
 
 // इस अवतार के skeleton पर बना क्लिप सेट। बच्चे किसी भी skeleton से मेल
 // नहीं खाते: उनके लिए उनके जेंडर वाला सेट चुनें।
-const skeleton = clipSkeletonFor(avatar) ?? 'female';
+const skeleton = clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female');
 const clips = await loadClipSet(clipSetUrl(skeleton, '/animations/'));
 console.log(clips.names); // ['idle', 'idle_breathe', …, 'work_table']
 

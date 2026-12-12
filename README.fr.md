@@ -276,7 +276,7 @@ import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } fr
 
 // Le jeu de clips créé sur le squelette de cet avatar. Les enfants ne
 // correspondent à aucun squelette : pour eux, choisissez le jeu de leur genre.
-const skeleton = clipSkeletonFor(avatar) ?? 'female';
+const skeleton = clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female');
 const clips = await loadClipSet(clipSetUrl(skeleton, '/animations/'));
 console.log(clips.names); // ['idle', 'idle_breathe', …, 'work_table']
 

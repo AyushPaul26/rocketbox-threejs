@@ -268,7 +268,7 @@ import { AvatarAnimator, clipInfo, clipSetUrl, clipSkeletonFor, loadClipSet } fr
 
 // Set klip yang dibuat pada kerangka avatar ini. Anak-anak tidak cocok
 // dengan kedua kerangka: untuk mereka, pilih set sesuai jenis kelaminnya.
-const skeleton = clipSkeletonFor(avatar) ?? 'female';
+const skeleton = clipSkeletonFor(avatar) ?? (isMale ? 'male' : 'female');
 const clips = await loadClipSet(clipSetUrl(skeleton, '/animations/'));
 console.log(clips.names); // ['idle', 'idle_breathe', …, 'work_table']
 
