@@ -29,7 +29,7 @@
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, freemem, totalmem } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { NodeIO } from '@gltf-transform/core';
@@ -310,7 +310,7 @@ function stats(doc, file) {
   const textureBytes = textures.reduce((s, t) => s + t.bytes, 0);
   const bytes = statSync(file).size;
   return {
-    file: file.split('/').pop(),
+    file: basename(file),
     bytes,
     // What a server that gzips .glb sends (meshopt data is built to be gzipped).
     gzipBytes: gzipSync(readFileSync(file), { level: 9 }).byteLength,

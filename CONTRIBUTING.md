@@ -43,7 +43,7 @@ CI runs lint, typecheck, test and build on every push and pull request; all four
 
 ## The pipeline (`pipeline/`)
 
-The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`.
+The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS; paths go through `node:path`, so it also runs on Linux and Windows.
 
 ```bash
 node pipeline/download.mjs                 # sources into cache/ (several GB for the whole library)
