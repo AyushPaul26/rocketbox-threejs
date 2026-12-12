@@ -2,10 +2,10 @@
 // viewer. The viewer (and three.js) loads only when first opened.
 
 import catalog from 'virtual:catalog';
-import { DEFAULT_LOD, categoryLabel, facets, filterAvatars, mergeAvatars, resolveRequest } from './avatars.js';
+import { DEFAULT_LOD, NO_PROFESSION, facets, filterAvatars, mergeAvatars, resolveRequest } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
-const FILTER_KEYS = ['q', 'category', 'gender', 'age', 'profession'];
+const FILTER_KEYS = ['q', 'age', 'gender', 'profession'];
 
 let avatars = [];
 let viewer = null; // the viewer module's handle, once loaded
@@ -35,10 +35,8 @@ function tag(text, kind) {
 }
 
 function avatarTags(a) {
-  const tags = [tag(categoryLabel(a.category), 'category')];
+  const tags = [tag(cap(a.age), 'age')];
   if (a.gender) tags.push(tag(cap(a.gender), 'gender'));
-  // Adults and Children already say the age; professions are all adults.
-  if (a.category === 'professions') tags.push(tag(cap(a.age), 'age'));
   if (a.profession) tags.push(tag(a.profession, 'profession'));
   return tags;
 }
@@ -96,9 +94,9 @@ function applyFilter() {
 
 function buildGallery() {
   const f = facets(avatars);
-  fillSelect($('f-category'), f.category, categoryLabel);
-  fillSelect($('f-gender'), f.gender);
   fillSelect($('f-age'), f.age);
+  fillSelect($('f-gender'), f.gender);
+  if (avatars.some((a) => !a.profession)) $('f-profession').append(new Option('Everyday (none)', NO_PROFESSION));
   fillSelect($('f-profession'), f.profession, (v) => v);
   $('grid').replaceChildren(...avatars.map(card));
   const form = $('filters');

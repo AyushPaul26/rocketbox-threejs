@@ -36,7 +36,10 @@ test('filterAvatars matches facets and every search word', () => {
   assert.deepEqual(filterAvatars(avatars, { gender: 'male' }).map((a) => a.id), ['Police_Male_01']);
   assert.deepEqual(filterAvatars(avatars, { q: 'police male' }).map((a) => a.id), ['Police_Male_01']);
   assert.deepEqual(filterAvatars(avatars, { q: 'police female' }), []);
-  assert.equal(filterAvatars(avatars, { q: '', category: '' }).length, 3);
+  assert.equal(filterAvatars(avatars, { q: '', profession: '' }).length, 3);
+  assert.deepEqual(filterAvatars(avatars, { profession: 'none' }).map((a) => a.id), ['Female_Adult_01']);
+  assert.deepEqual(filterAvatars(avatars, { profession: 'Chef' }).map((a) => a.id), ['Chef_Female_09']);
+  assert.deepEqual(filterAvatars(avatars, { age: 'child' }), []);
 });
 
 test('resolveRequest falls back for unknown avatars and levels', () => {

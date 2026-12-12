@@ -4,7 +4,8 @@
 export const LOD_ORDER = ['high', 'mid', 'low', 'full'];
 export const DEFAULT_LOD = 'mid';
 
-const CATEGORY_LABEL = { adults: 'Adults', children: 'Children', professions: 'Professions' };
+// The profession filter's value for avatars in everyday clothes.
+export const NO_PROFESSION = 'none';
 
 /** "Business_Female_01" → "Business Female 01". */
 export const displayName = (id) => id.replace(/_/g, ' ');
@@ -36,22 +37,26 @@ export function mergeAvatars(catalog, report) {
     .sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
 }
 
-export const categoryLabel = (category) => CATEGORY_LABEL[category] ?? category;
-
+// Upstream sorts avatars into folders (Adults, Children, Professions), which
+// mix age and clothing. The page filters on three independent facets instead:
+// age, gender and profession ("none" = everyday clothes).
 export function facets(avatars) {
   const uniq = (key) => [...new Set(avatars.map((a) => a[key]).filter(Boolean))].sort();
-  return { category: uniq('category'), gender: uniq('gender'), age: uniq('age'), profession: uniq('profession') };
+  return { gender: uniq('gender'), age: uniq('age'), profession: uniq('profession') };
 }
 
-/** Avatars matching a filter `{ q, category, gender, age, profession }` (empty fields match all). */
+/** Avatars matching a filter `{ q, gender, age, profession }` (empty fields match all). */
 export function filterAvatars(avatars, filter) {
   const words = (filter.q ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   return avatars.filter((a) => {
-    for (const key of ['category', 'gender', 'age', 'profession']) {
+    for (const key of ['gender', 'age']) {
       if (filter[key] && a[key] !== filter[key]) return false;
     }
+    if (filter.profession === NO_PROFESSION ? a.profession : filter.profession && a.profession !== filter.profession) {
+      return false;
+    }
     if (words.length === 0) return true;
-    const hay = [a.id, a.name, a.category, a.gender, a.age, a.profession].filter(Boolean).join(' ').toLowerCase();
+    const hay = [a.id, a.name, a.gender, a.age, a.profession].filter(Boolean).join(' ').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
