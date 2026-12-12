@@ -336,6 +336,8 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
       avatar.dispose();
       return;
     }
+    // A level change on the same avatar keeps the camera where it is.
+    const sameAvatar = current?.record === record;
     if (current) current.avatar.dispose();
     avatar.scene.traverse((o) => {
       if (!o.isMesh || !o.material.transparent) return;
@@ -347,7 +349,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     scene.add(avatar.scene);
     current = { avatar, record, lod };
     morphNames = [...avatar.morphs.keys()];
-    frame(avatar.scene);
+    if (!sameAvatar) frame(avatar.scene);
     buildSliders();
     applyWeights();
     if (talking) setTalking(true);
