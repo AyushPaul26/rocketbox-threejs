@@ -135,7 +135,8 @@ async function ensureViewer() {
 // Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
 // the first page load itself; every later view is counted here: the gallery,
 // each avatar at each level. Buttons, filters, face sliders and animation
-// picks (`anim:<clip>`) count as events.
+// picks (`anim:<clip>`, also when a category chip starts its first clip,
+// which counts `anim-cat:<category>` too) count as events.
 // Free text (the search box) is never sent, only that a search happened.
 let countedPath = null;
 function countVisit(avatar, lod) {
@@ -168,6 +169,13 @@ document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.id === 'lighting') countEvent(`lighting:${el.value}`);
   else if (el.name === 'clip') countEvent(`anim:${el.value}`);
+  else if (el.name === 'anim-cat') {
+    // A category chip plays its first clip: the viewer's own change handler
+    // (on the chip, so before this one) has checked that clip's chip.
+    countEvent(`anim-cat:${el.value}`);
+    const clip = document.querySelector('input[name="clip"]:checked');
+    if (clip) countEvent(`anim:${clip.value}`);
+  }
   else if (el.id === 'anim-fade') countEvent(`anim-fade:${el.value}`);
   else if (el.dataset.morph) countEvent(`face:${el.dataset.morph}`);
   else if (el.closest('#filters')) countEvent(el.name === 'q' ? 'search' : `filter:${el.name}:${el.value || 'all'}`);
