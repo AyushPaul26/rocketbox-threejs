@@ -4,7 +4,7 @@
 
 将 Microsoft Rocketbox 虚拟形象转换为面向 three.js 优化的 glTF。
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="十一个 Rocketbox 虚拟形象站在同一块地面上，摆出共享动画片段中的姿势：打电话、走路、挥手、说话和喝水" width="100%">
@@ -48,7 +48,7 @@
 
 ## 下载
 
-转换后的文件以 zip 形式发布在 [Releases 页面](https://github.com/ch-bas/rocketbox-threejs/releases)上， 从 `v0.1.0` 版本开始提供（尚未发布）。每个 zip 包含某一级别下的全部虚拟形象， 另附 `index.json`（每个虚拟形象的元数据、文件大小和 sha256）、 `LICENSE-ROCKETBOX.md` 和 `CREDITS.md`：
+转换后的文件以 zip 形式发布在 [Releases 页面](https://github.com/ch-bas/rocketbox-threejs/releases)上，从 `v0.1.0` 版本开始提供。每个 zip 包含某一级别下的全部虚拟形象， 另附 `index.json`（每个虚拟形象的元数据、文件大小和 sha256）、 `LICENSE-ROCKETBOX.md` 和 `CREDITS.md`：
 
 | 文件                           |     大小 |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。 [�
 
 可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、 React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。
 
-加载器尚未发布到 npm。在此之前，请从本仓库构建， 并依赖 `src/` 文件夹：
+从 npm 安装加载器；three.js 是 peer dependency：
+
+```bash
+npm install rocketbox-threejs three
+```
+
+如果要开发加载器本身，请从本仓库构建，并依赖 `src/` 文件夹：
 
 ```bash
 npm install
 npm run build:lib   # 生成 src/dist/；全新检出的仓库在此之前没有 dist/
 ```
 
-在你的应用中执行 `npm install ../rocketbox-threejs/src`（或使用 `file:` 依赖、 workspace 依赖）。这种链接式安装可能会解析出第二份 three.js，即仓库自身 `node_modules` 中的那一份，而两份副本会破坏 `instanceof` 检查和共享状态。 使用 Vite 时，可以这样去重：
+在你的应用中执行 `npm install ../rocketbox-threejs/src`（或使用 `file:` 依赖、workspace 依赖）。与 npm 包不同，这种链接式安装可能会解析出第二份 three.js，即仓库自身 `node_modules` 中的那一份，而两份副本会破坏 `instanceof` 检查和共享状态。使用 Vite 时，可以这样去重：
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-发布之后：
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 `.glb` 文件不在 git 中。请从 [Release 压缩包](#下载)获取， 或自行构建（见[从源码构建](#从源码构建)），然后由你的应用提供这些文件， 例如放在 `/avatars/` 下。
@@ -418,7 +418,7 @@ out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.j
 - **第 1 阶段，已完成：** 转换并测量了三个试验虚拟形象，完成细节层级、 面部形态键集合、加载器库和演示页面。 [docs/phase1.md](docs/phase1.md)
 - **第 2 阶段，已完成：** 全部 115 个虚拟形象转换为四个级别（全部合计 `mid` 129 MB、`low` 59 MB），带哈希校验的下载器、 并行构建以及 Release 压缩包。[docs/phase2.md](docs/phase2.md)
 - **第 3 阶段，已完成：** 两套骨骼共 25 个共享动画片段，总计 2.8 MB， 由加载器适配到每个身体，并在演示中加入了动画选择器。 [docs/phase3.md](docs/phase3.md)
-- **下一步：** 从 Rocketbox 动画文件中转换更多片段 （[docs/catalog.md](docs/catalog.md#animations) 列出了全部 471 个），为包含大量 虚拟形象的场景提供 KTX2 纹理选项，把加载器发布到 npm，并把演示部署到 GitHub Pages。
+- **下一步：** 从 Rocketbox 动画文件中转换更多片段（[docs/catalog.md](docs/catalog.md#animations) 列出了全部 471 个），为包含大量虚拟形象的场景提供 KTX2 纹理选项，并为 Release 中的 `index.json` 提供 TypeScript 类型。
 
 ## 参与贡献
 

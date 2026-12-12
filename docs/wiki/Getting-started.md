@@ -4,7 +4,15 @@ This page takes you from nothing to an animated avatar with face shapes and two 
 
 ## 1. Install the loader
 
-The loader is not on npm yet. Until it is, build it from the repository and depend on its `src/` folder:
+Install the loader from npm:
+
+```bash
+npm install rocketbox-threejs three
+```
+
+`three` is a peer dependency (r160 or later). The package is ES modules only and has no side effects on import. It imports `GLTFLoader`, `MeshoptDecoder` and `SkeletonUtils` from `three/addons/`.
+
+To work on the loader itself, build it from the repository and depend on its `src/` folder:
 
 ```bash
 git clone https://github.com/ch-bas/rocketbox-threejs.git
@@ -15,23 +23,15 @@ npm run build:lib   # writes src/dist/
 
 A fresh checkout has no `src/dist/`: run `npm run build:lib` before using the library, and again after pulling changes. Then, in your app, add it as a local dependency (for example `npm install ../rocketbox-threejs/src`, or a `file:` or workspace dependency).
 
-A linked install like this can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it in `vite.config.js`:
+Such a linked install can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it in `vite.config.js`:
 
 ```js
 export default { resolve: { dedupe: ['three'] } };
 ```
 
-Once it is published, this will be:
-
-```bash
-npm install rocketbox-threejs three
-```
-
-`three` is a peer dependency (r160 or later). The package is ES modules only and has no side effects on import. It imports `GLTFLoader`, `MeshoptDecoder` and `SkeletonUtils` from `three/addons/`.
-
 ## 2. Get the avatar files
 
-The `.glb` files are not in git. They come with the GitHub release `v0.1.0` (to be published on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)), one zip per level with all 115 avatars (MB of 2^20 bytes):
+The `.glb` files are not in git. They come with the GitHub release `v0.1.0` on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases), one zip per level with all 115 avatars (MB of 2^20 bytes):
 
 | File | Content | Size |
 | --- | --- | --: |

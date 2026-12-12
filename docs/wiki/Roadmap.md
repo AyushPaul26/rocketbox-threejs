@@ -20,7 +20,7 @@ All 115 avatars converted, 0 failed. Details in [docs/phase2.md](https://github.
 - The whole catalogue built in parallel (`npm run build`, with `--category`, `--jobs` and `--resume`): 216 s for all 115 avatars and four levels on an Apple M3 Pro, with 256 px WebP thumbnails.
 - Fixes found on the way: the facing of the three rigs without a nose bone, loose vertices, texture names with variant suffixes, morph normals that were clamped, and Blender errors that exited with status 0.
 - Release packaging (`npm run package`): one zip per level plus a manifest with sha256 hashes, refused when the build is incomplete. Measured totals (MB of 2^20 bytes): `high` 358.5 MB, `mid` 129.1 MB, `low` 59.0 MB, `full` 185.3 MB.
-- The release `v0.1.0`, with these zips, is to be published on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases).
+- The release `v0.1.0`, with these zips, is on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases).
 
 Questions settled on the whole library:
 
@@ -42,7 +42,5 @@ The 25 clips of the shortlist, converted for both skeletons: 50 clips, 0 failed.
 
 - More clips from the 471 upstream ones. Good next picks are listed in the [catalogue](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md#shortlist-for-a-house-or-walkthrough-app).
 - A KTX2 texture option (ETC1S colour, UASTC normal maps) for scenes with many avatars, once `toktx` is part of the toolchain. It cuts texture GPU memory four to eight times.
-- The loader on npm.
-- The demo on GitHub Pages. The workflow is ready: it deploys the avatars and the clip sets from the release zips, once a release is published.
 
 Nothing on this page has a date. Progress is tracked in the [issues](https://github.com/ch-bas/rocketbox-threejs/issues) and the [changelog](https://github.com/ch-bas/rocketbox-threejs/blob/main/CHANGELOG.md).

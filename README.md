@@ -4,7 +4,7 @@
 
 The Microsoft Rocketbox avatars, converted to optimised glTF for three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Eleven Rocketbox avatars on one floor, posed with the shared clips: on the phone, walking, waving, talking and drinking" width="100%">
@@ -48,7 +48,7 @@ The Microsoft Rocketbox avatars, converted to optimised glTF for three.js.
 
 ## Download
 
-The converted files are published as zips on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases), from release `v0.1.0` on (not published yet). Each zip holds every avatar at one level, plus `index.json` (each avatar's metadata, file sizes and sha256), `LICENSE-ROCKETBOX.md` and `CREDITS.md`:
+The converted files are published as zips on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases), from release `v0.1.0` on. Each zip holds every avatar at one level, plus `index.json` (each avatar's metadata, file sizes and sha256), `LICENSE-ROCKETBOX.md` and `CREDITS.md`:
 
 | File                           |     Size |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ The source FBX files of these clips are 133.8 MB, so the glTF files are 48 times
 
 Runnable examples to copy from are in [`examples/`](examples/): a single HTML file without a build step, the loader with Vite (a crowd with two levels of detail), React Three Fiber, MediaPipe face tracking, and an avatar table built with FrontFamily next to a three.js viewer ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
-The loader is not on npm yet. Until it is, build it from this repository and depend on the `src/` folder:
+Install the loader from npm; three.js is a peer dependency:
+
+```bash
+npm install rocketbox-threejs three
+```
+
+To work on the loader itself, build it from this repository and depend on the `src/` folder:
 
 ```bash
 npm install
 npm run build:lib   # writes src/dist/; a fresh checkout has no dist/ until then
 ```
 
-In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or workspace dependency). A linked install like this can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it:
+In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or workspace dependency). Unlike the npm package, a linked install like this can resolve a second copy of three.js, the one in the repository's own `node_modules`, and two copies break `instanceof` checks and shared state. With Vite, dedupe it:
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-Once published:
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 The `.glb` files are not in git. Take them from the [release zips](#download), or build them (see [Building from source](#building-from-source)), and serve them from your app, for example from `/avatars/`.
@@ -418,7 +418,7 @@ out/        build output: .glb files, thumbs/, animations/, raw/, report.json,
 - **Phase 1, done:** three trial avatars converted and measured, levels of detail, face-shape sets, the loader library and the demo. [docs/phase1.md](docs/phase1.md)
 - **Phase 2, done:** all 115 avatars converted in four levels (129 MB at `mid`, 59 MB at `low` for all of them), the downloader with hash checks, the parallel build and the release zips. [docs/phase2.md](docs/phase2.md)
 - **Phase 3, done:** 25 shared animation clips for both skeletons, 2.8 MB in all, fitted to each body by the loader, and an animation picker in the demo. [docs/phase3.md](docs/phase3.md)
-- **Next:** more clips from the Rocketbox animation files ([docs/catalog.md](docs/catalog.md#animations) lists all 471), a KTX2 texture option for scenes with many avatars, the loader on npm, and the demo on GitHub Pages.
+- **Next:** more clips from the Rocketbox animation files ([docs/catalog.md](docs/catalog.md#animations) lists all 471), a KTX2 texture option for scenes with many avatars, and TypeScript types for the release `index.json`.
 
 ## Contributing
 

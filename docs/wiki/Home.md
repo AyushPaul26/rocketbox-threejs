@@ -27,7 +27,7 @@ three.js developers who need people in a scene: architecture walkthroughs, games
 
 ## Status
 
-Phases 1, 2 and 3 are done: all 115 avatars convert, 0 fail, in four levels (`high`, `mid`, `low`, `full`); 25 shared animation clips play on every avatar, from one file per skeleton (1.32 MB female, 1.46 MB male); and the loader library is written and tested. The files are packaged as one zip per level plus an animations zip for the GitHub release `v0.1.0` (to be published on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases)). The loader is not on npm yet. See [[Roadmap]].
+Phases 1, 2 and 3 are done: all 115 avatars convert, 0 fail, in four levels (`high`, `mid`, `low`, `full`); 25 shared animation clips play on every avatar, from one file per skeleton (1.32 MB female, 1.46 MB male); and the loader library is written and tested. The files are packaged as one zip per level plus an animations zip in the GitHub release `v0.1.0` on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases), and the loader is on npm as `rocketbox-threejs`. See [[Roadmap]].
 
 ## Where to go next
 

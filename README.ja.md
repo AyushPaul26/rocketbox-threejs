@@ -4,7 +4,7 @@
 
 Microsoft Rocketbox のアバターを、three.js 向けに最適化した glTF に変換したものです。
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="同じ床に並んだ 11 体の Rocketbox アバター。共通クリップのポーズ：電話、歩く、手を振る、話す、飲む" width="100%">
@@ -48,7 +48,7 @@ Microsoft Rocketbox のアバターを、three.js 向けに最適化した glTF 
 
 ## ダウンロード
 
-変換済みのファイルは、リリース `v0.1.0` 以降（まだ公開されていません）、 [リリースページ](https://github.com/ch-bas/rocketbox-threejs/releases)で zip として公開されます。各 zip には 1 つのレベルの全アバターに加えて、 `index.json`（各アバターのメタデータ、ファイルサイズ、sha256）、 `LICENSE-ROCKETBOX.md`、`CREDITS.md` が含まれます：
+変換済みのファイルは、リリース `v0.1.0` 以降、[リリースページ](https://github.com/ch-bas/rocketbox-threejs/releases)で zip として公開されます。各 zip には 1 つのレベルの全アバターに加えて、 `index.json`（各アバターのメタデータ、ファイルサイズ、sha256）、 `LICENSE-ROCKETBOX.md`、`CREDITS.md` が含まれます：
 
 | ファイル                       |   サイズ |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ Rocketbox のアニメーションは、女性用と男性用の 2 つのスケ�
 
 そのまま動かせるサンプルが [`examples/`](examples/) にあります：ビルド不要の 単一 HTML ファイル、Vite を使ったローダー（2 段階の詳細レベルを持つ群衆）、 React Three Fiber、MediaPipe によるフェイストラッキング、そして FrontFamily で作ったアバター一覧表と three.js ビューア（[`examples/react-avatar-table/`](examples/react-avatar-table/)）です。
 
-ローダーはまだ npm で公開されていません。公開されるまでは、このリポジトリから ビルドして `src/` フォルダに依存してください：
+ローダーは npm からインストールします。three.js は peer dependency です：
+
+```bash
+npm install rocketbox-threejs three
+```
+
+ローダー自体を開発する場合は、このリポジトリからビルドして `src/` フォルダに依存してください：
 
 ```bash
 npm install
 npm run build:lib   # src/dist/ を出力します。クローン直後はこれを実行するまで dist/ はありません
 ```
 
-アプリ側では `npm install ../rocketbox-threejs/src`（または `file:` 依存や ワークスペース依存）を使います。このようなリンク形式のインストールでは、 リポジトリ自身の `node_modules` にある 2 つ目の three.js が解決されることがあり、 コピーが 2 つあると `instanceof` チェックや共有状態が壊れます。 Vite では dedupe を指定してください：
+アプリ側では `npm install ../rocketbox-threejs/src`（または `file:` 依存やワークスペース依存）を使います。npm パッケージと違い、このようなリンク形式のインストールでは、リポジトリ自身の `node_modules` にある 2 つ目の three.js が解決されることがあり、コピーが 2 つあると `instanceof` チェックや共有状態が壊れます。Vite では dedupe を指定してください：
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-公開後は次のとおりです：
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 `.glb` ファイルは git には含まれていません。[リリースの zip](#ダウンロード) から 入手するか、自分でビルドし（[ソースからビルドする](#ソースからビルドする)を参照）、 たとえば `/avatars/` からアプリで配信してください。
@@ -418,7 +418,7 @@ out/        ビルド出力：.glb ファイル、thumbs/、animations/、raw/�
 - **フェーズ 1（完了）：** 試験用アバター 3 体の変換と計測、詳細レベル、 フェイスシェイプのセット、ローダーライブラリ、デモ。 [docs/phase1.md](docs/phase1.md)
 - **フェーズ 2（完了）：** 115 体すべてのアバターを 4 つのレベルで変換（全体で `mid` が 129 MB、`low` が 59 MB）、ハッシュ検証付きのダウンローダー、 並列ビルド、リリース zip。[docs/phase2.md](docs/phase2.md)
 - **フェーズ 3（完了）：** 両スケルトン向けの共通アニメーションクリップ 25 個 （合計 2.8 MB）、ローダーによる体格への調整、デモのアニメーションピッカー。 [docs/phase3.md](docs/phase3.md)
-- **次の予定：** Rocketbox のアニメーションファイルからのクリップ追加 （[docs/catalog.md](docs/catalog.md#animations) に全 471 個を掲載）、多数の アバターを置くシーン向けの KTX2 テクスチャオプション、ローダーの npm 公開、 GitHub Pages でのデモ公開。
+- **次の予定：** Rocketbox のアニメーションファイルからのクリップ追加（[docs/catalog.md](docs/catalog.md#animations) に全 471 個を掲載）、多数のアバターを置くシーン向けの KTX2 テクスチャオプション、リリースの `index.json` 用の TypeScript 型。
 
 ## コントリビュート
 

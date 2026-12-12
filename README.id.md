@@ -4,7 +4,7 @@
 
 Avatar Microsoft Rocketbox, dikonversi ke glTF yang dioptimalkan untuk three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Sebelas avatar Rocketbox di satu lantai, berpose dengan klip bersama: menelepon, berjalan, melambai, berbicara, dan minum" width="100%">
@@ -48,7 +48,7 @@ Avatar Microsoft Rocketbox, dikonversi ke glTF yang dioptimalkan untuk three.js.
 
 ## Unduhan
 
-Berkas hasil konversi dipublikasikan sebagai zip di [halaman rilis](https://github.com/ch-bas/rocketbox-threejs/releases), mulai dari rilis `v0.1.0` (belum dipublikasikan). Setiap zip berisi semua avatar pada satu level, ditambah `index.json` (metadata, ukuran berkas, dan sha256 setiap avatar), `LICENSE-ROCKETBOX.md`, dan `CREDITS.md`:
+Berkas hasil konversi dipublikasikan sebagai zip di [halaman rilis](https://github.com/ch-bas/rocketbox-threejs/releases), mulai dari rilis `v0.1.0`. Setiap zip berisi semua avatar pada satu level, ditambah `index.json` (metadata, ukuran berkas, dan sha256 setiap avatar), `LICENSE-ROCKETBOX.md`, dan `CREDITS.md`:
 
 | Berkas                         |   Ukuran |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ Berkas FBX sumber dari klip-klip ini berukuran 133.8 MB, sehingga berkas glTF-ny
 
 Contoh siap jalan yang dapat Anda salin tersedia di [`examples/`](examples/): satu berkas HTML tanpa langkah build, loader dengan Vite (kerumunan dengan dua level detail), React Three Fiber, face tracking dengan MediaPipe, dan tabel avatar yang dibuat dengan FrontFamily di samping penampil three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
-Loader ini belum tersedia di npm. Sampai saat itu, build dari repositori ini dan jadikan folder `src/` sebagai dependensi:
+Instal loader dari npm; three.js adalah peer dependency:
+
+```bash
+npm install rocketbox-threejs three
+```
+
+Untuk mengerjakan loader itu sendiri, build dari repositori ini dan jadikan folder `src/` sebagai dependensi:
 
 ```bash
 npm install
 npm run build:lib   # menulis src/dist/; checkout baru belum memiliki dist/ sebelum perintah ini
 ```
 
-Di aplikasi Anda, jalankan `npm install ../rocketbox-threejs/src` (atau gunakan dependensi `file:` atau workspace). Instalasi tertaut seperti ini dapat me-resolve salinan kedua three.js, yaitu yang ada di `node_modules` milik repositori ini, dan dua salinan akan merusak pemeriksaan `instanceof` serta state bersama. Dengan Vite, lakukan dedupe:
+Di aplikasi Anda, jalankan `npm install ../rocketbox-threejs/src` (atau gunakan dependensi `file:` atau workspace). Berbeda dengan paket npm, instalasi tertaut seperti ini dapat me-resolve salinan kedua three.js, yaitu yang ada di `node_modules` milik repositori ini, dan dua salinan akan merusak pemeriksaan `instanceof` serta state bersama. Dengan Vite, lakukan dedupe:
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-Setelah dipublikasikan:
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 Berkas `.glb` tidak disimpan di git. Ambil dari [zip rilis](#unduhan), atau build sendiri (lihat [Membangun dari sumber](#membangun-dari-sumber)), lalu sajikan dari aplikasi Anda, misalnya dari `/avatars/`.
@@ -418,7 +418,7 @@ out/        hasil build: berkas .glb, thumbs/, animations/, raw/, report.json,
 - **Fase 1, selesai:** tiga avatar uji coba dikonversi dan diukur, level detail, set bentuk wajah, pustaka loader, dan demo. [docs/phase1.md](docs/phase1.md)
 - **Fase 2, selesai:** seluruh 115 avatar dikonversi dalam empat level (129 MB pada `mid`, 59 MB pada `low` untuk semuanya), pengunduh dengan pemeriksaan hash, build paralel, dan zip rilis. [docs/phase2.md](docs/phase2.md)
 - **Fase 3, selesai:** 25 klip animasi bersama untuk kedua kerangka, total 2.8 MB, disesuaikan dengan setiap tubuh oleh loader, serta pemilih animasi di demo. [docs/phase3.md](docs/phase3.md)
-- **Berikutnya:** lebih banyak klip dari berkas animasi Rocketbox ([docs/catalog.md](docs/catalog.md#animations) mencantumkan seluruh 471 klip), opsi tekstur KTX2 untuk adegan dengan banyak avatar, loader di npm, dan demo di GitHub Pages.
+- **Berikutnya:** lebih banyak klip dari berkas animasi Rocketbox ([docs/catalog.md](docs/catalog.md#animations) mencantumkan seluruh 471 klip), opsi tekstur KTX2 untuk adegan dengan banyak avatar, dan tipe TypeScript untuk `index.json` rilis.
 
 ## Berkontribusi
 
