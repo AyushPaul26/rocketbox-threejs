@@ -1,3 +1,4 @@
+export * from './clips.js';
 export { AvatarAnimator, type AvatarAnimatorOptions, type PlayOptions } from './animator.js';
 export {
   Avatar,

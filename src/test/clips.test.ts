@@ -1,0 +1,192 @@
+import {
+  AnimationClip,
+  Bone,
+  BufferGeometry,
+  Group,
+  Matrix4,
+  type Object3D,
+  Quaternion,
+  QuaternionKeyframeTrack,
+  Skeleton,
+  SkinnedMesh,
+  Vector3,
+  VectorKeyframeTrack,
+} from 'three';
+import { describe, expect, it } from 'vitest';
+import {
+  ClipSet,
+  clipInfo,
+  clipSetFromGltf,
+  clipSetUrl,
+  clipSkeletonFor,
+  restMeasures,
+  scaleRootMotion,
+} from '../lib/index.js';
+
+// The Biped pelvis rest orientation the converted rigs have (glTF, Y up).
+const PELVIS_Q = new Quaternion(0.5, 0.5, 0.5, 0.5);
+
+/**
+ * A leg as the converter writes it, scaled by `size`: Bip01 (identity) →
+ * Pelvis at `hip` → Thigh → Calf → Foot → Toe0, all of it times `k`. Node
+ * names as GLTFLoader gives them (underscores).
+ */
+function leg(hip: number, size = 1, k = 1): { root: Group; bones: Bone[] } {
+  const root = new Group();
+  root.name = 'Bip01';
+  const make = (name: string, parent: Object3D, world: Vector3): Bone => {
+    const bone = new Bone();
+    bone.name = name;
+    parent.add(bone);
+    root.updateWorldMatrix(true, true);
+    bone.position.copy(parent.worldToLocal(world.clone().multiplyScalar(k)));
+    if (name === 'Bip01_Pelvis') bone.quaternion.copy(PELVIS_Q);
+    bone.updateMatrixWorld(true);
+    return bone;
+  };
+  const pelvis = make('Bip01_Pelvis', root, new Vector3(0, hip, 0));
+  const thigh = make('Bip01_L_Thigh', pelvis, new Vector3(0.1 * size, hip - 0.05 * size, 0));
+  const calf = make('Bip01_L_Calf', thigh, new Vector3(0.1 * size, hip / 2, 0.01));
+  const foot = make('Bip01_L_Foot', calf, new Vector3(0.1 * size, 0.08 * size, 0));
+  const toe = make('Bip01_L_Toe0', foot, new Vector3(0.1 * size, 0.005, 0.12 * size));
+  return { root, bones: [pelvis, thigh, calf, foot, toe] };
+}
+
+/** Skins the leg; `meshSpace` is folded into every inverse bind matrix, as quantization does. */
+function skin(root: Group, bones: Bone[], meshSpace = new Matrix4()): SkinnedMesh {
+  root.updateWorldMatrix(true, true);
+  const inverses = bones.map((b) => new Matrix4().copy(b.matrixWorld).invert().multiply(meshSpace));
+  const mesh = new SkinnedMesh(new BufferGeometry());
+  root.add(mesh);
+  mesh.bind(new Skeleton(bones, inverses), new Matrix4());
+  return mesh;
+}
+
+function walk(): AnimationClip {
+  const clip = new AnimationClip('walk', 1, [
+    new VectorKeyframeTrack('Bip01_Pelvis.position', [0, 1], [0, 0.9, 0, 0, 0.88, 1.2]),
+    new QuaternionKeyframeTrack('Bip01_L_Thigh.quaternion', [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]),
+  ]);
+  clip.userData = { category: 'walk', loop: true, rootMotion: 'xy', speed: 1.2, source: 'f_walk_neutral_01' };
+  return clip;
+}
+
+describe('clip info', () => {
+  it('names the clip files', () => {
+    expect(clipSetUrl('female')).toBe('./animations/rocketbox-anims-female.glb');
+    expect(clipSetUrl('male', 'https://cdn.example/anims')).toBe('https://cdn.example/anims/rocketbox-anims-male.glb');
+  });
+
+  it('reads the stored info and refuses clips from elsewhere', () => {
+    expect(clipInfo(walk())).toEqual({
+      category: 'walk',
+      loop: true,
+      rootMotion: 'xy',
+      speed: 1.2,
+      source: 'f_walk_neutral_01',
+    });
+    expect(clipInfo(new AnimationClip('x', 1, []))).toBeNull();
+  });
+});
+
+describe('scaleRootMotion', () => {
+  it('scales the pelvis translation and the speed, nothing else', () => {
+    const clip = walk();
+    const half = scaleRootMotion(clip, 0.5);
+    expect(half).not.toBe(clip);
+    expect([...(half.tracks[0]?.values ?? [])].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([
+      0, 0.45, 0, 0, 0.44, 0.6,
+    ]);
+    expect([...(half.tracks[1]?.values ?? [])]).toEqual([...(clip.tracks[1]?.values ?? [])]);
+    expect(half.userData['speed']).toBeCloseTo(0.6);
+    expect(clip.tracks[0]?.values[1]).toBeCloseTo(0.9); // the source is untouched
+    expect(scaleRootMotion(clip, 1)).toBe(clip);
+  });
+});
+
+describe('rest measures', () => {
+  it('reads hip height and leg length from the skin, whatever mesh space is folded in', () => {
+    const { root, bones } = leg(0.92);
+    const plain = restMeasures(skin(root, bones));
+    const quantized = leg(0.92);
+    const meshSpace = new Matrix4().makeScale(0.004, 0.004, 0.004).setPosition(-0.3, 0.8, 0.1);
+    const folded = restMeasures(skin(quantized.root, quantized.bones, meshSpace));
+    expect(plain?.hipHeight).toBeCloseTo(0.915, 4); // pelvis 0.92 above a toe at 0.005
+    expect(folded?.hipHeight).toBeCloseTo(plain?.hipHeight ?? 0, 6);
+    expect(folded?.legLength).toBeCloseTo(plain?.legLength ?? 0, 6);
+  });
+
+  it('does not change while the avatar is animated', () => {
+    const { root, bones } = leg(0.92);
+    skin(root, bones);
+    const before = restMeasures(root);
+    bones[0]?.position.set(0.3, 0.5, 1);
+    bones[1]?.quaternion.setFromAxisAngle(new Vector3(1, 0, 0), 1);
+    expect(restMeasures(root)?.hipHeight).toBeCloseTo(before?.hipHeight ?? 0, 6);
+  });
+
+  it('is null without the leg bones', () => {
+    expect(restMeasures(new Group())).toBeNull();
+  });
+});
+
+describe('ClipSet', () => {
+  /** A clip file as GLTFLoader returns it: the rig's nodes and the clips. */
+  function gltf() {
+    const { root } = leg(0.92);
+    const scene = new Group();
+    scene.add(root);
+    scene.userData = { rocketbox: { skeleton: 'female', restPelvisHeight: 0.92 } };
+    return { scene, animations: [walk(), new AnimationClip('idle', 2, [])] };
+  }
+
+  it('loads the clips with the rig measures', () => {
+    const set = clipSetFromGltf(gltf());
+    expect(set.skeleton).toBe('female');
+    expect(set.names).toEqual(['walk', 'idle']);
+    expect(set.restPelvisHeight).toBe(0.92);
+    expect(set.rest?.hipHeight).toBeCloseTo(0.915, 4);
+    expect(set.info('walk')?.rootMotion).toBe('xy');
+  });
+
+  it('plays as stored on the same body and scales the pelvis for a smaller one', () => {
+    const set = clipSetFromGltf(gltf());
+    const adult = leg(0.92);
+    skin(adult.root, adult.bones);
+    expect(set.clipFor('walk', adult.root)).toBe(set.get('walk'));
+
+    const child = leg(0.7, 0.76);
+    skin(child.root, child.bones);
+    const scale = set.scaleFor(child.root);
+    expect(scale).toBeCloseTo((0.7 - 0.005) / 0.915, 4);
+    const fitted = set.clipFor('walk', child.root);
+    expect(fitted).not.toBe(set.get('walk'));
+    expect(set.clipFor('walk', child.root)).toBe(fitted); // cached, so AvatarAnimator's cache holds
+    expect(fitted?.tracks[0]?.values[1]).toBeCloseTo(0.9 * scale, 6);
+    expect(set.clipFor('nope', child.root)).toBeUndefined();
+  });
+
+  it('can be built by hand', () => {
+    const set = new ClipSet([walk()], 0.9, null);
+    expect(set.scaleFor(new Group())).toBe(1);
+    expect(set.skeleton).toBeNull();
+  });
+});
+
+describe('clipSkeletonFor', () => {
+  it('matches a rig by leg length, and gives up on other bodies', () => {
+    const probe = leg(0.92);
+    skin(probe.root, probe.bones);
+    const k = 0.8344 / (restMeasures(probe.root)?.legLength ?? 1);
+    const female = leg(0.92, 1, k);
+    skin(female.root, female.bones);
+    expect(clipSkeletonFor(female.root)).toBe('female');
+    const male = leg(0.92, 1, (0.8023 / 0.8344) * k);
+    skin(male.root, male.bones);
+    expect(clipSkeletonFor(male.root)).toBe('male');
+    const child = leg(0.7, 0.76);
+    skin(child.root, child.bones);
+    expect(clipSkeletonFor(child.root)).toBeNull();
+    expect(clipSkeletonFor(new Group())).toBeNull();
+  });
+});
