@@ -49,7 +49,7 @@ The five largest at `mid` are all armed professions: Police_Female_01 2.15 MB, M
 
 From 10.19 GB of FBX and TGA sources (4.17 GB as Blender's PNG export), `mid` is 129 MB and `low` 59 MB, close to the phase 1 estimate (130 and 60 MB), and `full` 185 MB against an estimated 180 MB. `docs/catalog.md`'s earlier range (250 to 500 MB at 1024) assumed 1 to 2 MB of mesh per avatar; the measured geometry is about 0.4 MB.
 
-The release (`out/release/`, 590 MB, to be published as the GitHub release `v0.1.0`) holds one zip per level, each with every avatar's `.glb`, `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`, a zip of the 256 px WebP previews, and `index.json`:
+The release (`out/release/`, 590 MB, published as the GitHub release `v0.1.0`) holds one zip per level, each with every avatar's `.glb`, `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`, a zip of the 256 px WebP previews, and `index.json`:
 
 | File | Size | Files |
 |---|--:|--:|

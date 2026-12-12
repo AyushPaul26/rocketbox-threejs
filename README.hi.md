@@ -4,7 +4,7 @@
 
 Microsoft Rocketbox के अवतार, three.js के लिए ऑप्टिमाइज़ किए गए glTF में बदले हुए।
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="एक ही फ़र्श पर ग्यारह Rocketbox अवतार, साझा क्लिपों के पोज़ में: फ़ोन पर बात करते, चलते, हाथ हिलाते, बोलते और पीते हुए" width="100%">
@@ -48,7 +48,7 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 
 ## डाउनलोड
 
-कन्वर्ट की गई फ़ाइलें [releases पेज](https://github.com/ch-bas/rocketbox-threejs/releases) पर zip के रूप में प्रकाशित की जाती हैं, रिलीज़ `v0.1.0` से आगे (अभी प्रकाशित नहीं)। हर zip में एक लेवल के सभी अवतार होते हैं, साथ में `index.json` (हर अवतार का मेटाडेटा, फ़ाइल साइज़ और sha256), `LICENSE-ROCKETBOX.md` और `CREDITS.md`:
+कन्वर्ट की गई फ़ाइलें [releases पेज](https://github.com/ch-bas/rocketbox-threejs/releases) पर zip के रूप में प्रकाशित की जाती हैं, रिलीज़ `v0.1.0` से आगे। हर zip में एक लेवल के सभी अवतार होते हैं, साथ में `index.json` (हर अवतार का मेटाडेटा, फ़ाइल साइज़ और sha256), `LICENSE-ROCKETBOX.md` और `CREDITS.md`:
 
 | फ़ाइल                          |    साइज़ |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 
 कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))।
 
-लोडर अभी npm पर नहीं है। तब तक, इसे इसी रिपॉज़िटरी से बिल्ड करें और `src/` फ़ोल्डर को dependency बनाएँ:
+लोडर को npm से इंस्टॉल करें; three.js एक peer dependency है:
+
+```bash
+npm install rocketbox-threejs three
+```
+
+ख़ुद लोडर पर काम करने के लिए, इसे इसी रिपॉज़िटरी से बिल्ड करें और `src/` फ़ोल्डर को dependency बनाएँ:
 
 ```bash
 npm install
 npm run build:lib   # src/dist/ लिखता है; नए checkout में तब तक dist/ नहीं होता
 ```
 
-अपने ऐप में `npm install ../rocketbox-threejs/src` चलाएँ (या `file:` या workspace dependency इस्तेमाल करें)। इस तरह का linked install three.js की दूसरी कॉपी, यानी रिपॉज़िटरी के अपने `node_modules` वाली, resolve कर सकता है, और दो कॉपियाँ `instanceof` जाँच और साझा state को तोड़ देती हैं। Vite में इसे dedupe करें:
+अपने ऐप में `npm install ../rocketbox-threejs/src` चलाएँ (या `file:` या workspace dependency इस्तेमाल करें)। npm पैकेज के विपरीत, इस तरह का linked install three.js की दूसरी कॉपी, यानी रिपॉज़िटरी के अपने `node_modules` वाली, resolve कर सकता है, और दो कॉपियाँ `instanceof` जाँच और साझा state को तोड़ देती हैं। Vite में इसे dedupe करें:
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-प्रकाशित होने के बाद:
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 `.glb` फ़ाइलें git में नहीं हैं। उन्हें [रिलीज़ zip](#डाउनलोड) से लें, या बिल्ड करें (देखें [सोर्स से बिल्ड करना](#सोर्स-से-बिल्ड-करना)), और अपने ऐप से serve करें, उदाहरण के लिए `/avatars/` से।
@@ -418,7 +418,7 @@ out/        बिल्ड आउटपुट: .glb फ़ाइलें, thum
 - **फ़ेज़ 1, पूरा:** तीन ट्रायल अवतार कन्वर्ट करके मापे गए, डिटेल लेवल, फ़ेस शेप सेट, लोडर लाइब्रेरी और डेमो। [docs/phase1.md](docs/phase1.md)
 - **फ़ेज़ 2, पूरा:** सभी 115 अवतार चार लेवल में कन्वर्ट (सभी मिलाकर `mid` पर 129 MB, `low` पर 59 MB), hash जाँच वाला downloader, parallel बिल्ड और रिलीज़ zip। [docs/phase2.md](docs/phase2.md)
 - **फ़ेज़ 3, पूरा:** दोनों skeletons के लिए 25 साझा एनिमेशन क्लिप, कुल 2.8 MB, लोडर द्वारा हर शरीर पर फ़िट की गईं, और डेमो में एक एनिमेशन पिकर। [docs/phase3.md](docs/phase3.md)
-- **आगे:** Rocketbox की एनिमेशन फ़ाइलों से और क्लिप ([docs/catalog.md](docs/catalog.md#animations) में सभी 471 की सूची है), बहुत सारे अवतारों वाले सीन के लिए KTX2 टेक्सचर विकल्प, npm पर लोडर, और GitHub Pages पर डेमो।
+- **आगे:** Rocketbox की एनिमेशन फ़ाइलों से और क्लिप ([docs/catalog.md](docs/catalog.md#animations) में सभी 471 की सूची है), बहुत सारे अवतारों वाले सीन के लिए KTX2 टेक्सचर विकल्प, और रिलीज़ के `index.json` के लिए TypeScript types।
 
 ## योगदान
 

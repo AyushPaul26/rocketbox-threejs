@@ -13,7 +13,7 @@ A minimal Vite project that uses `rocketbox-threejs`:
 
 ## Run it
 
-The loader is not on npm yet, so this project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`). Build the library first, from the repository root:
+This project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`), so that it follows the loader's changes; in your own app, `npm install rocketbox-threejs three` instead. Build the library first, from the repository root:
 
 ```bash
 npm install
@@ -29,7 +29,7 @@ cp ../../out/Male_Adult_01.mid.glb ../../out/Male_Adult_01.low.glb public/avatar
 npm run dev                # or: npm run build && npm run preview
 ```
 
-Once the package is published, replace the `file:` dependency with `"rocketbox-threejs": "<version>"`.
+To use the published package, replace the `file:` dependency with `"rocketbox-threejs": "^0.1.0"`.
 
 `vite.config.js` sets `resolve.dedupe: ['three']`: a linked package would otherwise find a second copy of three.js next to its own folder.
 

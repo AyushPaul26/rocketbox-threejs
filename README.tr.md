@@ -4,7 +4,7 @@
 
 Microsoft Rocketbox avatarları, three.js için optimize edilmiş glTF biçiminde.
 
-[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/images/hero.webp" alt="Aynı zeminde on bir Rocketbox avatarı, ortak kliplerden pozlarla: telefonda, yürürken, el sallarken, konuşurken ve bir şey içerken" width="100%">
@@ -48,7 +48,7 @@ Microsoft Rocketbox avatarları, three.js için optimize edilmiş glTF biçimind
 
 ## Dosyaları indirme
 
-Dönüştürülmüş dosyalar, [sürümler sayfasında](https://github.com/ch-bas/rocketbox-threejs/releases) `v0.1.0` sürümünden itibaren zip olarak yayımlanır (henüz yayımlanmadı). Her zip, tek bir seviyedeki tüm avatarları, ayrıca `index.json` (her avatarın meta verileri, dosya boyutları ve sha256 değeri), `LICENSE-ROCKETBOX.md` ve `CREDITS.md` dosyalarını içerir:
+Dönüştürülmüş dosyalar, [sürümler sayfasında](https://github.com/ch-bas/rocketbox-threejs/releases) `v0.1.0` sürümünden itibaren zip olarak yayımlanır. Her zip, tek bir seviyedeki tüm avatarları, ayrıca `index.json` (her avatarın meta verileri, dosya boyutları ve sha256 değeri), `LICENSE-ROCKETBOX.md` ve `CREDITS.md` dosyalarını içerir:
 
 | Dosya                          |    Boyut |
 | ------------------------------ | -------: |
@@ -157,24 +157,24 @@ Bu kliplerin kaynak FBX dosyaları 133.8 MB tutar; yani glTF dosyaları 48 kat d
 
 Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber, MediaPipe ile yüz takibi ve bir three.js görüntüleyicinin yanında FrontFamily ile yapılmış bir avatar tablosu ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
-Yükleyici henüz npm'de değil. Yayımlanana kadar onu bu depodan derleyin ve `src/` klasörüne bağımlılık ekleyin:
+Yükleyiciyi npm'den kurun; three.js bir peer bağımlılığıdır:
+
+```bash
+npm install rocketbox-threejs three
+```
+
+Yükleyicinin kendisi üzerinde çalışmak için onu bu depodan derleyin ve `src/` klasörüne bağımlılık ekleyin:
 
 ```bash
 npm install
 npm run build:lib   # src/dist/ klasörünü yazar; yeni bir checkout'ta bundan önce dist/ yoktur
 ```
 
-Uygulamanızda `npm install ../rocketbox-threejs/src` çalıştırın (ya da bir `file:` veya workspace bağımlılığı kullanın). Bu şekilde bağlanan bir kurulum, deponun kendi `node_modules` klasöründeki ikinci bir three.js kopyasını çözümleyebilir; iki kopya ise `instanceof` kontrollerini ve paylaşılan durumu bozar. Vite kullanıyorsanız tekilleştirin:
+Uygulamanızda `npm install ../rocketbox-threejs/src` çalıştırın (ya da bir `file:` veya workspace bağımlılığı kullanın). npm paketinden farklı olarak, bu şekilde bağlanan bir kurulum deponun kendi `node_modules` klasöründeki ikinci bir three.js kopyasını çözümleyebilir; iki kopya ise `instanceof` kontrollerini ve paylaşılan durumu bozar. Vite kullanıyorsanız tekilleştirin:
 
 ```js
 // vite.config.js
 export default { resolve: { dedupe: ['three'] } };
-```
-
-Yayımlandıktan sonra:
-
-```bash
-npm install rocketbox-threejs three
 ```
 
 `.glb` dosyaları git'te değildir. Onları [sürüm zip'lerinden](#dosyaları-indirme) alın ya da derleyin (bkz. [Kaynaktan derleme](#kaynaktan-derleme)) ve uygulamanızdan, örneğin `/avatars/` altından sunun.
@@ -418,7 +418,7 @@ out/        derleme çıktısı: .glb dosyaları, thumbs/, animations/, raw/, re
 - **1. aşama, tamamlandı:** üç deneme avatarı dönüştürülüp ölçüldü; ayrıntı seviyeleri, yüz şekli setleri, yükleyici kütüphanesi ve demo. [docs/phase1.md](docs/phase1.md)
 - **2. aşama, tamamlandı:** 115 avatarın tamamı dört seviyede dönüştürüldü (hepsi için `mid` seviyesinde 129 MB, `low` seviyesinde 59 MB); hash kontrollü indirici, paralel derleme ve sürüm zip'leri. [docs/phase2.md](docs/phase2.md)
 - **3. aşama, tamamlandı:** her iki iskelet için toplam 2.8 MB tutan 25 ortak animasyon klibi, yükleyici tarafından her vücuda uydurulur; demoda bir animasyon seçici. [docs/phase3.md](docs/phase3.md)
-- **Sırada:** Rocketbox animasyon dosyalarından daha fazla klip ([docs/catalog.md](docs/catalog.md#animations) 471'inin tamamını listeler), çok sayıda avatar içeren sahneler için bir KTX2 doku seçeneği, yükleyicinin npm'de yayımlanması ve demonun GitHub Pages'te yayına alınması.
+- **Sırada:** Rocketbox animasyon dosyalarından daha fazla klip ([docs/catalog.md](docs/catalog.md#animations) 471'inin tamamını listeler), çok sayıda avatar içeren sahneler için bir KTX2 doku seçeneği ve sürümdeki `index.json` için TypeScript türleri.
 
 ## Katkıda bulunma
 

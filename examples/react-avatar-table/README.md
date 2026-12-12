@@ -23,7 +23,7 @@ npx @frontfamily/cli eject data-grid -f react-mui
 
 ## Run it
 
-The loader is not on npm yet, so this project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`). Build the library first, from the repository root:
+This project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`), so that it follows the loader's changes; in your own app, `npm install rocketbox-threejs three` instead. Build the library first, from the repository root:
 
 ```bash
 npm install

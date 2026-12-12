@@ -39,7 +39,7 @@ cd examples/plain-html      # or examples/face-tracking
 npx serve .
 ```
 
-The Vite examples depend on the loader through `file:../../src` until it is published on npm, so build the loader first:
+The Vite examples depend on the loader in this repository through `file:../../src`, so that they follow its changes; build the loader first:
 
 ```bash
 npm install && npm run build:lib    # at the repository root: writes src/dist/
