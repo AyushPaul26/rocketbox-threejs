@@ -383,9 +383,11 @@ Requirements:
 
 ```bash
 npm install
-npm run download   # the original FBX, TGA and PNG files, into cache/
-npm run build      # Blender, then optimise: every avatar, every level, into out/
-npm run package    # the release zips and index.json, into out/release/
+npm run download                   # the original FBX, TGA and PNG files, into cache/
+npm run build                      # Blender, then optimise: every avatar, every level, into out/
+node pipeline/download-anims.mjs   # the animation FBX files, into cache/Animations/
+node pipeline/build-anims.mjs      # the two clip sets, into out/animations/
+npm run package                    # the release zips and index.json, into out/release/
 ```
 
 `npm run download` (`pipeline/download.mjs`) takes the 1,331 source files
@@ -434,11 +436,12 @@ out/report.json           sizes, triangles, bones, face shapes, textures, failur
 ```
 
 `npm run package` (`pipeline/package.mjs`) then writes `out/release/`: one
-zip per level, the thumbnails zip and `index.json` (see
+zip per level, the thumbnails zip, the animations zip and `index.json` (see
 [Download](#download)). It refuses an incomplete set: a report with
-failures, a different number of avatars than `pipeline/avatars.json`, or
-avatars built with different `--morphs` sets. `--allow-partial` packages
-anyway.
+failures, a different number of avatars than `pipeline/avatars.json`,
+avatars built with different `--morphs` sets, or clip files that are
+missing or do not match `out/animations/index.json` (see the animation
+steps below). `--allow-partial` packages anyway.
 
 One avatar by hand in Blender, for the options only `convert.py` has
 (`--alpha clip` for alpha-clipped hair, `--no-roughness` for a flat
