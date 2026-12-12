@@ -39,7 +39,7 @@ The `.glb` files are not in git. They come with the GitHub release `v0.1.0` on t
 | `rocketbox-threejs-low.zip` | `<Name>.low.glb`, for crowds and phones | 38.0 MB |
 | `rocketbox-threejs-high.zip` | `<Name>.high.glb`, 2048 px textures | 331.3 MB |
 | `rocketbox-threejs-full.zip` | `<Name>.full.glb`, all 175 face shapes | 117.6 MB |
-| `rocketbox-threejs-thumbs.zip` | `<Name>.webp`, 256 px previews | 0.5 MB |
+| `rocketbox-threejs-thumbs.zip` | `<Name>.webp`, 256 x 144 thumbnails (posed after v0.1.0) | 0.5 MB |
 | `rocketbox-threejs-animations.zip` | the 25 shared clips: `rocketbox-anims-female.glb`, `rocketbox-anims-male.glb` and their `index.json` | 1.7 MB |
 | `index.json` | every avatar's metadata, and each file's size and sha256 | |
 

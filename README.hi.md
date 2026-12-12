@@ -59,7 +59,7 @@ Microsoft Rocketbox के अवतार, three.js के लिए ऑप्�
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-thumbs zip में हर अवतार का 256 px का WebP प्रीव्यू है। animations zip में दो क्लिप फ़ाइलें और उनकी अपनी `index.json` है (देखें [एनिमेशन](#एनिमेशन)); इसे `animations/` फ़ोल्डर में अनज़िप करें। zip फ़ाइलों के साथ रखी `index.json` की एक कॉपी में भी उनके साइज़ और sha256 दिए गए हैं। यहाँ MB का मतलब 2^20 बाइट है। किसी एक अवतार का इस्तेमाल करने के लिए, किसी लेवल को अनज़िप करें और उसकी `.glb` फ़ाइलें अपने ऐप में कॉपी कर लें।
+thumbs zip में हर अवतार का 256 × 144 px का WebP थंबनेल है, पारदर्शी बैकग्राउंड पर। v0.1.0 के बाद ये पोज़ में हैं: साझा क्लिप से एक आरामदेह idle पोज़, सिर से पैर तक तीन-चौथाई व्यू, ऊपर वाली तस्वीर जैसी स्टूडियो लाइट, और सब एक ही स्केल पर, इसलिए बच्चे छोटे दिखते हैं। v0.1.0 में upstream के A-pose प्रीव्यू हैं। animations zip में दो क्लिप फ़ाइलें और उनकी अपनी `index.json` है (देखें [एनिमेशन](#एनिमेशन)); इसे `animations/` फ़ोल्डर में अनज़िप करें। zip फ़ाइलों के साथ रखी `index.json` की एक कॉपी में भी उनके साइज़ और sha256 दिए गए हैं। यहाँ MB का मतलब 2^20 बाइट है। किसी एक अवतार का इस्तेमाल करने के लिए, किसी लेवल को अनज़िप करें और उसकी `.glb` फ़ाइलें अपने ऐप में कॉपी कर लें।
 
 ## विषय-सूची
 
@@ -351,10 +351,12 @@ npm run build -- --morphs arkit,visemes,facs   # सेट: arkit, visemes, facs
 
 ```
 out/<Name>.<level>.glb    high, mid, low और full
-out/thumbs/<Name>.webp    upstream प्रीव्यू, 256 px
+out/thumbs/<Name>.webp    upstream प्रीव्यू, 256 x 144 (A-pose)
 out/raw/                  Blender का export, convert.py को क्या मिला, लॉग
 out/report.json           साइज़, त्रिभुज, bones, फ़ेस शेप, टेक्सचर, विफलताएँ
 ```
+
+रिलीज़ के थंबनेल पोज़ में होते हैं: `node scripts/readme-images.mjs thumbs` हर अवतार को `idle_breathe` क्लिप में headless रेंडर करके `out/thumbs-posed/<Name>.webp` में लिखता है (Playwright और GPU, सभी 115 के लिए लगभग 20 s), 256 x 144, उन्हीं प्रीव्यू जितने जिनकी जगह ये लेते हैं। ये मौजूद हों तो `npm run package` इन्हें पैक करता है, और किसी अवतार का थंबनेल न हो तो मना कर देता है; डेमो भी इन्हें ही दिखाता है।
 
 इसके बाद `npm run package` (`pipeline/package.mjs`) `out/release/` लिखता है: हर लेवल का एक zip, थंबनेल zip, एनिमेशन zip और `index.json` (देखें [डाउनलोड](#डाउनलोड))। यह अधूरे सेट को अस्वीकार करता है: विफलताओं वाली रिपोर्ट, `pipeline/avatars.json` से अलग अवतार संख्या, अलग-अलग `--morphs` सेट से बने अवतार, या ऐसी क्लिप फ़ाइलें जो गायब हों या `out/animations/index.json` से मेल न खाएँ (नीचे एनिमेशन के चरण देखें)। `--allow-partial` फिर भी पैकेज कर देता है।
 

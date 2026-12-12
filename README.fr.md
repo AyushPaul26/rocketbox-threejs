@@ -59,7 +59,7 @@ Les fichiers convertis sont publiés sous forme d’archives zip sur la [page de
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-L’archive thumbs contient un aperçu WebP de 256 px pour chaque avatar. L’archive animations contient les deux fichiers de clips et leur propre `index.json` (voir [Animations](#animations)) ; décompressez-la dans un dossier `animations/`. Une copie de `index.json` placée à côté des archives indique aussi leurs tailles et leur sha256. Ici, MB désigne 2^20 octets. Pour utiliser un avatar, décompressez un niveau et copiez ses fichiers `.glb` dans votre application.
+L’archive thumbs contient une vignette WebP de 256 × 144 px pour chaque avatar, sur fond transparent. Après v0.1.0, elles sont posées : une pose de repos détendue tirée des clips partagés, vue de trois quarts de la tête aux pieds, sous la lumière de studio de l’image du haut, toutes à la même échelle, si bien que les enfants paraissent plus petits. v0.1.0 contient les aperçus upstream en pose A. L’archive animations contient les deux fichiers de clips et leur propre `index.json` (voir [Animations](#animations)) ; décompressez-la dans un dossier `animations/`. Une copie de `index.json` placée à côté des archives indique aussi leurs tailles et leur sha256. Ici, MB désigne 2^20 octets. Pour utiliser un avatar, décompressez un niveau et copiez ses fichiers `.glb` dans votre application.
 
 ## Sommaire
 
@@ -351,10 +351,12 @@ Ce qu’il écrit :
 
 ```
 out/<Name>.<level>.glb    high, mid, low et full
-out/thumbs/<Name>.webp    l'aperçu upstream, 256 px
+out/thumbs/<Name>.webp    l'aperçu upstream, 256 x 144 (pose A)
 out/raw/                  l'export de Blender, ce que convert.py a trouvé, logs
 out/report.json           tailles, triangles, os, blendshapes, textures, échecs
 ```
+
+Les vignettes de la release sont posées : `node scripts/readme-images.mjs thumbs` rend chaque avatar sans fenêtre dans le clip `idle_breathe` (Playwright et un GPU, environ 20 s pour les 115) dans `out/thumbs-posed/<Name>.webp`, en 256 x 144 comme les aperçus qu’elles remplacent. `npm run package` les emballe quand elles existent et refuse s’il manque un avatar ; la démo les affiche aussi.
 
 `npm run package` (`pipeline/package.mjs`) écrit ensuite `out/release/` : une archive par niveau, l’archive des miniatures, l’archive des animations et `index.json` (voir [Téléchargement](#téléchargement)). Il refuse un ensemble incomplet : un rapport contenant des échecs, un nombre d’avatars différent de celui de `pipeline/avatars.json`, des avatars compilés avec des jeux `--morphs` différents, ou des fichiers de clips manquants ou qui ne correspondent pas à `out/animations/index.json` (voir les étapes d’animation ci-dessous). `--allow-partial` force l’empaquetage malgré tout.
 

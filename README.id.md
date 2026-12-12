@@ -59,7 +59,7 @@ Berkas hasil konversi dipublikasikan sebagai zip di [halaman rilis](https://gith
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-Zip thumbs berisi pratinjau WebP 256 px untuk setiap avatar. Zip animasi berisi dua berkas klip beserta `index.json`-nya sendiri (lihat [Animasi](#animasi)); ekstrak ke dalam folder `animations/`. Salinan `index.json` di samping zip juga mencantumkan ukuran dan sha256 masing-masing zip. MB di sini berarti 2^20 byte. Untuk menggunakan satu avatar, ekstrak satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
+Zip thumbs berisi thumbnail WebP 256 × 144 px untuk setiap avatar, dengan latar transparan. Setelah v0.1.0 thumbnail ini berpose: pose diam yang santai dari klip bersama, tampak tiga perempat dari kepala sampai kaki, dengan cahaya studio seperti gambar di bagian atas, semuanya dalam skala yang sama, sehingga anak-anak tampak lebih kecil. v0.1.0 berisi pratinjau upstream dalam pose A. Zip animasi berisi dua berkas klip beserta `index.json`-nya sendiri (lihat [Animasi](#animasi)); ekstrak ke dalam folder `animations/`. Salinan `index.json` di samping zip juga mencantumkan ukuran dan sha256 masing-masing zip. MB di sini berarti 2^20 byte. Untuk menggunakan satu avatar, ekstrak satu level lalu salin berkas `.glb` avatar tersebut ke aplikasi Anda.
 
 ## Daftar isi
 
@@ -351,10 +351,12 @@ Yang ditulisnya:
 
 ```
 out/<Name>.<level>.glb    high, mid, low, dan full
-out/thumbs/<Name>.webp    pratinjau upstream, 256 px
+out/thumbs/<Name>.webp    pratinjau upstream, 256 x 144 (pose A)
 out/raw/                  ekspor Blender, temuan convert.py, log
 out/report.json           ukuran, segitiga, tulang, bentuk wajah, tekstur, kegagalan
 ```
+
+Thumbnail rilis berpose: `node scripts/readme-images.mjs thumbs` merender setiap avatar secara headless dengan klip `idle_breathe` (Playwright dan GPU, sekitar 20 s untuk ke-115 avatar) ke `out/thumbs-posed/<Name>.webp`, 256 x 144 seperti pratinjau yang digantikannya. `npm run package` memaketkannya bila ada dan menolak bila ada avatar yang tidak punya; demo juga menampilkannya.
 
 Selanjutnya `npm run package` (`pipeline/package.mjs`) menulis `out/release/`: satu zip per level, zip thumbnail, zip animasi, dan `index.json` (lihat [Unduhan](#unduhan)). Perintah ini menolak set yang tidak lengkap: laporan yang berisi kegagalan, jumlah avatar yang berbeda dari `pipeline/avatars.json`, avatar yang dibangun dengan set `--morphs` berbeda, atau berkas klip yang hilang atau tidak cocok dengan `out/animations/index.json` (lihat langkah animasi di bawah). `--allow-partial` tetap membuat paket.
 

@@ -59,7 +59,7 @@
 | `rocketbox-threejs-thumbs.zip` |   0.5 MB |
 | `rocketbox-threejs-animations.zip` | 1.7 MB |
 
-thumbs 压缩包为每个虚拟形象提供一张 256 px 的 WebP 预览图。animations 压缩包包含两个动画片段文件及其自己的 `index.json`（见 [动画](#动画)），请解压到 `animations/` 文件夹中。与各 zip 放在一起的 `index.json` 副本同样列出了它们的大小和 sha256。此处的 MB 指 2^20 字节。如果只需要某个虚拟形象，解压对应级别后，把它的 `.glb` 文件复制到你的应用中即可。
+thumbs 压缩包为每个虚拟形象提供一张 256 × 144 px、透明背景的 WebP 缩略图。v0.1.0 之后的版本使用摆好姿势的缩略图：取自共享动画片段的放松待机姿势，从头到脚的四分之三侧视角，采用与顶部图片相同的影棚灯光，全部使用同一比例，因此儿童显得更小。v0.1.0 中是上游的 A 字姿势预览图。animations 压缩包包含两个动画片段文件及其自己的 `index.json`（见 [动画](#动画)），请解压到 `animations/` 文件夹中。与各 zip 放在一起的 `index.json` 副本同样列出了它们的大小和 sha256。此处的 MB 指 2^20 字节。如果只需要某个虚拟形象，解压对应级别后，把它的 `.glb` 文件复制到你的应用中即可。
 
 ## 目录
 
@@ -351,10 +351,12 @@ npm run build -- --morphs arkit,visemes,facs   # 可选集合：arkit、visemes�
 
 ```
 out/<Name>.<level>.glb    high、mid、low 和 full
-out/thumbs/<Name>.webp    上游预览图，256 px
+out/thumbs/<Name>.webp    上游预览图，256 x 144（A 字姿势）
 out/raw/                  Blender 的导出、convert.py 的发现、日志
 out/report.json           大小、三角形、骨骼、面部形态键、纹理、失败项
 ```
+
+发布版的缩略图是摆好姿势的：`node scripts/readme-images.mjs thumbs` 以无界面方式把每个虚拟形象渲染为 `idle_breathe` 动画中的姿势（需要 Playwright 和 GPU，全部 115 个约 20 秒），写入 `out/thumbs-posed/<Name>.webp`，尺寸与被替换的预览图相同，为 256 x 144。存在这些文件时，`npm run package` 会打包它们，缺少任何一个虚拟形象时则拒绝打包；演示页面也会显示它们。
 
 随后 `npm run package`（`pipeline/package.mjs`）会写入 `out/release/`：每个级别一个 zip、缩略图 zip、动画 zip 以及 `index.json`（见 [下载](#下载)）。它会拒绝不完整的集合：报告中有失败项、虚拟形象数量与 `pipeline/avatars.json` 不一致、虚拟形象使用了不同的 `--morphs` 集合构建，或者片段文件缺失、与 `out/animations/index.json` 不匹配（见下文的动画构建步骤）。使用 `--allow-partial` 可以强制打包。
 
