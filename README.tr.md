@@ -155,7 +155,7 @@ Bu kliplerin kaynak FBX dosyaları 133.8 MB tutar; yani glTF dosyaları 48 kat d
 
 ## Hızlı başlangıç
 
-Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber ve MediaPipe ile yüz takibi.
+Kopyalayıp kullanabileceğiniz çalışır örnekler [`examples/`](examples/) klasöründe: derleme adımı gerektirmeyen tek bir HTML dosyası, Vite ile yükleyici (iki ayrıntı seviyeli bir kalabalık), React Three Fiber, MediaPipe ile yüz takibi ve bir three.js görüntüleyicinin yanında FrontFamily ile yapılmış bir avatar tablosu ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
 Yükleyici henüz npm'de değil. Yayımlanana kadar onu bu depodan derleyin ve `src/` klasörüne bağımlılık ekleyin:
 
@@ -406,7 +406,7 @@ pipeline/   indirme (download.mjs), Blender dönüşümü (convert.py),
             convert-anim.py, build-anims.mjs)
 src/        rocketbox-threejs yükleyicisi: lib/ (kaynak), test/ (Vitest)
 demo/       dönüştürülmüş avatarlarda gezinmek için bir Vite sayfası
-examples/   çalışır örnekler: düz HTML, Vite, React Three Fiber, yüz takibi
+examples/   çalışır örnekler: düz HTML, Vite, React Three Fiber, yüz takibi, avatar tablosu
 docs/       aşama raporları, upstream kataloğu, API referansı
 cache/      indirilen kaynaklar (commit'lenmez)
 out/        derleme çıktısı: .glb dosyaları, thumbs/, animations/, raw/, report.json,

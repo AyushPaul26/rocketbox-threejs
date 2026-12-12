@@ -8,12 +8,14 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 | [`vite-library/`](vite-library/) | The `rocketbox-threejs` loader: `loadAvatar`, `setMorph`, `AvatarAnimator`, `avatarLod` with two levels, a crowd of 20 from `clone()`, `dispose()` | Vite |
 | [`react-three-fiber/`](react-three-fiber/) | React Three Fiber: load once, clone per instance, face shapes from React state, clean disposal under StrictMode | Vite |
 | [`face-tracking/`](face-tracking/) | MediaPipe Face Landmarker blendshapes mapped to the avatar's `AK_…` shapes, from a webcam or a fake input | none |
+| [`react-avatar-table/`](react-avatar-table/) | All 115 avatars in a searchable, sortable, paged table built with [FrontFamily](https://frontfamily.com), next to a three.js viewer playing idle, wave, talk and walk; the previous avatar is disposed on every switch | Vite |
 
 <p>
   <img src="plain-html/screenshot.jpg" alt="plain-html" width="240">
   <img src="vite-library/screenshot.jpg" alt="vite-library" width="240">
   <img src="react-three-fiber/screenshot.jpg" alt="react-three-fiber" width="240">
   <img src="face-tracking/screenshot.jpg" alt="face-tracking" width="240">
+  <img src="react-avatar-table/screenshot.jpg" alt="react-avatar-table" width="240">
 </p>
 
 ## The avatar files
@@ -21,11 +23,12 @@ Small, self-contained examples to copy from. Each folder runs on its own and has
 The `.glb` files are not in git. Every example loads them from a base URL that defaults to a local `./avatars/` folder:
 
 - `plain-html/avatars/` and `face-tracking/avatars/`, next to `index.html`;
-- `vite-library/public/avatars/` and `react-three-fiber/public/avatars/` (Vite serves `public/` at the root).
+- `vite-library/public/avatars/` and `react-three-fiber/public/avatars/` (Vite serves `public/` at the root);
+- `react-avatar-table/` needs no copy in development: its dev server serves the repository's `out/` folder as `./avatars/`.
 
 Copy the files each example names from a build's `out/` folder (see "Building from source" in the main README). Those `avatars/` folders are ignored by git.
 
-To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the two Vite examples. The files will be downloadable from the project's GitHub releases and GitHub Pages; once that URL exists, it can be used as the base (the server must allow cross-origin requests).
+To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the Vite examples. The files will be downloadable from the project's GitHub releases and GitHub Pages; once that URL exists, it can be used as the base (the server must allow cross-origin requests).
 
 ## Running them
 
@@ -36,11 +39,11 @@ cd examples/plain-html      # or examples/face-tracking
 npx serve .
 ```
 
-The two Vite examples depend on the loader through `file:../../src` until it is published on npm, so build the loader first:
+The Vite examples depend on the loader through `file:../../src` until it is published on npm, so build the loader first:
 
 ```bash
 npm install && npm run build:lib    # at the repository root: writes src/dist/
-cd examples/vite-library            # or examples/react-three-fiber
+cd examples/vite-library            # or examples/react-three-fiber, examples/react-avatar-table
 npm install
 npm run dev                         # or: npm run build && npm run preview
 ```
@@ -54,8 +57,9 @@ Pinned in each example:
 - three.js 0.187.0 (CDN import maps and `package.json`)
 - Vite 8.4.2
 - React 19.3.1, React DOM 19.3.1, React Three Fiber 9.8.2, `@vitejs/plugin-react` 6.3.1
+- TypeScript 7.0.2 (`react-avatar-table` only)
 - `@mediapipe/tasks-vision` 1.4.0 (jsDelivr), with the `float16/1` Face Landmarker model
 
 ## How they were checked
 
-Each example was run in headless Chromium against the converted files: the screenshots above are from those runs. The Vite and React Three Fiber examples were built, and their clean-up was checked through `renderer.info.memory` (geometries back to 0 after disposing). The face tracking example was checked with its fake input only; the camera path needs a real camera.
+Each example was run in headless Chromium against the converted files: the screenshots above are from those runs. The Vite and React Three Fiber examples were built, and their clean-up was checked through `renderer.info.memory` (geometries back to 0 after disposing); the avatar table's GPU counts stay the same after switching between ten avatars and back. The face tracking example was checked with its fake input only; the camera path needs a real camera.
