@@ -119,7 +119,8 @@ The targets move only the head primitive (173 targets with motion, 879 of
 6. **Rest pose.** The animation is dropped, pose bones are cleared, and the
    armature's scale, turn and offset are applied (the mesh is unparented,
    both transforms applied, then reparented without an inverse). The root
-   node is identity, units are metres, the feet are on y = 0 and the avatar
+   node is identity, units are metres, the feet are on y = 0 (the lowest
+   vertex is within 5 mm of it: -4.6 mm on Female_Adult_01) and the avatar
    faces +Z. Deformed vertices move at most 5e-7 m through all of this. The
    Biped's own bone axes are kept (no automatic bone orientation), so the
    skeleton matches the Rocketbox animation FBX files bone for bone.
@@ -150,9 +151,12 @@ deltas are tiny noise everywhere) and gained nothing after meshopt.
 
 ## Sizes
 
-`out/report.json`, produced by `npm run build`. "raw" is Blender's export
+`out/report.json`, produced by `npm run build`. **These are phase 1 sizes,
+before the face-set change (all 175 shapes in every level, see the update at
+the end) and before the morph-normal fix of phase 2; the current sizes of
+all 115 avatars are in [phase2.md](phase2.md).** "raw" is Blender's export
 (2048 PNG, no compression). "Geometry + JSON" is the file minus the images;
-the JSON chunk alone is about 0.4 MB, mostly the accessors of 175 targets x 2
+the JSON chunk alone is about 0.28 MB, mostly the accessors of 175 targets x 2
 primitives x 2 attributes. "gzip" is what a server that compresses `.glb`
 sends.
 
@@ -175,8 +179,8 @@ The seven maps per avatar at `mid` (Female_Adult_01): opacity colour 305 KB
 (the alpha keeps it large), body and head normal 132 and 131 KB, body and
 head colour 103 and 99 KB, roughness 14 and 28 KB.
 
-Where the bytes go: at `mid` the morph targets are about half of the file,
-at `low` three quarters. Without morph normals the geometry drops by ~40%
+Where the bytes go: at `mid` the morph targets are about 29% of the file,
+at `low` 37%. Without morph normals the geometry drops by ~40%
 (864 KB to 501 KB, measured before the body split).
 
 Run time: about 5 s of Blender and 1 to 2 s of optimisation per avatar and
@@ -239,7 +243,9 @@ would be well under half its size.
 a later option for scenes with many avatars, once `toktx` is part of the
 toolchain, because it cuts GPU memory four to eight times.
 
-**Estimated total for 115 avatars** (average of the three trial avatars
+**Estimated total for 115 avatars** (an estimate made before the face-set
+change, kept for the record; measured totals are in [phase2.md](phase2.md);
+average of the three trial avatars
 times 115; children may be a little smaller):
 
 | Level | Per avatar | 115 avatars | 115 gzipped |
@@ -278,6 +284,6 @@ on the three trial avatars:
 
 Geometry drops from about 0.85 MB to 0.39 MB at `mid` and from 0.67 MB to
 0.31 MB at `low`; the GPU morph data shrinks in the same ratio (67/175).
-Estimated for all 115 avatars: `mid` about 130 MB, `low` about 60 MB, `full`
+Estimated for all 115 avatars (measured in [phase2.md](phase2.md)): `mid` about 130 MB, `low` about 60 MB, `full`
 about 180 MB. The demo's "Frown" slider (FACS `AU_04`) became the ARKit
 "Brow down left" so it works on every file.
