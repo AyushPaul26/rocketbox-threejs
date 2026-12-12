@@ -31,7 +31,13 @@ export function buildFixtureGlb({ bip01AsArmature = false } = {}): ArrayBuffer {
   const accessors: Accessor[] = [];
   let offset = 0;
 
-  const add = (data: Float32Array | Uint8Array, componentType: number, type: string, count: number, bounds = false): number => {
+  const add = (
+    data: Float32Array | Uint8Array,
+    componentType: number,
+    type: string,
+    count: number,
+    bounds = false,
+  ): number => {
     const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
     const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4);
     padded.set(bytes);
