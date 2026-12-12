@@ -280,7 +280,7 @@ async function pack(io, skeleton, entries) {
         category: r.clip.category,
         loop: r.clip.loop,
         rootMotion,
-        speed: r.clip.category === 'walk' ? speedOf(r.report, rootMotion) : null,
+        speed: rootMotion === 'xy' ? speedOf(r.report, rootMotion) : null,
         source: r.report.source.replace(/\.max\.fbx$/, ''),
       },
     };
@@ -361,7 +361,7 @@ async function main() {
         source: { female: f.source, male: m.source },
         rootMotion: { female: f.rootMotion, male: m.rootMotion },
         duration: { female: f.duration, male: m.duration },
-        speed: c.category === 'walk' ? { female: f.speed, male: m.speed } : null,
+        speed: f.speed !== null || m.speed !== null ? { female: f.speed, male: m.speed } : null,
         bytes: { female: f.bytes, male: m.bytes },
         tracks: {
           female: { rotation: f.kept.rotation, translation: f.kept.translation, face: f.kept.faceKept.length },
