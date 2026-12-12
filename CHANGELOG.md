@@ -6,12 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-12
+
+The first fixes from outside contributors.
+
 ### Fixed
 
-- Keep keyboard focus on the selected animation category when the demo rebuilds its controls.
-- On Windows the pipeline report named each level by its whole path instead of its bare file name; it now uses `path.basename`.
-- Avatar loading now rejects empty ids, keeps query strings after the file name and reports the URL and original cause on load failure. `avatarLod` also accepts avatars from another copy of the package.
-
+- Avatar loading rejects an empty id, keeps a query string or fragment of `baseUrl` after the file name, and reports the URL and the original cause when a load fails. `avatarLod` also accepts avatars from another copy of the package. Thanks to [@Tejaa11](https://github.com/Tejaa11) ([#49](https://github.com/ch-bas/rocketbox-threejs/pull/49)).
+- On Windows the pipeline report named each level by its whole path instead of its bare file name; it now uses `path.basename`. Thanks to [@Furox-Art](https://github.com/Furox-Art) ([#48](https://github.com/ch-bas/rocketbox-threejs/pull/48)).
+- The demo keeps keyboard focus on the selected animation category when it rebuilds its controls. Thanks to [@daichunghy](https://github.com/daichunghy) ([#47](https://github.com/ch-bas/rocketbox-threejs/pull/47)).
 
 ## [0.1.1] - 2026-12-12
 
