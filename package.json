@@ -1,5 +1,5 @@
 {
-  "name": "rocketbox-three-repo",
+  "name": "rocketbox-threejs-repo",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
@@ -15,9 +15,9 @@
     "demo": "vite demo",
     "demo:build": "vite build demo",
     "screenshots": "node demo/screenshots.mjs",
-    "typecheck": "npm run typecheck --workspace rocketbox-three",
-    "test": "npm run test --workspace rocketbox-three",
-    "build:lib": "npm run build --workspace rocketbox-three",
+    "typecheck": "npm run typecheck --workspace rocketbox-threejs",
+    "test": "npm run test --workspace rocketbox-threejs",
+    "build:lib": "npm run build --workspace rocketbox-threejs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },

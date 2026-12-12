@@ -5,7 +5,7 @@ project pins (`0943055d`, in `pipeline/upstream.json`). The numbers come from
 `pipeline/avatars.json` and `pipeline/animations.json`, which
 `pipeline/catalog.mjs` writes from the GitHub API without downloading any
 asset. The full write-up is
-[docs/catalog.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/catalog.md).
+[docs/catalog.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md).
 
 > Today only the three trial avatars are converted. Converting all 115 is
 > coming in phase 2.

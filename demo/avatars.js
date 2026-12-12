@@ -111,7 +111,7 @@ export function snippet(id, lod) {
       ? `const avatar = await loadAvatar({ id: ${q(id)}, lod: ${q(lod)}, baseUrl: '/avatars/' });`
       : `// The ${lod} level loads by URL.\nconst avatar = await loadAvatar(${q(`/avatars/${id}.${lod}.glb`)});`;
   return `import * as THREE from 'three';
-import { loadAvatar } from 'rocketbox-three';
+import { loadAvatar } from 'rocketbox-threejs';
 
 const scene = new THREE.Scene();
 ${load}

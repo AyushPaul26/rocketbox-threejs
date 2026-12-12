@@ -4,7 +4,7 @@
 
 Three trial avatars converted and measured: `Female_Adult_01`,
 `Male_Adult_01` and `Business_Female_01`. Details in
-[docs/phase1.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/phase1.md).
+[docs/phase1.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase1.md).
 
 - The conversion pipeline: Blender (`pipeline/convert.py`) with rebuilt
   materials, a clean rest pose in metres and the face shapes as morph targets,
@@ -14,8 +14,8 @@ Three trial avatars converted and measured: `Female_Adult_01`,
 - Face-shape sets: ARKit and visemes by default, `--morphs` for other
   selections.
 - A catalogue of the upstream avatars and animations
-  ([docs/catalog.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/catalog.md)).
-- The `rocketbox-three` loader: `loadAvatar`, `Avatar` (face shapes by name,
+  ([docs/catalog.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md)).
+- The `rocketbox-threejs` loader: `loadAvatar`, `Avatar` (face shapes by name,
   bones, clones, reference-counted disposal), `AvatarAnimator` (crossfades,
   in-place root motion, bone-name matching) and `avatarLod`, with tests.
 - A demo with a gallery and a viewer, headless screenshots and a leak check.
@@ -52,5 +52,5 @@ choosing how many to ship. See [[Rig and animation]].
 - The loader on npm.
 
 Nothing on this page has a date. Progress is tracked in the
-[issues](https://github.com/ch-bas/rocketbox-three/issues) and the
-[changelog](https://github.com/ch-bas/rocketbox-three/blob/main/CHANGELOG.md).
+[issues](https://github.com/ch-bas/rocketbox-threejs/issues) and the
+[changelog](https://github.com/ch-bas/rocketbox-threejs/blob/main/CHANGELOG.md).

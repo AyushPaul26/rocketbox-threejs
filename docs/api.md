@@ -1,6 +1,6 @@
 # API reference
 
-The `rocketbox-three` package (source in `src/lib/`) loads the converted
+The `rocketbox-threejs` package (source in `src/lib/`) loads the converted
 Rocketbox avatars into three.js, drives their face shapes, plays clips on
 their Biped skeleton and switches between detail levels.
 
@@ -14,7 +14,7 @@ import {
   boneKey,
   defaultAvatarLoader,
   loadAvatar,
-} from 'rocketbox-three';
+} from 'rocketbox-threejs';
 ```
 
 `three` (r160 or later) is a peer dependency. The package is ES modules only

@@ -1,5 +1,5 @@
 {
-  "name": "rocketbox-three",
+  "name": "rocketbox-threejs",
   "version": "0.1.0",
   "description": "Load the Microsoft Rocketbox avatars in three.js: skeleton, face shapes, shared animations and detail levels",
   "keywords": [
@@ -12,13 +12,13 @@
     "arkit",
     "blendshapes"
   ],
-  "homepage": "https://github.com/ch-bas/rocketbox-three#readme",
+  "homepage": "https://github.com/ch-bas/rocketbox-threejs#readme",
   "bugs": {
-    "url": "https://github.com/ch-bas/rocketbox-three/issues"
+    "url": "https://github.com/ch-bas/rocketbox-threejs/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ch-bas/rocketbox-three.git",
+    "url": "git+https://github.com/ch-bas/rocketbox-threejs.git",
     "directory": "src"
   },
   "license": "MIT",

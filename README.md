@@ -1,11 +1,11 @@
-# rocketbox-three
+# rocketbox-threejs
 
 The Microsoft Rocketbox avatars, converted to optimised glTF for three.js.
 
-[![CI](https://github.com/ch-bas/rocketbox-three/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-three/actions/workflows/ci.yml)
+[![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-<!-- Replace with https://img.shields.io/npm/v/rocketbox-three once the package is published. -->
-[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-three)
+<!-- Replace with https://img.shields.io/npm/v/rocketbox-threejs once the package is published. -->
+[![npm: not yet published](https://img.shields.io/badge/npm-not%20yet%20published-lightgrey.svg)](https://www.npmjs.com/package/rocketbox-threejs)
 
 <p align="center">
   <img src="docs/phase1/Female_Adult_01.mid.jpg" alt="Female_Adult_01 at the mid level" width="260">
@@ -55,7 +55,7 @@ animation and detail levels.
 - **Fixed materials.** Colour maps no longer tinted, hair cards that do not
   shine like glass, body and head never transparent, roughness derived from
   the specular maps.
-- **A small loader** (`rocketbox-three`, TypeScript, no dependencies beyond
+- **A small loader** (`rocketbox-threejs`, TypeScript, no dependencies beyond
   three.js): load by name, set face shapes by name, play clips with
   crossfades and in-place walking, switch detail levels by distance, and
   dispose shared GPU resources safely.
@@ -110,7 +110,7 @@ The loader is not on npm yet. Until it is, build it from this repository
 `src/` folder. Once published:
 
 ```bash
-npm install rocketbox-three three
+npm install rocketbox-threejs three
 ```
 
 The `.glb` files are not in git. Build them (see
@@ -120,7 +120,7 @@ for example from `/avatars/`.
 ### Load an avatar
 
 ```ts
-import { loadAvatar } from 'rocketbox-three';
+import { loadAvatar } from 'rocketbox-threejs';
 
 const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' }, { castShadow: true });
 scene.add(avatar.scene);
@@ -152,7 +152,7 @@ shared clips are planned for phase 3; until then, bring your own.
 
 ```ts
 import { Clock } from 'three';
-import { AvatarAnimator } from 'rocketbox-three';
+import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
 animator.play(idleClip);
@@ -170,7 +170,7 @@ renderer.setAnimationLoop(() => {
 
 ```ts
 import { Group } from 'three';
-import { avatarLod, loadAvatar } from 'rocketbox-three';
+import { avatarLod, loadAvatar } from 'rocketbox-threejs';
 
 const [mid, low] = await Promise.all([
   loadAvatar({ id: 'Male_Adult_01', lod: 'mid', baseUrl: '/avatars' }),
@@ -298,7 +298,7 @@ npm run build:lib  # writes src/dist/
 ```
 pipeline/   download, Blender conversion (convert.py), optimisation (build.mjs),
             upstream catalogue (catalog.mjs, avatars.json, animations.json)
-src/        the rocketbox-three loader: lib/ (source), test/ (Vitest)
+src/        the rocketbox-threejs loader: lib/ (source), test/ (Vitest)
 demo/       a Vite page to browse the converted avatars
 docs/       phase reports, the upstream catalogue, the API reference
 cache/      downloaded sources (not committed)

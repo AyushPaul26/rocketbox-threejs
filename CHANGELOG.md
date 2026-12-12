@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and 0.5 MB at `low` ([docs/phase1.md](docs/phase1.md)).
 - A catalogue of the upstream avatars and animations, read from the GitHub
   API without downloading assets ([docs/catalog.md](docs/catalog.md)).
-- The `rocketbox-three` loader for three.js: `loadAvatar` by URL or by name
+- The `rocketbox-threejs` loader for three.js: `loadAvatar` by URL or by name
   and level, `Avatar` with face shapes by name, bone lookup and reference
   counted disposal of shared GPU resources, `AvatarAnimator` with
   crossfades, in-place root motion and bone-name matching across tools, and
@@ -36,4 +36,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI for the loader (lint, typecheck, tests, build) and a GitHub Pages
   workflow for the demo.
 
-[Unreleased]: https://github.com/ch-bas/rocketbox-three/commits/main
+[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/commits/main

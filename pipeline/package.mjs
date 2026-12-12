@@ -6,9 +6,9 @@
 // Reads out/report.json and out/<Name>.<lod>.glb (from `npm run build`) and
 // writes out/release/:
 //
-//   rocketbox-three-<lod>.zip   one per level: every avatar's .glb at that
+//   rocketbox-threejs-<lod>.zip   one per level: every avatar's .glb at that
 //                               level, index.json, LICENSE-ROCKETBOX.md, CREDITS.md
-//   rocketbox-three-thumbs.zip  the 256 px WebP previews, with the same notices
+//   rocketbox-threejs-thumbs.zip  the 256 px WebP previews, with the same notices
 //   index.json                  the manifest: each avatar's id, metadata and
 //                               levels with file names, sizes and sha256
 //
@@ -25,7 +25,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'out');
 const RELEASE = join(OUT, 'release');
 const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
-const PREFIX = 'rocketbox-three';
+const PREFIX = 'rocketbox-threejs';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 

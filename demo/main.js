@@ -139,7 +139,7 @@ async function ensureViewer() {
 let countedPath = null;
 function countVisit(avatar, lod) {
   const path = avatar ? `${location.pathname}?avatar=${avatar.id}&lod=${lod}` : location.pathname;
-  const title = avatar ? `${avatar.name} (${lod}) · rocketbox-three` : 'Gallery · rocketbox-three';
+  const title = avatar ? `${avatar.name} (${lod}) · rocketbox-threejs` : 'Gallery · rocketbox-threejs';
   if (countedPath !== null && path !== countedPath) window.goatcounter?.count?.({ path, title });
   countedPath = path;
 }
@@ -182,7 +182,7 @@ async function route() {
   $('viewer').hidden = false;
   if (fromGallery && document.body.dataset.app === 'ready') $('viewer-title').focus({ preventScroll: true });
   document.body.dataset.view = 'viewer';
-  document.title = `${avatar.name} · rocketbox-three`;
+  document.title = `${avatar.name} · rocketbox-threejs`;
   lastCardId = avatar.id;
   try {
     const v = await ensureViewer();
@@ -202,7 +202,7 @@ function showGallery() {
   $('viewer').hidden = true;
   $('gallery').hidden = false;
   document.body.dataset.view = 'gallery';
-  document.title = 'rocketbox-three: Rocketbox avatars for three.js';
+  document.title = 'rocketbox-threejs: Rocketbox avatars for three.js';
   if (lastCardId) {
     // Back from the viewer: focus the card that opened it.
     const link = $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`);

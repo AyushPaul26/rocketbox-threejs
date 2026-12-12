@@ -19,7 +19,7 @@ otherwise.
 
 ## Scope
 
-- **The loader (`rocketbox-three`)** runs in the browser and parses `.glb`
+- **The loader (`rocketbox-threejs`)** runs in the browser and parses `.glb`
   files through three.js's `GLTFLoader`. Problems in three.js itself belong
   to the [three.js project](https://github.com/mrdoob/three.js); report them
   there.

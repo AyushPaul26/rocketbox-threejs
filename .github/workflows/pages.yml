@@ -31,7 +31,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Build the library
-        run: npm run build --workspace rocketbox-three
+        run: npm run build --workspace rocketbox-threejs
 
       # The .glb files are release assets, not in git. The demo serves out/ as
       # its public folder (demo/vite.config.js), so they go there.

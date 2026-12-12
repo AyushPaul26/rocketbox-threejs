@@ -1,7 +1,7 @@
 // The 3D viewer: one renderer for the page's life, one avatar at a time,
-// loaded and freed through the rocketbox-three library.
+// loaded and freed through the rocketbox-threejs library.
 
-import { loadAvatar } from 'rocketbox-three';
+import { loadAvatar } from 'rocketbox-threejs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';

@@ -1,13 +1,13 @@
-# rocketbox-three
+# rocketbox-threejs
 
 The [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)
 avatars, converted to optimised glTF for three.js, with a small loader for
 face shapes, animation and levels of detail.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-three/main/docs/phase1/Female_Adult_01.mid.jpg" alt="Female_Adult_01 at the mid level" width="260">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-three/main/docs/phase1/Male_Adult_01.mid-face.jpg" alt="Male_Adult_01's face with a smile and raised brows" width="260">
-  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-three/main/docs/phase1/Business_Female_01.mid.jpg" alt="Business_Female_01 at the mid level" width="260">
+  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Female_Adult_01.mid.jpg" alt="Female_Adult_01 at the mid level" width="260">
+  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Male_Adult_01.mid-face.jpg" alt="Male_Adult_01's face with a smile and raised brows" width="260">
+  <img src="https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Business_Female_01.mid.jpg" alt="Business_Female_01 at the mid level" width="260">
 </p>
 
 ## What it is
@@ -22,7 +22,7 @@ This project does two things:
 - **A conversion pipeline** (Blender, then glTF-Transform) that turns each
   avatar into small `.glb` files: about 1.1 MB at the default `mid` level and
   0.5 MB at `low`, measured on three trial avatars.
-- **A loader library**, `rocketbox-three` (TypeScript, no dependencies beyond
+- **A loader library**, `rocketbox-threejs` (TypeScript, no dependencies beyond
   three.js), that loads an avatar by name, sets face shapes by name, plays
   clips with crossfades and in-place walking, switches detail levels by
   distance and frees shared GPU resources safely.
@@ -60,4 +60,4 @@ release downloads are coming in phase 2. The loader is not on npm yet. See
 | Licence, hosting, React Three Fiber, KTX2 | [[FAQ]] |
 
 The API reference lives in the repository:
-[docs/api.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/api.md).
+[docs/api.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md).

@@ -22,8 +22,8 @@ with `npm install`.
 ## Setup
 
 ```bash
-git clone https://github.com/ch-bas/rocketbox-three.git
-cd rocketbox-three
+git clone https://github.com/ch-bas/rocketbox-threejs.git
+cd rocketbox-threejs
 npm install
 ```
 

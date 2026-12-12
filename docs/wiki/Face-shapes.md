@@ -5,7 +5,7 @@ with the same names on every avatar. The pipeline exports them as glTF morph
 targets; three.js reads their names into `morphTargetDictionary`, and the
 loader's `avatar.setMorph(name, weight)` sets them by name.
 
-![Male_Adult_01 with a smile and raised brows](https://raw.githubusercontent.com/ch-bas/rocketbox-three/main/docs/phase1/Male_Adult_01.mid-face.jpg)
+![Male_Adult_01 with a smile and raised brows](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase1/Male_Adult_01.mid-face.jpg)
 
 ## The five sets
 

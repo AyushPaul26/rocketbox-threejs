@@ -7,11 +7,11 @@ The avatars and animations are Microsoft's, released under the MIT License
 modification and distribution, commercial or not, as long as the copyright
 notice and the permission notice are included with the copies. The licence
 text is kept in
-[LICENSE-ROCKETBOX.md](https://github.com/ch-bas/rocketbox-three/blob/main/LICENSE-ROCKETBOX.md).
+[LICENSE-ROCKETBOX.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/LICENSE-ROCKETBOX.md).
 Read the licence itself; this page is not legal advice.
 
 The code in this repository (pipeline, loader, demo) is separately MIT
-licensed ([LICENSE](https://github.com/ch-bas/rocketbox-three/blob/main/LICENSE)).
+licensed ([LICENSE](https://github.com/ch-bas/rocketbox-threejs/blob/main/LICENSE)).
 
 ## How should I credit them?
 
@@ -19,7 +19,7 @@ Ship the Rocketbox licence with the files, and credit the source, for
 example:
 
 > Avatars: Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox),
-> MIT License, Copyright (c) 2020 Microsoft. Converted with rocketbox-three.
+> MIT License, Copyright (c) 2020 Microsoft. Converted with rocketbox-threejs.
 
 If you use the avatars in research, the original authors ask you to consider
 citing their paper:
@@ -28,7 +28,7 @@ citing their paper:
 > Freely Available Rigged Avatars.* Frontiers in Virtual Reality 1:561558.
 > doi:10.3389/frvir.2020.561558
 
-See [CREDITS.md](https://github.com/ch-bas/rocketbox-three/blob/main/CREDITS.md).
+See [CREDITS.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/CREDITS.md).
 
 ## Is this an official Microsoft project?
 
@@ -85,7 +85,7 @@ All current desktop and mobile browsers do. The project's own screenshots
 and leak check run in headless Chromium; results in other browsers have not
 been documented yet.
 
-## Do I need the `rocketbox-three` loader?
+## Do I need the `rocketbox-threejs` loader?
 
 No. The files are standard glTF and load with `GLTFLoader` once
 `setMeshoptDecoder(MeshoptDecoder)` is set, or in any glTF viewer that reads
@@ -102,7 +102,7 @@ clean-up:
 ```tsx
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
-import { type Avatar, AvatarAnimator, loadAvatar } from 'rocketbox-three';
+import { type Avatar, AvatarAnimator, loadAvatar } from 'rocketbox-threejs';
 
 export function RocketboxAvatar({ id }: { id: string }) {
   const [avatar, setAvatar] = useState<Avatar | null>(null);

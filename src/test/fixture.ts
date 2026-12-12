@@ -81,7 +81,7 @@ export function buildFixtureGlb({ bip01AsArmature = false } = {}): ArrayBuffer {
     ? ['Bip01', 'Bip01 Pelvis', 'Bip01 Spine', 'Bip01 Neck']
     : ['Armature', 'Bip01', 'Bip01 Pelvis', 'Bip01 Spine'];
   const json = {
-    asset: { version: '2.0', generator: 'rocketbox-three test fixture' },
+    asset: { version: '2.0', generator: 'rocketbox-threejs test fixture' },
     scene: 0,
     scenes: [{ nodes: [0] }],
     nodes: [

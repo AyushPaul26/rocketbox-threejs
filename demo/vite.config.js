@@ -91,7 +91,7 @@ export default defineConfig(({ command }) => ({
   resolve: {
     // The loader library from this checkout's sources, so the demo always
     // runs the code next to it (no build:lib step needed).
-    alias: { 'rocketbox-three': resolve(root, 'src/lib/index.ts') },
+    alias: { 'rocketbox-threejs': resolve(root, 'src/lib/index.ts') },
   },
   // three.js alone is ~680 kB minified; it loads only when the viewer opens.
   build: { outDir: dist, emptyOutDir: true, chunkSizeWarningLimit: 800 },

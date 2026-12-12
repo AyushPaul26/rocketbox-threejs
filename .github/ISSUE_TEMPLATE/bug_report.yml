@@ -11,7 +11,7 @@ body:
     attributes:
       label: Part
       options:
-        - Loader (rocketbox-three)
+        - Loader (rocketbox-threejs)
         - Pipeline (download, convert, build)
         - Demo
         - Documentation
@@ -42,8 +42,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: rocketbox-three, three.js, Node, browser; Blender for the pipeline.
-      placeholder: rocketbox-three 0.1.0, three r187, Node 24, Chrome 140
+      description: rocketbox-threejs, three.js, Node, browser; Blender for the pipeline.
+      placeholder: rocketbox-threejs 0.1.0, three r187, Node 24, Chrome 140
     validations:
       required: true
   - type: input

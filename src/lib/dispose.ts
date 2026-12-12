@@ -31,7 +31,7 @@ export class SharedResources {
 
   /** Counts one more handle that uses these resources. */
   retain(): this {
-    if (this.freed) throw new Error('rocketbox-three: these avatar resources were already disposed');
+    if (this.freed) throw new Error('rocketbox-threejs: these avatar resources were already disposed');
     this.users += 1;
     return this;
   }

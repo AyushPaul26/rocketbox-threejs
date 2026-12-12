@@ -21,5 +21,5 @@
 
 **Reference**
 
-- [API reference](https://github.com/ch-bas/rocketbox-three/blob/main/docs/api.md)
-- [Repository](https://github.com/ch-bas/rocketbox-three)
+- [API reference](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md)
+- [Repository](https://github.com/ch-bas/rocketbox-threejs)

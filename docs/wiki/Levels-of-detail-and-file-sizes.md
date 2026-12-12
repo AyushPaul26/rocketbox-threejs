@@ -3,7 +3,7 @@
 Each avatar is written as `<Name>.<level>.glb`, in four levels. All figures
 on this page were measured on the three trial avatars (`Female_Adult_01`,
 `Male_Adult_01`, `Business_Female_01`) and come from
-[docs/phase1.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/phase1.md)
+[docs/phase1.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase1.md)
 and `out/report.json`. Sizes are in MB of 1,048,576 bytes, as the pipeline
 prints them.
 

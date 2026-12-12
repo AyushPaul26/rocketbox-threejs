@@ -158,7 +158,7 @@ export class Avatar {
    * are freed when the last copy is disposed.
    */
   clone(): Avatar {
-    if (this.released) throw new Error('rocketbox-three: cannot clone a disposed avatar');
+    if (this.released) throw new Error('rocketbox-threejs: cannot clone a disposed avatar');
     return new Avatar(cloneSkinned(this.scene), this.animations, this.resources.retain());
   }
 

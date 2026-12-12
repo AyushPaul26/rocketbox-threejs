@@ -1,9 +1,9 @@
 # Getting started
 
 This page takes you from nothing to an animated avatar with face shapes and
-two levels of detail. Every call here is part of the `rocketbox-three`
+two levels of detail. Every call here is part of the `rocketbox-threejs`
 package; the full reference is
-[docs/api.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/api.md).
+[docs/api.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md).
 
 ## 1. Install the loader
 
@@ -11,19 +11,19 @@ The loader is not on npm yet. Until it is, build it from the repository and
 depend on its `src/` folder:
 
 ```bash
-git clone https://github.com/ch-bas/rocketbox-three.git
-cd rocketbox-three
+git clone https://github.com/ch-bas/rocketbox-threejs.git
+cd rocketbox-threejs
 npm install
 npm run build:lib   # writes src/dist/
 ```
 
 Then, in your app, add it as a local dependency (for example
-`npm install ../rocketbox-three/src`).
+`npm install ../rocketbox-threejs/src`).
 
 Once it is published, this will be:
 
 ```bash
-npm install rocketbox-three three
+npm install rocketbox-threejs three
 ```
 
 `three` is a peer dependency (r160 or later). The package is ES modules only
@@ -48,7 +48,7 @@ File names are always `<Name>.<level>.glb`. See
 ## 3. Load an avatar
 
 ```ts
-import { loadAvatar } from 'rocketbox-three';
+import { loadAvatar } from 'rocketbox-threejs';
 
 const avatar = await loadAvatar(
   { id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' },
@@ -72,7 +72,7 @@ scene.add(avatar.scene);
 ```ts
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { loadAvatar } from 'rocketbox-three';
+import { loadAvatar } from 'rocketbox-threejs';
 
 const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
 const avatar = await loadAvatar({ id: 'Male_Adult_01' }, { loader });
@@ -110,7 +110,7 @@ clips are planned for phase 3, so for now you bring your own clip. See
 
 ```ts
 import { Clock } from 'three';
-import { AvatarAnimator } from 'rocketbox-three';
+import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
 animator.play(idleClip);
@@ -137,7 +137,7 @@ each frame:
 
 ```ts
 import { Group } from 'three';
-import { avatarLod, loadAvatar } from 'rocketbox-three';
+import { avatarLod, loadAvatar } from 'rocketbox-threejs';
 
 const [mid, low] = await Promise.all([
   loadAvatar({ id: 'Male_Adult_01', lod: 'mid', baseUrl: '/avatars' }),
@@ -209,5 +209,5 @@ Things to know:
 ## Next
 
 - [[Materials and rendering tips]] before you ship.
-- The [demo](https://github.com/ch-bas/rocketbox-three/tree/main/demo)
+- The [demo](https://github.com/ch-bas/rocketbox-threejs/tree/main/demo)
   (`npm run demo`) shows the loader in a gallery and a viewer.

@@ -1,7 +1,7 @@
 # Wiki sources
 
 The markdown files in this folder are the source of the project's GitHub wiki,
-<https://github.com/ch-bas/rocketbox-three/wiki>. Edit them here, through pull
+<https://github.com/ch-bas/rocketbox-threejs/wiki>. Edit them here, through pull
 requests like any other docs, then publish them to the wiki.
 
 They follow GitHub wiki conventions, so they work when copied as-is:
@@ -11,14 +11,14 @@ They follow GitHub wiki conventions, so they work when copied as-is:
 - links between pages are `[[Page title]]` or `[text](Page-name)`, without
   `.md`, so they do not resolve when browsing this folder on github.com;
 - `_Sidebar.md` and `_Footer.md` are shown on every page;
-- images point at `https://raw.githubusercontent.com/ch-bas/rocketbox-three/main/docs/…`.
+- images point at `https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/…`.
 
 This `README.md` is not a wiki page: leave it out when publishing.
 
 ## Publishing
 
 The wiki is a separate git repository,
-`https://github.com/ch-bas/rocketbox-three.wiki.git`. It only exists after the
+`https://github.com/ch-bas/rocketbox-threejs.wiki.git`. It only exists after the
 first page has been created in the web UI: open the repository's **Wiki** tab
 (enable it under Settings > Features > Wikis if it is hidden), click
 **Create the first page** and save it with any text. The files below replace
@@ -27,9 +27,9 @@ it.
 Then, from the repository root:
 
 ```bash
-git clone https://github.com/ch-bas/rocketbox-three.wiki.git /tmp/rocketbox-three.wiki
-rsync -a --delete --exclude .git --exclude README.md docs/wiki/ /tmp/rocketbox-three.wiki/
-cd /tmp/rocketbox-three.wiki
+git clone https://github.com/ch-bas/rocketbox-threejs.wiki.git /tmp/rocketbox-threejs.wiki
+rsync -a --delete --exclude .git --exclude README.md docs/wiki/ /tmp/rocketbox-threejs.wiki/
+cd /tmp/rocketbox-threejs.wiki
 git add -A
 git commit -m "Update the wiki from docs/wiki"
 git push

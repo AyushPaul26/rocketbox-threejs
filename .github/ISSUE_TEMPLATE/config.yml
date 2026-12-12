@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/ch-bas/rocketbox-three/security/advisories/new
+    url: https://github.com/ch-bas/rocketbox-threejs/security/advisories/new
     about: Report security problems privately, not as a public issue.
   - name: Upstream Rocketbox library
     url: https://github.com/microsoft/Microsoft-Rocketbox

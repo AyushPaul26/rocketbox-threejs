@@ -53,7 +53,7 @@ last `|` or `:`, lowercases, and treats runs of spaces, underscores and dashes
 alike:
 
 ```ts
-import { boneKey } from 'rocketbox-three';
+import { boneKey } from 'rocketbox-threejs';
 
 boneKey('Bip01_L_Thigh'); // 'bip01 l thigh'
 boneKey('Armature|Bip01 L Thigh'); // 'bip01 l thigh'
@@ -87,7 +87,7 @@ are, and not by forcing every avatar into one common rest pose. That is what
 crossfades.
 
 ```ts
-import { AvatarAnimator } from 'rocketbox-three';
+import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, {
   fade: 0.3, // default crossfade, seconds
@@ -175,7 +175,7 @@ How the variants fit three.js:
   matching `static` loop), or hold only the horizontal part so the hips lower
   onto the seat.
 
-[docs/catalog.md](https://github.com/ch-bas/rocketbox-three/blob/main/docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
+[docs/catalog.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/catalog.md#shortlist-for-a-house-or-walkthrough-app)
 has a shortlist of 25 clips for a house or walkthrough app.
 
 ## What is planned

@@ -22,13 +22,13 @@ Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 You need Node 22.12 or later.
 
 ```bash
-git clone https://github.com/ch-bas/rocketbox-three.git
-cd rocketbox-three
+git clone https://github.com/ch-bas/rocketbox-threejs.git
+cd rocketbox-threejs
 npm install
 ```
 
 The repository is an npm workspace: the root holds the pipeline, the demo
-and the tooling; `src/` is the `rocketbox-three` loader package.
+and the tooling; `src/` is the `rocketbox-threejs` loader package.
 
 ## The loader (`src/`)
 
