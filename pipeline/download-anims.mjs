@@ -4,12 +4,17 @@
 // the commit pinned in pipeline/animations.json.
 //
 //   node pipeline/download-anims.mjs [--only walk] [--jobs 4]
+//   node pipeline/download-anims.mjs --check   # verify cache/Animations, download nothing
 //
 // Output: cache/Animations/<variant>/<f|m>_<clip>.max.fbx (variant is static,
-// xy or xyz). Resumable: a file whose size matches animations.json is skipped.
-// Each file is written to `<file>.part`, its size checked, then renamed; failed
-// requests are retried with backoff, first from raw.githubusercontent.com, then
-// from media.githubusercontent.com.
+// xy or xyz). Resumable: a file whose size and content hash match
+// animations.json is skipped, and downloaded again when they do not. The hash
+// is the git blob sha1 (sha1 of "blob <size>\0" + content), as for the
+// avatars. Each file is written to `<file>.part`, its size and hash checked,
+// then renamed; failed requests are retried with backoff, first from
+// raw.githubusercontent.com, then from media.githubusercontent.com. Ids,
+// variants and file names from animations.json are checked, so nothing is
+// written outside cache/Animations.
 
 import { createWriteStream, readFileSync } from 'node:fs';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
@@ -17,6 +22,8 @@ import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { hashFile } from './download.mjs';
+import { checkId, inside } from './paths.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'cache', 'Animations');
@@ -31,9 +38,10 @@ const ATTEMPTS = 6;
 export const SKELETONS = { female: 'f', male: 'm' };
 
 function parseArgs(argv) {
-  const args = { only: null, jobs: 4 };
+  const args = { only: null, jobs: 4, check: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--only') args.only = argv[++i];
+    else if (argv[i] === '--check') args.check = true;
     else if (argv[i] === '--jobs') args.jobs = Math.max(1, Number(argv[++i]) || 1);
     else throw new Error(`unknown argument ${argv[i]}`);
   }
@@ -41,9 +49,9 @@ function parseArgs(argv) {
 }
 
 /** Every catalogue entry by id (f_walk_neutral_01), with its variant and folder. */
-function catalogueById() {
+function catalogueById(cat) {
   const byId = new Map();
-  for (const v of catalogue.variants) {
+  for (const v of cat.variants) {
     for (const f of v.files) byId.set(f.id, { ...f, variant: v.variant, folder: v.folder });
   }
   return byId;
@@ -51,23 +59,33 @@ function catalogueById() {
 
 /**
  * The FBX files of the shortlist: one per clip and skeleton, as
- * { clip, skeleton, variant, remote, local, size }. Throws when a clip is not
- * in the catalogue, so a typo in clips.json fails loudly.
+ * { clip, skeleton, variant, remote, local, size, hash }. Throws when a clip
+ * is not in the catalogue, so a typo in clips.json fails loudly, and when an
+ * id, variant, folder or file name would lead outside cache/Animations.
  */
-export function animationFiles(clips = shortlist.clips) {
-  const byId = catalogueById();
+export function animationFiles(clips = shortlist.clips, cat = catalogue) {
+  const byId = catalogueById(cat);
   const files = [];
   for (const clip of clips) {
     for (const [skeleton, prefix] of Object.entries(SKELETONS)) {
-      const entry = byId.get(`${prefix}_${clip.source}`);
-      if (!entry) throw new Error(`${prefix}_${clip.source} is not in animations.json`);
+      const id = checkId(`${prefix}_${clip.source}`, 'animation id');
+      const entry = byId.get(id);
+      if (!entry) throw new Error(`${id} is not in animations.json`);
+      checkId(entry.variant, 'animation variant');
+      if (entry.file !== `${id}.max.fbx` && entry.file !== `${id}.fbx`) {
+        throw new Error(`unexpected file name ${JSON.stringify(entry.file)} for ${id}`);
+      }
+      if (!/^Assets\/Animations\/[\w-]+$/.test(entry.folder)) {
+        throw new Error(`unexpected animation folder ${JSON.stringify(entry.folder)}`);
+      }
       files.push({
         clip,
         skeleton,
         variant: entry.variant,
         remote: `${entry.folder}/${entry.file}`,
-        local: join(CACHE, entry.variant, entry.file),
+        local: inside(CACHE, entry.variant, entry.file),
         size: entry.size,
+        hash: entry.sha ? { algorithm: 'sha1', expected: entry.sha, git: true } : null,
       });
     }
   }
@@ -95,8 +113,21 @@ async function fetchTo(url, part) {
   await pipeline(Readable.fromWeb(res.body), createWriteStream(part));
 }
 
+// Throws unless the file at `path` has the catalogue's size and content hash.
+export async function verify(path, file) {
+  const got = await sizeOf(path);
+  if (got !== file.size) throw new Error(`size ${got}, expected ${file.size}: ${file.remote}`);
+  if (!file.hash) throw new Error(`no content hash in animations.json for ${file.remote}: node pipeline/catalog.mjs`);
+  const hash = await hashFile(path, file);
+  if (hash !== file.hash.expected) {
+    throw new Error(`${file.hash.algorithm} ${hash}, expected ${file.hash.expected}: ${file.remote}`);
+  }
+}
+
+const isValid = (path, file) => verify(path, file).then(() => true, () => false);
+
 async function download(file) {
-  if ((await sizeOf(file.local)) === file.size) return 'skipped';
+  if ((await sizeOf(file.local)) === file.size && (await isValid(file.local, file))) return 'skipped';
   await mkdir(dirname(file.local), { recursive: true });
   const part = `${file.local}.part`;
   let lastError;
@@ -104,8 +135,7 @@ async function download(file) {
     const host = HOSTS[attempt < 3 ? 0 : attempt % HOSTS.length];
     try {
       await fetchTo(host + encodePath(file.remote), part);
-      const got = await sizeOf(part);
-      if (got !== file.size) throw new Error(`size ${got}, expected ${file.size}: ${file.remote}`);
+      await verify(part, file);
       await rename(part, file.local);
       return 'downloaded';
     } catch (err) {
@@ -136,6 +166,21 @@ async function main() {
   const files = animationFiles(clips);
   const total = files.reduce((s, f) => s + f.size, 0);
   console.log(`${clips.length} clips, ${files.length} files, ${(total / 1e6).toFixed(1)} MB`);
+
+  if (args.check) {
+    const bad = [];
+    for (const file of files) {
+      try {
+        await verify(file.local, file);
+      } catch (err) {
+        bad.push(String(err.message ?? err));
+      }
+    }
+    console.log(`checked ${files.length} files: ${files.length - bad.length} match, ${bad.length} do not`);
+    for (const b of bad) console.error(`  ${b}`);
+    if (bad.length) process.exit(1);
+    return;
+  }
 
   const counts = { skipped: 0, downloaded: 0 };
   const failed = [];
