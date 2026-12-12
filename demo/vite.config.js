@@ -1,35 +1,99 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const out = resolve(import.meta.dirname, '../out');
-const dist = resolve(import.meta.dirname, '../dist');
+const here = import.meta.dirname;
+const root = resolve(here, '..');
+const out = resolve(root, 'out');
+const dist = resolve(root, 'dist');
+
+// Licence files the built site carries next to the avatars (the MIT notice
+// must travel with them). Taken from out/ when the pipeline put them there,
+// else from the repository root.
+const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
+const noticePath = (name) => (existsSync(join(out, name)) ? join(out, name) : join(root, name));
+
+// The gallery's metadata (category, gender, age, profession) comes from the
+// pipeline's catalogue, slimmed to what the page shows: `virtual:catalog`.
+function catalog() {
+  const id = 'virtual:catalog';
+  return {
+    name: 'avatar-catalog',
+    resolveId: (source) => (source === id ? `\0${id}` : null),
+    load(source) {
+      if (source !== `\0${id}`) return null;
+      const file = join(root, 'pipeline', 'avatars.json');
+      this.addWatchFile(file);
+      const { avatars } = JSON.parse(readFileSync(file, 'utf8'));
+      const slim = avatars.map(({ id: name, category, gender, age, profession }) => ({
+        id: name,
+        category,
+        gender,
+        age,
+        profession,
+      }));
+      return `export default ${JSON.stringify(slim)};`;
+    },
+  };
+}
 
 // The demo serves the pipeline's output folder (out/) as its static files:
-// /report.json and /<Name>.<lod>.glb. A build copies only those top-level
-// files, never out/raw (Blender's unoptimised exports, ~40 MB per avatar).
+// /report.json, /<Name>.<lod>.glb and /thumbs/<Name>.webp. A build copies only
+// those, never out/raw (Blender's unoptimised exports, ~40 MB per avatar) or
+// out/release.
 function copyAvatars() {
   return {
     name: 'copy-avatars',
     apply: 'build',
     closeBundle() {
-      if (!existsSync(out)) return;
       mkdirSync(dist, { recursive: true });
+      for (const name of NOTICES) copyFileSync(noticePath(name), join(dist, name));
+      if (!existsSync(out)) return;
       for (const name of readdirSync(out)) {
         const from = join(out, name);
         if (statSync(from).isFile() && (name.endsWith('.glb') || name === 'report.json')) {
           copyFileSync(from, join(dist, name));
         }
       }
+      const thumbs = join(out, 'thumbs');
+      if (existsSync(thumbs) && statSync(thumbs).isDirectory()) {
+        mkdirSync(join(dist, 'thumbs'), { recursive: true });
+        for (const name of readdirSync(thumbs)) {
+          const from = join(thumbs, name);
+          if (statSync(from).isFile() && name.endsWith('.webp')) copyFileSync(from, join(dist, 'thumbs', name));
+        }
+      }
+    },
+  };
+}
+
+// In development the licence files are served from the repository root.
+function serveNotices() {
+  return {
+    name: 'serve-notices',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const name = decodeURIComponent((req.url ?? '').split('?')[0]).replace(/^\//, '');
+        if (!NOTICES.includes(name)) return next();
+        res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        createReadStream(noticePath(name)).pipe(res);
+      });
     },
   };
 }
 
 export default defineConfig(({ command }) => ({
-  root: resolve(import.meta.dirname),
+  root: here,
   base: './',
   publicDir: command === 'serve' ? out : false,
   server: { port: 5173 },
-  build: { outDir: dist, emptyOutDir: true },
-  plugins: [copyAvatars()],
+  resolve: {
+    // The loader library from this checkout's sources, so the demo always
+    // runs the code next to it (no build:lib step needed).
+    alias: { 'rocketbox-three': resolve(root, 'src/lib/index.ts') },
+  },
+  // three.js alone is ~680 kB minified; it loads only when the viewer opens.
+  build: { outDir: dist, emptyOutDir: true, chunkSizeWarningLimit: 800 },
+  plugins: [catalog(), copyAvatars(), serveNotices()],
 }));
