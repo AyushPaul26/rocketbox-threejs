@@ -244,7 +244,12 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
     $('anim-note').textContent = parts.join(' ');
   }
 
-  function buildChips(box, name, values, checked, label, onPick) {
+  /**
+   * Radio chips. `onClick(value)`, when given, runs on every click (mouse,
+   * Space, arrow keys), before the change event, so the state still holds
+   * the old pick: a click on the chip already checked fires no change.
+   */
+  function buildChips(box, name, values, checked, label, onPick, onClick) {
     box.replaceChildren();
     for (const value of values) {
       const id = `${name}-${value}`;
@@ -255,6 +260,7 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
       input.value = value;
       input.checked = value === checked;
       input.addEventListener('change', () => input.checked && onPick(value));
+      if (onClick) input.addEventListener('click', () => onClick(value));
       const l = document.createElement('label');
       l.htmlFor = id;
       l.textContent = label(value);
@@ -272,7 +278,10 @@ export function createViewer({ avatars, navigate, avatarTags, viewerHref }) {
         if (first) pickClip(first);
       });
     buildChips($('anim-clips'), 'clip', names.filter((n) => set.info(n)?.category === anim.category),
-      anim.clip, (n) => n, (n) => pickClip(n));
+      anim.clip, (n) => n, (n) => pickClip(n), (n) => {
+        // the clip playing, clicked again: a play-once clip plays again
+        if (n === anim.clip && !anim.loop) playClip({ restart: true });
+      });
   }
 
   /** Plays the chosen clip on the current avatar (crossfading from the last one). */
