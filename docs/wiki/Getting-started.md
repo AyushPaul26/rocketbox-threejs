@@ -106,7 +106,14 @@ const avatar = await loadAvatar({ id: 'Male_Adult_01' }, { loader });
 ```
 
 If you already loaded the glTF yourself, wrap it with `avatarFromGltf(gltf)`.
-The returned `Avatar` then owns the scene's geometries, materials and textures.
+It takes ownership: the returned `Avatar` then owns the scene's geometries,
+materials and textures and frees them in `dispose()`.
+
+Wrap only a glTF that nothing else holds on to. A loader cache such as
+drei's `useGLTF` hands the same scene to every caller, and the avatar's
+`dispose()` would free textures and geometry that the cache, and everything
+else that took the scene from it, still use. Load with `loadAvatar` (or a
+`GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 The avatar is in metres, stands with its feet on y = 0 and faces +Z.
 

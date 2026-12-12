@@ -71,10 +71,16 @@ function avatarFromGltf(
 ): Avatar;
 ```
 
-Wraps a glTF you loaded yourself (or anything with a `scene`). From then on
-the returned `Avatar` owns the scene's geometries, materials and textures and
-frees them in `dispose()`. A second handle on the same scene shares them with
+Wraps a glTF you loaded yourself (or anything with a `scene`). It takes
+ownership: from then on the returned `Avatar` owns the scene's geometries,
+materials and textures and frees them in `dispose()`. A second handle on the same scene shares them with
 the first: they are freed when the last handle or clone is disposed.
+
+Wrap only a glTF that nothing else holds on to. A loader cache such as
+drei's `useGLTF` hands the same scene to every caller, and the avatar's
+`dispose()` would free textures and geometry that the cache, and everything
+else that took the scene from it, still use. Load with `loadAvatar` (or a
+`GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 ### `avatarUrl(ref)`
 
