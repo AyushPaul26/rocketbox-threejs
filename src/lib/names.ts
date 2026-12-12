@@ -8,5 +8,8 @@
  */
 export function boneKey(name: string): string {
   const bare = name.replace(/^.*[|:]/, '');
-  return bare.trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+  return bare
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, ' ');
 }

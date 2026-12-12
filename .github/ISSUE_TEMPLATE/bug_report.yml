@@ -1,0 +1,53 @@
+name: Bug report
+description: The loader, the pipeline or the demo does something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a problem with one converted avatar (textures, face shapes, hair), use the **Avatar problem** template instead. Security problems: see SECURITY.md.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - Loader (rocketbox-three)
+        - Pipeline (download, convert, build)
+        - Demo
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample or the commands you ran.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors or logs
+      description: Console output, stack traces.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: rocketbox-three, three.js, Node, browser; Blender for the pipeline.
+      placeholder: rocketbox-three 0.1.0, three r187, Node 24, Chrome 140
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15, Windows 11, Ubuntu 24.04

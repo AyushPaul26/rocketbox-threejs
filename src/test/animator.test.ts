@@ -17,7 +17,9 @@ function walkClip(): AnimationClip {
 }
 
 function idleClip(): AnimationClip {
-  return new AnimationClip('idle', 2, [new QuaternionKeyframeTrack('Bip01_Spine.quaternion', [0, 2], [...q(0), ...q(0.2)])]);
+  return new AnimationClip('idle', 2, [
+    new QuaternionKeyframeTrack('Bip01_Spine.quaternion', [0, 2], [...q(0), ...q(0.2)]),
+  ]);
 }
 
 describe('AvatarAnimator.bind', () => {
@@ -44,7 +46,9 @@ describe('AvatarAnimator.bind', () => {
     const values = [...(inPlace.tracks[0]?.values ?? [])];
     expect(values.map((v) => Math.round(v * 1e6) / 1e6 + 0)).toEqual([0, 0, 1, 0, 0, 1.1, 0, 0, 1]);
     // the source clip is untouched
-    expect([...(clip.tracks[0]?.values ?? [])].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0, 0, 1, 1, 0.5, 1.1, 2, 1, 1]);
+    expect([...(clip.tracks[0]?.values ?? [])].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([
+      0, 0, 1, 1, 0.5, 1.1, 2, 1, 1,
+    ]);
   });
 });
 

@@ -1,0 +1,11 @@
+# Prettier formats the loader only. The pipeline, demo and docs keep their
+# hand formatting.
+*
+!src/
+!src/**/
+!src/lib/**/*.ts
+!src/test/**/*.ts
+!src/*.mjs
+!src/*.json
+src/dist/
+src/node_modules/

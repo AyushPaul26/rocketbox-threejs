@@ -26,7 +26,10 @@ describe('loadAvatar', () => {
     const real = new Loader();
     const loadAsync = vi.fn((_url: string) => real.parseAsync(buildFixtureGlb(), ''));
     const loader = { loadAsync } as unknown as GLTFLoader;
-    const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'low', baseUrl: 'assets' }, { loader, castShadow: true });
+    const avatar = await loadAvatar(
+      { id: 'Female_Adult_01', lod: 'low', baseUrl: 'assets' },
+      { loader, castShadow: true },
+    );
     expect(loadAsync.mock.calls[0]?.[0]).toBe('assets/Female_Adult_01.low.glb');
     expect(avatar.skinnedMeshes.every((m) => m.castShadow)).toBe(true);
   });
@@ -46,7 +49,9 @@ describe('Avatar', () => {
     expect([...avatar.morphs.keys()].sort()).toEqual(['AK_09_EyeBlinkLeft', 'AK_25_JawOpen', 'Body_Only']);
     const jaw = avatar.morphs.get('AK_25_JawOpen') ?? [];
     expect(jaw.map((b) => b.mesh.name).sort()).toEqual(['Body', 'Head']);
-    expect(avatar.morphs.get('AK_09_EyeBlinkLeft')).toEqual([{ mesh: expect.objectContaining({ name: 'Head' }), index: 1 }]);
+    expect(avatar.morphs.get('AK_09_EyeBlinkLeft')).toEqual([
+      { mesh: expect.objectContaining({ name: 'Head' }), index: 1 },
+    ]);
   });
 
   it('setMorph sets the shape on all its meshes', async () => {

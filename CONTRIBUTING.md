@@ -1,0 +1,104 @@
+# Contributing
+
+Thank you for helping. Bug reports, avatar problems, documentation fixes and
+pull requests are all welcome. Please follow the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+## Reporting problems
+
+Use the issue templates:
+
+- **Bug report:** the loader, the pipeline or the demo does something wrong.
+- **Avatar problem:** one converted avatar looks or behaves wrong (missing
+  texture, broken face shape, hair sorting, a bad simplification at `low`).
+  Give the avatar id (such as `Business_Female_01`) and the level (`mid`,
+  `low`, `full` or `high`); a screenshot helps a lot.
+- **Feature request:** something the project should do.
+
+Security problems go through [SECURITY.md](SECURITY.md), not public issues.
+
+## Setting up
+
+You need Node 22.12 or later.
+
+```bash
+git clone https://github.com/ch-bas/rocketbox-three.git
+cd rocketbox-three
+npm install
+```
+
+The repository is an npm workspace: the root holds the pipeline, the demo
+and the tooling; `src/` is the `rocketbox-three` loader package.
+
+## The loader (`src/`)
+
+```bash
+npm run lint       # ESLint on src/, demo/ and pipeline/*.mjs; Prettier on src/
+npm run format     # Prettier --write (src/ only)
+npm run typecheck
+npm test           # Vitest, no browser or GPU needed
+npm run build:lib  # src/dist/
+```
+
+CI runs lint, typecheck, test and build on every push and pull request; all
+four must pass.
+
+- TypeScript is strict (`exactOptionalPropertyTypes`,
+  `noUncheckedIndexedAccess`). Avoid `any`.
+- The loader builds with TypeScript 7. ESLint parses with the TypeScript 5.9
+  installed at the root, because typescript-eslint does not support 7 yet;
+  that copy is for linting only.
+- Add or update a test in `src/test/` for any behaviour change. The tests
+  build a tiny skinned avatar in memory (`src/test/fixture.ts`), so they need
+  no converted files.
+- A change to the public API must update [docs/api.md](docs/api.md) and the
+  README's quick start if it is affected.
+
+## The pipeline (`pipeline/`)
+
+The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested
+with 5.3.1), run without its window. Set `BLENDER` if it is not at
+`/Applications/Blender.app/Contents/MacOS/Blender`.
+
+```bash
+node pipeline/download.mjs                 # sources into cache/ (several GB for the whole library)
+npm run build                              # Blender + optimisation into out/
+node pipeline/build.mjs --only Male_Adult_01
+node pipeline/build.mjs --skip-blender     # re-optimise from out/raw/ without Blender
+```
+
+Never commit the downloaded sources (`cache/`) or the build output (`out/`);
+both are in `.gitignore`. Converted `.glb` files are published as release
+assets.
+
+When a change affects the output, say so in the pull request with numbers:
+file sizes from `out/report.json` before and after, and, for anything
+visible, a screenshot from the demo (`npm run demo`,
+`npm run screenshots`).
+
+## Code style
+
+- ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json`
+  and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting
+  of the pipeline and demo files you touch.
+- Plain, precise English in comments and docs. Measured numbers over
+  adjectives.
+
+## Commits and pull requests
+
+- One topic per commit and per pull request.
+- Commit messages: a short summary in the imperative, sentence case, no
+  prefix or trailing full stop, for example
+  `Keep the ARKit and viseme face shapes by default`. Add a body when the
+  reason is not obvious.
+- Fill in the pull request template, and link the issue it fixes
+  (`Closes #12`, one line per issue).
+- Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any
+  change users would notice.
+
+## Licence
+
+By contributing you agree that your contribution is licensed under the
+[MIT License](LICENSE) of this repository. The avatars and animations
+themselves remain Microsoft's, under their own MIT licence
+([LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md)).

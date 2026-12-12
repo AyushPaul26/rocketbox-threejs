@@ -2,7 +2,27 @@
   "name": "rocketbox-three",
   "version": "0.1.0",
   "description": "Load the Microsoft Rocketbox avatars in three.js: skeleton, face shapes, shared animations and detail levels",
+  "keywords": [
+    "threejs",
+    "three",
+    "avatars",
+    "gltf",
+    "rocketbox",
+    "humanoid",
+    "arkit",
+    "blendshapes"
+  ],
+  "homepage": "https://github.com/ch-bas/rocketbox-three#readme",
+  "bugs": {
+    "url": "https://github.com/ch-bas/rocketbox-three/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ch-bas/rocketbox-three.git",
+    "directory": "src"
+  },
   "license": "MIT",
+  "author": "bassem chagra",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -11,7 +31,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
@@ -19,7 +40,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
@@ -31,6 +53,6 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   }
 }

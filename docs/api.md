@@ -1,0 +1,376 @@
+# API reference
+
+The `rocketbox-three` package (source in `src/lib/`) loads the converted
+Rocketbox avatars into three.js, drives their face shapes, plays clips on
+their Biped skeleton and switches between detail levels.
+
+```ts
+import {
+  Avatar,
+  AvatarAnimator,
+  avatarFromGltf,
+  avatarLod,
+  avatarUrl,
+  boneKey,
+  defaultAvatarLoader,
+  loadAvatar,
+} from 'rocketbox-three';
+```
+
+`three` (r160 or later) is a peer dependency. The package is ES modules only
+and has no side effects on import.
+
+- [Loading](#loading): `loadAvatar`, `avatarFromGltf`, `avatarUrl`,
+  `defaultAvatarLoader`
+- [`Avatar`](#avatar)
+- [`AvatarAnimator`](#avataranimator)
+- [`avatarLod`](#avatarlod)
+- [`boneKey`](#bonekey)
+- [Types](#types)
+
+## Loading
+
+### `loadAvatar(source, options?)`
+
+```ts
+function loadAvatar(source: string | AvatarRef, options?: LoadAvatarOptions): Promise<Avatar>;
+```
+
+Loads an avatar file and wraps it in an [`Avatar`](#avatar).
+
+- `source`: a URL, or an [`AvatarRef`](#avatarref) (`{ id, lod?, baseUrl? }`)
+  that resolves through [`avatarUrl`](#avatarurlref).
+- `options.loader`: a `GLTFLoader` of your own, for example one with a
+  `LoadingManager`. It must have the meshopt decoder set
+  (`loader.setMeshoptDecoder(MeshoptDecoder)`), because every converted file
+  uses `EXT_meshopt_compression`. When left out,
+  [`defaultAvatarLoader()`](#defaultavatarloader) is used.
+- `options.onProgress`: passed to `GLTFLoader.loadAsync`.
+- `options.castShadow`, `options.receiveShadow`: see
+  [`AvatarOptions`](#avataroptions).
+
+The promise rejects with the loader's error when the file cannot be loaded.
+
+```ts
+const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' });
+scene.add(avatar.scene);
+
+// Any file by URL, such as the `full` level with all 175 face shapes:
+const full = await loadAvatar('/avatars/Female_Adult_01.full.glb');
+```
+
+### `avatarFromGltf(gltf, options?)`
+
+```ts
+function avatarFromGltf(
+  gltf: { scene: Object3D; animations?: readonly AnimationClip[] } | GLTF,
+  options?: AvatarOptions,
+): Avatar;
+```
+
+Wraps a glTF you loaded yourself (or anything with a `scene`). From then on
+the returned `Avatar` owns the scene's geometries, materials and textures and
+frees them in `dispose()`.
+
+### `avatarUrl(ref)`
+
+```ts
+function avatarUrl(ref: AvatarRef): string;
+```
+
+The file URL for an avatar: `<baseUrl>/<id>.<lod>.glb`. `lod` defaults to
+`mid`; the `id` is URL-encoded; a missing or empty `baseUrl` gives a relative
+file name; a slash is added between `baseUrl` and the file only when
+`baseUrl` does not already end with one.
+
+```ts
+avatarUrl({ id: 'Male_Adult_01' }); // 'Male_Adult_01.mid.glb'
+avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: 'https://cdn.example.com/rb/' });
+// 'https://cdn.example.com/rb/Male_Adult_01.low.glb'
+```
+
+### `defaultAvatarLoader()`
+
+```ts
+function defaultAvatarLoader(): GLTFLoader;
+```
+
+The loader `loadAvatar` uses when none is given: one shared `GLTFLoader` with
+three's `MeshoptDecoder` set. It is created on first use.
+
+## `Avatar`
+
+One avatar in the scene. Create it with `loadAvatar` or `avatarFromGltf`, or
+copy one with `clone()`; the constructor is internal.
+
+| Property | Type | |
+|---|---|---|
+| `scene` | `Object3D` | The avatar's root object. Add it to your scene. |
+| `skeleton` | `Skeleton \| null` | The first skinned mesh's skeleton; `null` when the file has no skin. |
+| `skinnedMeshes` | `readonly SkinnedMesh[]` | Every skinned mesh. Body, head and hair are separate meshes on one set of bones. |
+| `morphs` | `ReadonlyMap<string, readonly MorphBinding[]>` | Face shapes by name, each with every mesh and morph index that carries it. |
+| `animations` | `readonly AnimationClip[]` | Clips stored in the file itself. The converted avatars have none. |
+| `disposed` | `boolean` (getter) | `true` after `dispose()`. |
+
+### `getBone(name)`
+
+```ts
+getBone(name: string): Bone | undefined;
+```
+
+The bone of that name, matched through [`boneKey`](#bonekey): spaces,
+underscores and dashes count alike, case is ignored, and a `prefix:` or
+`prefix|` is dropped. `avatar.getBone('Bip01 Head')` finds the node GLTFLoader
+names `Bip01_Head`.
+
+### `setMorph(name, weight)`
+
+```ts
+setMorph(name: string, weight: number): boolean;
+```
+
+Sets a face shape on every mesh that has it (head, eyelashes, …). Returns
+`false` when no mesh has a shape of that name, or the avatar is disposed.
+Names are the file's own, such as `AK_25_JawOpen` or `AA_VI_13_O`; the list
+is `[...avatar.morphs.keys()]`.
+
+### `getMorph(name)`
+
+```ts
+getMorph(name: string): number | undefined;
+```
+
+A face shape's weight, read from the first mesh that has it, or `undefined`
+when there is no such shape.
+
+### `resetMorphs()`
+
+```ts
+resetMorphs(): void;
+```
+
+Sets every face shape to 0.
+
+### `clone()`
+
+```ts
+clone(): Avatar;
+```
+
+A second copy with its own bones and face weights (three's
+`SkeletonUtils.clone`). Geometries, materials and textures are shared and
+reference counted: they are freed when the last copy is disposed. Throws when
+the avatar is already disposed.
+
+### `dispose()`
+
+```ts
+dispose(): void;
+```
+
+Removes `scene` from its parent and disposes the skeletons' bone textures.
+The geometries, materials and textures are disposed too, unless a clone still
+uses them. Calling it twice does nothing.
+
+## `AvatarAnimator`
+
+Plays clips on one avatar with crossfades. Tracks are matched to bones by
+[`boneKey`](#bonekey), so a clip whose tracks say `Bip01 L Thigh` (3ds Max,
+FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
+
+```ts
+new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
+```
+
+`target` is an `Avatar` or any object whose descendants are the bones.
+
+[`AvatarAnimatorOptions`](#avataranimatoroptions):
+
+| Option | Default | |
+|---|---|---|
+| `rootBone` | `'Bip01'` | The node that carries the walk (root motion). It may be a bone or a plain node. The skeleton's top bone counts as a root too. |
+| `inPlace` | `false` | Default for `play`: hold the root's horizontal travel, keep its vertical bob. |
+| `fade` | `0.3` | Default crossfade, in seconds. |
+| `rootPositionOnly` | `true` | Keep position tracks only on the root nodes, so every bone keeps this avatar's own lengths. `false` applies every position track. |
+
+| Property | Type | |
+|---|---|---|
+| `mixer` | `AnimationMixer` | The mixer, on `root`. |
+| `root` | `Object3D` | `avatar.scene`, or the object given. |
+| `current` | `AnimationAction \| null` (getter) | The action playing (or fading in) now. |
+
+### `play(clip, options?)`
+
+```ts
+play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
+```
+
+Binds the clip (see `bind`) and plays it, crossfading from the current action.
+
+| [`PlayOptions`](#playoptions) | Default | |
+|---|---|---|
+| `fade` | the animator's `fade` | Crossfade time in seconds; `0` cuts. |
+| `loop` | `true` | `false` plays once and holds the last frame. |
+| `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
+| `timeScale` | `1` | Playback speed. |
+| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing. |
+
+### `bind(clip, inPlace?)`
+
+```ts
+bind(clip: AnimationClip, inPlace?: boolean): AnimationClip;
+```
+
+The clip rewritten for this avatar: track names point at its bones, tracks for
+bones it lacks are dropped (a track for a non-bone node is kept when a node of
+that name exists, such as a face-shape track on a mesh), position tracks stay
+only on the root nodes unless `rootPositionOnly` is `false`, and with
+`inPlace` the root's horizontal travel is held at the first frame. The result
+is cached per clip and per `inPlace` value; the source clip is not changed.
+
+### `stop(fade?)`
+
+```ts
+stop(fade?: number): void;
+```
+
+Fades the current action out over `fade` seconds (the animator's `fade` when
+left out), or stops it at once with `0`.
+
+### `update(delta)`
+
+```ts
+update(delta: number): void;
+```
+
+Advances the mixer. Call it once per frame with the seconds since the last.
+
+### `dispose()`
+
+```ts
+dispose(): void;
+```
+
+Stops every action and uncaches the mixer's bindings. The avatar is not
+touched.
+
+## `avatarLod`
+
+```ts
+function avatarLod(
+  camera: Camera,
+  avatar: Avatar | Object3D,
+  levels: { mid: Avatar | Object3D; low: Avatar | Object3D },
+  distances: AvatarLodDistances | number,
+): AvatarLodLevel;
+```
+
+Shows the `mid` or the `low` copy of an avatar by its distance to the camera
+and hides the other (it sets `visible`). Call it each frame, or less often. It
+returns the level that is showing.
+
+- `avatar`: what the distance is measured to, usually the group both copies
+  sit in, or the `mid` copy.
+- `distances`: the distance beyond which `low` shows (world units; the avatars
+  are in metres), or [`AvatarLodDistances`](#avatarloddistances)
+  `{ low, hysteresis? }`. `hysteresis` (default `0.1`) is a band around `low`,
+  as a fraction of it, inside which the level does not change, so an avatar at
+  the threshold does not flicker.
+
+Each copy keeps its own skeleton: animate both, or the one showing.
+
+## `boneKey`
+
+```ts
+function boneKey(name: string): string;
+```
+
+One key for a bone name, whatever wrote it. Drops a prefix up to the last `|`
+or `:` (`mixamorig:Hips`, `Armature|Bip01 Pelvis`), trims, lowercases, and
+turns runs of spaces, underscores and dashes into one space.
+
+```ts
+boneKey('Bip01_L_Thigh'); // 'bip01 l thigh'
+boneKey('Armature|Bip01 L Thigh'); // 'bip01 l thigh'
+```
+
+## Types
+
+### `AvatarLodLevel`
+
+```ts
+type AvatarLodLevel = 'mid' | 'low';
+```
+
+The levels `AvatarRef` and `avatarLod` know. The pipeline also writes `high`
+(2048 textures, built on request) and `full` (all 175 face shapes); load those
+by URL.
+
+### `AvatarRef`
+
+```ts
+interface AvatarRef {
+  id: string; // file name without the suffix, such as 'Business_Female_01'
+  lod?: AvatarLodLevel; // 'mid' when left out
+  baseUrl?: string; // folder or URL the files are served from; the page's own folder when left out
+}
+```
+
+### `AvatarOptions`
+
+```ts
+interface AvatarOptions {
+  castShadow?: boolean; // set on every mesh; left as loaded when undefined
+  receiveShadow?: boolean; // set on every mesh; left as loaded when undefined
+}
+```
+
+### `LoadAvatarOptions`
+
+```ts
+interface LoadAvatarOptions extends AvatarOptions {
+  loader?: GLTFLoader;
+  onProgress?: (event: ProgressEvent) => void;
+}
+```
+
+### `MorphBinding`
+
+```ts
+interface MorphBinding {
+  readonly mesh: Mesh;
+  readonly index: number; // index into mesh.morphTargetInfluences
+}
+```
+
+### `AvatarAnimatorOptions`
+
+```ts
+interface AvatarAnimatorOptions {
+  rootBone?: string;
+  inPlace?: boolean;
+  fade?: number;
+  rootPositionOnly?: boolean;
+}
+```
+
+### `PlayOptions`
+
+```ts
+interface PlayOptions {
+  fade?: number;
+  loop?: boolean;
+  inPlace?: boolean;
+  timeScale?: number;
+  restart?: boolean;
+}
+```
+
+### `AvatarLodDistances`
+
+```ts
+interface AvatarLodDistances {
+  low: number;
+  hysteresis?: number;
+}
+```
