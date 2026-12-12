@@ -5,8 +5,13 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { SharedResources } from './dispose.js';
 import { boneKey } from './names.js';
 
-/** The two detail levels the pipeline writes: `out/<name>.<lod>.glb`. */
-export type AvatarLodLevel = 'mid' | 'low';
+/**
+ * The detail levels the pipeline writes for every avatar, as
+ * `<name>.<lod>.glb`: `high` (2048 px textures), `mid` (1024 px, the
+ * default), `low` (512 px, simplified mesh) and `full` (1024 px, all 175 face
+ * shapes).
+ */
+export type AvatarLodLevel = 'high' | 'mid' | 'low' | 'full';
 
 /** An avatar by name instead of URL: resolves to `<baseUrl>/<id>.<lod>.glb`. */
 export interface AvatarRef {
@@ -86,9 +91,13 @@ export class Avatar {
   readonly scene: Object3D;
   /** The body's skeleton (the first skinned mesh's); null when the file has no skin. */
   readonly skeleton: Skeleton | null;
-  /** Every skinned mesh. Rocketbox bodies, heads and eyes are separate meshes on one set of bones. */
+  /**
+   * Every skinned mesh, all on one set of bones: one per material, usually
+   * the body (no face shapes), the head and the hair/eyelashes. Profession
+   * avatars add their equipment; Female_Adult_16 has a single material.
+   */
   readonly skinnedMeshes: readonly SkinnedMesh[];
-  /** Face shapes by name. One shape can live on several meshes (head, eyelashes, teeth); `setMorph` sets them all. */
+  /** Face shapes by name. One shape can live on several meshes (head, hair/eyelashes); `setMorph` sets them all. */
   readonly morphs: ReadonlyMap<string, readonly MorphBinding[]>;
   /** Clips stored in the file itself, if any. */
   readonly animations: readonly AnimationClip[];
@@ -125,7 +134,16 @@ export class Avatar {
     this.morphs = morphs;
   }
 
-  /** The bone of that name; spaces and underscores count alike ("Bip01 Head" = "Bip01_Head"). */
+  /**
+   * The bone of that name; spaces and underscores count alike ("Bip01 Head" =
+   * "Bip01_Head"). Undefined when the rig has no such bone: some rigs lack the
+   * face bones (Female_Adult_16 has 53 bones, Police_Female_01 and
+   * Police_Male_02 64, without `Bip01 MNose`).
+   *
+   * `getBone('Bip01')` is undefined too: in the converted files `Bip01` is the
+   * root node, a plain `Object3D`, not a bone. Get it with
+   * `avatar.scene.getObjectByName('Bip01')`.
+   */
   getBone(name: string): Bone | undefined {
     return this.bones.get(boneKey(name));
   }

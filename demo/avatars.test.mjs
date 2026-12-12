@@ -62,7 +62,7 @@ test('morph names group and read as labels', () => {
   ]);
 });
 
-test('snippet uses the typed ref for mid and low, a URL otherwise', () => {
+test('snippet uses the typed ref for every level', () => {
   assert.match(snippet('Male_Adult_01', 'low'), /loadAvatar\(\{ id: 'Male_Adult_01', lod: 'low'/);
-  assert.match(snippet('Male_Adult_01', 'high'), /loadAvatar\('\/avatars\/Male_Adult_01\.high\.glb'\)/);
+  assert.match(snippet('Male_Adult_01', 'high'), /loadAvatar\(\{ id: 'Male_Adult_01', lod: 'high'/);
 });

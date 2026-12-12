@@ -9,6 +9,8 @@ describe('avatarUrl', () => {
     expect(avatarUrl({ id: 'Male_Adult_01' })).toBe('Male_Adult_01.mid.glb');
     expect(avatarUrl({ id: 'Male_Adult_01', lod: 'low', baseUrl: '/avatars' })).toBe('/avatars/Male_Adult_01.low.glb');
     expect(avatarUrl({ id: 'A b', lod: 'mid', baseUrl: 'https://x.test/a/' })).toBe('https://x.test/a/A%20b.mid.glb');
+    expect(avatarUrl({ id: 'Male_Adult_01', lod: 'full' })).toBe('Male_Adult_01.full.glb');
+    expect(avatarUrl({ id: 'Male_Adult_01', lod: 'high', baseUrl: '/a' })).toBe('/a/Male_Adult_01.high.glb');
   });
 });
 

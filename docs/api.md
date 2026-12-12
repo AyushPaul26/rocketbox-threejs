@@ -55,8 +55,11 @@ The promise rejects with the loader's error when the file cannot be loaded.
 const avatar = await loadAvatar({ id: 'Female_Adult_01', lod: 'mid', baseUrl: '/avatars' });
 scene.add(avatar.scene);
 
-// Any file by URL, such as the `full` level with all 175 face shapes:
-const full = await loadAvatar('/avatars/Female_Adult_01.full.glb');
+// The `full` level, with all 175 face shapes:
+const full = await loadAvatar({ id: 'Female_Adult_01', lod: 'full', baseUrl: '/avatars' });
+
+// Any file by URL:
+const same = await loadAvatar('/avatars/Female_Adult_01.full.glb');
 ```
 
 ### `avatarFromGltf(gltf, options?)`
@@ -107,7 +110,7 @@ copy one with `clone()`; the constructor is internal.
 |---|---|---|
 | `scene` | `Object3D` | The avatar's root object. Add it to your scene. |
 | `skeleton` | `Skeleton \| null` | The first skinned mesh's skeleton; `null` when the file has no skin. |
-| `skinnedMeshes` | `readonly SkinnedMesh[]` | Every skinned mesh. Body, head and hair are separate meshes on one set of bones. |
+| `skinnedMeshes` | `readonly SkinnedMesh[]` | Every skinned mesh, one per material, on one set of bones: usually the body (no face shapes), the head and the hair/eyelashes; profession avatars add their equipment. |
 | `morphs` | `ReadonlyMap<string, readonly MorphBinding[]>` | Face shapes by name, each with every mesh and morph index that carries it. |
 | `animations` | `readonly AnimationClip[]` | Clips stored in the file itself. The converted avatars have none. |
 | `disposed` | `boolean` (getter) | `true` after `dispose()`. |
@@ -123,13 +126,22 @@ underscores and dashes count alike, case is ignored, and a `prefix:` or
 `prefix|` is dropped. `avatar.getBone('Bip01 Head')` finds the node GLTFLoader
 names `Bip01_Head`.
 
+It returns `undefined` when the rig has no such bone. Not every rig has the
+face bones: Female_Adult_16 has 53 bones and no face bones, Police_Female_01
+and Police_Male_02 have 64 and no `Bip01 MNose`; the other 112 avatars have
+80. Check the result before using it.
+
+`getBone('Bip01')` returns `undefined` on every converted avatar: `Bip01` is
+the root node of the file, a plain `Object3D`, not a bone (the bones start at
+`Bip01 Pelvis`). Get the root with `avatar.scene.getObjectByName('Bip01')`.
+
 ### `setMorph(name, weight)`
 
 ```ts
 setMorph(name: string, weight: number): boolean;
 ```
 
-Sets a face shape on every mesh that has it (head, eyelashes, …). Returns
+Sets a face shape on every mesh that has it (head, hair/eyelashes, …). Returns
 `false` when no mesh has a shape of that name, or the avatar is disposed.
 Names are the file's own, such as `AK_25_JawOpen` or `AA_VI_13_O`; the list
 is `[...avatar.morphs.keys()]`.
@@ -182,7 +194,10 @@ FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
 new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
 ```
 
-`target` is an `Avatar` or any object whose descendants are the bones.
+`target` is an `Avatar` or any object whose descendants are the bones. A rig
+that lacks some bones (the face bones on Female_Adult_16, Police_Female_01 and
+Police_Male_02) works too: tracks for the missing bones are dropped (see
+`bind`), and a `rootBone` the rig does not have is ignored.
 
 [`AvatarAnimatorOptions`](#avataranimatoroptions):
 
@@ -262,12 +277,14 @@ function avatarLod(
   avatar: Avatar | Object3D,
   levels: { mid: Avatar | Object3D; low: Avatar | Object3D },
   distances: AvatarLodDistances | number,
-): AvatarLodLevel;
+): 'mid' | 'low';
 ```
 
 Shows the `mid` or the `low` copy of an avatar by its distance to the camera
 and hides the other (it sets `visible`). Call it each frame, or less often. It
-returns the level that is showing.
+returns the level that is showing. It always switches between the two copies
+it is given; the near copy may be any level (`high` or `full`, say) passed as
+`mid`.
 
 - `avatar`: what the distance is measured to, usually the group both copies
   sit in, or the `mid` copy.
@@ -299,19 +316,26 @@ boneKey('Armature|Bip01 L Thigh'); // 'bip01 l thigh'
 ### `AvatarLodLevel`
 
 ```ts
-type AvatarLodLevel = 'mid' | 'low';
+type AvatarLodLevel = 'high' | 'mid' | 'low' | 'full';
 ```
 
-The levels `AvatarRef` and `avatarLod` know. The pipeline also writes `high`
-(2048 textures, built on request) and `full` (all 175 face shapes); load those
-by URL.
+The levels the pipeline writes for every avatar, as `<id>.<lod>.glb`:
+
+| Level | Textures | Mesh | Face shapes |
+|---|---|---|--:|
+| `high` | 2048 px | full | 67 |
+| `mid` | 1024 px | full | 67 |
+| `low` | 512 px | simplified (50 to 75% of the triangles) | 67 |
+| `full` | 1024 px | full | 175 |
+
+`AvatarRef.lod` takes any of them; `mid` is the default.
 
 ### `AvatarRef`
 
 ```ts
 interface AvatarRef {
   id: string; // file name without the suffix, such as 'Business_Female_01'
-  lod?: AvatarLodLevel; // 'mid' when left out
+  lod?: AvatarLodLevel; // 'high' | 'mid' | 'low' | 'full'; 'mid' when left out
   baseUrl?: string; // folder or URL the files are served from; the page's own folder when left out
 }
 ```

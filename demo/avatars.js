@@ -106,10 +106,7 @@ const q = (s) => `'${s}'`;
 
 /** A copy-paste snippet that loads this avatar with the library. */
 export function snippet(id, lod) {
-  const load =
-    lod === 'mid' || lod === 'low'
-      ? `const avatar = await loadAvatar({ id: ${q(id)}, lod: ${q(lod)}, baseUrl: '/avatars/' });`
-      : `// The ${lod} level loads by URL.\nconst avatar = await loadAvatar(${q(`/avatars/${id}.${lod}.glb`)});`;
+  const load = `const avatar = await loadAvatar({ id: ${q(id)}, lod: ${q(lod)}, baseUrl: '/avatars/' });`;
   return `import * as THREE from 'three';
 import { loadAvatar } from 'rocketbox-threejs';
 
