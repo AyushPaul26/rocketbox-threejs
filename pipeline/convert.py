@@ -181,15 +181,22 @@ def rig_facts(arm, meshes):
 
     ua, fa = head("Bip01 L UpperArm"), head("Bip01 L Forearm")
     arm_angle = math.degrees(math.atan2(ua.z - fa.z, math.hypot(fa.x - ua.x, fa.y - ua.y)))
-    nose, neck = head("Bip01 MNose"), head("Bip01 Neck")
+    # The facing direction from the nose; Female_Adult_16's 53-bone rig has no
+    # face bones, so there it comes from the foot to the toe.
+    if "Bip01 MNose" in b:
+        front, back, facing = head("Bip01 MNose"), head("Bip01 Neck"), "nose"
+    else:
+        front, back, facing = head("Bip01 L Toe0"), head("Bip01 L Foot"), "toe"
     pts = np.concatenate([rest_vertices(o) for o in meshes])
     return {
+        "bones": len(b),
         "upperArmBelowHorizontalDeg": round(arm_angle, 1),
         "pelvisHeight": round(head("Bip01 Pelvis").z, 3),
         "height": round(float(pts[:, 2].max()), 3),
         "minZ": round(float(pts[:, 2].min()), 3),
         # Blender -Y is glTF +Z: a negative value means the face points to +Z.
-        "noseForwardBlenderY": round(nose.y - neck.y, 3),
+        "facingFrom": facing,
+        "noseForwardBlenderY": round(front.y - back.y, 3),
     }
 
 
