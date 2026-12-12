@@ -155,7 +155,7 @@ O `index.json` lista cada clipe com sua categoria, flag de loop, root motion, du
 
 ## Primeiros passos
 
-Exemplos executáveis para você copiar estão em [`examples/`](examples/): um único arquivo HTML sem etapa de build, o loader com Vite (uma multidão com dois níveis de detalhe), React Three Fiber e face tracking com MediaPipe.
+Exemplos executáveis para você copiar estão em [`examples/`](examples/): um único arquivo HTML sem etapa de build, o loader com Vite (uma multidão com dois níveis de detalhe), React Three Fiber, face tracking com MediaPipe e uma tabela de avatares feita com FrontFamily ao lado de um visualizador three.js ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
 O loader ainda não está no npm. Até lá, faça o build a partir deste repositório e use a pasta `src/` como dependência:
 
@@ -406,7 +406,7 @@ pipeline/   download (download.mjs), conversão no Blender (convert.py),
             convert-anim.py, build-anims.mjs)
 src/        o loader rocketbox-threejs: lib/ (código-fonte), test/ (Vitest)
 demo/       uma página Vite para navegar pelos avatares convertidos
-examples/   exemplos executáveis: HTML puro, Vite, React Three Fiber, face tracking
+examples/   exemplos executáveis: HTML puro, Vite, React Three Fiber, face tracking, tabela de avatares
 docs/       relatórios das fases, o catálogo do upstream, a referência da API
 cache/      fontes baixadas (não versionadas)
 out/        saída do build: arquivos .glb, thumbs/, animations/, raw/, report.json,

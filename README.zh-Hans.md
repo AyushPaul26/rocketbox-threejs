@@ -155,7 +155,7 @@ Rocketbox 的动画制作在两套骨骼上，一套女性，一套男性。 [�
 
 ## 快速上手
 
-可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、 React Three Fiber，以及 MediaPipe 面部捕捉。
+可直接参考的可运行示例位于 [`examples/`](examples/)：一个无需构建步骤的 HTML 单文件、基于 Vite 的加载器示例（两个细节层级的人群）、 React Three Fiber、MediaPipe 面部捕捉，以及用 FrontFamily 构建的头像表格和 three.js 查看器（[`examples/react-avatar-table/`](examples/react-avatar-table/)）。
 
 加载器尚未发布到 npm。在此之前，请从本仓库构建， 并依赖 `src/` 文件夹：
 
@@ -406,7 +406,7 @@ pipeline/   下载（download.mjs）、Blender 转换（convert.py）、
             convert-anim.py、build-anims.mjs）
 src/        rocketbox-threejs 加载器：lib/（源码）、test/（Vitest）
 demo/       用于浏览转换后虚拟形象的 Vite 页面
-examples/   可运行示例：纯 HTML、Vite、React Three Fiber、面部捕捉
+examples/   可运行示例：纯 HTML、Vite、React Three Fiber、面部捕捉、头像表格
 docs/       各阶段报告、上游目录、API 参考
 cache/      下载的源文件（不提交）
 out/        构建输出：.glb 文件、thumbs/、animations/、raw/、report.json、

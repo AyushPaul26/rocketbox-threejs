@@ -155,7 +155,7 @@ Die FBX-Quelldateien dieser Clips umfassen 133.8 MB, die glTF-Dateien sind also 
 
 ## Schnellstart
 
-Lauffähige Beispiele zum Kopieren finden Sie in [`examples/`](examples/): eine einzelne HTML-Datei ohne Build-Schritt, der Loader mit Vite (eine Menschenmenge mit zwei Detailstufen), React Three Fiber und Face-Tracking mit MediaPipe.
+Lauffähige Beispiele zum Kopieren finden Sie in [`examples/`](examples/): eine einzelne HTML-Datei ohne Build-Schritt, der Loader mit Vite (eine Menschenmenge mit zwei Detailstufen), React Three Fiber, Face-Tracking mit MediaPipe und eine mit FrontFamily gebaute Avatar-Tabelle neben einem three.js-Viewer ([`examples/react-avatar-table/`](examples/react-avatar-table/)).
 
 Der Loader ist noch nicht auf npm. Bis dahin bauen Sie ihn aus diesem Repository und binden den Ordner `src/` als Abhängigkeit ein:
 
@@ -406,7 +406,7 @@ pipeline/   Download (download.mjs), Blender-Konvertierung (convert.py),
             convert-anim.py, build-anims.mjs)
 src/        der Loader rocketbox-threejs: lib/ (Quellcode), test/ (Vitest)
 demo/       eine Vite-Seite zum Durchsehen der konvertierten Avatare
-examples/   lauffähige Beispiele: reines HTML, Vite, React Three Fiber, Face-Tracking
+examples/   lauffähige Beispiele: reines HTML, Vite, React Three Fiber, Face-Tracking, Avatar-Tabelle
 docs/       Phasenberichte, der Upstream-Katalog, die API-Referenz
 cache/      heruntergeladene Quellen (nicht eingecheckt)
 out/        Build-Ausgabe: .glb-Dateien, thumbs/, animations/, raw/, report.json,

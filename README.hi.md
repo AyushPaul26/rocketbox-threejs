@@ -155,7 +155,7 @@ Rocketbox के एनिमेशन दो skeletons पर बनाए ग�
 
 ## क्विक स्टार्ट
 
-कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, और MediaPipe फ़ेस ट्रैकिंग।
+कॉपी करने लायक चलने वाले उदाहरण [`examples/`](examples/) में हैं: बिना बिल्ड स्टेप वाली एक HTML फ़ाइल, Vite के साथ लोडर (डिटेल के दो लेवल वाली एक भीड़), React Three Fiber, MediaPipe फ़ेस ट्रैकिंग, और three.js व्यूअर के साथ FrontFamily से बनी अवतार टेबल ([`examples/react-avatar-table/`](examples/react-avatar-table/))।
 
 लोडर अभी npm पर नहीं है। तब तक, इसे इसी रिपॉज़िटरी से बिल्ड करें और `src/` फ़ोल्डर को dependency बनाएँ:
 
@@ -406,7 +406,7 @@ pipeline/   डाउनलोड (download.mjs), Blender कन्वर्ज�
             convert-anim.py, build-anims.mjs)
 src/        rocketbox-threejs लोडर: lib/ (सोर्स), test/ (Vitest)
 demo/       कन्वर्ट किए गए अवतार ब्राउज़ करने के लिए एक Vite पेज
-examples/   चलने वाले उदाहरण: सादा HTML, Vite, React Three Fiber, फ़ेस ट्रैकिंग
+examples/   चलने वाले उदाहरण: सादा HTML, Vite, React Three Fiber, फ़ेस ट्रैकिंग, अवतार टेबल
 docs/       फ़ेज़ रिपोर्ट, upstream कैटलॉग, API रेफ़रेंस
 cache/      डाउनलोड किए गए सोर्स (कमिट नहीं होते)
 out/        बिल्ड आउटपुट: .glb फ़ाइलें, thumbs/, animations/, raw/, report.json,

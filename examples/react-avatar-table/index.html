@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Rocketbox avatar table</title>
+    <style>
+      /* The colours of the rocketbox-threejs demo (demo/style.css). */
+      :root {
+        --bg: #0f1216;
+        --surface: #171b21;
+        --surface-2: #1f252d;
+        --surface-3: #283039;
+        --border: #323b46;
+        --text: #e8edf2;
+        --muted: #a7b1bc;
+        --accent: #f3b04a;
+        --accent-ink: #1b1305;
+        --accent-soft: rgb(243 176 74 / 0.14);
+        --focus: #8fcbff;
+        --header-h: 56px;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 2px;
+      }
+      a:hover {
+        color: #ffc874;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      .ff-visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        height: var(--header-h);
+        padding: 0 clamp(16px, 3vw, 32px);
+        background: rgb(15 18 22 / 0.92);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+      }
+      .site-header h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .credit {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .credit a {
+        font-weight: 600;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 24px;
+        padding: 20px clamp(16px, 3vw, 32px) 28px;
+        align-items: start;
+      }
+      .viewer-pane {
+        position: sticky;
+        top: calc(var(--header-h) + 20px);
+        display: flex;
+        flex-direction: column;
+        height: calc(100vh - var(--header-h) - 48px);
+        min-height: 420px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .viewer-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      .viewer-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      .viewer-note {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgb(15 18 22 / 0.8);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .viewer-error {
+        color: #ffb4a8;
+      }
+      .spinner {
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation: none;
+        }
+      }
+      .viewer-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-top: 1px solid var(--border);
+      }
+      .viewer-title h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0 0;
+        font-size: 12px;
+      }
+      .tag {
+        padding: 1px 8px;
+        border-radius: 6px;
+        background: var(--surface-3);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .tag-accent {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .size {
+        margin-left: 4px;
+        color: var(--muted);
+      }
+      .clips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .clip {
+        min-height: 36px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .clip:hover {
+        background: var(--surface-3);
+      }
+      .clip[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+
+      /* The FrontFamily table: hover states its inline styles cannot set. */
+      .ff-row:hover {
+        background: var(--surface-2);
+      }
+      .ff-sort:hover,
+      .ff-name:hover {
+        color: var(--text) !important;
+      }
+      .ff-page:not(:disabled):not([aria-current='page']):hover {
+        background: var(--surface-3) !important;
+      }
+      .ff-search::placeholder {
+        color: #7d8894;
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+        .viewer-pane {
+          position: static;
+          order: -1;
+          height: 62vh;
+          min-height: 360px;
+        }
+        .credit {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>
