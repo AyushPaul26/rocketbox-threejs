@@ -46,7 +46,7 @@ Loads an avatar file and wraps it in an [`Avatar`](#avatar).
   uses `EXT_meshopt_compression`. When left out,
   [`defaultAvatarLoader()`](#defaultavatarloader) is used.
 - `options.onProgress`: passed to `GLTFLoader.loadAsync`.
-- `options.castShadow`, `options.receiveShadow`: see
+- `options.castShadow`, `options.receiveShadow`, `options.hair`: see
   [`AvatarOptions`](#avataroptions).
 
 The promise rejects with the loader's error when the file cannot be loaded.
@@ -71,10 +71,16 @@ function avatarFromGltf(
 ): Avatar;
 ```
 
-Wraps a glTF you loaded yourself (or anything with a `scene`). From then on
-the returned `Avatar` owns the scene's geometries, materials and textures and
-frees them in `dispose()`. A second handle on the same scene shares them with
+Wraps a glTF you loaded yourself (or anything with a `scene`). It takes
+ownership: from then on the returned `Avatar` owns the scene's geometries,
+materials and textures and frees them in `dispose()`. A second handle on the same scene shares them with
 the first: they are freed when the last handle or clone is disposed.
+
+Wrap only a glTF that nothing else holds on to. A loader cache such as
+drei's `useGLTF` hands the same scene to every caller, and the avatar's
+`dispose()` would free textures and geometry that the cache, and everything
+else that took the scene from it, still use. Load with `loadAvatar` (or a
+`GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 ### `avatarUrl(ref)`
 
@@ -197,7 +203,15 @@ FBXLoader) plays on the `Bip01_L_Thigh` node GLTFLoader created.
 new AvatarAnimator(target: Avatar | Object3D, options?: AvatarAnimatorOptions);
 ```
 
-`target` is an `Avatar` or any object whose descendants are the bones. A rig
+`target` is an `Avatar` or any object whose descendants are the bones.
+
+Quaternion tracks set a bone's rotation outright; they are not added to the
+rest pose. A hand-made clip must therefore start from the bones' rest
+quaternions and turn them from there (for example
+`bone.quaternion.clone().multiply(turn)`, read before anything plays), or
+the bones snap to the identity rotation, which on a Biped rig twists the
+limbs. Clips converted from the Rocketbox animation files already hold
+full rotations. A rig
 that lacks some bones (the face bones on Female_Adult_16, Police_Female_01 and
 Police_Male_02) works too: tracks for the missing bones are dropped (see
 `bind`), and a `rootBone` the rig does not have is ignored.
@@ -272,7 +286,20 @@ update(delta: number): void;
 ```
 
 Runs the crossfades and advances the mixer. Call it once per frame with the
-seconds since the last.
+seconds since the last. three's `Timer` measures them (`Clock` is deprecated
+since r187):
+
+```ts
+import { Timer } from 'three';
+
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
+  renderer.render(scene, camera);
+});
+```
 
 ### `dispose()`
 
@@ -365,8 +392,21 @@ interface AvatarRef {
 interface AvatarOptions {
   castShadow?: boolean; // set on every mesh; left as loaded when undefined
   receiveShadow?: boolean; // set on every mesh; left as loaded when undefined
+  hair?: HairOptions | false; // see below; false leaves the materials as loaded
+}
+
+interface HairOptions {
+  alphaTest?: number; // default 0.02
+  renderOrder?: number; // default 1
 }
 ```
+
+`hair` sets up the alpha-blended materials (hair cards, eyelashes, glasses)
+when the avatar is wrapped: each gets `material.alphaTest` (the clear texels
+are cut, so they no longer hide what is behind), and each mesh that uses one
+gets `renderOrder` (drawn after the opaque body). It is on by default; pass
+`hair: false` to keep the files' own settings, or other values. Clones share
+the materials, so changing `alphaTest` on one copy later changes it on all.
 
 ### `LoadAvatarOptions`
 

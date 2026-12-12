@@ -55,11 +55,20 @@ in four levels, and a loader for three.js.
   matching across tools (tracks for bones a rig lacks are dropped), and
   `avatarLod` for distance-based level switching with hysteresis
   ([docs/api.md](docs/api.md)).
+  After a review of the library: crossfades start from the current weights,
+  so an interrupted fade no longer snaps; bound clips share the source
+  keyframes instead of copying them per avatar; clones share one skeleton
+  per source skeleton; disposal is safe with several handles on one scene
+  and closes ImageBitmaps; a `hair` option sets up the alpha-blended hair
+  materials; the npm package carries its LICENSE and a README.
 - A demo page to browse the converted avatars: a gallery filtered by
   category, gender, age and profession, and a viewer with level switching,
   face-shape sliders, lighting presets and a copyable code snippet; headless
   screenshots and a leak check. Visits are counted with GoatCounter, without
   cookies or personal data.
+- Examples (`examples/`): a single HTML file with no build step, the loader
+  with Vite (a crowd of 20 with two levels of detail), React Three Fiber, and
+  MediaPipe face tracking.
 - Documentation: the README, the API reference and the wiki pages
   (`docs/wiki/`).
 - CI for the loader (lint, typecheck, tests, build) and a GitHub Pages

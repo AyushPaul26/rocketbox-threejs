@@ -140,8 +140,9 @@ export function RocketboxAvatar({ id }: { id: string }) {
 ```
 
 If you load through drei's `useGLTF` instead, the glTF is cached and shared.
-Do not hand that cached scene to `avatarFromGltf`, because the avatar's
-`dispose()` would free resources the cache still holds.
+Do not hand that cached scene to `avatarFromGltf`: it takes ownership of the
+glTF's resources, and the avatar's `dispose()` would free what the cache, and
+every component that took the scene from it, still use.
 
 ## Why does `getBone('Bip01')` return `undefined`?
 

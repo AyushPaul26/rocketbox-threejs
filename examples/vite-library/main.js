@@ -80,16 +80,8 @@ async function mount() {
   ]);
   templates = [mid, low];
   if (disposed) return unmount();
-
-  // Hair and lashes are alpha-blended: the materials are shared by every clone.
-  for (const avatar of templates) {
-    avatar.scene.traverse((object) => {
-      if (object.isMesh && object.material.transparent) {
-        object.material.alphaTest = 0.02;
-        object.renderOrder = 1;
-      }
-    });
-  }
+  // loadAvatar has already set up the alpha-blended hair and lashes (its
+  // `hair` option, on by default); the clones share those materials.
 
   const clip = lookAroundClip(mid);
 

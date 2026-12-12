@@ -54,6 +54,7 @@ Phase 3, shared animation clips, is next. The loader is not on npm yet. See
 | If you want to… | Read |
 | --- | --- |
 | Put an avatar in a scene | [[Getting started]] |
+| Start from working code: plain HTML, Vite, React Three Fiber, face tracking | [examples/](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples) |
 | See which avatars exist and how they are named | [[The avatar library]] |
 | Pick between `high`, `mid`, `low` and `full` | [[Levels of detail and file sizes]] |
 | Drive the face: expressions, lip sync, face tracking | [Face shapes](Face-shapes) |

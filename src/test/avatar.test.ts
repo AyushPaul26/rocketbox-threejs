@@ -186,3 +186,44 @@ describe('Avatar', () => {
     expect(freed).toEqual(['geometry']);
   });
 });
+
+describe('hair option', () => {
+  async function withBlendedHead() {
+    const { GLTFLoader: Loader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new Loader().parseAsync(buildFixtureGlb(), '');
+    const meshes: Mesh[] = [];
+    gltf.scene.traverse((object) => {
+      if ((object as Mesh).isMesh) meshes.push(object as Mesh);
+    });
+    const head = meshes.find((m) => (m.material as Material).name === 'HeadMat') as Mesh;
+    const body = meshes.find((m) => (m.material as Material).name === 'BodyMat') as Mesh;
+    (head.material as Material).transparent = true;
+    return { gltf, head, body };
+  }
+
+  it('cuts clear texels and draws alpha-blended meshes last by default', async () => {
+    const { gltf, head, body } = await withBlendedHead();
+    const avatar = avatarFromGltf(gltf);
+    expect((head.material as Material).alphaTest).toBe(0.02);
+    expect(head.renderOrder).toBe(1);
+    expect((body.material as Material).alphaTest).toBe(0);
+    expect(body.renderOrder).toBe(0);
+    // a clone keeps the order and shares the material
+    const copy = avatar.clone();
+    const copyHead = copy.skinnedMeshes.find((m) => (m.material as Material).name === 'HeadMat');
+    expect(copyHead?.renderOrder).toBe(1);
+    expect(copyHead?.material).toBe(head.material);
+  });
+
+  it('takes other values, or none', async () => {
+    const custom = await withBlendedHead();
+    avatarFromGltf(custom.gltf, { hair: { alphaTest: 0.5, renderOrder: 3 } });
+    expect((custom.head.material as Material).alphaTest).toBe(0.5);
+    expect(custom.head.renderOrder).toBe(3);
+
+    const none = await withBlendedHead();
+    avatarFromGltf(none.gltf, { hair: false });
+    expect((none.head.material as Material).alphaTest).toBe(0);
+    expect(none.head.renderOrder).toBe(0);
+  });
+});

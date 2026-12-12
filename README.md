@@ -66,6 +66,7 @@ your app.
 - [The avatars](#the-avatars)
 - [Quick start](#quick-start)
 - [Use the files directly](#use-the-files-directly)
+- [Examples](examples/)
 - [Building from source](#building-from-source)
 - [Project layout](#project-layout)
 - [Roadmap](#roadmap)
@@ -140,9 +141,29 @@ trackers. Other selections can be built with `--morphs` (see
 
 ## Quick start
 
+Runnable examples to copy from are in [`examples/`](examples/): a single
+HTML file without a build step, the loader with Vite (a crowd with two
+levels of detail), React Three Fiber, and MediaPipe face tracking.
+
 The loader is not on npm yet. Until it is, build it from this repository
-(`npm install && npm run build:lib`, output in `src/dist/`) and depend on the
-`src/` folder. Once published:
+and depend on the `src/` folder:
+
+```bash
+npm install
+npm run build:lib   # writes src/dist/; a fresh checkout has no dist/ until then
+```
+
+In your app, `npm install ../rocketbox-threejs/src` (or a `file:` or
+workspace dependency). A linked install like this can resolve a second copy
+of three.js, the one in the repository's own `node_modules`, and two copies
+break `instanceof` checks and shared state. With Vite, dedupe it:
+
+```js
+// vite.config.js
+export default { resolve: { dedupe: ['three'] } };
+```
+
+Once published:
 
 ```bash
 npm install rocketbox-threejs three
@@ -186,7 +207,7 @@ names (`Bip01 Pelvis` or `Bip01_Pelvis`, …), with crossfades. Converted
 shared clips are planned for phase 3; until then, bring your own.
 
 ```ts
-import { Clock } from 'three';
+import { Timer } from 'three';
 import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
@@ -194,12 +215,16 @@ animator.play(idleClip);
 // later: crossfade to a walk that stays in place
 animator.play(walkClip, { inPlace: true, fade: 0.5 });
 
-const clock = new Clock();
-renderer.setAnimationLoop(() => {
-  animator.update(clock.getDelta());
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
   renderer.render(scene, camera);
 });
 ```
+
+`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
 ### Switch detail levels
 
@@ -274,7 +299,8 @@ Things to know:
   `userData.name`).
 - The hair and eyelash material is alpha-blended. Setting
   `material.alphaTest = 0.02` and drawing the hair after the body
-  (`renderOrder`) avoids most sorting artefacts.
+  (`renderOrder`) avoids most sorting artefacts; the loader does this by
+  default (its `hair` option).
 - The body is a separate mesh without morph targets, which keeps the GPU
   morph data small; the head and hair carry the face shapes.
 
@@ -383,6 +409,7 @@ pipeline/   download (download.mjs), Blender conversion (convert.py),
             upstream catalogue (catalog.mjs, avatars.json, animations.json)
 src/        the rocketbox-threejs loader: lib/ (source), test/ (Vitest)
 demo/       a Vite page to browse the converted avatars
+examples/   runnable examples: plain HTML, Vite, React Three Fiber, face tracking
 docs/       phase reports, the upstream catalogue, the API reference
 cache/      downloaded sources (not committed)
 out/        build output: .glb files, thumbs/, raw/, report.json, release/ (not committed)

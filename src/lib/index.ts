@@ -8,6 +8,7 @@ export {
   type AvatarLodLevel,
   type AvatarOptions,
   type AvatarRef,
+  type HairOptions,
   type LoadAvatarOptions,
   type MorphBinding,
 } from './avatar.js';

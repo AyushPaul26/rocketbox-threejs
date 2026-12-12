@@ -38,11 +38,22 @@ GLTFLoader turns the `BLEND` hair material into `transparent: true` with
 `depthWrite: false`. three.js sorts transparent objects by object, not by
 hair card, so from some angles cards can be drawn in the wrong order.
 
-**Option 1: keep BLEND, cut the clear texels, draw the hair last.** This is
-what the demo does:
+**Option 1: keep BLEND, cut the clear texels, draw the hair last.** The
+loader does this by default: `loadAvatar` and `avatarFromGltf` give each
+alpha-blended material `alphaTest = 0.02` and each mesh that uses one
+`renderOrder = 1` (after the opaque body). The `hair` option changes the
+values or turns it off:
 
 ```ts
-avatar.scene.traverse((object) => {
+const avatar = await loadAvatar({ id: 'Female_Adult_01', baseUrl: '/avatars' }, { hair: { alphaTest: 0.05 } });
+const asLoaded = await loadAvatar({ id: 'Female_Adult_01', baseUrl: '/avatars' }, { hair: false });
+```
+
+Clones share the materials, so a later change to one copy's hair material
+shows on every copy. Without the loader, the same by hand:
+
+```ts
+gltf.scene.traverse((object) => {
   const mesh = object as THREE.Mesh;
   if (!mesh.isMesh || !(mesh.material as THREE.Material).transparent) return;
   (mesh.material as THREE.Material).alphaTest = 0.02;

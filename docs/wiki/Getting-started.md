@@ -17,8 +17,18 @@ npm install
 npm run build:lib   # writes src/dist/
 ```
 
-Then, in your app, add it as a local dependency (for example
-`npm install ../rocketbox-threejs/src`).
+A fresh checkout has no `src/dist/`: run `npm run build:lib` before using
+the library, and again after pulling changes. Then, in your app, add it as a
+local dependency (for example `npm install ../rocketbox-threejs/src`, or a
+`file:` or workspace dependency).
+
+A linked install like this can resolve a second copy of three.js, the one in
+the repository's own `node_modules`, and two copies break `instanceof`
+checks and shared state. With Vite, dedupe it in `vite.config.js`:
+
+```js
+export default { resolve: { dedupe: ['three'] } };
+```
 
 Once it is published, this will be:
 
@@ -96,7 +106,14 @@ const avatar = await loadAvatar({ id: 'Male_Adult_01' }, { loader });
 ```
 
 If you already loaded the glTF yourself, wrap it with `avatarFromGltf(gltf)`.
-The returned `Avatar` then owns the scene's geometries, materials and textures.
+It takes ownership: the returned `Avatar` then owns the scene's geometries,
+materials and textures and frees them in `dispose()`.
+
+Wrap only a glTF that nothing else holds on to. A loader cache such as
+drei's `useGLTF` hands the same scene to every caller, and the avatar's
+`dispose()` would free textures and geometry that the cache, and everything
+else that took the scene from it, still use. Load with `loadAvatar` (or a
+`GLTFLoader` of your own) instead, and share copies with `clone()`.
 
 The avatar is in metres, stands with its feet on y = 0 and faces +Z.
 
@@ -126,7 +143,7 @@ clips are planned for phase 3, so for now you bring your own clip. See
 [[Rig and animation]] for what that means.
 
 ```ts
-import { Clock } from 'three';
+import { Timer } from 'three';
 import { AvatarAnimator } from 'rocketbox-threejs';
 
 const animator = new AvatarAnimator(avatar, { fade: 0.3 });
@@ -135,12 +152,16 @@ animator.play(idleClip);
 // later: crossfade over 0.5 s to a walk that stays in place
 animator.play(walkClip, { inPlace: true, fade: 0.5 });
 
-const clock = new Clock();
-renderer.setAnimationLoop(() => {
-  animator.update(clock.getDelta());
+const timer = new Timer();
+timer.connect(document); // no jump in time after the tab was hidden
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  animator.update(timer.getDelta());
   renderer.render(scene, camera);
 });
 ```
+
+`Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
 `play` options: `fade` (seconds, `0` cuts), `loop` (default `true`; `false`
 plays once and holds the last frame), `inPlace`, `timeScale` and `restart`.
@@ -227,6 +248,9 @@ Things to know:
 
 ## Next
 
+- The [examples](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples) to copy from: a single HTML file
+  with no build step, the loader with Vite (a crowd of 20 with two levels),
+  React Three Fiber, and MediaPipe face tracking.
 - [[Materials and rendering tips]] before you ship.
 - The [demo](https://github.com/ch-bas/rocketbox-threejs/tree/main/demo)
   (`npm run demo`) shows the loader in a gallery and a viewer.

@@ -23,11 +23,51 @@ export interface AvatarRef {
   baseUrl?: string;
 }
 
+/**
+ * How the alpha-blended materials (hair cards, eyelashes, glasses) are drawn.
+ * three.js sorts transparent objects per object, not per hair card, so a
+ * small `alphaTest` cuts the clear texels that would hide what is behind,
+ * and a `renderOrder` above the opaque body draws them last.
+ */
+export interface HairOptions {
+  /** `material.alphaTest` for each alpha-blended material. Default 0.02. */
+  alphaTest?: number;
+  /** `renderOrder` for each mesh with an alpha-blended material. Default 1. */
+  renderOrder?: number;
+}
+
 export interface AvatarOptions {
   /** Sets `castShadow` on every mesh. Left as loaded when undefined. */
   castShadow?: boolean;
   /** Sets `receiveShadow` on every mesh. Left as loaded when undefined. */
   receiveShadow?: boolean;
+  /**
+   * Settings for the alpha-blended hair, lash and glasses materials, applied
+   * when the avatar is wrapped (defaults: `alphaTest` 0.02, `renderOrder` 1).
+   * `false` leaves them as loaded. The materials are shared with every clone,
+   * so a later change to one avatar's material shows on all its copies.
+   */
+  hair?: HairOptions | false;
+}
+
+const HAIR_DEFAULTS: Required<HairOptions> = { alphaTest: 0.02, renderOrder: 1 };
+
+/** Applies the hair settings to every mesh whose material is alpha-blended. */
+function applyHair(scene: Object3D, hair: HairOptions): void {
+  const { alphaTest, renderOrder } = { ...HAIR_DEFAULTS, ...hair };
+  scene.traverse((object) => {
+    const mesh = object as Mesh;
+    if (!mesh.isMesh) return;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const blended = materials.filter((m) => m.transparent);
+    if (!blended.length) return;
+    mesh.renderOrder = renderOrder;
+    for (const material of blended) {
+      if (material.alphaTest === alphaTest) continue;
+      material.alphaTest = alphaTest;
+      material.needsUpdate = true; // alphaTest > 0 changes the shader
+    }
+  });
 }
 
 export interface LoadAvatarOptions extends AvatarOptions {
@@ -119,6 +159,7 @@ export function avatarFromGltf(
       if (options.receiveShadow !== undefined) object.receiveShadow = options.receiveShadow;
     });
   }
+  if (options.hair !== false) applyHair(scene, options.hair ?? {});
   let resources = owners.get(scene);
   if (!resources || resources.disposed) {
     resources = SharedResources.collect(scene);
