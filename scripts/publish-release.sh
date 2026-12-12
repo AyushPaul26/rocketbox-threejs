@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+# Publish the converted avatars as a GitHub release.
+#
+#   scripts/publish-release.sh --dry-run     check everything, print what it would do
+#   scripts/publish-release.sh               create the release as a draft
+#   scripts/publish-release.sh --publish     create it published (not a draft)
+#
+# Options:
+#   --notes-file <file>  release notes from this file instead of CHANGELOG.md's
+#                        "## [<version>]" section
+#   --repo <owner/name>  default: ch-bas/rocketbox-threejs
+#
+# The avatars can't be built in CI (Blender, 11 GB of sources), so this runs
+# locally after:
+#
+#   npm run build      # out/<Name>.<level>.glb, out/report.json
+#   npm run package    # out/release/: the zips and index.json
+#
+# It checks out/release/index.json against the files (every archive's size and
+# sha256, the version against package.json, the avatars against
+# out/report.json), then runs `gh release create v<version>` with every zip,
+# index.json and report.json, on the commit at HEAD, which must be on origin.
+# The Pages workflow deploys from the latest published release; run it by hand
+# after publishing (gh workflow run pages.yml).
+
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+RELEASE_DIR=out/release
+INDEX=$RELEASE_DIR/index.json
+REPORT=out/report.json
+REPO=ch-bas/rocketbox-threejs
+DRY_RUN=false
+DRAFT=true
+NOTES_FILE=
+
+usage() { sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+while (($#)); do
+  case "$1" in
+    --dry-run) DRY_RUN=true ;;
+    --publish) DRAFT=false ;;
+    --draft) DRAFT=true ;;
+    --notes-file)
+      NOTES_FILE=${2:?--notes-file needs a file}
+      shift
+      ;;
+    --repo)
+      REPO=${2:?--repo needs owner/name}
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "unknown option: $1 (see --help)" >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+# --notes-file is relative to where the script was started; the checks run from the root.
+if [[ -n "$NOTES_FILE" && "$NOTES_FILE" != /* ]]; then NOTES_FILE="$PWD/$NOTES_FILE"; fi
+
+errors=0
+fail() {
+  echo "  FAIL  $*" >&2
+  errors=$((errors + 1))
+}
+ok() { echo "  ok    $*"; }
+warn() { echo "  warn  $*" >&2; }
+
+for tool in jq git; do
+  command -v "$tool" > /dev/null || {
+    echo "needs $tool" >&2
+    exit 1
+  }
+done
+if command -v sha256sum > /dev/null; then
+  sha256() { sha256sum "$1" | cut -d' ' -f1; }
+else
+  sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }
+fi
+size() { wc -c < "$1" | tr -d ' '; }
+
+cd "$ROOT"
+[[ -f "$INDEX" ]] || {
+  echo "no out/release/index.json: run npm run package first" >&2
+  exit 1
+}
+[[ -f "$REPORT" ]] || {
+  echo "no out/report.json: run npm run build first" >&2
+  exit 1
+}
+
+version=$(jq -r .version "$INDEX")
+tag="v$version"
+echo "Release $tag ($REPO)"
+
+echo "Version"
+pkg_version=$(jq -r .version package.json)
+lib_version=$(jq -r .version src/package.json)
+if [[ "$version" == "$pkg_version" ]]; then ok "index.json $version = package.json"; else fail "index.json says $version, package.json $pkg_version"; fi
+if [[ "$version" == "$lib_version" ]]; then ok "src/package.json $lib_version"; else warn "src/package.json is $lib_version (the npm package version is separate, but usually the same)"; fi
+
+echo "Archives"
+files=()
+levels=$(jq -r '.levels | keys[]' "$INDEX")
+for part in $levels thumbs; do
+  file=$(jq -r --arg p "$part" '.archives[$p].file // empty' "$INDEX")
+  if [[ -z "$file" ]]; then
+    fail "index.json lists no archive for $part"
+    continue
+  fi
+  path="$RELEASE_DIR/$file"
+  if [[ ! -f "$path" ]]; then
+    fail "$file is missing"
+    continue
+  fi
+  want_bytes=$(jq -r --arg p "$part" '.archives[$p].bytes' "$INDEX")
+  want_sha=$(jq -r --arg p "$part" '.archives[$p].sha256' "$INDEX")
+  got_bytes=$(size "$path")
+  if [[ "$got_bytes" != "$want_bytes" ]]; then
+    fail "$file is $got_bytes bytes, index.json says $want_bytes"
+    continue
+  fi
+  if [[ "$(sha256 "$path")" != "$want_sha" ]]; then
+    fail "$file: sha256 differs from index.json"
+    continue
+  fi
+  entries=$(jq -r --arg p "$part" '.archives[$p].entries' "$INDEX")
+  ok "$file  $((got_bytes / 1048576)) MB, $entries files, sha256 matches"
+  files+=("$path")
+done
+for extra in "$RELEASE_DIR"/*.zip; do
+  name=$(basename "$extra")
+  jq -e --arg f "$name" '[.archives[].file] | index($f)' "$INDEX" > /dev/null || warn "$name is not in index.json and is not uploaded"
+done
+
+echo "Avatars"
+avatars=$(jq '.avatars | length' "$INDEX")
+report_avatars=$(jq '.avatars | length' "$REPORT")
+failed=$(jq '.failed | length' "$REPORT")
+if [[ "$avatars" == "$report_avatars" ]]; then ok "$avatars avatars in index.json and report.json"; else fail "index.json has $avatars avatars, report.json $report_avatars"; fi
+if [[ "$failed" == 0 ]]; then ok "no failed builds in report.json"; else warn "report.json lists $failed failed avatars"; fi
+for part in $levels; do
+  entries=$(jq -r --arg p "$part" '.archives[$p].entries' "$INDEX")
+  [[ "$entries" == "$avatars" ]] || fail "rocketbox-threejs-$part.zip holds $entries avatars, not $avatars"
+done
+# report.json must be the build the zips were packed from: same files, same sizes.
+stale=$(jq -n --slurpfile i "$INDEX" --slurpfile r "$REPORT" '
+  ($r[0].avatars | map({key: .name, value: .lods}) | from_entries) as $rep
+  | [$i[0].avatars[] as $a | $a.levels | to_entries[]
+     | select(($rep[$a.id][.key].bytes // -1) != .value.bytes) | "\($a.id).\(.key)"]
+  | length')
+if [[ "$stale" == 0 ]]; then ok "report.json matches index.json file by file"; else fail "report.json differs from index.json for $stale files: run npm run package again"; fi
+files+=("$INDEX" "$REPORT")
+
+echo "Notes"
+notes=$(mktemp)
+trap 'rm -f "$notes"' EXIT
+if [[ -n "$NOTES_FILE" ]]; then
+  if [[ -f "$NOTES_FILE" ]]; then
+    cp "$NOTES_FILE" "$notes"
+    ok "from $NOTES_FILE"
+  else
+    fail "no file $NOTES_FILE"
+  fi
+else
+  # The lines between "## [<version>]" and the next "## [" heading or link list.
+  awk -v v="$version" '
+    index($0, "## [" v "]") == 1 { on = 1; next }
+    on && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+    on { print }
+  ' CHANGELOG.md | sed -e '/./,$!d' > "$notes"
+  if [[ -s "$notes" ]]; then
+    ok "CHANGELOG.md section [$version], $(wc -l < "$notes" | tr -d ' ') lines"
+  else
+    fail "CHANGELOG.md has no \"## [$version]\" section: add one, or pass --notes-file"
+  fi
+fi
+
+echo "Git"
+sha=$(git rev-parse HEAD)
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [[ "$branch" == main ]]; then ok "on main"; else warn "on $branch, not main"; fi
+if [[ -z "$(git status --porcelain --untracked-files=no)" ]]; then ok "no uncommitted changes"; else warn "uncommitted changes (the release points at HEAD, $sha)"; fi
+if git fetch --quiet origin 2> /dev/null && [[ -n "$(git branch -r --contains "$sha" 2> /dev/null)" ]]; then
+  ok "HEAD $(git rev-parse --short HEAD) is on origin"
+else
+  fail "HEAD $sha is not on origin: push it first"
+fi
+if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag" 2> /dev/null)" ]]; then
+  fail "tag $tag already exists on origin"
+else
+  ok "tag $tag is free"
+fi
+
+if command -v gh > /dev/null; then
+  if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+    fail "release $tag already exists (a draft counts too)"
+  else
+    ok "no release $tag yet"
+  fi
+elif ! $DRY_RUN; then
+  fail "needs the GitHub CLI (gh)"
+fi
+
+total=0
+for f in "${files[@]}"; do total=$((total + $(size "$f"))); done
+
+cmd=(gh release create "$tag" --repo "$REPO" --target "$sha" --title "rocketbox-threejs $tag" --notes-file "$notes")
+$DRAFT && cmd+=(--draft)
+cmd+=("${files[@]}")
+
+echo
+if ((errors)); then
+  echo "$errors check(s) failed." >&2
+  $DRY_RUN || exit 1
+fi
+
+echo "Upload: ${#files[@]} files, $((total / 1048576)) MB"
+for f in "${files[@]}"; do printf '  %-32s %8s KB\n' "$(basename "$f")" "$(($(size "$f") / 1024))"; done
+echo
+printf 'Command:\n '
+printf ' %q' "${cmd[@]}"
+echo
+
+if $DRY_RUN; then
+  echo
+  echo "Release notes:"
+  sed 's/^/  | /' "$notes"
+  echo
+  echo "Dry run: nothing created.$( ((errors)) && echo " Fix the failed checks first.")"
+  exit 0
+fi
+
+"${cmd[@]}"
+echo
+if $DRAFT; then
+  echo "Draft created. Check it, then publish it in the web UI or with:"
+  echo "  gh release edit $tag --repo $REPO --draft=false --latest"
+fi
+echo "Then deploy the demo: gh workflow run pages.yml --repo $REPO --ref main"
