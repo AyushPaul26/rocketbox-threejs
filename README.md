@@ -66,6 +66,7 @@ your app.
 - [The avatars](#the-avatars)
 - [Quick start](#quick-start)
 - [Use the files directly](#use-the-files-directly)
+- [Examples](examples/)
 - [Building from source](#building-from-source)
 - [Project layout](#project-layout)
 - [Roadmap](#roadmap)
@@ -139,6 +140,10 @@ trackers. Other selections can be built with `--morphs` (see
 [Building from source](#building-from-source)).
 
 ## Quick start
+
+Runnable examples to copy from are in [`examples/`](examples/): a single
+HTML file without a build step, the loader with Vite (a crowd with two
+levels of detail), React Three Fiber, and MediaPipe face tracking.
 
 The loader is not on npm yet. Until it is, build it from this repository
 and depend on the `src/` folder:
@@ -403,6 +408,7 @@ pipeline/   download (download.mjs), Blender conversion (convert.py),
             upstream catalogue (catalog.mjs, avatars.json, animations.json)
 src/        the rocketbox-threejs loader: lib/ (source), test/ (Vitest)
 demo/       a Vite page to browse the converted avatars
+examples/   runnable examples: plain HTML, Vite, React Three Fiber, face tracking
 docs/       phase reports, the upstream catalogue, the API reference
 cache/      downloaded sources (not committed)
 out/        build output: .glb files, thumbs/, raw/, report.json, release/ (not committed)

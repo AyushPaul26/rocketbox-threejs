@@ -120,6 +120,9 @@ sources that use other viseme sets need a table.
 
 ## ARKit face tracking (MediaPipe)
 
+A complete, runnable version, with a webcam or a fake input, is in
+[examples/face-tracking](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples/face-tracking).
+
 The `AK_` names are the 52 ARKit blendshape names with a number and a capital
 first letter: ARKit's `jawOpen` is `AK_25_JawOpen`. Any tracker that reports
 ARKit names can drive the avatar through a lookup built from the file:

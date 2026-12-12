@@ -248,6 +248,9 @@ Things to know:
 
 ## Next
 
+- The [examples](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples) to copy from: a single HTML file
+  with no build step, the loader with Vite (a crowd of 20 with two levels),
+  React Three Fiber, and MediaPipe face tracking.
 - [[Materials and rendering tips]] before you ship.
 - The [demo](https://github.com/ch-bas/rocketbox-threejs/tree/main/demo)
   (`npm run demo`) shows the loader in a gallery and a viewer.
