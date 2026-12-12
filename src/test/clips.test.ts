@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  CLIP_RIG_LEG_LENGTHS,
   ClipSet,
   clipInfo,
   clipSetFromGltf,
@@ -22,6 +23,7 @@ import {
   restMeasures,
   scaleRootMotion,
 } from '../lib/index.js';
+import { CLIP_RIGS } from './clip-rigs.js';
 
 // The Biped pelvis rest orientation the converted rigs have (glTF, Y up).
 const PELVIS_Q = new Quaternion(0.5, 0.5, 0.5, 0.5);
@@ -205,5 +207,30 @@ describe('clipSkeletonFor', () => {
     skin(child.root, child.bones);
     expect(clipSkeletonFor(child.root)).toBeNull();
     expect(clipSkeletonFor(new Group())).toBeNull();
+  });
+});
+
+describe('CLIP_RIG_LEG_LENGTHS', () => {
+  it('equals the leg lengths the animation build measured', () => {
+    expect(CLIP_RIG_LEG_LENGTHS).toEqual({ female: CLIP_RIGS.female.legLength, male: CLIP_RIGS.male.legLength });
+  });
+
+  // The committed copy against the build's own index.json, when out/ is there
+  // (a local checkout after `node pipeline/build-anims.mjs`; not in CI).
+  it('matches out/animations/index.json when it is there', async (context) => {
+    const url = new URL('../../out/animations/index.json', import.meta.url).href;
+    let index: { skeletons: Record<string, { rig: string; restPelvisHeight: number; legLength: number }> };
+    try {
+      index = ((await import(/* @vite-ignore */ url, { with: { type: 'json' } })) as { default: typeof index }).default;
+    } catch {
+      context.skip();
+      return;
+    }
+    for (const skeleton of ['female', 'male'] as const) {
+      const built = index.skeletons[skeleton];
+      expect({ rig: built?.rig, restPelvisHeight: built?.restPelvisHeight, legLength: built?.legLength }).toEqual(
+        CLIP_RIGS[skeleton],
+      );
+    }
   });
 });
