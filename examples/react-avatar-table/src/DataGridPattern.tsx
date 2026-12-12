@@ -228,7 +228,8 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
                     }}
                   >
                     <td style={{ padding: '6px 12px' }}>
-                      {/* The 256 × 144 full-body preview, cropped to head and shoulders. */}
+                      {/* The 256 × 144 full-body preview, cropped to head and shoulders. The posed
+                          thumbnails share one scale, so a child's head sits lower in the picture. */}
                       <span style={{ display: 'block', position: 'relative', width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', background: '#283039' }}>
                         <img
                           src={row.thumbnail}
@@ -236,7 +237,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect }:
                           width={205}
                           height={115}
                           loading="lazy"
-                          style={{ position: 'absolute', left: '-82px', top: '-2px', maxWidth: 'none' }}
+                          style={{ position: 'absolute', left: '-82px', top: row.age === 'child' ? '-28px' : '-6px', maxWidth: 'none' }}
                         />
                       </span>
                     </td>
