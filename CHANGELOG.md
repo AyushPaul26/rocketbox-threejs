@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Looping clips close: their last frame matched the first only within 1.4°
+  (female `walk`, at the pelvis). The build spreads the seam over the last 4
+  frames and records it in the clips' `index.json` (`loopSeamDeg`).
+- `scaleRootMotion` (and so `clipFor` on a body of another size) shares
+  every track but the pelvis position instead of copying the whole clip.
+- The animation download checks each file's content hash, and its paths.
+- Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the
+  avatar they open, not to every later one; `inplace` takes 0, false, off or
+  no; a finished play-once clip replays on a second click.
+- Samples fall back to the child's gender for the clip set.
+
 ## [0.1.0] - 2026-12-12
 
 The first release: all 115 Microsoft Rocketbox avatars as optimised glTF,

@@ -516,3 +516,5 @@ What the build stored on a clip (`clip.userData`): `category`, `loop`,
 ### `scaleRootMotion(clip, scale)`
 
 A copy of the clip with the `Bip01 Pelvis` translation (and `speed`) scaled.
+Only that track is new: the copy shares every other track, and the key times,
+with the source.
