@@ -1,0 +1,3331 @@
+{
+  "repository": "microsoft/Microsoft-Rocketbox",
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "lfsPointersResolved": 0,
+  "variants": [
+    {
+      "variant": "static",
+      "folder": "Assets/Animations/all_animations_max_motextr_static",
+      "note": "motion extracted on all axes: the root stays at the origin (in place)",
+      "count": 326,
+      "totalSize": 1154662128,
+      "files": [
+        {
+          "id": "f_cell_phone_textmessage",
+          "file": "f_cell_phone_textmessage.max.fbx",
+          "size": 3647440,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_cheer_01",
+          "file": "f_cheer_01.max.fbx",
+          "size": 3015536,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_cheer_02",
+          "file": "f_cheer_02.max.fbx",
+          "size": 3494400,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_cheer_03",
+          "file": "f_cheer_03.max.fbx",
+          "size": 1513040,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_cheer_04",
+          "file": "f_cheer_04.max.fbx",
+          "size": 2066480,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_cheer_05",
+          "file": "f_cheer_05.max.fbx",
+          "size": 2066768,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_claphands_01",
+          "file": "f_claphands_01.max.fbx",
+          "size": 3088480,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_claphands_02",
+          "file": "f_claphands_02.max.fbx",
+          "size": 3715744,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_crouch_gestic",
+          "file": "f_crouch_gestic.max.fbx",
+          "size": 4207680,
+          "skeleton": "female",
+          "category": "crouch"
+        },
+        {
+          "id": "f_crouch_idle",
+          "file": "f_crouch_idle.max.fbx",
+          "size": 2108192,
+          "skeleton": "female",
+          "category": "crouch"
+        },
+        {
+          "id": "f_crouch_in",
+          "file": "f_crouch_in.max.fbx",
+          "size": 1335312,
+          "skeleton": "female",
+          "category": "crouch"
+        },
+        {
+          "id": "f_crouch_out",
+          "file": "f_crouch_out.max.fbx",
+          "size": 1379472,
+          "skeleton": "female",
+          "category": "crouch"
+        },
+        {
+          "id": "f_dancing_affective",
+          "file": "f_dancing_affective.max.fbx",
+          "size": 5333952,
+          "skeleton": "female",
+          "category": "dance"
+        },
+        {
+          "id": "f_dancing_aggressive",
+          "file": "f_dancing_aggressive.max.fbx",
+          "size": 4353872,
+          "skeleton": "female",
+          "category": "dance"
+        },
+        {
+          "id": "f_dancing_cool",
+          "file": "f_dancing_cool.max.fbx",
+          "size": 4251696,
+          "skeleton": "female",
+          "category": "dance"
+        },
+        {
+          "id": "f_dancing_neutral",
+          "file": "f_dancing_neutral.max.fbx",
+          "size": 4442480,
+          "skeleton": "female",
+          "category": "dance"
+        },
+        {
+          "id": "f_dancing_silly",
+          "file": "f_dancing_silly.max.fbx",
+          "size": 5910304,
+          "skeleton": "female",
+          "category": "dance"
+        },
+        {
+          "id": "f_documentfile_idle",
+          "file": "f_documentfile_idle.max.fbx",
+          "size": 4535824,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_check",
+          "file": "f_documents_check.max.fbx",
+          "size": 2517152,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_idle",
+          "file": "f_documents_idle.max.fbx",
+          "size": 4714768,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_in",
+          "file": "f_documents_in.max.fbx",
+          "size": 1557616,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_note",
+          "file": "f_documents_note.max.fbx",
+          "size": 2027248,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_out",
+          "file": "f_documents_out.max.fbx",
+          "size": 1557424,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_documents_take",
+          "file": "f_documents_take.max.fbx",
+          "size": 2260096,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_drink_drinking",
+          "file": "f_drink_drinking.max.fbx",
+          "size": 2484912,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_drink_idle",
+          "file": "f_drink_idle.max.fbx",
+          "size": 5017600,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_gestic_laugh_extreme",
+          "file": "f_gestic_laugh_extreme.max.fbx",
+          "size": 3918544,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_gestic_laugh_loud",
+          "file": "f_gestic_laugh_loud.max.fbx",
+          "size": 2281280,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_gestic_laugh_low",
+          "file": "f_gestic_laugh_low.max.fbx",
+          "size": 2499584,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_gestic_listen_accept_01",
+          "file": "f_gestic_listen_accept_01.max.fbx",
+          "size": 1210672,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_accept_02",
+          "file": "f_gestic_listen_accept_02.max.fbx",
+          "size": 1237456,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_accept_03",
+          "file": "f_gestic_listen_accept_03.max.fbx",
+          "size": 1605088,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_accept_04",
+          "file": "f_gestic_listen_accept_04.max.fbx",
+          "size": 1786624,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_accept_05",
+          "file": "f_gestic_listen_accept_05.max.fbx",
+          "size": 2988480,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_angry_01",
+          "file": "f_gestic_listen_angry_01.max.fbx",
+          "size": 4835008,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_deny_01",
+          "file": "f_gestic_listen_deny_01.max.fbx",
+          "size": 1513200,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_deny_02",
+          "file": "f_gestic_listen_deny_02.max.fbx",
+          "size": 1424368,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_deny_03",
+          "file": "f_gestic_listen_deny_03.max.fbx",
+          "size": 1193088,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_deny_04",
+          "file": "f_gestic_listen_deny_04.max.fbx",
+          "size": 1602208,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_deny_05",
+          "file": "f_gestic_listen_deny_05.max.fbx",
+          "size": 2992528,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_excited_01",
+          "file": "f_gestic_listen_excited_01.max.fbx",
+          "size": 4982560,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_left_01",
+          "file": "f_gestic_listen_left_01.max.fbx",
+          "size": 5286544,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_nervous_01",
+          "file": "f_gestic_listen_nervous_01.max.fbx",
+          "size": 4717328,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_neutral_01",
+          "file": "f_gestic_listen_neutral_01.max.fbx",
+          "size": 3817248,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_neutral_02",
+          "file": "f_gestic_listen_neutral_02.max.fbx",
+          "size": 4138032,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_neutral_03",
+          "file": "f_gestic_listen_neutral_03.max.fbx",
+          "size": 3644976,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_relaxed_01",
+          "file": "f_gestic_listen_relaxed_01.max.fbx",
+          "size": 4985952,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_right_01",
+          "file": "f_gestic_listen_right_01.max.fbx",
+          "size": 5372224,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_sad_01",
+          "file": "f_gestic_listen_sad_01.max.fbx",
+          "size": 3850304,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_listen_self-assured_01",
+          "file": "f_gestic_listen_self-assured_01.max.fbx",
+          "size": 4763392,
+          "skeleton": "female",
+          "category": "listen"
+        },
+        {
+          "id": "f_gestic_presentation_left_01",
+          "file": "f_gestic_presentation_left_01.max.fbx",
+          "size": 3118320,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_presentation_right_01",
+          "file": "f_gestic_presentation_right_01.max.fbx",
+          "size": 2842928,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_shrug_01",
+          "file": "f_gestic_shrug_01.max.fbx",
+          "size": 1157488,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_gestic_shrug_02",
+          "file": "f_gestic_shrug_02.max.fbx",
+          "size": 1659152,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_gestic_talk_angry_01",
+          "file": "f_gestic_talk_angry_01.max.fbx",
+          "size": 5600656,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_cool",
+          "file": "f_gestic_talk_cool.max.fbx",
+          "size": 5446176,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_excited_01",
+          "file": "f_gestic_talk_excited_01.max.fbx",
+          "size": 5043104,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_excited_02",
+          "file": "f_gestic_talk_excited_02.max.fbx",
+          "size": 5055840,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_femalestressed_01",
+          "file": "f_gestic_talk_femalestressed_01.max.fbx",
+          "size": 7018864,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_left_01",
+          "file": "f_gestic_talk_left_01.max.fbx",
+          "size": 5398880,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_nervous_01",
+          "file": "f_gestic_talk_nervous_01.max.fbx",
+          "size": 5012944,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_nervous_02",
+          "file": "f_gestic_talk_nervous_02.max.fbx",
+          "size": 4503328,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_neutral_01",
+          "file": "f_gestic_talk_neutral_01.max.fbx",
+          "size": 4761664,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_neutral_02",
+          "file": "f_gestic_talk_neutral_02.max.fbx",
+          "size": 4836720,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_neutral_03",
+          "file": "f_gestic_talk_neutral_03.max.fbx",
+          "size": 5874016,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_relaxed_01",
+          "file": "f_gestic_talk_relaxed_01.max.fbx",
+          "size": 4802192,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_relaxed_02",
+          "file": "f_gestic_talk_relaxed_02.max.fbx",
+          "size": 4794000,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_right_01",
+          "file": "f_gestic_talk_right_01.max.fbx",
+          "size": 5324752,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_sad_01",
+          "file": "f_gestic_talk_sad_01.max.fbx",
+          "size": 5074992,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_self-assured_01",
+          "file": "f_gestic_talk_self-assured_01.max.fbx",
+          "size": 5553520,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_self-assured_02",
+          "file": "f_gestic_talk_self-assured_02.max.fbx",
+          "size": 5431088,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_thoughtful_01",
+          "file": "f_gestic_thoughtful_01.max.fbx",
+          "size": 2136016,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_headphones_idle",
+          "file": "f_headphones_idle.max.fbx",
+          "size": 5511824,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_hold_bag_idle_01",
+          "file": "f_hold_bag_idle_01.max.fbx",
+          "size": 4351872,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_hold_bag_listen",
+          "file": "f_hold_bag_listen.max.fbx",
+          "size": 3643648,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_hold_bag_talk",
+          "file": "f_hold_bag_talk.max.fbx",
+          "size": 4296816,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_idle_angry_01",
+          "file": "f_idle_angry_01.max.fbx",
+          "size": 4229648,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_breathe_01",
+          "file": "f_idle_breathe_01.max.fbx",
+          "size": 1379504,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_breathe_02",
+          "file": "f_idle_breathe_02.max.fbx",
+          "size": 2114336,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_breathe_03",
+          "file": "f_idle_breathe_03.max.fbx",
+          "size": 2336704,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_cough_01",
+          "file": "f_idle_cough_01.max.fbx",
+          "size": 1646352,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_cough_02",
+          "file": "f_idle_cough_02.max.fbx",
+          "size": 1735552,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_drunk_01",
+          "file": "f_idle_drunk_01.max.fbx",
+          "size": 5237824,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_dust_01",
+          "file": "f_idle_dust_01.max.fbx",
+          "size": 1692576,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_finger nail_01",
+          "file": "f_idle_finger nail_01.max.fbx",
+          "size": 1820608,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_look_around_01",
+          "file": "f_idle_look_around_01.max.fbx",
+          "size": 1617760,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_look_around_02",
+          "file": "f_idle_look_around_02.max.fbx",
+          "size": 1646656,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_look_around_03",
+          "file": "f_idle_look_around_03.max.fbx",
+          "size": 1770960,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_move_01",
+          "file": "f_idle_move_01.max.fbx",
+          "size": 2066688,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_move_leg_01",
+          "file": "f_idle_move_leg_01.max.fbx",
+          "size": 2266304,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_nervous_01",
+          "file": "f_idle_nervous_01.max.fbx",
+          "size": 7442016,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_nervous_02",
+          "file": "f_idle_nervous_02.max.fbx",
+          "size": 7452656,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_nervous_03",
+          "file": "f_idle_nervous_03.max.fbx",
+          "size": 2066688,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_01",
+          "file": "f_idle_neutral_01.max.fbx",
+          "size": 2959360,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_02",
+          "file": "f_idle_neutral_02.max.fbx",
+          "size": 2335264,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_03",
+          "file": "f_idle_neutral_03.max.fbx",
+          "size": 3058816,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_04",
+          "file": "f_idle_neutral_04.max.fbx",
+          "size": 5120144,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_05",
+          "file": "f_idle_neutral_05.max.fbx",
+          "size": 5310288,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_06",
+          "file": "f_idle_neutral_06.max.fbx",
+          "size": 7409216,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_07",
+          "file": "f_idle_neutral_07.max.fbx",
+          "size": 7686576,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_08",
+          "file": "f_idle_neutral_08.max.fbx",
+          "size": 5021664,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_neutral_09",
+          "file": "f_idle_neutral_09.max.fbx",
+          "size": 2326688,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_roll_head_01",
+          "file": "f_idle_roll_head_01.max.fbx",
+          "size": 2025520,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_roll_head_02",
+          "file": "f_idle_roll_head_02.max.fbx",
+          "size": 1644976,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_scratch_head_01",
+          "file": "f_idle_scratch_head_01.max.fbx",
+          "size": 1735488,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_shake_arms_01",
+          "file": "f_idle_shake_arms_01.max.fbx",
+          "size": 1659152,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_shake_leg_01",
+          "file": "f_idle_shake_leg_01.max.fbx",
+          "size": 2066704,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_stretch_arms_01",
+          "file": "f_idle_stretch_arms_01.max.fbx",
+          "size": 2192688,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_touch_face_01",
+          "file": "f_idle_touch_face_01.max.fbx",
+          "size": 1845888,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_touch_hair_01",
+          "file": "f_idle_touch_hair_01.max.fbx",
+          "size": 1696944,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_waiting_01",
+          "file": "f_idle_waiting_01.max.fbx",
+          "size": 7600640,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_yawn_01",
+          "file": "f_idle_yawn_01.max.fbx",
+          "size": 2027408,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_invite_sit",
+          "file": "f_invite_sit.max.fbx",
+          "size": 1779808,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_knock_door",
+          "file": "f_knock_door.max.fbx",
+          "size": 1513056,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_listen_door",
+          "file": "f_listen_door.max.fbx",
+          "size": 2199312,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_moderate_01",
+          "file": "f_moderate_01.max.fbx",
+          "size": 5275296,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_moderate_02",
+          "file": "f_moderate_02.max.fbx",
+          "size": 5034880,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_newspaper_arm_idle",
+          "file": "f_newspaper_arm_idle.max.fbx",
+          "size": 4531312,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_newspaper_hand_idle",
+          "file": "f_newspaper_hand_idle.max.fbx",
+          "size": 5641184,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_sit_chair_breathe_01",
+          "file": "f_sit_chair_breathe_01.max.fbx",
+          "size": 3445856,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_gestic_shrug_01",
+          "file": "f_sit_chair_gestic_shrug_01.max.fbx",
+          "size": 1059616,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_gestic_shrug_02",
+          "file": "f_sit_chair_gestic_shrug_02.max.fbx",
+          "size": 1584256,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_gestic_thoughtful",
+          "file": "f_sit_chair_gestic_thoughtful.max.fbx",
+          "size": 2047904,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_cough",
+          "file": "f_sit_chair_idle_cough.max.fbx",
+          "size": 1602016,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_dust",
+          "file": "f_sit_chair_idle_dust.max.fbx",
+          "size": 1624048,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_finger nail",
+          "file": "f_sit_chair_idle_finger nail.max.fbx",
+          "size": 2100928,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_look_around",
+          "file": "f_sit_chair_idle_look_around.max.fbx",
+          "size": 2166576,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_neutral_01",
+          "file": "f_sit_chair_idle_neutral_01.max.fbx",
+          "size": 5562720,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_neutral_02",
+          "file": "f_sit_chair_idle_neutral_02.max.fbx",
+          "size": 5696528,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_relaxed_01",
+          "file": "f_sit_chair_idle_relaxed_01.max.fbx",
+          "size": 6127488,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_roll_head",
+          "file": "f_sit_chair_idle_roll_head.max.fbx",
+          "size": 2252624,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_scratch_head",
+          "file": "f_sit_chair_idle_scratch_head.max.fbx",
+          "size": 1779888,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_touch_face",
+          "file": "f_sit_chair_idle_touch_face.max.fbx",
+          "size": 1617584,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_touch_hair",
+          "file": "f_sit_chair_idle_touch_hair.max.fbx",
+          "size": 1833872,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_waiting_01",
+          "file": "f_sit_chair_idle_waiting_01.max.fbx",
+          "size": 4509648,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_waiting_02",
+          "file": "f_sit_chair_idle_waiting_02.max.fbx",
+          "size": 4713312,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_chair_idle_yawn",
+          "file": "f_sit_chair_idle_yawn.max.fbx",
+          "size": 2212592,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_breathe_01",
+          "file": "f_sit_table_breathe_01.max.fbx",
+          "size": 3408608,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_gestic_shrug_01",
+          "file": "f_sit_table_gestic_shrug_01.max.fbx",
+          "size": 1024144,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_gestic_shrug_02",
+          "file": "f_sit_table_gestic_shrug_02.max.fbx",
+          "size": 1762192,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_gestic_thoughtful",
+          "file": "f_sit_table_gestic_thoughtful.max.fbx",
+          "size": 2947024,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_cough",
+          "file": "f_sit_table_idle_cough.max.fbx",
+          "size": 1486320,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_dust",
+          "file": "f_sit_table_idle_dust.max.fbx",
+          "size": 1735392,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_look_around",
+          "file": "f_sit_table_idle_look_around.max.fbx",
+          "size": 1735408,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_neutral_01",
+          "file": "f_sit_table_idle_neutral_01.max.fbx",
+          "size": 4516208,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_neutral_02",
+          "file": "f_sit_table_idle_neutral_02.max.fbx",
+          "size": 3890336,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_relaxed_01",
+          "file": "f_sit_table_idle_relaxed_01.max.fbx",
+          "size": 4759104,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_roll_head",
+          "file": "f_sit_table_idle_roll_head.max.fbx",
+          "size": 2153328,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_scratch_head",
+          "file": "f_sit_table_idle_scratch_head.max.fbx",
+          "size": 1539888,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_stretch arms",
+          "file": "f_sit_table_idle_stretch arms.max.fbx",
+          "size": 2280160,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_touch_face",
+          "file": "f_sit_table_idle_touch_face.max.fbx",
+          "size": 1592496,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_touch_hair",
+          "file": "f_sit_table_idle_touch_hair.max.fbx",
+          "size": 1958544,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_waiting_01",
+          "file": "f_sit_table_idle_waiting_01.max.fbx",
+          "size": 4450896,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_table_idle_yawn",
+          "file": "f_sit_table_idle_yawn.max.fbx",
+          "size": 2159248,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_take_picture",
+          "file": "f_take_picture.max.fbx",
+          "size": 2420880,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_trolley_idle",
+          "file": "f_trolley_idle.max.fbx",
+          "size": 4249984,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_trolley_listen",
+          "file": "f_trolley_listen.max.fbx",
+          "size": 3692336,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_trolley_talk",
+          "file": "f_trolley_talk.max.fbx",
+          "size": 3480592,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_try_door_inwards",
+          "file": "f_try_door_inwards.max.fbx",
+          "size": 2071920,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_try_door_outwards",
+          "file": "f_try_door_outwards.max.fbx",
+          "size": 2240192,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_umbrella_idle_01",
+          "file": "f_umbrella_idle_01.max.fbx",
+          "size": 5302256,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_umbrella_idle_02",
+          "file": "f_umbrella_idle_02.max.fbx",
+          "size": 5610880,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_umbrella_listen_01",
+          "file": "f_umbrella_listen_01.max.fbx",
+          "size": 3572800,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_umbrella_talk_01",
+          "file": "f_umbrella_talk_01.max.fbx",
+          "size": 3562320,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_wave_01",
+          "file": "f_wave_01.max.fbx",
+          "size": 1839824,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_wave_02",
+          "file": "f_wave_02.max.fbx",
+          "size": 2414192,
+          "skeleton": "female",
+          "category": "gesture"
+        },
+        {
+          "id": "f_work_mid",
+          "file": "f_work_mid.max.fbx",
+          "size": 4022992,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_work_table",
+          "file": "f_work_table.max.fbx",
+          "size": 4879328,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "m_cell_phone_listen_01",
+          "file": "m_cell_phone_listen_01.max.fbx",
+          "size": 6124448,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_cell_phone_talk_01",
+          "file": "m_cell_phone_talk_01.max.fbx",
+          "size": 5374704,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_cell_phone_textmessage",
+          "file": "m_cell_phone_textmessage.max.fbx",
+          "size": 5693776,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_cheer_01",
+          "file": "m_cheer_01.max.fbx",
+          "size": 4390576,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_cheer_03",
+          "file": "m_cheer_03.max.fbx",
+          "size": 1788592,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_cheer_04",
+          "file": "m_cheer_04.max.fbx",
+          "size": 2079808,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_cheer_05",
+          "file": "m_cheer_05.max.fbx",
+          "size": 1999792,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_claphands_01",
+          "file": "m_claphands_01.max.fbx",
+          "size": 2133184,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_claphands_02",
+          "file": "m_claphands_02.max.fbx",
+          "size": 2808000,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_crouch_gestic",
+          "file": "m_crouch_gestic.max.fbx",
+          "size": 2328720,
+          "skeleton": "male",
+          "category": "crouch"
+        },
+        {
+          "id": "m_crouch_idle",
+          "file": "m_crouch_idle.max.fbx",
+          "size": 2106496,
+          "skeleton": "male",
+          "category": "crouch"
+        },
+        {
+          "id": "m_dancing_aggressive",
+          "file": "m_dancing_aggressive.max.fbx",
+          "size": 4561376,
+          "skeleton": "male",
+          "category": "dance"
+        },
+        {
+          "id": "m_dancing_cool",
+          "file": "m_dancing_cool.max.fbx",
+          "size": 5111840,
+          "skeleton": "male",
+          "category": "dance"
+        },
+        {
+          "id": "m_dancing_neutral",
+          "file": "m_dancing_neutral.max.fbx",
+          "size": 3925376,
+          "skeleton": "male",
+          "category": "dance"
+        },
+        {
+          "id": "m_dancing_silly",
+          "file": "m_dancing_silly.max.fbx",
+          "size": 4595872,
+          "skeleton": "male",
+          "category": "dance"
+        },
+        {
+          "id": "m_documentfile_idle",
+          "file": "m_documentfile_idle.max.fbx",
+          "size": 5551696,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_check",
+          "file": "m_documents_check.max.fbx",
+          "size": 3057824,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_idle",
+          "file": "m_documents_idle.max.fbx",
+          "size": 4670352,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_in",
+          "file": "m_documents_in.max.fbx",
+          "size": 1646240,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_note",
+          "file": "m_documents_note.max.fbx",
+          "size": 2221712,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_out",
+          "file": "m_documents_out.max.fbx",
+          "size": 1735168,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_documents_take",
+          "file": "m_documents_take.max.fbx",
+          "size": 1733056,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_drink_drinking",
+          "file": "m_drink_drinking.max.fbx",
+          "size": 5859792,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_drink_idle",
+          "file": "m_drink_idle.max.fbx",
+          "size": 5229184,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_drunk_gestic_01",
+          "file": "m_drunk_gestic_01.max.fbx",
+          "size": 11382176,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_drunk_gestic_02",
+          "file": "m_drunk_gestic_02.max.fbx",
+          "size": 5467392,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_laugh_extreme",
+          "file": "m_gestic_laugh_extreme.max.fbx",
+          "size": 3614080,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_laugh_loud",
+          "file": "m_gestic_laugh_loud.max.fbx",
+          "size": 3194512,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_laugh_low",
+          "file": "m_gestic_laugh_low.max.fbx",
+          "size": 2402608,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_listen_accept_01",
+          "file": "m_gestic_listen_accept_01.max.fbx",
+          "size": 1655280,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_accept_02",
+          "file": "m_gestic_listen_accept_02.max.fbx",
+          "size": 1290704,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_accept_03",
+          "file": "m_gestic_listen_accept_03.max.fbx",
+          "size": 1539680,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_accept_04",
+          "file": "m_gestic_listen_accept_04.max.fbx",
+          "size": 1699648,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_accept_05",
+          "file": "m_gestic_listen_accept_05.max.fbx",
+          "size": 2158192,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_angry_01",
+          "file": "m_gestic_listen_angry_01.max.fbx",
+          "size": 5179024,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_01",
+          "file": "m_gestic_listen_deny_01.max.fbx",
+          "size": 1468448,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_02",
+          "file": "m_gestic_listen_deny_02.max.fbx",
+          "size": 1557456,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_03",
+          "file": "m_gestic_listen_deny_03.max.fbx",
+          "size": 1779664,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_04",
+          "file": "m_gestic_listen_deny_04.max.fbx",
+          "size": 1299488,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_05",
+          "file": "m_gestic_listen_deny_05.max.fbx",
+          "size": 1557360,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_deny_06",
+          "file": "m_gestic_listen_deny_06.max.fbx",
+          "size": 2889088,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_excited_01",
+          "file": "m_gestic_listen_excited_01.max.fbx",
+          "size": 4796384,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_left_01",
+          "file": "m_gestic_listen_left_01.max.fbx",
+          "size": 4389760,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_nervous_01",
+          "file": "m_gestic_listen_nervous_01.max.fbx",
+          "size": 5380384,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_neutral_01",
+          "file": "m_gestic_listen_neutral_01.max.fbx",
+          "size": 5445056,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_neutral_02",
+          "file": "m_gestic_listen_neutral_02.max.fbx",
+          "size": 4316432,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_neutral_03",
+          "file": "m_gestic_listen_neutral_03.max.fbx",
+          "size": 5184320,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_relaxed_01",
+          "file": "m_gestic_listen_relaxed_01.max.fbx",
+          "size": 5917568,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_right_01",
+          "file": "m_gestic_listen_right_01.max.fbx",
+          "size": 5329024,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_listen_sad_01",
+          "file": "m_gestic_listen_sad_01.max.fbx",
+          "size": 5498288,
+          "skeleton": "male",
+          "category": "listen"
+        },
+        {
+          "id": "m_gestic_presentation_left_01",
+          "file": "m_gestic_presentation_left_01.max.fbx",
+          "size": 4049664,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_presentation_right_01",
+          "file": "m_gestic_presentation_right_01.max.fbx",
+          "size": 4451072,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_shrug_01",
+          "file": "m_gestic_shrug_01.max.fbx",
+          "size": 1157296,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_shrug_02",
+          "file": "m_gestic_shrug_02.max.fbx",
+          "size": 1584112,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_gestic_talk_cool",
+          "file": "m_gestic_talk_cool.max.fbx",
+          "size": 7538848,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_excited_01",
+          "file": "m_gestic_talk_excited_01.max.fbx",
+          "size": 4669728,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_left_01",
+          "file": "m_gestic_talk_left_01.max.fbx",
+          "size": 5126320,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_nervous_01",
+          "file": "m_gestic_talk_nervous_01.max.fbx",
+          "size": 4558688,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_neutral_01",
+          "file": "m_gestic_talk_neutral_01.max.fbx",
+          "size": 5977648,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_neutral_02",
+          "file": "m_gestic_talk_neutral_02.max.fbx",
+          "size": 7247408,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_neutral_03",
+          "file": "m_gestic_talk_neutral_03.max.fbx",
+          "size": 10236976,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_relaxed_01",
+          "file": "m_gestic_talk_relaxed_01.max.fbx",
+          "size": 5511856,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_relaxed_02",
+          "file": "m_gestic_talk_relaxed_02.max.fbx",
+          "size": 4786576,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_right_01",
+          "file": "m_gestic_talk_right_01.max.fbx",
+          "size": 5056592,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_sad_01",
+          "file": "m_gestic_talk_sad_01.max.fbx",
+          "size": 5501744,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_thoughtful_01",
+          "file": "m_gestic_thoughtful_01.max.fbx",
+          "size": 2716624,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_headphones_idle",
+          "file": "m_headphones_idle.max.fbx",
+          "size": 4481968,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_hold_bag_idle",
+          "file": "m_hold_bag_idle.max.fbx",
+          "size": 5760800,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_idle_angry_01",
+          "file": "m_idle_angry_01.max.fbx",
+          "size": 4898032,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_angry_02",
+          "file": "m_idle_angry_02.max.fbx",
+          "size": 3233568,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_breathe_01",
+          "file": "m_idle_breathe_01.max.fbx",
+          "size": 1397280,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_breathe_02",
+          "file": "m_idle_breathe_02.max.fbx",
+          "size": 2158176,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_breathe_03",
+          "file": "m_idle_breathe_03.max.fbx",
+          "size": 3092640,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_cough_01",
+          "file": "m_idle_cough_01.max.fbx",
+          "size": 1646352,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_cough_02",
+          "file": "m_idle_cough_02.max.fbx",
+          "size": 1651440,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_drunk_01",
+          "file": "m_idle_drunk_01.max.fbx",
+          "size": 7135552,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_drunk_02",
+          "file": "m_idle_drunk_02.max.fbx",
+          "size": 7761792,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_dust_01",
+          "file": "m_idle_dust_01.max.fbx",
+          "size": 1833824,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_dust_02",
+          "file": "m_idle_dust_02.max.fbx",
+          "size": 1833824,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_look_around_01",
+          "file": "m_idle_look_around_01.max.fbx",
+          "size": 1651456,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_look_around_02",
+          "file": "m_idle_look_around_02.max.fbx",
+          "size": 1624144,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_look_around_03",
+          "file": "m_idle_look_around_03.max.fbx",
+          "size": 2446880,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_nervous_01",
+          "file": "m_idle_nervous_01.max.fbx",
+          "size": 5227600,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_nervous_02",
+          "file": "m_idle_nervous_02.max.fbx",
+          "size": 8150768,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_nervous_03",
+          "file": "m_idle_nervous_03.max.fbx",
+          "size": 2780736,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_01",
+          "file": "m_idle_neutral_01.max.fbx",
+          "size": 2418544,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_02",
+          "file": "m_idle_neutral_02.max.fbx",
+          "size": 2938656,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_03",
+          "file": "m_idle_neutral_03.max.fbx",
+          "size": 5466800,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_04",
+          "file": "m_idle_neutral_04.max.fbx",
+          "size": 6073920,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_05",
+          "file": "m_idle_neutral_05.max.fbx",
+          "size": 5716640,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_06",
+          "file": "m_idle_neutral_06.max.fbx",
+          "size": 5411552,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_07",
+          "file": "m_idle_neutral_07.max.fbx",
+          "size": 5113152,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_08",
+          "file": "m_idle_neutral_08.max.fbx",
+          "size": 8102912,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_neutral_09",
+          "file": "m_idle_neutral_09.max.fbx",
+          "size": 3791648,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_roll_head_01",
+          "file": "m_idle_roll_head_01.max.fbx",
+          "size": 2265840,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_scratch_head_01",
+          "file": "m_idle_scratch_head_01.max.fbx",
+          "size": 1727040,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_scratch_head_02",
+          "file": "m_idle_scratch_head_02.max.fbx",
+          "size": 1585712,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_shake_arms_01",
+          "file": "m_idle_shake_arms_01.max.fbx",
+          "size": 1646368,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_shake_leg_01",
+          "file": "m_idle_shake_leg_01.max.fbx",
+          "size": 1617360,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_stretch_arms_01",
+          "file": "m_idle_stretch_arms_01.max.fbx",
+          "size": 2060592,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_touch_face_01",
+          "file": "m_idle_touch_face_01.max.fbx",
+          "size": 1926368,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_touch_face_02",
+          "file": "m_idle_touch_face_02.max.fbx",
+          "size": 2113744,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_touch_hair_01",
+          "file": "m_idle_touch_hair_01.max.fbx",
+          "size": 1733056,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_waiting_01",
+          "file": "m_idle_waiting_01.max.fbx",
+          "size": 7450000,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_waiting_02",
+          "file": "m_idle_waiting_02.max.fbx",
+          "size": 5717376,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_idle_yawn_01",
+          "file": "m_idle_yawn_01.max.fbx",
+          "size": 2089808,
+          "skeleton": "male",
+          "category": "idle"
+        },
+        {
+          "id": "m_invite_sit",
+          "file": "m_invite_sit.max.fbx",
+          "size": 1592240,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_knock_door",
+          "file": "m_knock_door.max.fbx",
+          "size": 2333888,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_listen_door",
+          "file": "m_listen_door.max.fbx",
+          "size": 2400672,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_moderate_01",
+          "file": "m_moderate_01.max.fbx",
+          "size": 6047328,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_moderate_02",
+          "file": "m_moderate_02.max.fbx",
+          "size": 4459152,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_newspaper_arm_idle",
+          "file": "m_newspaper_arm_idle.max.fbx",
+          "size": 5732352,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_newspaper_hand_idle",
+          "file": "m_newspaper_hand_idle.max.fbx",
+          "size": 5241040,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_sit_chair_breathe_01",
+          "file": "m_sit_chair_breathe_01.max.fbx",
+          "size": 2537504,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_gestic_shrug_01",
+          "file": "m_sit_chair_gestic_shrug_01.max.fbx",
+          "size": 1468560,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_gestic_shrug_02",
+          "file": "m_sit_chair_gestic_shrug_02.max.fbx",
+          "size": 1557376,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_gestic_thoughtful",
+          "file": "m_sit_chair_gestic_thoughtful.max.fbx",
+          "size": 3128272,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_cough",
+          "file": "m_sit_chair_idle_cough.max.fbx",
+          "size": 1773824,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_dust",
+          "file": "m_sit_chair_idle_dust.max.fbx",
+          "size": 1994256,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_look_around",
+          "file": "m_sit_chair_idle_look_around.max.fbx",
+          "size": 1997872,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_nervous_01",
+          "file": "m_sit_chair_idle_nervous_01.max.fbx",
+          "size": 7222208,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_neutral_01",
+          "file": "m_sit_chair_idle_neutral_01.max.fbx",
+          "size": 5868640,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_neutral_02",
+          "file": "m_sit_chair_idle_neutral_02.max.fbx",
+          "size": 6408736,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_relaxed_01",
+          "file": "m_sit_chair_idle_relaxed_01.max.fbx",
+          "size": 5949808,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_roll_head",
+          "file": "m_sit_chair_idle_roll_head.max.fbx",
+          "size": 2172208,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_scratch_head",
+          "file": "m_sit_chair_idle_scratch_head.max.fbx",
+          "size": 2020864,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_touch_face",
+          "file": "m_sit_chair_idle_touch_face.max.fbx",
+          "size": 2172512,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_touch_hair",
+          "file": "m_sit_chair_idle_touch_hair.max.fbx",
+          "size": 2199088,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_waiting_01",
+          "file": "m_sit_chair_idle_waiting_01.max.fbx",
+          "size": 7987600,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_waiting_02",
+          "file": "m_sit_chair_idle_waiting_02.max.fbx",
+          "size": 7669600,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_chair_idle_yawn",
+          "file": "m_sit_chair_idle_yawn.max.fbx",
+          "size": 2265648,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_breathe_01",
+          "file": "m_sit_table_breathe_01.max.fbx",
+          "size": 2531376,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_gestic_shrug_01",
+          "file": "m_sit_table_gestic_shrug_01.max.fbx",
+          "size": 1601936,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_gestic_shrug_02",
+          "file": "m_sit_table_gestic_shrug_02.max.fbx",
+          "size": 1726320,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_gestic_thoughtful",
+          "file": "m_sit_table_gestic_thoughtful.max.fbx",
+          "size": 3168208,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_cough",
+          "file": "m_sit_table_idle_cough.max.fbx",
+          "size": 1744192,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_dust",
+          "file": "m_sit_table_idle_dust.max.fbx",
+          "size": 2115536,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_look_around",
+          "file": "m_sit_table_idle_look_around.max.fbx",
+          "size": 1983056,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_nervous_01",
+          "file": "m_sit_table_idle_nervous_01.max.fbx",
+          "size": 5712096,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_neutral_01",
+          "file": "m_sit_table_idle_neutral_01.max.fbx",
+          "size": 7189408,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_neutral_02",
+          "file": "m_sit_table_idle_neutral_02.max.fbx",
+          "size": 5960992,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_relaxed_01",
+          "file": "m_sit_table_idle_relaxed_01.max.fbx",
+          "size": 7158896,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_roll_head",
+          "file": "m_sit_table_idle_roll_head.max.fbx",
+          "size": 2374048,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_scratch_head",
+          "file": "m_sit_table_idle_scratch_head.max.fbx",
+          "size": 2133168,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_touch_face",
+          "file": "m_sit_table_idle_touch_face.max.fbx",
+          "size": 2232720,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_touch_hair",
+          "file": "m_sit_table_idle_touch_hair.max.fbx",
+          "size": 2414176,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_waiting_01",
+          "file": "m_sit_table_idle_waiting_01.max.fbx",
+          "size": 5398576,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_table_idle_yawn",
+          "file": "m_sit_table_idle_yawn.max.fbx",
+          "size": 2014752,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_take_picture",
+          "file": "m_take_picture.max.fbx",
+          "size": 1969648,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_trolley_idle",
+          "file": "m_trolley_idle.max.fbx",
+          "size": 5322480,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_try_door_inwards",
+          "file": "m_try_door_inwards.max.fbx",
+          "size": 1972400,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_try_door_outwards",
+          "file": "m_try_door_outwards.max.fbx",
+          "size": 1972496,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_umbrella_idle_01",
+          "file": "m_umbrella_idle_01.max.fbx",
+          "size": 6778816,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_umbrella_idle_02",
+          "file": "m_umbrella_idle_02.max.fbx",
+          "size": 5262464,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_wave_01",
+          "file": "m_wave_01.max.fbx",
+          "size": 1424016,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_wave_02",
+          "file": "m_wave_02.max.fbx",
+          "size": 1972368,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_work_mid",
+          "file": "m_work_mid.max.fbx",
+          "size": 2477312,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_work_table",
+          "file": "m_work_table.max.fbx",
+          "size": 2405424,
+          "skeleton": "male",
+          "category": "interaction"
+        }
+      ]
+    },
+    {
+      "variant": "xy",
+      "folder": "Assets/Animations/all_animations_max_motextr_xy",
+      "note": "horizontal (ground-plane) root motion kept; vertical motion extracted",
+      "count": 71,
+      "totalSize": 74150880,
+      "files": [
+        {
+          "id": "f_run_extremefemale",
+          "file": "f_run_extremefemale.max.fbx",
+          "size": 868272,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_fast_01",
+          "file": "f_run_fast_01.max.fbx",
+          "size": 859600,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_funny_01",
+          "file": "f_run_funny_01.max.fbx",
+          "size": 859600,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_funny_02",
+          "file": "f_run_funny_02.max.fbx",
+          "size": 850544,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_injured",
+          "file": "f_run_injured.max.fbx",
+          "size": 877296,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_neutral",
+          "file": "f_run_neutral.max.fbx",
+          "size": 895504,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_neutral_01",
+          "file": "f_run_neutral_01.max.fbx",
+          "size": 877504,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_neutral_02",
+          "file": "f_run_neutral_02.max.fbx",
+          "size": 895216,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_slow_01",
+          "file": "f_run_slow_01.max.fbx",
+          "size": 895392,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_slow_02",
+          "file": "f_run_slow_02.max.fbx",
+          "size": 886256,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_start",
+          "file": "f_run_start.max.fbx",
+          "size": 957904,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_stop",
+          "file": "f_run_stop.max.fbx",
+          "size": 1120448,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_run_to_walk",
+          "file": "f_run_to_walk.max.fbx",
+          "size": 1147040,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_bruised",
+          "file": "f_walk_bruised.max.fbx",
+          "size": 948912,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_cool_01",
+          "file": "f_walk_cool_01.max.fbx",
+          "size": 1029584,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_cool_02",
+          "file": "f_walk_cool_02.max.fbx",
+          "size": 1119216,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_drunk",
+          "file": "f_walk_drunk.max.fbx",
+          "size": 1020624,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_extremefemale",
+          "file": "f_walk_extremefemale.max.fbx",
+          "size": 939888,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_fast_01",
+          "file": "f_walk_fast_01.max.fbx",
+          "size": 948912,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_fast_02",
+          "file": "f_walk_fast_02.max.fbx",
+          "size": 839936,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_fast_03",
+          "file": "f_walk_fast_03.max.fbx",
+          "size": 958176,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_funny_01",
+          "file": "f_walk_funny_01.max.fbx",
+          "size": 1012352,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_funny_02",
+          "file": "f_walk_funny_02.max.fbx",
+          "size": 913744,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_injured",
+          "file": "f_walk_injured.max.fbx",
+          "size": 975776,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_neutral",
+          "file": "f_walk_neutral.max.fbx",
+          "size": 1002832,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_neutral_01",
+          "file": "f_walk_neutral_01.max.fbx",
+          "size": 993792,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_neutral_02",
+          "file": "f_walk_neutral_02.max.fbx",
+          "size": 1003600,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_neutral_03",
+          "file": "f_walk_neutral_03.max.fbx",
+          "size": 1039536,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_neutral_04",
+          "file": "f_walk_neutral_04.max.fbx",
+          "size": 1002848,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_self-assured",
+          "file": "f_walk_self-assured.max.fbx",
+          "size": 994832,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_slow_01",
+          "file": "f_walk_slow_01.max.fbx",
+          "size": 1075504,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_slow_02",
+          "file": "f_walk_slow_02.max.fbx",
+          "size": 1039504,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_start",
+          "file": "f_walk_start.max.fbx",
+          "size": 922800,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_stop",
+          "file": "f_walk_stop.max.fbx",
+          "size": 1147184,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_stroll_01",
+          "file": "f_walk_stroll_01.max.fbx",
+          "size": 1048576,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_stroll_02",
+          "file": "f_walk_stroll_02.max.fbx",
+          "size": 1253616,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_walk_to_run",
+          "file": "f_walk_to_run.max.fbx",
+          "size": 1200944,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_cheer_02",
+          "file": "m_cheer_02.max.fbx",
+          "size": 4165232,
+          "skeleton": "male",
+          "category": "gesture"
+        },
+        {
+          "id": "m_crouch_in",
+          "file": "m_crouch_in.max.fbx",
+          "size": 1634800,
+          "skeleton": "male",
+          "category": "crouch"
+        },
+        {
+          "id": "m_crouch_out",
+          "file": "m_crouch_out.max.fbx",
+          "size": 1634608,
+          "skeleton": "male",
+          "category": "crouch"
+        },
+        {
+          "id": "m_run_fast_01",
+          "file": "m_run_fast_01.max.fbx",
+          "size": 833040,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_fast_02",
+          "file": "m_run_fast_02.max.fbx",
+          "size": 814992,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_funny_02",
+          "file": "m_run_funny_02.max.fbx",
+          "size": 859984,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_injured",
+          "file": "m_run_injured.max.fbx",
+          "size": 850704,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_neutral",
+          "file": "m_run_neutral.max.fbx",
+          "size": 877760,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_neutral_01",
+          "file": "m_run_neutral_01.max.fbx",
+          "size": 868752,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_neutral_02",
+          "file": "m_run_neutral_02.max.fbx",
+          "size": 877776,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_slow_01",
+          "file": "m_run_slow_01.max.fbx",
+          "size": 877200,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_slow_02",
+          "file": "m_run_slow_02.max.fbx",
+          "size": 886352,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_start",
+          "file": "m_run_start.max.fbx",
+          "size": 841824,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_stop",
+          "file": "m_run_stop.max.fbx",
+          "size": 1012752,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_run_to_walk",
+          "file": "m_run_to_walk.max.fbx",
+          "size": 887056,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_bruised",
+          "file": "m_walk_bruised.max.fbx",
+          "size": 1352016,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_cool_01",
+          "file": "m_walk_cool_01.max.fbx",
+          "size": 1012368,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_cool_02",
+          "file": "m_walk_cool_02.max.fbx",
+          "size": 976464,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_drunk",
+          "file": "m_walk_drunk.max.fbx",
+          "size": 1342864,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_fast_01",
+          "file": "m_walk_fast_01.max.fbx",
+          "size": 957776,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_fast_02",
+          "file": "m_walk_fast_02.max.fbx",
+          "size": 913536,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_funny_01",
+          "file": "m_walk_funny_01.max.fbx",
+          "size": 1030528,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_funny_02",
+          "file": "m_walk_funny_02.max.fbx",
+          "size": 949648,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_neutral",
+          "file": "m_walk_neutral.max.fbx",
+          "size": 958512,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_neutral_01",
+          "file": "m_walk_neutral_01.max.fbx",
+          "size": 994336,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_neutral_02",
+          "file": "m_walk_neutral_02.max.fbx",
+          "size": 958640,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_neutral_03",
+          "file": "m_walk_neutral_03.max.fbx",
+          "size": 958528,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_slow_01",
+          "file": "m_walk_slow_01.max.fbx",
+          "size": 1066224,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_slow_02",
+          "file": "m_walk_slow_02.max.fbx",
+          "size": 1012240,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_start",
+          "file": "m_walk_start.max.fbx",
+          "size": 931792,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_stop",
+          "file": "m_walk_stop.max.fbx",
+          "size": 1209760,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_stroll_01",
+          "file": "m_walk_stroll_01.max.fbx",
+          "size": 1093264,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_stroll_02",
+          "file": "m_walk_stroll_02.max.fbx",
+          "size": 1163680,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_walk_to_run",
+          "file": "m_walk_to_run.max.fbx",
+          "size": 922608,
+          "skeleton": "male",
+          "category": "locomotion"
+        }
+      ]
+    },
+    {
+      "variant": "xyz",
+      "folder": "Assets/Animations/all_animations_max_motextr_xyz",
+      "note": "full root motion kept, including height (sitting down, standing up, turning)",
+      "count": 74,
+      "totalSize": 233898944,
+      "files": [
+        {
+          "id": "f_cell_phone_talk_01",
+          "file": "f_cell_phone_talk_01.max.fbx",
+          "size": 6801264,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_cell_phone_talk_02",
+          "file": "f_cell_phone_talk_02.max.fbx",
+          "size": 5795248,
+          "skeleton": "female",
+          "category": "interaction"
+        },
+        {
+          "id": "f_gestic_presentation_left_02",
+          "file": "f_gestic_presentation_left_02.max.fbx",
+          "size": 6266992,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_presentation_right_02",
+          "file": "f_gestic_presentation_right_02.max.fbx",
+          "size": 4915088,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_angry_02",
+          "file": "f_gestic_talk_angry_02.max.fbx",
+          "size": 5968096,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_neutral_04",
+          "file": "f_gestic_talk_neutral_04.max.fbx",
+          "size": 5697808,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_gestic_talk_neutral_05",
+          "file": "f_gestic_talk_neutral_05.max.fbx",
+          "size": 5606864,
+          "skeleton": "female",
+          "category": "talk"
+        },
+        {
+          "id": "f_idle_angry_02",
+          "file": "f_idle_angry_02.max.fbx",
+          "size": 6393264,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_idle_waiting_02",
+          "file": "f_idle_waiting_02.max.fbx",
+          "size": 8267376,
+          "skeleton": "female",
+          "category": "idle"
+        },
+        {
+          "id": "f_sit_down_chair_01",
+          "file": "f_sit_down_chair_01.max.fbx",
+          "size": 1725744,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_down_chair_02",
+          "file": "f_sit_down_chair_02.max.fbx",
+          "size": 1765664,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_down_chair_left",
+          "file": "f_sit_down_chair_left.max.fbx",
+          "size": 1792704,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_down_chair_right",
+          "file": "f_sit_down_chair_right.max.fbx",
+          "size": 1747776,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_down_table_left",
+          "file": "f_sit_down_table_left.max.fbx",
+          "size": 1740640,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_down_table_right",
+          "file": "f_sit_down_table_right.max.fbx",
+          "size": 1908352,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_stand_up_chair_01",
+          "file": "f_sit_stand_up_chair_01.max.fbx",
+          "size": 1568528,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_stand_up_chair_left",
+          "file": "f_sit_stand_up_chair_left.max.fbx",
+          "size": 1671920,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_stand_up_chair_right",
+          "file": "f_sit_stand_up_chair_right.max.fbx",
+          "size": 1648928,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_stand_up_table_left",
+          "file": "f_sit_stand_up_table_left.max.fbx",
+          "size": 1760816,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_sit_stand_up_table_right",
+          "file": "f_sit_stand_up_table_right.max.fbx",
+          "size": 1756544,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_social loafing_left",
+          "file": "f_social loafing_left.max.fbx",
+          "size": 9470016,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_social loafing_right",
+          "file": "f_social loafing_right.max.fbx",
+          "size": 13664192,
+          "skeleton": "female",
+          "category": "sit"
+        },
+        {
+          "id": "f_turn_left_120",
+          "file": "f_turn_left_120.max.fbx",
+          "size": 1121568,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_120_to_walk",
+          "file": "f_turn_left_120_to_walk.max.fbx",
+          "size": 1220496,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_180",
+          "file": "f_turn_left_180.max.fbx",
+          "size": 1175568,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_180_to_walk",
+          "file": "f_turn_left_180_to_walk.max.fbx",
+          "size": 1130496,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_60",
+          "file": "f_turn_left_60.max.fbx",
+          "size": 977552,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_60_to_walk",
+          "file": "f_turn_left_60_to_walk.max.fbx",
+          "size": 1094400,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_left_90",
+          "file": "f_turn_left_90.max.fbx",
+          "size": 1299280,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_120",
+          "file": "f_turn_right_120.max.fbx",
+          "size": 1085472,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_120_to_walk",
+          "file": "f_turn_right_120_to_walk.max.fbx",
+          "size": 950496,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_180",
+          "file": "f_turn_right_180.max.fbx",
+          "size": 1139344,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_180_to_walk",
+          "file": "f_turn_right_180_to_walk.max.fbx",
+          "size": 1022304,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_60",
+          "file": "f_turn_right_60.max.fbx",
+          "size": 1031344,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_60_to_walk",
+          "file": "f_turn_right_60_to_walk.max.fbx",
+          "size": 878496,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_turn_right_90",
+          "file": "f_turn_right_90.max.fbx",
+          "size": 1299280,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "f_waiting_walk",
+          "file": "f_waiting_walk.max.fbx",
+          "size": 10017216,
+          "skeleton": "female",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_cell_phone_talk_02",
+          "file": "m_cell_phone_talk_02.max.fbx",
+          "size": 4945376,
+          "skeleton": "male",
+          "category": "interaction"
+        },
+        {
+          "id": "m_dancing_sexy",
+          "file": "m_dancing_sexy.max.fbx",
+          "size": 4788336,
+          "skeleton": "male",
+          "category": "dance"
+        },
+        {
+          "id": "m_gestic_presentation_left_02",
+          "file": "m_gestic_presentation_left_02.max.fbx",
+          "size": 4930448,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_presentation_right_02",
+          "file": "m_gestic_presentation_right_02.max.fbx",
+          "size": 5774368,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_angry_01",
+          "file": "m_gestic_talk_angry_01.max.fbx",
+          "size": 6632112,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_angry_02",
+          "file": "m_gestic_talk_angry_02.max.fbx",
+          "size": 5701792,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_excited_02",
+          "file": "m_gestic_talk_excited_02.max.fbx",
+          "size": 7651136,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_neutral_04",
+          "file": "m_gestic_talk_neutral_04.max.fbx",
+          "size": 8528864,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_neutral_05",
+          "file": "m_gestic_talk_neutral_05.max.fbx",
+          "size": 5778640,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_self_assured_01",
+          "file": "m_gestic_talk_self_assured_01.max.fbx",
+          "size": 9275872,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_gestic_talk_self_assured_02",
+          "file": "m_gestic_talk_self_assured_02.max.fbx",
+          "size": 7554912,
+          "skeleton": "male",
+          "category": "talk"
+        },
+        {
+          "id": "m_sit_down_chair_01",
+          "file": "m_sit_down_chair_01.max.fbx",
+          "size": 1451824,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_down_chair_02",
+          "file": "m_sit_down_chair_02.max.fbx",
+          "size": 1604256,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_down_chair_left",
+          "file": "m_sit_down_chair_left.max.fbx",
+          "size": 1720752,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_down_chair_right",
+          "file": "m_sit_down_chair_right.max.fbx",
+          "size": 1774560,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_down_table_left",
+          "file": "m_sit_down_table_left.max.fbx",
+          "size": 1801360,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_down_table_right",
+          "file": "m_sit_down_table_right.max.fbx",
+          "size": 1640064,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_stand_up_chair_01",
+          "file": "m_sit_stand_up_chair_01.max.fbx",
+          "size": 1343856,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_stand_up_chair_left",
+          "file": "m_sit_stand_up_chair_left.max.fbx",
+          "size": 1523216,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_stand_up_chair_right",
+          "file": "m_sit_stand_up_chair_right.max.fbx",
+          "size": 1523424,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_stand_up_table_left",
+          "file": "m_sit_stand_up_table_left.max.fbx",
+          "size": 1586288,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_sit_stand_up_table_right",
+          "file": "m_sit_stand_up_table_right.max.fbx",
+          "size": 1523408,
+          "skeleton": "male",
+          "category": "sit"
+        },
+        {
+          "id": "m_turn_left_120",
+          "file": "m_turn_left_120.max.fbx",
+          "size": 1112368,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_120_to_walk",
+          "file": "m_turn_left_120_to_walk.max.fbx",
+          "size": 1085408,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_180",
+          "file": "m_turn_left_180.max.fbx",
+          "size": 1325984,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_180_to_walk",
+          "file": "m_turn_left_180_to_walk.max.fbx",
+          "size": 1112400,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_60",
+          "file": "m_turn_left_60.max.fbx",
+          "size": 1121472,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_60_to_walk",
+          "file": "m_turn_left_60_to_walk.max.fbx",
+          "size": 725408,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_left_90",
+          "file": "m_turn_left_90.max.fbx",
+          "size": 1299184,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_120",
+          "file": "m_turn_right_120.max.fbx",
+          "size": 1254480,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_120_to_walk",
+          "file": "m_turn_right_120_to_walk.max.fbx",
+          "size": 932512,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_180",
+          "file": "m_turn_right_180.max.fbx",
+          "size": 1308256,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_180_to_walk",
+          "file": "m_turn_right_180_to_walk.max.fbx",
+          "size": 1229504,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_60",
+          "file": "m_turn_right_60.max.fbx",
+          "size": 1031376,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_60_to_walk",
+          "file": "m_turn_right_60_to_walk.max.fbx",
+          "size": 1022208,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_turn_right_90",
+          "file": "m_turn_right_90.max.fbx",
+          "size": 1254448,
+          "skeleton": "male",
+          "category": "locomotion"
+        },
+        {
+          "id": "m_waiting_walk",
+          "file": "m_waiting_walk.max.fbx",
+          "size": 5651936,
+          "skeleton": "male",
+          "category": "locomotion"
+        }
+      ]
+    }
+  ]
+}
