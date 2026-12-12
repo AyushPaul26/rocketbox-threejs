@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { animParams, filterAvatars, groupMorphs, mergeAvatars, morphLabel, paramOff, resolveRequest, snippet } from './avatars.js';
+import { animParams, filterAvatars, groupMorphs, mergeAvatars, morphLabel, paramOff, resolveRequest, snippet, viewFor } from './avatars.js';
 
 const catalog = [
   { id: 'Female_Adult_01', category: 'adults', gender: 'female', age: 'adult', profession: null },
@@ -77,4 +77,15 @@ test('animParams reads the animation switches of one URL', () => {
   assert.equal(q('inplace=1').inPlace, true);
   assert.equal(q('animTime=abc').animTime, null);
   assert.equal(q('animTime=').animTime, 0); // Number('') is 0: a bare animTime freezes the first frame
+});
+
+test('viewFor picks the view of a URL: viewer, examples or gallery', () => {
+  assert.equal(viewFor('', ''), 'gallery');
+  assert.equal(viewFor('', '#examples'), 'examples');
+  assert.equal(viewFor('', '#Examples'), 'examples');
+  assert.equal(viewFor('?lod=low', '#examples'), 'examples');
+  assert.equal(viewFor('', '#main'), 'gallery'); // the skip link's target is not a view
+  assert.equal(viewFor('', '#examples-list'), 'gallery');
+  assert.equal(viewFor('?avatar=Male_Adult_01', ''), 'viewer');
+  assert.equal(viewFor('?avatar=Male_Adult_01', '#examples'), 'viewer'); // the avatar wins
 });
