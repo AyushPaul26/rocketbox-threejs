@@ -7,11 +7,18 @@ GitHub API (and the text of any Git LFS pointer, for its real size) and writes
 `pipeline/avatars.json` and `pipeline/animations.json`.
 
 ```bash
-node pipeline/catalog.mjs   # needs Node 24 and an authenticated gh
+node pipeline/catalog.mjs   # needs Node 22.12 or later and an authenticated gh
 ```
 
 No file under `Assets/` is stored in Git LFS at this commit: every size in the
 tree listing is the real size (the script still resolves pointers if any appear).
+
+Every avatar file in `avatars.json` carries its content hash, which
+`pipeline/download.mjs` checks: `sha`, the git blob sha1 from the tree
+listing (sha1 of `"blob <size>\0"` followed by the content), or `lfsOid`,
+the sha256 of the content, for a file stored in Git LFS.
+
+MB and GB on this page are binary: 2^20 and 2^30 bytes (MiB and GiB).
 
 ## Avatars
 
@@ -31,15 +38,22 @@ Professions (from the name prefix): Business 11, Fire 10, Construction 9,
 Medical 8, Military 8, Police 8, Sports 6, Pilot 5, Security 2, Chef 1,
 Delivery 1, Gardener 1, Wood 1.
 
-Upstream oddities, kept in `avatars.json` under `anomalies`:
+Upstream oddities:
 
 - `Professions/Female_Party_01` and `Professions/Female_Party_02` hold only a
   stray `<Name>_facial.fbx` (the size of the body FBX, no textures). The complete
-  avatars are under `Adults/`; the catalogue lists them once, there.
+  avatars are under `Adults/`; the catalogue lists them once, there. These two
+  folders are the only entries under `anomalies` in `avatars.json`.
+
+The others are complete avatars, listed as usual in `avatars.json`:
+
 - `Adults/Female_Adult_16` has a single material (`f204_color/normal/specular`)
-  instead of the usual body/head/opacity split.
+  instead of the usual body/head/opacity split, and a 53-bone rig without face
+  bones (measured in phase 2).
 - `Adults/Female_Adult_01` has an extra `head_normal_wrinkle` map plus a Unity
   shader and material; `Male_Adult_02` has a similar `m003_head_normal - wr.tga`.
+
+Phase 2 found more on conversion ([phase2.md](phase2.md#upstream-problems-found)).
 
 ## Source sizes
 
@@ -82,12 +96,12 @@ the estimate made from the catalogue alone (250–500 MB at 1024), which assumed
 | ----- | -------- | ----: | ---: | ---------: |
 | high  | 2048     | 358.5 MB | 331.2 MB | 3.12 MB |
 | mid   | 1024     | 129.1 MB | 102.4 MB | 1.12 MB |
-| low   | 512, half the triangles | 59.0 MB | 37.9 MB | 0.51 MB |
+| low   | 512, 50–75% of the triangles (62% overall) | 59.0 MB | 37.9 MB | 0.51 MB |
 | full  | 1024, all 175 face shapes | 185.3 MB | 117.6 MB | 1.61 MB |
 
 At `mid` one avatar is 0.37 MB (Female_Adult_16) to 2.15 MB
-(Police_Female_01), median 1.10 MB: from 10.2 GB of FBX and TGA sources, a
-79× reduction.
+(Police_Female_01), median 1.10 MB: from 10.19 GB of FBX and TGA sources, an
+81× reduction.
 
 ## Animations
 

@@ -158,3 +158,38 @@ describe('AvatarAnimator.play', () => {
     expect(animator.current).toBeNull();
   });
 });
+
+describe('AvatarAnimator on a rig without face bones', () => {
+  // Female_Adult_16 (53 bones) and Police_Female_01 / Police_Male_02 (64) lack
+  // some or all face bones; the fixture has none either.
+  const talkClip = () =>
+    new AnimationClip('talk', 1, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 1], [...q(0), ...q(1)]),
+      new QuaternionKeyframeTrack('Bip01 MJaw.quaternion', [0, 1], [...q(0), ...q(0.3)]),
+      new VectorKeyframeTrack('Bip01 MNose.position', [0, 1], [0, 0, 0, 0, 0.01, 0]),
+      new QuaternionKeyframeTrack('Bip01_LEye.quaternion', [0, 1], [...q(0), ...q(0.1)]),
+    ]);
+
+  it.each([false, true])(
+    'drops the missing bones and plays the rest (Bip01 as armature: %s)',
+    async (bip01AsArmature) => {
+      const avatar = await loadFixture({ bip01AsArmature });
+      expect(avatar.getBone('Bip01 MNose')).toBeUndefined();
+      expect(avatar.getBone('Bip01 MJaw')).toBeUndefined();
+      const animator = new AvatarAnimator(avatar, { fade: 0 });
+      expect(animator.bind(talkClip()).tracks.map((t) => t.name)).toEqual(['Bip01_Spine.quaternion']);
+      expect(() => {
+        animator.play(talkClip());
+        animator.update(0.5);
+      }).not.toThrow();
+      expect(avatar.getBone('Bip01 Spine')?.quaternion.z).toBeGreaterThan(0);
+    },
+  );
+
+  it('accepts a root bone the rig does not have', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { rootBone: 'Bip01 MNose', fade: 0 });
+    animator.play(talkClip());
+    expect(() => animator.update(0.5)).not.toThrow();
+  });
+});

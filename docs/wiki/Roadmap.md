@@ -21,23 +21,39 @@ Three trial avatars converted and measured: `Female_Adult_01`,
 - A demo with a gallery and a viewer, headless screenshots and a leak check.
 - CI for the loader (lint, typecheck, tests, build).
 
-## Phase 2: next
+## Phase 2: done
 
-- The whole library of 115 avatars converted.
-- The files published as GitHub release assets. Estimated at about 130 MB for
-  all avatars at `mid`, 60 MB at `low` and 180 MB at `full`.
-- The demo on GitHub Pages (the workflow exists; it runs by hand until Pages
-  is turned on, and takes the avatars from the latest release).
+All 115 avatars converted, 0 failed. Details in
+[docs/phase2.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase2.md).
 
-Open questions to settle on more avatars:
+- The downloader (`npm run download`): the 1,331 source files (10.24 GB, GB
+  of 2^30 bytes) at the pinned commit, each checked by size and content hash.
+- The whole catalogue built in parallel (`npm run build`, with `--category`,
+  `--jobs` and `--resume`): 216 s for all 115 avatars and four levels on an
+  Apple M3 Pro, with 256 px WebP thumbnails.
+- Fixes found on the way: the facing of the three rigs without a nose bone,
+  loose vertices, texture names with variant suffixes, morph normals that
+  were clamped, and Blender errors that exited with status 0.
+- Release packaging (`npm run package`): one zip per level plus a manifest
+  with sha256 hashes, refused when the build is incomplete. Measured totals
+  (MB of 2^20 bytes): `high` 358.5 MB, `mid` 129.1 MB, `low` 59.0 MB, `full`
+  185.3 MB.
+- The release `v0.1.0`, with these zips, is to be published on the
+  [releases page](https://github.com/ch-bas/rocketbox-threejs/releases).
 
-- hair: `BLEND` with a small `alphaTest`, or alpha clip (long hair, beards);
-- the `low` simplification on extreme face shapes, so far only spot-checked;
-- the specular-to-roughness heuristic, tuned by eye on three avatars;
-- the upstream oddities: `Female_Adult_16`'s single material and the unused
-  wrinkle normal maps (see [[The avatar library]]).
+Questions settled on the whole library:
 
-## Phase 3: animation
+- hair: `BLEND` with a small `alphaTest` stays the default; alpha clip at 0.5
+  looks the same on the hair shells that show from behind (see
+  [[Materials and rendering tips]]);
+- the `low` simplification keeps 50 to 75% of the triangles (62% overall) and
+  holds helmets, visors, glasses and headwear; extreme face shapes on it were
+  checked on 8 avatars, not all;
+- the upstream oddities are listed in
+  [docs/phase2.md](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/phase2.md#upstream-problems-found)
+  and on [[The avatar library]].
+
+## Phase 3: animation, next
 
 Shared animation clips for both rigs, converted from the Rocketbox animation
 files. The catalogue lists all 471 clips and a shortlist of 25 for a house or
@@ -50,6 +66,8 @@ choosing how many to ship. See [[Rig and animation]].
   avatars, once `toktx` is part of the toolchain. It cuts texture GPU memory
   four to eight times.
 - The loader on npm.
+- The demo on GitHub Pages. The workflow exists, but it still expects loose
+  `.glb` files and `report.json` as release assets, not the zips.
 
 Nothing on this page has a date. Progress is tracked in the
 [issues](https://github.com/ch-bas/rocketbox-threejs/issues) and the

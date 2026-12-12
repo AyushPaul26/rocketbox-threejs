@@ -55,6 +55,9 @@ interface Bound {
  * Plays shared clips on one avatar, matched by bone name (Biped "Bip01 …"
  * names, with or without GLTFLoader's underscores), with crossfades. Call
  * `update(delta)` every frame.
+ *
+ * Tracks for bones the rig lacks are dropped, so one clip plays on every rig:
+ * the 80-bone one, and those without face bones (53 or 64 bones).
  */
 export class AvatarAnimator {
   readonly mixer: AnimationMixer;

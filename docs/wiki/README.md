@@ -41,8 +41,9 @@ web UI are overwritten on the next publish, so make changes here.
 
 ## Keeping it accurate
 
-Every number in these pages comes from `docs/phase1.md`, `docs/catalog.md`,
-`pipeline/avatars.json`, `pipeline/animations.json` or `out/report.json`, and
+Every number in these pages comes from `docs/phase1.md`, `docs/phase2.md`,
+`docs/catalog.md`, `pipeline/avatars.json`, `pipeline/animations.json`,
+`out/report.json` or `out/release/index.json`, and
 every code sample follows the API in `src/lib/` (see `docs/api.md`). When the
 pipeline or the loader changes, update the pages that describe it in the same
 pull request.

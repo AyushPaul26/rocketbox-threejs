@@ -20,8 +20,9 @@
 // report, and the script exits non-zero at the end.
 //
 // `--resume` skips the steps whose outputs are newer than their inputs (the
-// downloaded sources and convert.py for Blender's export; the export and this
-// script for the levels of detail).
+// downloaded FBX and TGA files and convert.py for Blender's export; the
+// export, the upstream PNG preview and this script for the levels of detail
+// and the thumbnail). A missing output always counts as stale.
 //
 // Blender is found through $BLENDER, else the macOS app path.
 
@@ -45,6 +46,7 @@ import {
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { avatarFiles } from './download.mjs';
+import { checkId, inside } from './paths.mjs';
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(SCRIPT), '..');
@@ -63,7 +65,9 @@ const NOTICES = ['LICENSE-ROCKETBOX.md', 'CREDITS.md'];
 
 // Levels of detail. Upstream ships one mesh level (hipoly) in these FBX files,
 // so the levels differ by texture size, and `low` also simplifies the mesh
-// (meshoptimizer, half the triangles; skin weights and morph targets follow).
+// (meshoptimizer; skin weights and morph targets follow). The simplifier aims
+// at half the triangles but stops at the error bound and at UV and material
+// seams: on the 115 avatars `low` keeps 50 to 75% of them, 62% overall.
 //
 // Face shapes: the default files keep the ARKit set (52) and the visemes (15),
 // what web face tracking and lip sync use. `full` keeps all 175 upstream
@@ -97,12 +101,12 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--skip-blender') args.skipBlender = true;
-    else if (argv[i] === '--only') args.only = argv[++i];
+    else if (argv[i] === '--only') args.only = checkId(argv[++i]);
     else if (argv[i] === '--category') args.category = argv[++i]?.toLowerCase();
     else if (argv[i] === '--jobs') args.jobs = Math.max(1, Number(argv[++i]) || 1);
     else if (argv[i] === '--resume') args.resume = true;
     else if (argv[i] === '--morphs') args.morphs = parseMorphs(argv[++i]);
-    else if (argv[i] === '--worker') args.worker = argv[++i];
+    else if (argv[i] === '--worker') args.worker = checkId(argv[++i]);
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return args;
@@ -123,7 +127,7 @@ const sameMorphs = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function avatarList() {
   return CATALOGUE.avatars.map((a) => ({
-    name: a.id,
+    name: checkId(a.id),
     folder: a.path.replace(/^Assets\/Avatars\//, ''),
     category: a.category,
     gender: a.gender,
@@ -326,7 +330,7 @@ function stats(doc, file) {
 async function makeThumbnail(avatar) {
   const thumb = avatar.source.thumbnail;
   if (!thumb) return null;
-  const src = join(CACHE, avatar.folder, thumb.path);
+  const src = inside(CACHE, avatar.folder, thumb.path);
   const file = join(THUMBS, `${avatar.name}.webp`);
   await sharp(src).resize(THUMB_SIZE, THUMB_SIZE, { fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 80 }).toFile(file);
@@ -411,8 +415,13 @@ async function runWorker(avatar, morphs) {
 
 const mtime = (f) => (existsSync(f) ? statSync(f).mtimeMs : -1);
 
+// The upstream PNG preview, the thumbnail's source; null when there is none.
+const thumbSource = (avatar) => (avatar.source.thumbnail ? inside(CACHE, avatar.folder, avatar.source.thumbnail.path) : null);
+
 function rawIsFresh(avatar) {
-  const inputs = [...avatarFiles(avatar.source).map((f) => f.local), CONVERT];
+  // Blender reads the FBX and TGA files, not the PNG preview.
+  const png = thumbSource(avatar);
+  const inputs = [...avatarFiles(avatar.source).map((f) => f.local).filter((f) => f !== png), CONVERT];
   const newest = Math.max(...inputs.map(mtime));
   const oldest = Math.min(...[`${avatar.name}.glb`, `${avatar.name}.json`].map((f) => mtime(join(RAW, f))));
   return oldest > 0 && oldest > newest;
@@ -423,8 +432,10 @@ function lodsAreFresh(avatar, morphs) {
   if (!existsSync(entryFile)) return false;
   const entry = JSON.parse(readFileSync(entryFile, 'utf8'));
   if (!sameMorphs(entry.morphs, morphs)) return false;
-  const newest = Math.max(mtime(join(RAW, `${avatar.name}.glb`)), mtime(SCRIPT));
+  const png = thumbSource(avatar);
+  const newest = Math.max(mtime(join(RAW, `${avatar.name}.glb`)), mtime(SCRIPT), png ? mtime(png) : -1);
   const outputs = [entryFile, ...Object.keys(LODS).map((lod) => join(OUT, `${avatar.name}.${lod}.glb`))];
+  if (png) outputs.push(join(THUMBS, `${avatar.name}.webp`));
   return outputs.every((f) => mtime(f) > newest);
 }
 
@@ -571,6 +582,13 @@ async function main() {
   for (const [lod, s] of Object.entries(report.totals)) console.log(`  ${lod.padEnd(5)} ${mb(s.bytes).padStart(11)}  gzip ${mb(s.gzipBytes).padStart(11)}`);
   for (const f of failed) console.error(`failed: ${f.name} (${f.stage}): ${f.error}`);
   if (failed.length) process.exitCode = 1;
+  else if (keptFailures.length) {
+    console.warn(
+      `\nwarning: this run built everything it was asked to, but out/report.json still lists ${keptFailures.length} ` +
+        `failure(s) from earlier runs: ${keptFailures.map((f) => f.name).join(', ')}.\n` +
+        `Rebuild them (--only <Name>) before packaging; \`npm run package\` refuses a report with failures.`,
+    );
+  }
 }
 
 main().catch((err) => {

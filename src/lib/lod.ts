@@ -1,5 +1,5 @@
 import { type Camera, type Object3D, Vector3 } from 'three';
-import { Avatar, type AvatarLodLevel } from './avatar.js';
+import { Avatar } from './avatar.js';
 
 export interface AvatarLodDistances {
   /** Beyond this distance (world units, metres for these avatars) the low level shows. */
@@ -21,7 +21,8 @@ function objectOf(target: Avatar | Object3D): Object3D {
 /**
  * Shows the `mid` or `low` copy of an avatar by its distance to the camera,
  * and hides the other. Call it each frame (or less often); it returns the
- * level showing. `avatar` is what the distance is measured to: usually the
+ * level showing. The near copy may be any level (`high`, `full`) loaded into
+ * the `mid` slot; the function only switches between the two it is given. `avatar` is what the distance is measured to: usually the
  * group both copies sit in, or the mid copy itself.
  *
  * Both copies keep their own skeleton: animate both, or the shown one.
@@ -31,7 +32,7 @@ export function avatarLod(
   avatar: Avatar | Object3D,
   levels: { mid: Avatar | Object3D; low: Avatar | Object3D },
   distances: AvatarLodDistances | number,
-): AvatarLodLevel {
+): 'mid' | 'low' {
   const { low: threshold, hysteresis = 0.1 } = typeof distances === 'number' ? { low: distances } : distances;
   const mid = objectOf(levels.mid);
   const low = objectOf(levels.low);

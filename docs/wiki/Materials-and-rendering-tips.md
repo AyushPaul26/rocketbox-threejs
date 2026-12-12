@@ -2,7 +2,8 @@
 
 ## What is in a file
 
-Each avatar has three glTF materials, all `MeshStandardMaterial` in three.js:
+Most adults have three glTF materials, all `MeshStandardMaterial` in
+three.js:
 
 | Material | Covers | Maps | Alpha | Sides |
 | --- | --- | --- | --- | --- |
@@ -10,9 +11,23 @@ Each avatar has three glTF materials, all `MeshStandardMaterial` in three.js:
 | `<code>_head` | face, scalp, eyes, mouth | colour, normal, roughness | `OPAQUE` | front |
 | `<code>_opacity` | hair cards and eyelashes | one RGBA colour map | `BLEND` (default build) | double |
 
-All three are metallic 0 with a white base colour factor. Profession avatars
-have extra materials upstream (helmets, equipment); how they convert is
-coming in phase 2.
+All are metallic 0 with a white base colour factor. Across the library:
+
+- profession avatars add materials for helmets, equipment, tools, weapons,
+  masks and hats, converted the same way (opaque, colour, normal and
+  roughness maps); up to 24 maps per avatar;
+- 62 avatars have no separate hair material: short hair is painted on the
+  head, or a helmet or cap covers it (Male_Adult_19 and Male_Adult_21 have a
+  keffiyeh material instead);
+- Business_Female_02's glasses take their alpha from an `*_opacity_color`
+  map, so they are see-through;
+- visors and face shields (Police_Female_01, the Fire helmets, the
+  Construction face shields) are opaque, with the face painted into the
+  visor texture: there is no transparency to restore;
+- Female_Adult_16 has a single material for the whole body.
+
+GLTFLoader makes one `SkinnedMesh` per material, so an avatar draws one call
+per material.
 
 The demo's viewer (`demo/viewer.js`) is a working example of everything on
 this page.
@@ -50,15 +65,20 @@ material.needsUpdate = true;
 ```
 
 or build the files that way: `convert.py --alpha clip` writes the hair as
-`MASK` with a cutoff of 0.5. `build.mjs` does not pass that option, so run
-`convert.py` by hand and then `build.mjs --skip-blender` (see
-[[Building from source]]).
+`MASK` with a cutoff of 0.5. The option exists only on `convert.py`;
+`build.mjs` does not pass it, so run `convert.py` by hand and then
+`build.mjs --skip-blender --only <Name>` (see [[Building from source]]).
 
 With MSAA on (`antialias: true`), `material.alphaToCoverage = true` on the
 clipped material softens the hard edges.
 
-Which looks better has not been decided; it should be judged on more avatars
-(long hair, beards) in phase 2.
+The released files keep `BLEND`. On the whole library, the one visible hair
+problem is hair made of curved opaque strips with a cut-out edge
+(Female_Party_02, Male_Adult_02): their edges show as bands from behind. That
+is the geometry, not the alpha mode: `MASK` at 0.5 looks the same as `BLEND`
+there.
+
+![Hair shells from behind](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/phase2/hair-shells.jpg)
 
 ## Colour spaces
 
@@ -126,10 +146,11 @@ Each copy still costs:
 
 - its own skeleton, so its own bone texture and skinning work per frame;
 - its own `AvatarAnimator`, updated every frame;
-- three draw calls (body, head, hair and lashes), more with shadows on.
+- one draw call per material (three for most adults: body, head, hair and
+  lashes; more for profession avatars), more with shadows on.
 
-**Use levels of detail.** `low` has 512 px textures and about 40% fewer
-triangles. `avatarLod` switches `mid` and `low` copies by distance; see
+**Use levels of detail.** `low` has 512 px textures and keeps 50 to 75% of
+the triangles (62% over the library). `avatarLod` switches `mid` and `low` copies by distance; see
 [[Getting started]]. Copies with `visible = false` cost no draw calls, but
 their animators still run if you update them: update only the one showing.
 

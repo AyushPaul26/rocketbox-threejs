@@ -32,9 +32,26 @@ and has no side effects on import. It imports `GLTFLoader`,
 
 ## 2. Get the avatar files
 
-The `.glb` files are not in git. Today you build them yourself (see
-[[Building from source]]); downloadable files for all 115 avatars are coming in
-phase 2. Serve them from your app, for example from `/avatars/`:
+The `.glb` files are not in git. They come with the GitHub release `v0.1.0`
+(to be published on the
+[releases page](https://github.com/ch-bas/rocketbox-threejs/releases)), one
+zip per level with all 115 avatars (MB of 2^20 bytes):
+
+| File | Content | Size |
+| --- | --- | --: |
+| `rocketbox-threejs-mid.zip` | `<Name>.mid.glb`, the default | 102.4 MB |
+| `rocketbox-threejs-low.zip` | `<Name>.low.glb`, for crowds and phones | 38.0 MB |
+| `rocketbox-threejs-high.zip` | `<Name>.high.glb`, 2048 px textures | 331.3 MB |
+| `rocketbox-threejs-full.zip` | `<Name>.full.glb`, all 175 face shapes | 117.6 MB |
+| `rocketbox-threejs-thumbs.zip` | `<Name>.webp`, 256 px previews | 0.5 MB |
+| `index.json` | every avatar's metadata, and each file's size and sha256 | |
+
+Each zip also holds `index.json`, `LICENSE-ROCKETBOX.md` and `CREDITS.md`;
+ship the licence with the files. You can also build them yourself (see
+[[Building from source]]).
+
+Unzip the files you need into your app and serve them, for example from
+`/avatars/`:
 
 ```
 public/avatars/Female_Adult_01.mid.glb
@@ -58,9 +75,9 @@ scene.add(avatar.scene);
 ```
 
 - The first argument is either an `AvatarRef` (`{ id, lod?, baseUrl? }`) or a
-  plain URL. `lod` defaults to `'mid'`. `AvatarRef` only knows `'mid'` and
-  `'low'`; load `high` and `full` by URL:
-  `loadAvatar('/avatars/Female_Adult_01.full.glb')`.
+  plain URL. `lod` is `'high'`, `'mid'`, `'low'` or `'full'`, and defaults to
+  `'mid'`: `loadAvatar({ id: 'Female_Adult_01', lod: 'full', baseUrl:
+  '/avatars' })` loads `/avatars/Female_Adult_01.full.glb`.
 - `avatarUrl(ref)` gives you the URL without loading:
   `avatarUrl({ id: 'Male_Adult_01' })` is `'Male_Adult_01.mid.glb'`.
 - Options: `castShadow` and `receiveShadow` (set on every mesh), `onProgress`
@@ -155,6 +172,8 @@ renderer.setAnimationLoop(() => {
 ```
 
 `avatarLod` sets `visible` on the two copies and returns `'mid'` or `'low'`.
+It always switches between the two copies it is given; the near one may be
+another level, such as `high`, passed as `mid`.
 The distance can also be a plain number (`avatarLod(camera, person, { mid,
 low }, 12)`, hysteresis `0.1`). The 12 m above is an example, not a measured
 recommendation.

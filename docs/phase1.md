@@ -234,10 +234,14 @@ avatar, more than the textures at `low`.
 ## Recommendation for phase 2
 
 **Levels to ship:** `mid` (1024 textures, full mesh) as the default and
-`low` (512 textures, half the triangles) for crowds and phones. Keep `high`
+`low` (512 textures, simplified mesh) for crowds and phones. Keep `high`
 (2048) out of the default set; build it on request. Consider shipping morph
 targets as an option: a `low` without morphs, or with only ARKit plus visemes,
 would be well under half its size.
+
+> Phase 2 went another way: the build writes all four levels for every
+> avatar, and the release has one zip per level, `high` included. `low`
+> keeps 50 to 75% of the triangles (62% overall). See [phase2.md](phase2.md).
 
 **Texture format:** WebP now. Add KTX2 (ETC1S colour, UASTC normal maps) as
 a later option for scenes with many avatars, once `toktx` is part of the

@@ -183,8 +183,9 @@ def rig_facts(arm, meshes):
 
     ua, fa = head("Bip01 L UpperArm"), head("Bip01 L Forearm")
     arm_angle = math.degrees(math.atan2(ua.z - fa.z, math.hypot(fa.x - ua.x, fa.y - ua.y)))
-    # The facing direction from the nose; Female_Adult_16's 53-bone rig has no
-    # face bones, so there it comes from the foot to the toe.
+    # The facing direction from the nose. Three rigs have no nose bone
+    # (Female_Adult_16, 53 bones, no face bones; Police_Female_01 and
+    # Police_Male_02, 64 bones), so there it comes from the foot to the toe.
     if "Bip01 MNose" in b:
         front, back, facing = head("Bip01 MNose"), head("Bip01 Neck"), "nose"
     else:
