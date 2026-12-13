@@ -65,6 +65,8 @@ The demo has headless browser checks (Playwright). They need the converted avata
 npx playwright install chromium webkit   # once
 npm run demo:test:scroll                 # scroll position and focus when an avatar opens and closes
 BROWSER=webkit npm run demo:test:scroll  # the same in WebKit
+npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
+BROWSER=webkit npm run demo:test:retry   # the same in WebKit
 ```
 
 Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.

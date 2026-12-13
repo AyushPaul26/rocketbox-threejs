@@ -16,6 +16,7 @@
     "demo:build": "vite build demo",
     "demo:test:scroll": "node demo/open-scroll-test.mjs",
     "screenshots": "node demo/screenshots.mjs",
+    "demo:test:retry": "node demo/viewer-retry-test.mjs",
     "readme-images": "node scripts/readme-images.mjs && node demo/showcase-screenshots.mjs",
     "typecheck": "npm run typecheck --workspace rocketbox-threejs",
     "test": "npm run test --workspace rocketbox-threejs",
