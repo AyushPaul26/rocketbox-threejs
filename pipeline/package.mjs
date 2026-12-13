@@ -25,7 +25,8 @@
 // no dependencies beyond Node 22 (zlib.crc32).
 //
 // A release must be complete: the script refuses (exit 1) when report.json
-// lists failures, when its avatars differ from pipeline/avatars.json, when
+// lists failures or stale avatars (files kept from an earlier build after a
+// failed rebuild), when its avatars differ from pipeline/avatars.json, when
 // they were built with different face-shape sets, or when out/animations/ is
 // missing a clip file or its index.json does not match the files and
 // pipeline/clips.json, or when out/thumbs-posed/ lacks an avatar (a release
@@ -114,6 +115,12 @@ function incomplete(report, catalogue) {
   const problems = [];
   if (report.failed?.length) {
     problems.push(`${report.failed.length} avatar(s) failed to build: ${report.failed.map((f) => f.name).join(', ')}`);
+  }
+  if (report.stale?.length) {
+    problems.push(
+      `${report.stale.length} avatar(s) are stale (a rebuild failed, or the levels are older than the export, ` +
+        `so the files in out/ are from an earlier build): ${report.stale.map((f) => f.name).join(', ')}`,
+    );
   }
   const built = new Set(report.avatars.map((a) => a.name));
   const listed = new Set(catalogue.avatars.map((a) => a.id));
@@ -229,7 +236,12 @@ function main() {
   const { allowPartial, release: RELEASE } = parseArgs(process.argv.slice(2));
   const reportFile = join(OUT, 'report.json');
   if (!existsSync(reportFile)) throw new Error('no out/report.json: run `npm run build` first');
-  const report = JSON.parse(readFileSync(reportFile, 'utf8'));
+  let report;
+  try {
+    report = JSON.parse(readFileSync(reportFile, 'utf8'));
+  } catch (err) {
+    throw new Error(`out/report.json cannot be read (${err.message}): run \`npm run build\` again`, { cause: err });
+  }
   const catalogue = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'avatars.json'), 'utf8'));
   const anims = animations();
   const thumbs = thumbnails(report);

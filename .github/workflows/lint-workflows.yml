@@ -1,0 +1,76 @@
+name: Lint workflows
+
+# actionlint on the workflow files (it also runs shellcheck on their "run:"
+# scripts) and shellcheck on scripts/*.sh. Both are release binaries of a
+# fixed version, checked against their sha256 before they run. Dependabot
+# does not see these versions: raise them here, with the checksum of the
+# linux_amd64 / linux.x86_64 archive from the release page.
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+      - 'scripts/**/*.sh'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actionlint.yaml'
+      - 'scripts/**/*.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-workflows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ACTIONLINT_VERSION: 1.7.12
+  ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+  SHELLCHECK_VERSION: 0.12.0
+  SHELLCHECK_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+
+jobs:
+  lint:
+    name: Workflows and shell scripts (actionlint, shellcheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint and shellcheck
+        run: |
+          mkdir -p "$RUNNER_TEMP/lint/bin"
+          cd "$RUNNER_TEMP/lint"
+          curl -fsSL --retry 3 -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o shellcheck.tar.xz \
+            "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.linux.x86_64.tar.xz"
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" actionlint.tar.gz "$SHELLCHECK_SHA256" shellcheck.tar.xz > sha256.txt
+          sha256sum -c sha256.txt
+          tar -xzf actionlint.tar.gz -C bin actionlint
+          tar -xJf shellcheck.tar.xz -C bin --strip-components 1 "shellcheck-v$SHELLCHECK_VERSION/shellcheck"
+          # First on the PATH: the runner's own shellcheck is another version.
+          echo "$RUNNER_TEMP/lint/bin" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: |
+          actionlint -version
+          shellcheck --version
+
+      - name: actionlint
+        run: actionlint -color
+
+      - name: shellcheck
+        if: always()
+        run: |
+          shopt -s nullglob
+          files=(scripts/*.sh)
+          if (( ${#files[@]} == 0 )); then
+            echo "::notice::No scripts/*.sh to check."
+            exit 0
+          fi
+          shellcheck --color=always "${files[@]}"
+          echo "shellcheck: ${#files[@]} file(s) clean: ${files[*]}"

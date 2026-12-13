@@ -5,17 +5,26 @@
 //
 //   node demo/leak-test.mjs            starts Vite on a free port itself
 //   DEMO_URL=http://localhost:5173/ node demo/leak-test.mjs
+//   node demo/leak-test.mjs --fixture  the built demo (dist/) with the fixture avatars
 //
-// Exits 1 when something grew. Needs out/ from `npm run build`.
+// Exits 1 when something grew. Needs out/ from `npm run build`; with
+// --fixture, dist/ from `npm run demo:build` instead (demo/test-site.mjs).
+// DEMO_GL picks the WebGL backend: the GPU on macOS, SwiftShader elsewhere.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { createServer } from 'vite';
+import { browserArgs, serveFixtureSite } from './test-site.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const report = JSON.parse(readFileSync(join(ROOT, 'out', 'report.json'), 'utf8'));
+const args = process.argv.slice(2);
+if (args.some((a) => a !== '--fixture')) {
+  console.error(`unknown argument ${args.find((a) => a !== '--fixture')}`);
+  process.exit(1);
+}
+const site = args.includes('--fixture') ? await serveFixtureSite() : null;
+const report = site ? site.report : JSON.parse(readFileSync(join(ROOT, 'out', 'report.json'), 'utf8'));
 const LODS = ['high', 'mid', 'low', 'full'];
 const steps = [];
 for (const a of report.avatars) for (const lod of LODS) if (a.lods[lod]) steps.push({ id: a.name, lod });
@@ -25,9 +34,10 @@ if (steps.length < 2) {
 }
 const start = steps.find((s) => s.lod === 'mid') ?? steps[0];
 
-let server = null;
-let base = process.env.DEMO_URL;
+let server = site;
+let base = site ? site.url : process.env.DEMO_URL;
 if (!base) {
+  const { createServer } = await import('vite');
   server = await createServer({ configFile: join(ROOT, 'demo', 'vite.config.js'), server: { port: 0 }, logLevel: 'warn' });
   await server.listen();
   base = server.resolvedUrls.local[0];
@@ -55,7 +65,7 @@ function countGl() {
 
 const browser = await chromium.launch({
   headless: true,
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+  args: browserArgs(),
 });
 let failed = false;
 try {

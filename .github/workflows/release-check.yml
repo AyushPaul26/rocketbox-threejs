@@ -1,0 +1,76 @@
+name: Release check
+
+# Compares a pushed release tag with the files it tags: the versions in
+# package.json, src/package.json and package-lock.json, the newest heading of
+# CHANGELOG.md and its link definition, and the rocketbox-threejs version the
+# examples pin (scripts/check-release.mjs). v0.1.1 was tagged while
+# src/package.json still said 0.1.0, so 0.1.1 never reached npm.
+#
+# scripts/publish-release.sh runs the same check before it creates a release,
+# so this run on the tag is the second look, on the commit as tagged. To check
+# a release commit before that, run this by hand (Actions > Release check >
+# Run workflow, with the tag you are about to push), or locally:
+#   node scripts/check-release.mjs --tag v<version>
+#
+# On a branch or pull request that changes the script, its tests run and the
+# check itself only reports: no tag is involved there.
+on:
+  push:
+    # GitHub ignores `paths` for a pushed tag: every v<version> tag runs this,
+    # whatever its commit changed. The path filter applies to branches only.
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+    branches:
+      - '**'
+    paths:
+      - 'scripts/check-release.mjs'
+      - 'scripts/check-release.test.mjs'
+      - '.github/workflows/release-check.yml'
+  pull_request:
+    paths:
+      - 'scripts/check-release.mjs'
+      - 'scripts/check-release.test.mjs'
+      - '.github/workflows/release-check.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The tag to check the files against, such as v0.1.3. Empty: compare the files with each other only.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  release-check:
+    name: Release check (tag, versions, changelog, examples)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The script and its tests use Node alone: nothing to install.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Test the script
+        run: node --test scripts/check-release.test.mjs
+
+      - name: Check the tag against the files
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        env:
+          # A pushed tag is checked by its own name; a manual run by the tag typed in.
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+        run: node scripts/check-release.mjs
+
+      - name: Check the files as they are (report only)
+        if: github.ref_type != 'tag' && github.event_name != 'workflow_dispatch'
+        continue-on-error: true
+        run: node scripts/check-release.mjs

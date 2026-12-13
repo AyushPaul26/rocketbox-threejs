@@ -74,11 +74,37 @@ export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : null);
 
+/**
+ * Why the avatar list did not load: there is no index.json (`missing`), or
+ * there is one that cannot be used (`unreadable`); the message names it.
+ */
+export class AvatarListError extends Error {
+  readonly kind: 'missing' | 'unreadable';
+  constructor(kind: 'missing' | 'unreadable', message: string) {
+    super(message);
+    this.name = 'AvatarListError';
+    this.kind = kind;
+  }
+}
+
 export async function loadAvatarRows(signal?: AbortSignal): Promise<AvatarRow[]> {
-  const response = await fetch(`${AVATAR_BASE}index.json`, signal ? { signal } : {});
-  if (!response.ok) throw new Error(`${AVATAR_BASE}index.json: HTTP ${response.status}`);
-  const { avatars } = (await response.json()) as { avatars: ManifestAvatar[] };
-  return avatars
+  const url = `${AVATAR_BASE}index.json`;
+  const response = await fetch(url, signal ? { signal } : {});
+  if (!response.ok) {
+    // This project's dev server says in plain text which file it means.
+    const said = response.headers.get('content-type')?.startsWith('text/plain') ? (await response.text()).trim() : '';
+    throw new AvatarListError(response.status === 404 ? 'missing' : 'unreadable', said || `${url}: HTTP ${response.status}`);
+  }
+  let manifest: { avatars?: ManifestAvatar[] } | null;
+  try {
+    manifest = (await response.json()) as { avatars?: ManifestAvatar[] } | null;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    throw new AvatarListError('unreadable', `${url} is not JSON: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const avatars = manifest?.avatars;
+  if (!Array.isArray(avatars)) throw new AvatarListError('unreadable', `${url} has no "avatars" list`);
+  const rows = avatars
     .map((a): AvatarRow => {
       const levels: Partial<Record<Lod, LevelInfo>> = {};
       for (const lod of LOD_ORDER) {
@@ -107,6 +133,11 @@ export async function loadAvatarRows(signal?: AbortSignal): Promise<AvatarRow[]>
       };
     })
     .filter((r) => r.lods.length > 0);
+  // e.g. only the thumbnails zip was unzipped: the list is there, the .glb files are not
+  if (rows.length === 0 && avatars.length > 0) {
+    throw new AvatarListError('unreadable', `${url} lists ${avatars.length} avatars, but no .glb file of any of them is there.`);
+  }
+  return rows;
 }
 
 /** The level a URL asks for, falling back to what the avatar has (the demo's resolveRequest). */

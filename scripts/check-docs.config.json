@@ -1,0 +1,19 @@
+{
+  "wikiDirs": ["docs/wiki"],
+  "readme": "README.md",
+  "translationAllow": [],
+  "externalSkip": [
+    {
+      "prefix": "https://www.npmjs.com/",
+      "reason": "npmjs.com answers 403 to requests that do not come from a browser"
+    },
+    {
+      "prefix": "https://www.blender.org/",
+      "reason": "blender.org answers 403 to requests that do not come from a browser"
+    },
+    {
+      "prefix": "https://frontfamily.com",
+      "reason": "frontfamily.com answers 403 to GitHub's runners (it answers from other networks)"
+    }
+  ]
+}

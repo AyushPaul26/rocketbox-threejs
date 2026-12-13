@@ -1,0 +1,52 @@
+name: Demo build
+
+# Builds the demo before the merge, with the flags of the Pages workflow's
+# "Build the demo" step: pages.yml itself runs only after a push to main. The
+# avatars are not here (they come from a release), so this is the site alone.
+# The examples the site links to are not built here: the CI workflow builds
+# each one on every pull request (its Example jobs). No path filter, so the check can be
+# made required without leaving pull requests that touch nothing here waiting
+# for it; the job takes well under a minute.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Demo (build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # The devDependencies include Playwright; this job needs no browsers.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # The demo's own unit tests, the strict build's among them.
+      - name: Demo tests
+        run: node --test 'demo/*.test.mjs'
+
+      # demo/build.mjs: vite build, failing on an error and on a warning that
+      # something the page needs is missing. The base is the Pages URL's path,
+      # as pages.yml passes it (its BASE_PATH is /rocketbox-threejs).
+      - name: Build the demo
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run demo:build -- --base "$BASE_PATH/"

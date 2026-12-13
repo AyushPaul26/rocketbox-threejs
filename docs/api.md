@@ -173,6 +173,7 @@ Quaternion tracks set a bone's rotation outright; they are not added to the rest
 | `inPlace` | `false` | Default for `play`: hold the root's horizontal travel, keep its vertical bob. |
 | `fade` | `0.3` | Default crossfade, in seconds. |
 | `rootPositionOnly` | `true` | Keep position tracks only on the root nodes, so every bone keeps this avatar's own lengths. `false` applies every position track. |
+| `bounds` | `true` | Keep the skinned meshes' bounding spheres around the body, so the avatar is culled and picked where it is; see [Bounds and culling](#bounds-and-culling). `false` leaves the bounds to you. |
 
 | Property | Type | |
 |---|---|---|
@@ -188,13 +189,15 @@ play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
 
 Binds the clip (see `bind`) and plays it, crossfading from what plays now. The animator runs the crossfades itself, in `update`: each action fades from the weight it has at that moment, so a crossfade that interrupts another does not snap, and a clip that is still fading out is taken back where it is, without starting over. Actions are stopped once they have faded out.
 
+Starting a clip over crossfades as well: with `restart`, or when a play-once clip that has finished is played again, the pose on screen fades to the clip's first frame over `fade`, and the weights of the running actions keep adding up to 1. The mixer has one action per clip, and an action cannot fade into its own first frame, so the new run is a second action on a copy of the bound clip (same tracks, no keyframes copied; the copies are reused). The action `play` returns, and `current`, is therefore not always the one an earlier `play` of the same clip returned, and its `getClip()` may be a copy of what `bind` returns. With `fade: 0` a restart cuts, on the clip's own action. The mixer's `finished` and `loop` events come from the new run only: the old run is held where it is if it would reach its end or wrap while it fades out.
+
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
 | `fade` | the animator's `fade` | Crossfade time in seconds; `0` cuts. |
-| `loop` | `true` | `false` plays once and holds the last frame. |
+| `loop` | the clip's own `loop` (`true` when the clip carries none) | `false` plays once and holds the last frame. |
 | `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
 | `timeScale` | `1` | Playback speed. |
-| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
+| `restart` | `false` | Start from the first frame when this clip is already playing, crossfading from the pose it is in; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
 
 ### `bind(clip, inPlace?)`
 
@@ -218,7 +221,7 @@ Fades the current action out over `fade` seconds (the animator's `fade` when lef
 update(delta: number): void;
 ```
 
-Runs the crossfades and advances the mixer. Call it once per frame with the seconds since the last. three's `Timer` measures them (`Clock` is deprecated since r187):
+Runs the crossfades, advances the mixer and moves the meshes' bounding spheres to the pelvis (see [Bounds and culling](#bounds-and-culling)). Call it once per frame with the seconds since the last. three's `Timer` measures them (`Clock` is deprecated since r187):
 
 ```ts
 import { Timer } from 'three';
@@ -238,7 +241,30 @@ renderer.setAnimationLoop((time) => {
 dispose(): void;
 ```
 
-Stops every action and uncaches the mixer's bindings. The avatar is not touched.
+Stops every action and uncaches the mixer's bindings. The avatar is not touched, except that its meshes' bounding spheres are handed back to three (set to `null`), which computes them again in the pose of the next frame it draws.
+
+### Bounds and culling
+
+three computes a skinned mesh's bounding sphere once, in the pose of the first frame it draws, and never moves it. A clip that carries the pelvis away from there (`walk` not in place travels 1.46 m, `sit_down_table` 0.72 m) leaves the sphere behind: seen from close by, the avatar's meshes are culled while they are on screen, and a `Raycaster` misses them.
+
+The animator therefore keeps the bounds itself (the `bounds` option, on by default):
+
+- Each skinned mesh gets one sphere, centred on `Bip01 Pelvis` (the skeleton's top bone on a rig without one).
+- Its radius is how far the mesh can get from the pelvis in any pose: for every vertex and every bone that moves it, the length of the bone chain from the pelvis to that bone plus the vertex's distance from the bone, the largest of these, plus 5 % for the face shapes. It is measured once per geometry, when the first animator on it is made (1.2 ms for a `mid` avatar), and shared by clones. On `Female_Adult_01.mid` the spheres are 0.87 m (head), 0.88 m (hair and lashes) and 1.48 m (body); over its 25 clips no vertex comes nearer than 5 % of the radius to the surface.
+- `update` moves each sphere's centre to where the pelvis is, from the positions, rotations and scales of the nodes between the avatar's root and the pelvis. It reads no matrices and no vertices.
+
+Moving, turning or scaling `avatar.scene` needs nothing: the spheres are in each mesh's own space. The radius assumes the bones keep their lengths, which they do unless you scale bones below the pelvis or play clips that move or scale them (`rootPositionOnly: false`); in that case, or when you pose bones far outside a body's reach yourself, pass `bounds: false` and set `mesh.boundingSphere` or `mesh.frustumCulled` on `avatar.skinnedMeshes`. An avatar without an animator keeps three's own spheres, which are right as long as it stays where it was first drawn. A mesh's `boundingBox` is dropped in `update` when there is one (`Box3.setFromObject(avatar.scene)` computes it, in the pose of that moment, and `SkinnedMesh.raycast` then turns rays away on it): without a box three uses the sphere, and computes a fresh box the next time one is asked for. With `bounds: false` the box is left alone. A scale on `Bip01`, on the pelvis or on a node between them and `avatar.scene` is read in `update` and scales the radius, so it may change at any time and differ between clones.
+
+Why this and not something simpler, measured in Chromium on an Apple M3 Pro, `Female_Adult_01.mid` (5,563 vertices in 3 meshes) walking, per frame:
+
+| | 1 avatar | 200 avatars, all on screen | 200 avatars, one head close up |
+|---|---|---|---|
+| Spheres follow the pelvis (the default) | 0.0003 ms | 0.05 ms | 0.05 ms, 9 draw calls, 5.8 ms a frame |
+| `computeBoundingSphere()` on every mesh each frame | 0.83 ms | 137 ms | 139 ms, 5 draw calls, 147 ms a frame |
+| One sphere 3 m larger, never moved | 0 | 0 | 0, 31 draw calls, 8.9 ms a frame; wrong once a clip travels further than the margin |
+| `frustumCulled = false` | 0 | 0 | 0, 801 draw calls, 19.7 ms a frame; a `Raycaster` still misses the avatar |
+
+The first column of numbers is the cost of keeping the bounds; a whole frame (update and draw) takes 0.8 ms for one avatar and 16 to 18 ms for 200 on screen whichever way the bounds are kept, except for the 137 ms of recomputing them.
 
 ## `avatarLod`
 
@@ -347,6 +373,7 @@ interface AvatarAnimatorOptions {
   inPlace?: boolean;
   fade?: number;
   rootPositionOnly?: boolean;
+  bounds?: boolean;
 }
 ```
 
@@ -371,6 +398,18 @@ interface AvatarLodDistances {
 }
 ```
 
+### `ClipSetSource`
+
+What [`clipSetFromGltf`](#loadclipseturl-options) reads of a loaded glTF; the object GLTFLoader returns fits. On three before r180 the clips' info comes from `parser.json`, matched to each clip by name, so a filtered or reordered `animations` list is fine; without `parser` those clips have no info there.
+
+```ts
+interface ClipSetSource {
+  scene: Object3D;
+  animations: readonly AnimationClip[];
+  parser?: { json?: { animations?: readonly { name?: string; extras?: unknown }[] } };
+}
+```
+
 ## Clip sets
 
 The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
@@ -387,7 +426,7 @@ new AvatarAnimator(avatar).play(clips.clipFor('idle', avatar)!);
 
 ### `loadClipSet(url, options?)`
 
-Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoader (it needs the meshopt decoder); one with it is made when left out. `clipSetFromGltf(gltf)` does the same for a file you loaded yourself.
+Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoader (it needs the meshopt decoder); one with it is made when left out. `clipSetFromGltf(gltf)` does the same for a file you loaded yourself: pass the whole object GLTFLoader returns (on three before r180 the clips' info is read from its `parser.json`; see `clipInfo`).
 
 ### `clipSetUrl(skeleton, baseUrl?)`
 
@@ -411,6 +450,8 @@ Joins the base path and `rocketbox-anims-<skeleton>.glb`, keeping any query stri
 ### `clipInfo(clip)`
 
 What the build stored on a clip (`clip.userData`): `category`, `loop`, `rootMotion` (`'none'`, `'xy'` or `'xyz'`), `speed` (m/s, `xy` clips) and `source`. Null for a clip from elsewhere.
+
+The info is in the file as glTF extras. GLTFLoader copies them to `clip.userData` from three r180; on r160 to r179 `loadClipSet` and `clipSetFromGltf` copy them, so the result is the same on every supported three. A clip you take from a `GLTFLoader` result yourself on those versions has no info until it has been through `clipSetFromGltf`.
 
 ### `restMeasures(avatar)`
 

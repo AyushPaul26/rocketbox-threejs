@@ -61,7 +61,7 @@ The release (`out/release/`, 590 MB, published as the GitHub release `v0.1.0`) h
 
 `index.json` lists each avatar's id, category, gender, age, profession, bone count, and per level the file name, size, gzip size, sha256, triangles, vertices, face-shape count and map count, plus the archives' sizes and sha256. Every `.glb` carries `asset.copyright` = "Copyright (c) 2020 Microsoft. Microsoft Rocketbox, MIT License". Extensions used: `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization`.
 
-`npm run package` refuses to write a release (exit 1) when `report.json` lists failures, when its avatars differ from `pipeline/avatars.json`, or when they were built with different `--morphs` sets; `--allow-partial` packages anyway. Every sha256 in `index.json` was checked against the files, and `unzip -t` passes on every zip.
+`npm run package` refuses to write a release (exit 1) when `report.json` lists failures or stale avatars (files kept from an earlier build after a failed rebuild), when its avatars differ from `pipeline/avatars.json`, or when they were built with different `--morphs` sets; `--allow-partial` packages anyway. Every sha256 in `index.json` was checked against the files, and `unzip -t` passes on every zip.
 
 ## Build time
 
@@ -81,7 +81,7 @@ The download took 24 minutes (10.24 GB, about 7 MB/s, 6 connections), with no re
 Fixes from the review of the phase 1 pipeline, made before the mass build:
 
 - **Morph normals were clamped.** `meshopt()` at level `medium` quantizes morph target normals as normalized integers, which clamps their deltas to [-1, 1]; the raw deltas reach about 1.95 (a normal that flips), which bent jaw and eyelid normals by up to 60 degrees on 17 to 27 ARKit shapes per avatar. The build now quantizes everything else as before and keeps morph normals as floats, rounded to a 2^-10 grid with deltas under 1e-3 zeroed so meshopt still compresses them. Measured against Blender's export, the worst normal error at weight 1 is now 0.13 degrees (Female_Adult_01, Male_Child_02, Police_Female_01), and the file did not grow: Female_Adult_01 `mid` is 1.22 MB (1.19 MB before).
-- **A Python error in Blender exited with status 0**, so the build would have reused a stale export. Blender now runs with `--python-exit-code 1`, and the old export is deleted first.
+- **A Python error in Blender exited with status 0**, so the build would have reused a stale export. Blender now runs with `--python-exit-code 1` and exports into temporary files, which replace the old export only when the conversion succeeded (at first the old export was deleted before Blender started, which cost the earlier build when Blender could not run).
 - The MIT notice ships in every `.glb` (`asset.copyright`) and next to them (`out/LICENSE-ROCKETBOX.md`, `out/CREDITS.md`).
 - `keepMorphs` refuses a mesh left without face shapes and filters node weights too; each report entry records its morph sets.
 

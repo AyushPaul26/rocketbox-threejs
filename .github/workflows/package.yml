@@ -1,0 +1,62 @@
+name: Package
+
+# Packs the rocketbox-threejs npm package the way `npm publish` would and
+# checks the result before it can reach npm: the file list, publint,
+# @arethetypeswrong/cli, and an import of the installed tarball in Node, in a
+# bundle and under two TypeScript module resolutions
+# (scripts/check-package.mjs).
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'scripts/check-package.mjs'
+      - 'scripts/check-package.test.mjs'
+      - 'scripts/package-files.txt'
+      - 'scripts/package-check/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/package.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/check-package.mjs'
+      - 'scripts/check-package.test.mjs'
+      - 'scripts/package-files.txt'
+      - 'scripts/package-check/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/package.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  package:
+    name: Package (pack, publint, types, install)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # The root's devDependencies include Playwright; this job needs no browsers.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test the check
+        run: node --test scripts/check-package.test.mjs
+
+      - name: Check the package
+        run: node scripts/check-package.mjs

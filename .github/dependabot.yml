@@ -15,8 +15,39 @@ updates:
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
+      # three-min is three r160, the lowest version the package supports:
+      # `npm run test:min` runs the tests on it, so it must stay where it is.
+      - dependency-name: three-min
 
-  # The avatar table example has its own package.json and lockfile.
+  # The Vite examples have their own package.json and lockfile each.
+  - package-ecosystem: npm
+    directory: /examples/vite-library
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
+      - dependency-name: rocketbox-threejs
+
+  - package-ecosystem: npm
+    directory: /examples/react-three-fiber
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
+      - dependency-name: rocketbox-threejs
+
   - package-ecosystem: npm
     directory: /examples/react-avatar-table
     schedule:
@@ -27,8 +58,21 @@ updates:
           - minor
           - patch
     ignore:
-      # rocketbox-threejs is the repository's own src/ (file:../../src).
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
       - dependency-name: rocketbox-threejs
+
+  # The locked tools of scripts/check-package.mjs (publint, attw, esbuild,
+  # TypeScript) and the three it installs the packed library beside.
+  - package-ecosystem: npm
+    directory: /scripts/package-check
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
