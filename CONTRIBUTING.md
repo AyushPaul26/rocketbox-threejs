@@ -68,6 +68,19 @@ When a change affects the output, say so in the pull request with numbers: file 
 - Fill in the pull request template, and link the issue it fixes (`Closes #12`, one line per issue).
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change users would notice.
 
+## Releasing
+
+After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
+
+```bash
+for name in vite-library react-three-fiber react-avatar-table; do
+  (cd examples/$name && npm install rocketbox-threejs@<version> --save-exact)
+done
+node --test examples/examples.test.mjs
+```
+
+Commit the three `package.json` and `package-lock.json` files. The site does not wait for this: the Pages workflow builds the examples on the repository's `src/lib/` (`--mode source`).
+
 ## Licence
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE) of this repository. The avatars and animations themselves remain Microsoft's, under their own MIT licence ([LICENSE-ROCKETBOX.md](LICENSE-ROCKETBOX.md)).

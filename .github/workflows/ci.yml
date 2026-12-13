@@ -41,5 +41,40 @@ jobs:
       - name: Pipeline tests
         run: node --test 'pipeline/*.test.mjs'
 
+      # Reads files only: the examples' dependency, lockfiles, source mode and workflows.
+      - name: Examples tests
+        run: node --test examples/examples.test.mjs
+
       - name: Build
         run: npm run build --workspace rocketbox-threejs
+
+  # Each Vite example from its own lockfile, as a fresh clone installs it:
+  # on the published rocketbox-threejs its package.json pins (build), then on
+  # this commit's src/lib/ (build:source, which the Pages workflow uses).
+  examples:
+    name: Example (${{ matrix.example }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [vite-library, react-three-fiber, react-avatar-table]
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: examples/${{ matrix.example }}/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build on the published package
+        run: npm run build
+
+      - name: Build on the repository's loader
+        run: npm run build:source

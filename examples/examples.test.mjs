@@ -52,3 +52,33 @@ test('the Pages workflow builds every Vite example in source mode', () => {
   assert.deepEqual(loop[1].split(' ').sort(), [...VITE_EXAMPLES].sort());
   assert.match(loop[0], /npx vite build [^\n]*--mode source/);
 });
+
+test('CI runs this file and builds every Vite example both ways', () => {
+  const ci = read('..', '.github', 'workflows', 'ci.yml');
+  assert.match(ci, /node --test examples\/examples\.test\.mjs/);
+  const matrix = ci.match(/example: \[([a-z, -]+)\]/);
+  assert.ok(matrix, 'no matrix over the examples');
+  assert.deepEqual(matrix[1].split(', ').sort(), [...VITE_EXAMPLES].sort());
+  assert.match(ci, /working-directory: examples\/\$\{\{ matrix\.example \}\}/);
+  for (const command of ['npm ci --no-audit --no-fund', 'npm run build', 'npm run build:source']) {
+    assert.match(ci, new RegExp(`run: ${command}\n`), `CI does not run "${command}"`);
+  }
+  // the name branch protection requires
+  assert.match(ci, /name: Library \(typecheck, test, build\)\n/);
+});
+
+test('Dependabot watches the three examples and leaves the rocketbox-threejs pin alone', () => {
+  const dependabot = read('..', '.github', 'dependabot.yml');
+  assert.doesNotMatch(dependabot, /file:\.\.\/\.\.\/src/);
+  for (const name of VITE_EXAMPLES) {
+    const entry = dependabot.split('- package-ecosystem:').find((block) => block.includes(`directory: /examples/${name}\n`));
+    assert.ok(entry, `no entry for examples/${name}`);
+    assert.match(entry, /ignore:\n(\s+#[^\n]*\n)*\s+- dependency-name: rocketbox-threejs\n/, `examples/${name} does not ignore rocketbox-threejs`);
+  }
+});
+
+test('CONTRIBUTING says how to move the examples to a new release', () => {
+  const contributing = read('..', 'CONTRIBUTING.md');
+  assert.match(contributing, /npm install rocketbox-threejs@<version> --save-exact/);
+  for (const name of VITE_EXAMPLES) assert.ok(contributing.includes(`examples/${name}`), `examples/${name} is not named`);
+});

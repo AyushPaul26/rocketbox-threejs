@@ -16,7 +16,35 @@ updates:
         update-types:
           - version-update:semver-major
 
-  # The avatar table example has its own package.json and lockfile.
+  # The Vite examples have their own package.json and lockfile each.
+  - package-ecosystem: npm
+    directory: /examples/vite-library
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
+      - dependency-name: rocketbox-threejs
+
+  - package-ecosystem: npm
+    directory: /examples/react-three-fiber
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
+      - dependency-name: rocketbox-threejs
+
   - package-ecosystem: npm
     directory: /examples/react-avatar-table
     schedule:
@@ -27,7 +55,8 @@ updates:
           - minor
           - patch
     ignore:
-      # rocketbox-threejs is the repository's own src/ (file:../../src).
+      # The pinned rocketbox-threejs moves with each release of this
+      # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
       - dependency-name: rocketbox-threejs
 
   - package-ecosystem: github-actions
