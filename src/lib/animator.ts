@@ -13,8 +13,8 @@ import {
   Vector3,
 } from 'three';
 import { Avatar } from './avatar.js';
-import { BodyBounds } from './bounds.js';
 import { boneKey } from './names.js';
+import { BodyBounds } from './skin-bounds.js';
 
 export interface AvatarAnimatorOptions {
   /**
