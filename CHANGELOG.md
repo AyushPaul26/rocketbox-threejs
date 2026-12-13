@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - CI packs the npm package on every pull request and checks its file list, `publint`, `@arethetypeswrong/cli` and an import of the installed tarball with types (`scripts/check-package.mjs`, the Package workflow) ([#123](https://github.com/ch-bas/rocketbox-threejs/issues/123)).
+- CI measures the raw and gzip size of the built library and of a bundle that imports only `loadAvatar`, and reports the difference from a committed budget in the job summary (`scripts/size-budget.mjs`, the Size workflow; report only for now) ([#124](https://github.com/ch-bas/rocketbox-threejs/issues/124)).
 
 ### Fixed
 

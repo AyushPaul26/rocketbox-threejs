@@ -56,6 +56,21 @@ node --test scripts/check-package.test.mjs
 - The tarball is installed into an empty project beside `three`, which is a peer dependency. There `import { loadAvatar } from 'rocketbox-threejs'` must run in Node, bundle with esbuild, and typecheck under the `nodenext` and the `bundler` module resolution.
 
 The tools (publint, attw, esbuild, TypeScript) and the project's `three` and `@types/three` are in [scripts/package-check/](scripts/package-check/package.json): exact versions with a lockfile, so every run installs the same tree, and installed with `npm ci --ignore-scripts`, so no dependency's install script runs on your machine. Dependabot updates that folder. `--keep` leaves the temporary project in place to look at.
+### The size budget
+
+The Size workflow (`.github/workflows/size.yml`) measures the built library on every push and pull request that touches `src/` and writes a table to the job summary:
+
+```bash
+npm run build:lib
+node scripts/size-budget.mjs              # measure and compare with scripts/size-budget.json
+node --test scripts/size-budget.test.mjs
+```
+
+It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a minified bundle that imports only `loadAvatar` with `three` left external (built with the root's Vite), which shows what tree shaking leaves. [scripts/size-budget.json](scripts/size-budget.json) holds the sizes at the last update, and the table shows each change against them.
+
+- **What counts as over:** only the gzip size, and only past the growth the budget file allows (`allow`): a file may grow by 10% or by 500 bytes, whichever is more, and the bundle by 10%. Smaller growth shows as a difference, without a warning. A file that is not in the budget yet is listed as new, and a budget whose file is gone as gone; neither is a failure.
+- **Updating the budget:** when the growth is meant, or to record a new file, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit `scripts/size-budget.json` in the same pull request, with the reason in its description. `--update` writes the sizes as measured.
+- **Report only, for now:** the job passes whatever the sizes; it warns and marks the rows that are over their limit. To make it fail, set `SIZE_BUDGET_ENFORCE: 'true'` in `.github/workflows/size.yml` (locally: `node scripts/size-budget.mjs --enforce`).
 
 ## The pipeline (`pipeline/`)
 
