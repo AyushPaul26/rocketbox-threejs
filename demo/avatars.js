@@ -58,15 +58,21 @@ const searchWords = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 /** Avatars matching a filter `{ q, gender, age, profession }` (empty fields match all). */
 export function filterAvatars(avatars, filter) {
-  const words = searchWords(filter.q ?? '').flatMap((word) => SEARCH_ALIASES.get(word) ?? word);
-  return avatars.filter((a) => {
+  const query = searchWords(filter.q ?? '');
+  const phrase = query.join(' ');
+  const words = query.flatMap((word) => SEARCH_ALIASES.get(word) ?? word);
+  const exact = phrase
+    ? avatars.filter((a) => searchWords(a.id).join(' ') === phrase || searchWords(a.name ?? '').join(' ') === phrase)
+    : [];
+  const candidates = exact.length ? exact : avatars;
+  return candidates.filter((a) => {
     for (const key of ['gender', 'age']) {
       if (filter[key] && a[key] !== filter[key]) return false;
     }
     if (filter.profession === NO_PROFESSION ? a.profession : filter.profession && a.profession !== filter.profession) {
       return false;
     }
-    if (words.length === 0) return true;
+    if (exact.length || words.length === 0) return true;
     const terms = searchWords([a.id, a.name, a.gender, a.age, a.profession].join(' '));
     return words.every((word) => terms.some((term) => term.startsWith(word)));
   });

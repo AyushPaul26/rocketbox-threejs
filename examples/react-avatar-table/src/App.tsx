@@ -8,6 +8,7 @@ import {
   MORPH_PARAM,
   type View,
   isView,
+  AvatarListError,
   loadAvatarRows,
   paramOff,
   resolveLod,
@@ -34,6 +35,8 @@ const askedFade = Number(params.get('fade'));
 export function App() {
   const [rows, setRows] = useState<AvatarRow[]>([]);
   const [uiState, setUiState] = useState<'default' | 'error' | 'loading'>('loading');
+  // What is wrong with the index.json that is there; null when there is none.
+  const [listError, setListError] = useState<string | null>(null);
   const [selected, setSelected] = useState<AvatarRow | null>(null);
   const [lod, setLod] = useState<Lod>(DEFAULT_LOD);
   const [order, setOrder] = useState<string[]>([]);
@@ -88,6 +91,7 @@ export function App() {
       .catch((err: unknown) => {
         if (abort.signal.aborted) return;
         console.error(err);
+        setListError(err instanceof AvatarListError && err.kind === 'unreadable' ? err.message : null);
         setUiState('error');
       });
     return () => abort.abort();
@@ -241,6 +245,7 @@ export function App() {
           <DataGridPattern
             data={rows}
             uiState={uiState}
+            unreadable={listError}
             selectedId={selected?.id ?? null}
             onSelect={select}
             onOrderChange={setOrder}

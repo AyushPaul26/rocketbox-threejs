@@ -119,3 +119,14 @@ test('viewFor picks the view of a URL: viewer, examples or gallery', () => {
   assert.equal(viewFor('?avatar=Male_Adult_01', ''), 'viewer');
   assert.equal(viewFor('?avatar=Male_Adult_01', '#examples'), 'viewer'); // the avatar wins
 });
+
+test('pasted IDs and display names select the exact avatar without bypassing facets', () => {
+  const avatars = [
+    { id: 'Male_Adult_01', name: 'Male Adult 01', gender: 'male', age: 'adult', profession: null },
+    { id: 'Business_Male_01', name: 'Business Male 01', gender: 'male', age: 'adult', profession: 'Business' },
+  ];
+  for (const q of ['Male_Adult_01', 'male adult 01']) {
+    assert.deepEqual(filterAvatars(avatars, { q }).map((avatar) => avatar.id), ['Male_Adult_01']);
+    assert.deepEqual(filterAvatars(avatars, { q, profession: 'Business' }), []);
+  }
+});
