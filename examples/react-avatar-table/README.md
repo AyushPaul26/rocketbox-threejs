@@ -70,13 +70,13 @@ In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json` (th
 
 `npm run build` type-checks and writes `dist/`; it copies no avatars.
 
-## Checking the layout
-
-`node screenshots.mjs` opens the page in headless Chromium at 390 × 844, 768 × 1024, 900 × 1024 and 1440 × 900 and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 560 px, where the table no longer scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size. It needs Playwright, which `npm install` at the repository root installs.
-
 ## Where the files come from
 
 The base URL is, in order: `?base=<url>` on the page URL, the `VITE_AVATAR_BASE` environment variable at build time, or `./avatars/`. That folder holds what the unzipped release zips hold: `index.json`, `<Name>.<level>.glb`, `thumbs/<Name>.webp` and `animations/rocketbox-anims-{female,male}.glb`. The page reads the avatar list, and the levels each avatar has, from `index.json`: the level switch offers only the levels listed there.
+
+## Checking the layout
+
+`node screenshots.mjs` opens the page in headless Chromium at 390 × 844, 768 × 1024, 900 × 1024 and 1440 × 900 and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 560 px, where the table no longer scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size. It needs Playwright, which `npm install` at the repository root installs.
 
 ## Versions
 
