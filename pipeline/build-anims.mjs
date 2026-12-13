@@ -10,8 +10,8 @@
 //
 // Needs the FBX files (node pipeline/download-anims.mjs) and the two reference
 // avatars' FBX (Female_Adult_01, Male_Adult_01; node pipeline/download.mjs
-// --only <name>). Blender is found as in build.mjs: $BLENDER, else the usual
-// install paths.
+// --only <name>). Blender is found as in build.mjs (pipeline/blender.mjs): $BLENDER, else the
+// usual install paths.
 //
 // Output:
 //   out/animations/raw/<skeleton>/<clip>.glb|json   Blender's export and facts
@@ -45,6 +45,7 @@ import { gzipSync } from 'node:zlib';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { findBlender, probeBlender } from './blender.mjs';
 import { animationFiles } from './download-anims.mjs';
 import { closeRotationLoop, closeVectorLoop, rotationSeamDeg, vectorSeam } from './loop-seam.mjs';
 import { checkId, inside } from './paths.mjs';
@@ -75,19 +76,6 @@ function parseArgs(argv) {
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   return args;
-}
-
-function findBlender() {
-  const candidates = [
-    process.env.BLENDER,
-    '/Applications/Blender.app/Contents/MacOS/Blender',
-    '/usr/bin/blender',
-    '/usr/local/bin/blender',
-    '/snap/bin/blender',
-  ].filter(Boolean);
-  const found = candidates.find((p) => existsSync(p));
-  if (!found) throw new Error('Blender not found: set BLENDER to its executable');
-  return found;
 }
 
 function rigFbx(skeleton) {
@@ -153,6 +141,7 @@ function rawBase(file) {
 
 async function convertAll(files, args) {
   const blender = findBlender();
+  await probeBlender(blender);
   let done = 0;
   try {
     await mapLimit(files, args.jobs, async (file) => {

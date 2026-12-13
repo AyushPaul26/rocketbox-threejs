@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `npm run build` no longer deletes output it cannot replace. It checks the inputs of every selected avatar (the sources in `cache/`, or the export in `out/raw/` with `--skip-blender`) before it touches `out/`, skips an avatar without them and says what is missing, keeps an avatar's files when its conversion fails, and keeps the `report.json` entry of every avatar it did not rebuild, also in an `out/` filled from a release ([#66](https://github.com/ch-bas/rocketbox-threejs/issues/66)).
+- `npm run build` starts Blender once (`--version`) before it touches `out/` and stops with an error when that fails, instead of deleting the earlier build. `build.mjs` now looks for Blender where `build-anims.mjs` does: `BLENDER`, else the usual macOS and Linux install paths ([#19](https://github.com/ch-bas/rocketbox-threejs/issues/19)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

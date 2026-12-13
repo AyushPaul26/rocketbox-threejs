@@ -16,20 +16,33 @@
 //
 // Several avatars are built at once (`--jobs`, default 4): each runs Blender in
 // its own process, then optimises in a Node worker process of its own. One
-// failing avatar does not stop the run: it is listed under `failed` in the
-// report, and the script exits non-zero at the end.
+// failing avatar does not stop the run: the script goes on and exits non-zero
+// at the end.
+//
+// A run never removes output it cannot replace. Before anything in out/ is
+// touched, the inputs of every selected avatar are checked (its sources in
+// cache/ for Blender, its export in out/raw/ with --skip-blender) and Blender
+// is started once (`--version`). An avatar without its inputs is skipped: its
+// files and its report entry stay as they are. When no avatar can be built, or
+// Blender does not start, out/ is left untouched. Blender exports into
+// temporary files that replace the old export only when it succeeds; an
+// avatar's levels are removed only when a step fails after that, since they
+// would no longer match the export. report.json keeps the entry of every
+// avatar this run did not rebuild, and lists under `failed` the avatars that
+// have no usable output.
 //
 // `--resume` skips the steps whose outputs are newer than their inputs (the
 // downloaded FBX and TGA files and convert.py for Blender's export; the
 // export, the upstream PNG preview and this script for the levels of detail
 // and the thumbnail). A missing output always counts as stale.
 //
-// Blender is found through $BLENDER, else the macOS app path.
+// Blender is found through $BLENDER, else the usual install paths
+// (pipeline/blender.mjs).
 
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, freemem, totalmem } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { NodeIO } from '@gltf-transform/core';
@@ -45,6 +58,7 @@ import {
 } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { findBlender, probeBlender } from './blender.mjs';
 import { avatarFiles } from './download.mjs';
 import { checkId, inside } from './paths.mjs';
 
@@ -55,7 +69,6 @@ const OUT = join(ROOT, 'out');
 const RAW = join(OUT, 'raw');
 const THUMBS = join(OUT, 'thumbs');
 const CONVERT = join(ROOT, 'pipeline', 'convert.py');
-const BLENDER = process.env.BLENDER ?? '/Applications/Blender.app/Contents/MacOS/Blender';
 const CATALOGUE = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'avatars.json'), 'utf8'));
 const UPSTREAM = JSON.parse(readFileSync(join(ROOT, 'pipeline', 'upstream.json'), 'utf8'));
 
@@ -389,22 +402,34 @@ function run(cmd, argv, logFile) {
 const tail = (output, n = 15) => output.split('\n')
   .filter((l) => l.trim() && !l.includes('User property type')).slice(-n).join('\n');
 
-async function runBlender(avatar) {
+// Blender exports into <Name>.new.glb and <Name>.new.json, which replace the
+// old export only when the conversion succeeded: a stale export must never
+// pass for a fresh one, and a failed run must not cost the old one.
+// `onReplace` is called just before the old export is replaced.
+async function runBlender(avatar, blender, onReplace) {
   const exportDir = join(CACHE, avatar.folder, 'Export');
-  if (!existsSync(exportDir)) throw new Error(`missing ${exportDir}: download the avatar first`);
   const glb = join(RAW, `${avatar.name}.glb`);
   const report = join(RAW, `${avatar.name}.json`);
-  // A stale export must never pass for a fresh one.
-  for (const f of [glb, report]) rmSync(f, { force: true });
+  const newGlb = join(RAW, `${avatar.name}.new.glb`);
+  const newReport = join(RAW, `${avatar.name}.new.json`);
+  const discard = () => { for (const f of [newGlb, newReport]) rmSync(f, { force: true }); };
+  discard();
   // Without --python-exit-code, a Python exception still exits Blender with 0.
-  const res = await run(BLENDER, [
+  const res = await run(blender, [
     '-b', '--factory-startup', '--python-exit-code', '1', '-P', CONVERT, '--',
-    '--input', exportDir, '--name', avatar.name, '--output', glb, '--report', report,
+    '--input', exportDir, '--name', avatar.name, '--output', newGlb, '--report', newReport,
   ], join(RAW, `${avatar.name}.blender.log`));
-  if (res.error) throw new Error(`could not start Blender (${BLENDER}): ${res.error.message}`);
-  if (res.status !== 0 || !existsSync(glb) || !existsSync(report)) {
+  if (res.error) {
+    discard();
+    throw new Error(`could not start Blender (${blender}): ${res.error.message}`);
+  }
+  if (res.status !== 0 || !existsSync(newGlb) || !existsSync(newReport)) {
+    discard();
     throw new Error(`Blender exited with ${res.status ?? res.signal}:\n${tail(res.output)}`);
   }
+  onReplace();
+  renameSync(newGlb, glb);
+  renameSync(newReport, report);
   return res.output.split('\n').filter((l) => l.startsWith('[convert] warning'));
 }
 
@@ -445,6 +470,25 @@ function checkConversion(avatar) {
   const missing = fbx.missingColor ?? [];
   if (missing.length) throw new Error(`no colour texture for material(s) ${missing.join(', ')}`);
 }
+
+// What a run would do for one avatar, and which of the files it needs are
+// missing. Nothing is written here.
+function planAvatar(avatar, args) {
+  const needsBlender = !args.skipBlender && !(args.resume && rawIsFresh(avatar));
+  const needsOptimise = needsBlender || !(args.resume && lodsAreFresh(avatar, args.morphs));
+  const png = thumbSource(avatar);
+  const sources = avatarFiles(avatar.source).map((f) => f.local).filter((f) => f !== png);
+  const raw = [`${avatar.name}.glb`, `${avatar.name}.json`].map((f) => join(RAW, f));
+  const inputs = needsBlender ? sources : raw;
+  if (needsOptimise && png) inputs.push(png);
+  const missing = inputs.filter((f) => !existsSync(f)).map((f) => relative(ROOT, f));
+  const hints = [];
+  if (raw.some((f) => inputs.includes(f) && !existsSync(f))) hints.push('run without --skip-blender');
+  if (missing.some((f) => f.startsWith('cache'))) hints.push(`download it first (node pipeline/download.mjs --only ${avatar.name})`);
+  return { avatar, needsBlender, missing, hint: hints.join(' and ') };
+}
+
+const listSome = (items, n = 3) => (items.length > n ? `${items.slice(0, n).join(', ')} and ${items.length - n} more` : items.join(', '));
 
 function semaphore(limit) {
   let active = 0;
@@ -495,6 +539,29 @@ async function main() {
     .filter((a) => !args.only || a.name === args.only)
     .filter((a) => !args.category || a.category === args.category);
   if (!selected.length) throw new Error('no avatar matches --only/--category');
+
+  // Before anything in out/ is touched: every selected avatar's inputs, then Blender.
+  const plans = selected.map((avatar) => planAvatar(avatar, args));
+  const skipped = plans.filter((p) => p.missing.length);
+  const ready = plans.filter((p) => !p.missing.length);
+  for (const p of skipped) console.error(`${p.avatar.name} skipped, missing ${listSome(p.missing)}: ${p.hint}`);
+  if (!ready.length) {
+    console.error(`\nnothing to build: none of the ${selected.length} selected avatar(s) has its inputs. out/ is left as it was.`);
+    process.exitCode = 1;
+    return;
+  }
+  let blender = null;
+  if (ready.some((p) => p.needsBlender)) {
+    try {
+      blender = findBlender();
+      console.log(`${await probeBlender(blender)} (${blender})`);
+    } catch (err) {
+      console.error(`${err.message}\nout/ is left as it was.`);
+      process.exitCode = 1;
+      return;
+    }
+  }
+
   mkdirSync(RAW, { recursive: true });
   mkdirSync(THUMBS, { recursive: true });
   for (const f of NOTICES) copyFileSync(join(ROOT, f), join(OUT, f));
@@ -506,17 +573,19 @@ async function main() {
   const failed = [];
   const timings = {};
   const t0 = Date.now();
-  console.log(`${selected.length} avatars, ${args.jobs} jobs (${cpus().length} cores, ${(freemem() / 2 ** 30).toFixed(1)} of ${(totalmem() / 2 ** 30).toFixed(0)} GB free)`);
+  console.log(`${ready.length} avatars, ${args.jobs} jobs (${cpus().length} cores, ${(freemem() / 2 ** 30).toFixed(1)} of ${(totalmem() / 2 ** 30).toFixed(0)} GB free)`);
 
   let finished = 0;
-  await Promise.all(selected.map(async (avatar) => {
+  await Promise.all(ready.map(async ({ avatar, needsBlender }) => {
     const t = { blender: 0, optimise: 0 };
     let stage = 'blender';
+    // True once this run has started to replace the avatar's output.
+    let replacing = false;
     try {
-      if (!args.skipBlender && !(args.resume && rawIsFresh(avatar))) {
+      if (needsBlender) {
         await blenderSlot(async () => {
           const t1 = Date.now();
-          const warnings = await runBlender(avatar);
+          const warnings = await runBlender(avatar, blender, () => { replacing = true; });
           t.blender = +seconds(t1);
           for (const w of warnings) console.log(`  ${avatar.name}: ${w.replace('[convert] ', '')}`);
         });
@@ -527,41 +596,60 @@ async function main() {
       if (!(args.resume && lodsAreFresh(avatar, args.morphs))) {
         await optimiseSlot(async () => {
           const t1 = Date.now();
+          replacing = true;
           await runWorker(avatar, args.morphs);
           t.optimise = +seconds(t1);
         });
       }
       timings[avatar.name] = t;
       const ran = t.blender > 0 || t.optimise > 0;
-      console.log(`[${++finished}/${selected.length}] ${avatar.name}: ${ran ? `blender ${t.blender} s, optimise ${t.optimise} s` : 'up to date'}`);
+      console.log(`[${++finished}/${ready.length}] ${avatar.name}: ${ran ? `blender ${t.blender} s, optimise ${t.optimise} s` : 'up to date'}`);
     } catch (err) {
       const error = String(err.message ?? err);
-      failed.push({ name: avatar.name, stage, error });
-      // Never leave a failed avatar's old files where they could pass for new ones.
-      for (const f of [`${avatar.name}.entry.json`]) rmSync(join(RAW, f), { force: true });
-      for (const lod of Object.keys(LODS)) rmSync(join(OUT, `${avatar.name}.${lod}.glb`), { force: true });
-      console.error(`[${++finished}/${selected.length}] ${avatar.name} FAILED at ${stage}: ${error.split('\n')[0]}`);
+      failed.push({ name: avatar.name, stage, error, kept: !replacing });
+      // A failure before any new output was written keeps the old files. After
+      // that, never leave old levels where they could pass for new ones.
+      if (replacing) {
+        rmSync(join(RAW, `${avatar.name}.entry.json`), { force: true });
+        for (const lod of Object.keys(LODS)) rmSync(join(OUT, `${avatar.name}.${lod}.glb`), { force: true });
+      }
+      console.error(`[${++finished}/${ready.length}] ${avatar.name} FAILED at ${stage}${replacing ? '' : ' (its earlier files are kept)'}: ${error.split('\n')[0]}`);
     }
   }));
 
-  // The report lists every avatar with a current entry on disk, so a run with
-  // --only or --category keeps the others.
+  // The report lists every avatar with output: its current entry on disk,
+  // else its entry in the previous report (an out/ filled from a release has
+  // no out/raw/), so a run with --only or --category keeps the others, and a
+  // skipped avatar or one that failed before its files were replaced keeps
+  // its own. An avatar whose files this run removed has none.
+  const removed = new Set(failed.filter((f) => !f.kept).map((f) => f.name));
+  const before = new Map((previous.avatars ?? []).map((e) => [e.name, e]));
   const entries = all
-    .map((a) => join(RAW, `${a.name}.entry.json`))
-    .filter(existsSync)
-    .map((f) => JSON.parse(readFileSync(f, 'utf8')));
+    .filter((a) => !removed.has(a.name))
+    .map((a) => {
+      const file = join(RAW, `${a.name}.entry.json`);
+      return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : before.get(a.name);
+    })
+    .filter(Boolean);
   // A step skipped by --resume keeps the time recorded when it last ran.
   for (const e of entries) {
-    const before = previous.avatars?.find((p) => p.name === e.name)?.buildSeconds ?? {};
+    const earlier = before.get(e.name)?.buildSeconds ?? {};
     const now = timings[e.name] ?? {};
     e.buildSeconds = {
-      blender: now.blender || before.blender || 0,
-      optimise: now.optimise || before.optimise || 0,
+      blender: now.blender || earlier.blender || 0,
+      optimise: now.optimise || earlier.optimise || 0,
     };
   }
   const selectedNames = new Set(selected.map((a) => a.name));
+  // `failed` lists the avatars without usable output: this run's failures and
+  // skipped avatars that have no entry, and earlier failures still not built.
+  const built = new Set(entries.map((e) => e.name));
+  const newFailures = [
+    ...failed.map(({ name, stage, error }) => ({ name, stage, error })),
+    ...skipped.map((p) => ({ name: p.avatar.name, stage: 'inputs', error: `missing ${listSome(p.missing)}` })),
+  ].filter((f) => !built.has(f.name));
   const keptFailures = (previous.failed ?? [])
-    .filter((f) => !selectedNames.has(f.name) && !entries.some((e) => e.name === f.name));
+    .filter((f) => !built.has(f.name) && !newFailures.some((n) => n.name === f.name));
   const morphSets = [...new Set(entries.map((e) => JSON.stringify(e.morphs)))];
   const report = {
     upstream: { repository: CATALOGUE.repository, commit: CATALOGUE.commit, trial: UPSTREAM.trial },
@@ -572,16 +660,17 @@ async function main() {
     lods: LODS,
     totals: totals(entries),
     avatars: entries,
-    failed: [...failed, ...keptFailures].sort((a, b) => a.name.localeCompare(b.name)),
+    failed: [...newFailures, ...keptFailures].sort((a, b) => a.name.localeCompare(b.name)),
   };
   if (report.morphs === 'mixed') console.warn('warning: avatars in out/ were built with different --morphs sets');
   writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`);
 
   if (selected.length <= 6) printTable(entries.filter((e) => selectedNames.has(e.name)));
-  console.log(`\n${entries.length} avatars in out/report.json, ${report.failed.length} failed; this run: ${selected.length - failed.length} built, ${failed.length} failed in ${seconds(t0)} s`);
+  console.log(`\n${entries.length} avatars in out/report.json, ${report.failed.length} failed; this run: ${ready.length - failed.length} built, ${failed.length} failed, ${skipped.length} skipped in ${seconds(t0)} s`);
   for (const [lod, s] of Object.entries(report.totals)) console.log(`  ${lod.padEnd(5)} ${mb(s.bytes).padStart(11)}  gzip ${mb(s.gzipBytes).padStart(11)}`);
   for (const f of failed) console.error(`failed: ${f.name} (${f.stage}): ${f.error}`);
-  if (failed.length) process.exitCode = 1;
+  if (skipped.length) console.error(`skipped for missing inputs (listed above): ${listSome(skipped.map((p) => p.avatar.name), 6)}`);
+  if (failed.length || skipped.length) process.exitCode = 1;
   else if (keptFailures.length) {
     console.warn(
       `\nwarning: this run built everything it was asked to, but out/report.json still lists ${keptFailures.length} ` +
