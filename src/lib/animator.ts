@@ -43,7 +43,10 @@ export interface PlayOptions {
   inPlace?: boolean;
   /** Playback speed; 1 by default. */
   timeScale?: number;
-  /** Start again from the first frame when this clip is already playing. */
+  /**
+   * Start again from the first frame when this clip is already playing,
+   * crossfading from the pose it is in over `fade`.
+   */
   restart?: boolean;
 }
 
@@ -58,6 +61,9 @@ interface Ramp {
   duration: number;
   elapsed: number;
 }
+
+/** The share of the pose (action weight) under which a fading run is not seen. */
+const FAINT = 0.05;
 
 type TrackConstructor = new (
   name: string,
@@ -100,6 +106,12 @@ export class AvatarAnimator {
   /** Each motion node's "up", in its parent's space, captured at rest in the constructor. */
   private readonly restUp = new Map<Object3D, Vector3>();
   private readonly bound = new WeakMap<AnimationClip, Bound>();
+  /**
+   * A bound clip and its copies (the same tracks under another clip object).
+   * The mixer keeps one action per clip, and an action cannot fade into its
+   * own first frame: a restart plays a copy and fades the old run out.
+   */
+  private readonly copies = new WeakMap<AnimationClip, AnimationClip[]>();
   /** Weight ramps run by `update`: crossfades and fade-outs. */
   private readonly ramps = new Map<AnimationAction, Ramp>();
   private active: AnimationAction | null = null;
@@ -207,10 +219,16 @@ export class AvatarAnimator {
    * where it is, without starting over. Playing the clip that is already
    * playing changes nothing (not even `loop` or `timeScale`) unless
    * `restart` is set.
+   *
+   * A restart, and playing a play-once clip again after it has finished,
+   * crossfade too: from the pose the clip is in to its first frame. The new
+   * run is a second action on the same clip, so the action returned (and
+   * `current`) is not always the one an earlier `play` of this clip gave.
    */
   play(clip: AnimationClip, options: PlayOptions = {}): AnimationAction {
     const fade = Math.max(0, options.fade ?? this.options.fade);
-    const action = this.mixer.clipAction(this.bind(clip, options.inPlace ?? this.options.inPlace));
+    const bound = this.bind(clip, options.inPlace ?? this.options.inPlace);
+    const action = this.actionFor(bound, fade > 0, options.restart === true);
     const previous = this.active;
     if (previous === action && action.isRunning() && !options.restart) return action;
 
@@ -270,6 +288,60 @@ export class AvatarAnimator {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.active = null;
+  }
+
+  /**
+   * The action `play` uses for a bound clip. Without `restart`, the run that
+   * is going on: the current action, or one that is fading out (it is taken
+   * back). Otherwise an action that can start from the first frame. With a
+   * fade that must be one that holds no part of the pose now, so the runs
+   * that do can fade out under it: the clip's own action when it is free,
+   * else a copy of the clip (made once, then reused).
+   */
+  private actionFor(bound: AnimationClip, fading: boolean, restart: boolean): AnimationAction {
+    let copies = this.copies.get(bound);
+    if (!copies) this.copies.set(bound, (copies = [bound]));
+    const busy = new Set(this.playing());
+    if (!restart) {
+      let running: AnimationAction | null = null;
+      for (const action of busy) {
+        if (!copies.includes(action.getClip()) || !action.isRunning()) continue;
+        if (action === this.active) return action;
+        // fading out: the run that holds most of the pose is taken back
+        if (this.ramps.has(action) && (!running || action.getEffectiveWeight() > running.getEffectiveWeight())) {
+          running = action;
+        }
+      }
+      if (running) return running;
+    }
+    if (!fading) return this.mixer.clipAction(bound);
+    let faintest: AnimationAction | null = null;
+    let heaviest: AnimationAction | null = null;
+    for (const copy of copies) {
+      const action = this.mixer.clipAction(copy);
+      if (!busy.has(action)) return action;
+      if (!faintest || action.getEffectiveWeight() < faintest.getEffectiveWeight()) faintest = action;
+    }
+    // Every copy still holds part of the pose (restarts faster than the fade).
+    // A run that holds next to nothing hands its share to the heaviest run and
+    // starts over, so the copies stay a handful and the weights still sum to 1.
+    if (faintest && faintest.getEffectiveWeight() <= FAINT) {
+      for (const action of busy) {
+        if (action !== faintest && (!heaviest || action.getEffectiveWeight() > heaviest.getEffectiveWeight())) {
+          heaviest = action;
+        }
+      }
+      if (heaviest) {
+        // `play` ramps every run again from the weight it has now
+        heaviest.setEffectiveWeight(heaviest.getEffectiveWeight() + faintest.getEffectiveWeight());
+        this.halt(faintest);
+        return faintest;
+      }
+    }
+    const copy = new AnimationClip(bound.name, bound.duration, bound.tracks, bound.blendMode);
+    copy.userData = { ...bound.userData };
+    copies.push(copy);
+    return this.mixer.clipAction(copy);
   }
 
   /** Actions that contribute to the pose now. */

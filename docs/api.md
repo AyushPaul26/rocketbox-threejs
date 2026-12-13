@@ -188,13 +188,15 @@ play(clip: AnimationClip, options?: PlayOptions): AnimationAction;
 
 Binds the clip (see `bind`) and plays it, crossfading from what plays now. The animator runs the crossfades itself, in `update`: each action fades from the weight it has at that moment, so a crossfade that interrupts another does not snap, and a clip that is still fading out is taken back where it is, without starting over. Actions are stopped once they have faded out.
 
+Starting a clip over crossfades as well: with `restart`, or when a play-once clip that has finished is played again, the pose on screen fades to the clip's first frame over `fade`, and the weights of the running actions keep adding up to 1. The mixer has one action per clip, and an action cannot fade into its own first frame, so the new run is a second action on a copy of the bound clip (same tracks, no keyframes copied; the copies are reused). The action `play` returns, and `current`, is therefore not always the one an earlier `play` of the same clip returned, and its `getClip()` may be a copy of what `bind` returns. With `fade: 0` a restart cuts, on the clip's own action.
+
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
 | `fade` | the animator's `fade` | Crossfade time in seconds; `0` cuts. |
 | `loop` | `true` | `false` plays once and holds the last frame. |
 | `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
 | `timeScale` | `1` | Playback speed. |
-| `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
+| `restart` | `false` | Start from the first frame when this clip is already playing, crossfading from the pose it is in; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
 
 ### `bind(clip, inPlace?)`
 

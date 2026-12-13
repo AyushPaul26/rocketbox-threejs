@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `AvatarAnimator.play` crossfades when a clip starts over: `restart: true`, and playing a finished play-once clip again (a "wave again" button), fade from the pose on screen to the first frame instead of jumping (the pelvis moved 0.55 m in one frame on `sit_down_chair`). A restart during a crossfade keeps the weights at 1; they dropped to 0.5, which dipped the body toward its bind pose. The new run is a second action on the same clip, so `play` may return another action than before ([#56](https://github.com/ch-bas/rocketbox-threejs/issues/56)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
