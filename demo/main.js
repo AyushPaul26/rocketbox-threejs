@@ -128,42 +128,85 @@ function navigate(href, { replace = false } = {}) {
   return route();
 }
 
-// A load of the viewer script that failed (a network blip, or a hashed file
-// that a newer deploy removed) is dropped, so that the next avatar asks again.
+// The viewer script. A browser may remember a module that failed to load by
+// its URL and never ask for it again (WebKit does), so each attempt after a
+// failure adds a query to the URL of the same file. That URL is read from the
+// import below as the build wrote it (./viewer-<hash>.js); if it cannot be
+// read, the plain import runs again. The script's own imports are relative, so
+// it shares every other module with the page whatever its query. The query
+// changes only with a failure: once the script has loaded, asking again (a
+// viewer that could not start) gets the same module, not a second copy.
+const importViewer = () => import('./viewer.js');
+let viewerRetry = 0; // failed loads of the script so far
+function importViewerAgain() {
+  const specifier = /\bimport\(\s*["'`]([^"'`]+)["'`]\s*\)/.exec(String(importViewer))?.[1];
+  if (!specifier) return importViewer();
+  const url = new URL(specifier, import.meta.url);
+  url.searchParams.set('retry', String(viewerRetry));
+  return import(/* @vite-ignore */ url.href);
+}
+
+// Loads the script and starts the viewer. A failure is not kept: the next
+// avatar (or Try again) starts over. A script that did not load (a network
+// blip, or a hashed file that a newer deploy removed) is marked `viewerScript`;
+// a viewer that could not start (no WebGL, say) is marked `viewerStart`.
+async function loadViewer() {
+  let module;
+  try {
+    module = await (viewerRetry === 0 ? importViewer() : importViewerAgain());
+  } catch (err) {
+    viewerRetry += 1;
+    if (navigator.onLine !== false) viewerFailures += 1; // offline says nothing about the file
+    throw Object.assign(err, { viewerScript: true });
+  }
+  viewerFailures = 0;
+  try {
+    return module.createViewer({ avatars, navigate, avatarTags, viewerHref });
+  } catch (err) {
+    throw Object.assign(err, { viewerStart: true });
+  }
+}
+
 async function ensureViewer() {
-  viewerLoading ??= import('./viewer.js').then(
-    (m) => {
-      viewerFailures = 0;
-      return m.createViewer({ avatars, navigate, avatarTags, viewerHref });
-    },
-    (err) => {
-      viewerLoading = null;
-      viewerFailures += 1;
-      throw Object.assign(err, { viewerScript: true });
-    },
-  );
+  viewerLoading ??= loadViewer().catch((err) => {
+    viewerLoading = null;
+    throw err;
+  });
   viewer = await viewerLoading;
   return viewer;
 }
 
-// The stage's error for a viewer script that did not load. The second failure
-// in a row is taken for a file that is gone, which only a reload gets past.
-function showViewerScriptError(err) {
+// Without a viewer the stage shows alone, with the error and the way back:
+// the panel and Previous/Next have nothing behind them (style.css).
+function setViewerFailed(on) {
+  $('viewer').classList.toggle('viewer-failed', on);
+}
+
+// The stage's error when there is no viewer, with the one thing to do about
+// it, which gets the keyboard. Offline: try again. The script failed once: try
+// again. Twice in a row: taken for a file that is gone, which only a reload
+// gets past. The viewer could not start: its own message.
+function showViewerError(err) {
+  const offline = navigator.onLine === false;
+  const gone = !!err.viewerScript && !offline && viewerFailures >= 2;
+  const text = err.viewerStart
+    ? `The 3D viewer could not start in this browser (WebGL may be off): ${err.message}`
+    : offline
+      ? 'You are offline: the viewer could not load.'
+      : gone
+        ? 'The viewer did not load again. This page may be out of date.'
+        : 'The viewer did not load.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-small';
+  button.textContent = gone ? 'Reload the page' : 'Try again';
+  button.addEventListener('click', () => (gone ? location.reload() : route()));
   const box = $('error');
-  if (viewerFailures < 2) {
-    box.textContent = `Could not open the viewer: ${err.message}`;
-  } else {
-    const reload = document.createElement('button');
-    reload.type = 'button';
-    reload.className = 'btn btn-small';
-    reload.textContent = 'Reload the page';
-    reload.addEventListener('click', () => location.reload());
-    box.replaceChildren('Could not open the viewer again. This page may be out of date. ', reload);
-    box.hidden = false;
-    // The one thing left to do here: the keyboard is put on it.
-    if (document.body.dataset.view === 'viewer') reload.focus({ preventScroll: true });
-  }
+  box.replaceChildren(`${text} `, button);
+  setViewerFailed(true);
+  $('loading').hidden = true;
   box.hidden = false;
+  if (document.body.dataset.view === 'viewer') button.focus({ preventScroll: true });
 }
 
 // Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
@@ -248,13 +291,23 @@ async function route() {
   document.title = `${avatar.name} · rocketbox-threejs`;
   lastCardId = avatar.id;
   try {
-    if (!viewer) $('error').hidden = true; // a failed script load's message, while it is asked for again
+    if (!viewer) {
+      // No viewer yet. After a failure the stage says so while it is asked for again.
+      $('error').hidden = true;
+      $('loading').hidden = !$('viewer').classList.contains('viewer-failed');
+    }
     const v = await ensureViewer();
+    if ($('viewer').classList.contains('viewer-failed')) {
+      // Back from a failure: the panel shows again, and its title takes the
+      // focus that the error's button had.
+      setViewerFailed(false);
+      if (document.body.dataset.view === 'viewer') $('viewer-title').focus({ preventScroll: true });
+    }
     await v.show(avatar, lod, params);
   } catch (err) {
     console.error(err);
     const box = $('error');
-    if (err?.viewerScript) showViewerScriptError(err);
+    if (err?.viewerScript || err?.viewerStart) showViewerError(err);
     else if (box.hidden) {
       box.textContent = `Could not open the viewer: ${err.message}`;
       box.hidden = false;

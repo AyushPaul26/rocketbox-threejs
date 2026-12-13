@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- Demo: after a failed load of the viewer script, the next avatar asks for it again instead of repeating the error until a reload. When it fails twice in a row (the file is gone after a newer deploy), the error offers "Reload the page" ([#84](https://github.com/ch-bas/rocketbox-threejs/issues/84)).
+- Demo: after a failed load of the viewer script, the next avatar asks for it again instead of repeating the error until a reload. The error is in plain words and offers "Try again"; when the script fails twice in a row (the file is gone after a newer deploy) it offers "Reload the page", offline it says so, and a viewer that cannot start (no WebGL) has its own message ([#84](https://github.com/ch-bas/rocketbox-threejs/issues/84)).
 
 ## [0.1.2] - 2026-12-12
 
