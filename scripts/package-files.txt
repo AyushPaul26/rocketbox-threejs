@@ -7,6 +7,10 @@ dist/animator.d.ts
 dist/animator.d.ts.map
 dist/animator.js
 dist/animator.js.map
+dist/asset-url.d.ts
+dist/asset-url.d.ts.map
+dist/asset-url.js
+dist/asset-url.js.map
 dist/avatar.d.ts
 dist/avatar.d.ts.map
 dist/avatar.js
@@ -36,6 +40,7 @@ dist/skin-bounds.d.ts.map
 dist/skin-bounds.js
 dist/skin-bounds.js.map
 lib/animator.ts
+lib/asset-url.ts
 lib/avatar.ts
 lib/clips.ts
 lib/dispose.ts

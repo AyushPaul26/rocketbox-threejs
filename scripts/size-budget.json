@@ -9,13 +9,17 @@
       "raw": 16630,
       "gzip": 5116
     },
+    "dist/asset-url.js": {
+      "raw": 312,
+      "gzip": 222
+    },
     "dist/avatar.js": {
-      "raw": 10113,
-      "gzip": 3418
+      "raw": 9944,
+      "gzip": 3336
     },
     "dist/clips.js": {
-      "raw": 10410,
-      "gzip": 3706
+      "raw": 10398,
+      "gzip": 3703
     },
     "dist/dispose.js": {
       "raw": 2730,
@@ -38,8 +42,8 @@
       "gzip": 3068
     },
     "bundle: import { loadAvatar }": {
-      "raw": 5718,
-      "gzip": 2218
+      "raw": 5779,
+      "gzip": 2229
     }
   }
 }
