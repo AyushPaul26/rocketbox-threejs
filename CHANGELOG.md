@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI builds the demo on every push and pull request, and the build (`npm run demo:build`) now fails on a Vite warning as well as on an error ([#121](https://github.com/ch-bas/rocketbox-threejs/issues/121)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

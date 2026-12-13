@@ -41,6 +41,16 @@ CI runs lint, typecheck, test and build on every push and pull request; all four
 - Add or update a test in `src/test/` for any behaviour change. The tests build a tiny skinned avatar in memory (`src/test/fixture.ts`), so they need no converted files.
 - A change to the public API must update [docs/api.md](docs/api.md) and the README's quick start if it is affected.
 
+## The demo (`demo/`)
+
+```bash
+npm run demo                     # the dev server, with the avatars in out/
+npm run demo:build               # the production build into dist/
+node --test 'demo/*.test.mjs'    # the demo's unit tests
+```
+
+CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): it runs the two commands above, the tests first. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails on a warning. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. The build needs no avatars: without `out/` it writes the site alone.
+
 ## The pipeline (`pipeline/`)
 
 The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.

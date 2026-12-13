@@ -13,7 +13,7 @@
     "build": "node pipeline/build.mjs",
     "package": "node pipeline/package.mjs",
     "demo": "vite demo",
-    "demo:build": "vite build demo",
+    "demo:build": "node demo/build.mjs",
     "screenshots": "node demo/screenshots.mjs",
     "readme-images": "node scripts/readme-images.mjs && node demo/showcase-screenshots.mjs",
     "typecheck": "npm run typecheck --workspace rocketbox-threejs",
