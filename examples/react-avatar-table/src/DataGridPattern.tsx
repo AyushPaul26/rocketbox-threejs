@@ -12,7 +12,11 @@
 // was selected from outside (previous / next, the avatar palette).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type AvatarRow, cap, EVERYDAY, formatBytes } from './avatars';
+import { AVATAR_BASE, type AvatarRow, cap, EVERYDAY, formatBytes } from './avatars';
+
+// True when the list comes from this project's dev server, which serves the
+// repository's out/ folder as ./avatars/ (vite.config.js).
+const FROM_OUT = import.meta.env.DEV && AVATAR_BASE === './avatars/';
 
 type SortKey = 'name' | 'gender' | 'age' | 'profession' | 'midBytes';
 type SortDir = 'asc' | 'desc';
@@ -22,13 +26,15 @@ const ROWS_PER_PAGE = 10;
 export interface DataGridProps {
   data: AvatarRow[];
   uiState: 'default' | 'error' | 'loading';
+  /** With uiState 'error': what is wrong with the index.json found; absent or null when none was found. */
+  unreadable?: string | null;
   selectedId: string | null;
   onSelect: (row: AvatarRow) => void;
   /** The ids in the order shown (search and sort applied). */
   onOrderChange?: (ids: string[]) => void;
 }
 
-export default function DataGridPattern({ data, uiState, selectedId, onSelect, onOrderChange }: DataGridProps) {
+export default function DataGridPattern({ data, uiState, unreadable, selectedId, onSelect, onOrderChange }: DataGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState('');
@@ -101,7 +107,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
   const accentInk = '#1b1305';
   const accentSoft = 'rgba(243,176,74,0.14)';
   const shimmer = 'rgba(255,255,255,0.05)';
-  const cellPad = '8px 10px';
+  const cellPad = '8px';
   const fontSize = '14px';
 
   const columns: { key: SortKey; label: string; width?: string; align?: 'right' }[] = [
@@ -120,7 +126,21 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
           <div>
             <div style={{ fontWeight: 700, color: '#ffb4a8', fontSize: '15px', marginBottom: '2px' }}>Could not load the avatar list</div>
             <div style={{ color: textSecondary, fontSize: '13px' }}>
-              No <code>index.json</code> at the avatar base URL. Build <code>out/</code> or unzip a release there (see the README).
+              {unreadable ? (
+                <>The avatar list is there, but it cannot be read. {unreadable}</>
+              ) : FROM_OUT ? (
+                <>
+                  No <code>index.json</code> at <code>{AVATAR_BASE}</code>. The dev server looked in the repository&rsquo;s{' '}
+                  <code>out/</code> folder for <code>index.json</code> (release zips unzipped there),{' '}
+                  <code>release/index.json</code> (<code>npm run package</code>) and <code>report.json</code> (
+                  <code>npm run build</code>) and found none: see the README.
+                </>
+              ) : (
+                <>
+                  No <code>index.json</code> at <code>{AVATAR_BASE}</code>. Serve the unzipped release zips there, or point{' '}
+                  <code>?base=</code> at where they are (see the README).
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -193,7 +213,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
           <table aria-label="Rocketbox avatars" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ padding: cellPad, width: '60px', borderBottom: `2px solid ${borderColor}` }}>
+                <th style={{ padding: cellPad, width: '56px', borderBottom: `2px solid ${borderColor}` }}>
                   <span className="ff-visually-hidden">Preview</span>
                 </th>
                 {columns.map((col) => (
@@ -244,7 +264,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
                       transition: 'background 0.15s',
                     }}
                   >
-                    <td style={{ padding: '6px 10px' }}>
+                    <td style={{ padding: '6px 8px' }}>
                       {/* The 256 × 144 full-body preview, cropped to head and shoulders. The posed
                           thumbnails share one scale, so a child's head sits lower in the picture. */}
                       <span style={{ display: 'block', position: 'relative', width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', background: '#283039' }}>

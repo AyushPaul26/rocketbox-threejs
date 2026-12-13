@@ -9,6 +9,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - CI lints the workflow files with actionlint and `scripts/*.sh` with ShellCheck, and labels pull requests by the paths they change (`.github/labeler.yml`).
+### Fixed
+
+- `scripts/publish-release.sh --dry-run` exits 1 when a check failed, so it can gate a script or a CI job. A release without levels or avatars is a failed check, and so is any answer from `gh` or `origin` other than "there is no such release or tag" (not signed in, no network) ([#68](https://github.com/ch-bas/rocketbox-threejs/issues/68)).
+- `npm run build` no longer deletes output it cannot replace. It checks the inputs of every selected avatar (the sources in `cache/`, or the export in `out/raw/` with `--skip-blender`) before it touches `out/`, skips an avatar without them and says what is missing, keeps an avatar's files when its conversion fails and lists it under `stale` in `report.json` (`npm run package` and the release script refuse a report with stale avatars), and keeps the `report.json` entry of every avatar it did not rebuild, also in an `out/` filled from a release ([#66](https://github.com/ch-bas/rocketbox-threejs/issues/66)).
+- `npm run build` starts Blender once (`--version`) before it touches `out/` and stops with an error when that fails or gives no answer in 30 s, instead of deleting the earlier build. `build.mjs` now looks for Blender where `build-anims.mjs` does: `BLENDER`, else the usual macOS and Linux install paths ([#19](https://github.com/ch-bas/rocketbox-threejs/issues/19)).
+- On three r160 to r179, clips loaded with `loadClipSet` or `clipSetFromGltf` keep their info (`clipInfo` returned null for every clip), and `clips.clipFor()` no longer throws for an avatar that needs the pelvis scaled, such as a child. CI runs the tests on three r160 as well as on the latest ([#5](https://github.com/ch-bas/rocketbox-threejs/issues/5)).
+- `AvatarAnimator.play` crossfades when a clip starts over: `restart: true`, and playing a finished play-once clip again (a "wave again" button), fade from the pose on screen to the first frame instead of jumping (the pelvis moved 0.55 m in one frame on `sit_down_chair`). A restart during a crossfade keeps the weights at 1; they dropped to 0.5, which dipped the body toward its bind pose. The new run is a second action on the same clip, so `play` may return another action than before; the old run fires no `finished` or `loop` event while it fades out ([#56](https://github.com/ch-bas/rocketbox-threejs/issues/56)).
+- A walking or seated avatar seen from close by no longer loses its head or vanishes, and a `Raycaster` finds it where it is. three keeps a skinned mesh's bounding sphere where the first frame was drawn; `AvatarAnimator` now keeps one sphere per mesh around the pelvis and moves it in `update` (0.05 ms a frame for 200 avatars). A mesh's stale `boundingBox` (left by `Box3.setFromObject`) is dropped too, since a `Raycaster` rejects on it. The new `bounds: false` option leaves the bounds to you ([#53](https://github.com/ch-bas/rocketbox-threejs/issues/53)).
+- Demo: an avatar opened from far down the gallery shows at the top of the page, with the stage in view, instead of scrolled past it (on a phone the avatar was off screen). Back and forward return the gallery to the scroll position it was left at ([#80](https://github.com/ch-bas/rocketbox-threejs/issues/80)).
+- Demo: after a failed load of the viewer script, the next avatar asks for it again instead of repeating the error until a reload. The error is in plain words and offers "Try again"; when the script fails twice in a row (the file is gone after a newer deploy) it offers "Reload the page", offline it says so, and a viewer that cannot start (no WebGL) has its own message ([#84](https://github.com/ch-bas/rocketbox-threejs/issues/84)).
+- React avatar table example: release zips unzipped into `out/`, as its README says, gave a 500 in development, because the dev server never read the `out/index.json` they unpack. It now takes `out/index.json` first, then `out/release/index.json`, then `out/report.json`; with none, the request answers 404 and the page names the three places, and a list that cannot be read is named instead of ending in a stack trace. The list offers only the levels whose `.glb` is on disk, and any file missing under `./avatars/` answers 404 instead of the page's HTML ([#95](https://github.com/ch-bas/rocketbox-threejs/issues/95)).
+- React avatar table example: the 3D view was 0 px wide on phones and tablets (up to 900 px) and the page scrolled sideways; the viewer now takes the full width of the column. The table pane is 576 px wide from 1000 px up (16 px more on desktop, with cells 2 px tighter on each side), so the "Mid size" column is no longer cut off, and the one-column layout now runs up to 999 px. `node screenshots.mjs` in the example checks the stage and table widths at nine sizes ([#33](https://github.com/ch-bas/rocketbox-threejs/issues/33)).
+- The Vite examples (`vite-library`, `react-three-fiber`, `react-avatar-table`) run from a fresh clone with `npm install && npm run dev`: they depend on the published `rocketbox-threejs` 0.1.2 instead of a link to `src/`, which had no `dist/` until the library was built at the root. `npm run dev:source` and `npm run build:source` (Vite's `--mode source`) run them on the repository's `src/lib/` instead, and the Pages workflow builds them that way. CI builds each example both ways ([#94](https://github.com/ch-bas/rocketbox-threejs/issues/94)).
 
 ## [0.1.2] - 2026-12-12
 
@@ -21,6 +34,8 @@ The first fixes from outside contributors.
 - The demo keeps keyboard focus on the selected animation category when it rebuilds its controls. Thanks to [@daichunghy](https://github.com/daichunghy) ([#47](https://github.com/ch-bas/rocketbox-threejs/pull/47)).
 
 ## [0.1.1] - 2026-12-12
+
+This release was not published to npm.
 
 ### Added
 
@@ -61,6 +76,7 @@ The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in fou
 - Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the avatar they open, not to every later one; `inplace` takes 0, false, off or no; a finished play-once clip replays on a second click.
 - Samples fall back to the child's gender for the clip set.
 
-[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.0

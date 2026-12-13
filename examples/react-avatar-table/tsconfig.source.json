@@ -1,0 +1,13 @@
+{
+  // npm run build:source: type-checks against the loader's source in the
+  // repository's src/ folder (see loaderSource in vite.config.js), with this
+  // project's copy of the three.js types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "rocketbox-threejs": ["../../src/lib/index.ts"],
+      "three": ["./node_modules/@types/three"],
+      "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
+    }
+  }
+}
