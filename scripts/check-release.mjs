@@ -6,24 +6,33 @@
 //
 // Options:
 //   --tag <tag>        the tag, `v<version>`; also read from RELEASE_TAG
+//   --files-only       a release of the avatar files without a new npm package:
+//                      src/package.json may carry another version (see below)
 //   --root <dir>       the repository to check (default: this one)
 //   --registry <url>   the npm registry (default: https://registry.npmjs.org)
 //   --offline          do not ask the registry which versions are published
+//   --lines            print the check lines alone, for scripts/publish-release.sh
 //
 // It checks that
 //   - package.json, src/package.json and package-lock.json (the root and the
-//     src workspace) carry the same version;
+//     src workspace) carry the same version: the npm package version is the
+//     release version. With --files-only the src versions need only agree
+//     with each other, and the output says that they were not compared;
 //   - the newest "## [<version>]" heading of CHANGELOG.md is that version and
 //     has a link definition, "[<version>]: <url>", that names v<version>;
+//   - the "[Unreleased]" link, when the changelog has that heading, compares
+//     from the newest version's tag: ".../compare/v<version>...HEAD";
 //   - the tag, when given, is v<version>;
 //   - every example that depends on rocketbox-threejs either links the
 //     repository's src/ (file:) or pins an exact version that is published on
 //     npm, the same one as in its lockfile.
 //
-// The Release check workflow runs it on every pushed v* tag. Exit code 0 when
-// everything holds, 1 when a check fails, 2 on a usage error.
+// scripts/publish-release.sh runs it among its checks, so a mismatch stops a
+// release before anything is created; the Release check workflow runs it
+// again on every pushed v* tag. Exit code 0 when everything holds, 1 when a
+// check fails, 2 on a usage error.
 
-import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -76,7 +85,7 @@ export function readRepo(root) {
  * The checks, as `{ ok, text }` lines; `ok` is true, false or 'skip'.
  * `published` is the list of versions on npm, or null when it was not asked.
  */
-export function checkRelease(repo, { tag = null, published = null } = {}) {
+export function checkRelease(repo, { tag = null, published = null, filesOnly = false } = {}) {
   const lines = [];
   const ok = (text) => lines.push({ ok: true, text });
   const fail = (text) => lines.push({ ok: false, text });
@@ -89,13 +98,20 @@ export function checkRelease(repo, { tag = null, published = null } = {}) {
   else ok(`package.json ${version}`);
 
   const same = (label, got) => (got === version ? ok(`${label} ${got}`) : fail(`${label} says ${got ?? 'nothing'}, package.json ${version}`));
+  // The npm package version is the release version, unless the release is of the files only.
+  const libVersion = repo.libPkg?.version;
   if (!repo.libPkg) fail('src/package.json is missing');
-  else same('src/package.json', repo.libPkg.version);
+  else if (!filesOnly) same('src/package.json', libVersion);
+  else if (libVersion === version) ok(`src/package.json ${libVersion}`);
+  else skip(`files-only release: src/package.json is ${libVersion}, not compared with ${version}; no npm package ${version} comes of this release`);
   if (!repo.lock) fail('package-lock.json is missing');
   else {
     same('package-lock.json', repo.lock.version);
     same('package-lock.json, the root package,', repo.lock.packages?.['']?.version);
-    same('package-lock.json, the src workspace,', repo.lock.packages?.src?.version);
+    const lockLib = repo.lock.packages?.src?.version;
+    if (!filesOnly) same('package-lock.json, the src workspace,', lockLib);
+    else if (lockLib === libVersion) ok(`package-lock.json, the src workspace, ${lockLib}`);
+    else fail(`package-lock.json, the src workspace, says ${lockLib ?? 'nothing'}, src/package.json ${libVersion}`);
   }
 
   // Changelog
@@ -110,6 +126,14 @@ export function checkRelease(repo, { tag = null, published = null } = {}) {
       if (link === undefined) fail(`CHANGELOG.md: [${newest}] has no link definition (a line "[${newest}]: <url>" at the end)`);
       else if (!link.endsWith(`v${newest}`)) fail(`CHANGELOG.md: the link of [${newest}] does not end in v${newest}: ${link}`);
       else ok(`CHANGELOG.md: [${newest}] links to ${link}`);
+      // "[Unreleased]" must start where the newest release ends, or its link shows released changes.
+      if (/^## \[Unreleased\]/im.test(repo.changelog)) {
+        const links = changelogLinks(repo.changelog);
+        const unreleased = links.Unreleased ?? links.unreleased;
+        if (unreleased === undefined) fail('CHANGELOG.md: [Unreleased] has no link definition');
+        else if (!unreleased.endsWith(`/compare/v${newest}...HEAD`)) fail(`CHANGELOG.md: the [Unreleased] link must end in /compare/v${newest}...HEAD: ${unreleased}`);
+        else ok(`CHANGELOG.md: [Unreleased] compares from v${newest}`);
+      }
     }
   }
 
@@ -164,12 +188,14 @@ export async function publishedVersions(registry, name = PACKAGE) {
   return Object.keys((await response.json()).versions ?? {});
 }
 
-/** `{ tag, root, registry, offline }` or `{ error }`. */
+/** `{ tag, root, registry, offline, filesOnly, lines }` or `{ error }`. */
 export function parseArgs(argv, env = {}) {
-  const options = { tag: env.RELEASE_TAG || null, root: null, registry: 'https://registry.npmjs.org', offline: false };
+  const options = { tag: env.RELEASE_TAG || null, root: null, registry: 'https://registry.npmjs.org', offline: false, filesOnly: false, lines: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--offline') options.offline = true;
+    else if (arg === '--files-only') options.filesOnly = true;
+    else if (arg === '--lines') options.lines = true;
     else if (arg === '--tag' || arg === '--root' || arg === '--registry') {
       const value = argv[++i];
       if (value === undefined || value === '') return { error: `${arg} needs a value` };
@@ -202,9 +228,13 @@ async function main(argv) {
       lines.push({ ok: false, text: `could not ask the registry for the published versions: ${error.cause?.message ?? error.message}` });
     }
   }
-  lines.push(...checkRelease(repo, { tag: options.tag, published: lines.length ? null : published }));
+  lines.push(...checkRelease(repo, { tag: options.tag, published: lines.length ? null : published, filesOnly: options.filesOnly }));
 
   const bad = failed(lines);
+  if (options.lines) {
+    console.log(report(lines));
+    return bad.length ? 1 : 0;
+  }
   const title = `Release check${options.tag ? ` for ${options.tag}` : ''}`;
   const verdict = bad.length ? `${bad.length} check(s) failed.` : 'Everything agrees.';
   console.log(`${title}\n${report(lines)}\n\n${verdict}`);
@@ -215,6 +245,7 @@ async function main(argv) {
   return bad.length ? 1 : 0;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as a command, not imported. Both paths are resolved: a checkout may sit behind a symlink.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   process.exitCode = await main(process.argv.slice(2));
 }

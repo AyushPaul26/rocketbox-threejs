@@ -10,6 +10,8 @@
 #   --notes-file <file>  release notes from this file instead of CHANGELOG.md's
 #                        "## [<version>]" section
 #   --repo <owner/name>  default: ch-bas/rocketbox-threejs
+#   --files-only         a release of the avatar files without a new npm package:
+#                        src/package.json may carry another version
 #
 # The avatars can't be built in CI (Blender, 11 GB of sources), so this runs
 # locally after:
@@ -18,12 +20,15 @@
 #   node pipeline/build-anims.mjs    # out/animations/: the two clip sets
 #   npm run package                  # out/release/: the zips and index.json
 #
-# It checks out/release/index.json against the files (every archive's size and
-# sha256, the animations archive included, the version against package.json,
-# the avatars against out/report.json; a release without levels or avatars is
-# refused), then runs `gh release create
-# v<version>` with every zip, index.json and report.json, on the commit at
-# HEAD, which must be on origin.
+# It runs scripts/check-release.mjs (the versions in package.json,
+# src/package.json and the lockfile, the changelog heading and its links, the
+# tag, the version the examples pin: the npm package version must be the
+# release version, unless --files-only), and checks out/release/index.json
+# against the files (every archive's size and sha256, the animations archive
+# included, the version against package.json, the avatars against
+# out/report.json; a release without levels or avatars is refused), then runs
+# `gh release create v<version>` with every zip, index.json and report.json,
+# on the commit at HEAD, which must be on origin.
 # The Pages workflow deploys from the latest published release; run it by hand
 # after publishing (gh workflow run pages.yml).
 
@@ -37,14 +42,16 @@ REPO=ch-bas/rocketbox-threejs
 DRY_RUN=false
 DRAFT=true
 NOTES_FILE=
+FILES_ONLY=false
 
-usage() { sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while (($#)); do
   case "$1" in
     --dry-run) DRY_RUN=true ;;
     --publish) DRAFT=false ;;
     --draft) DRAFT=true ;;
+    --files-only) FILES_ONLY=true ;;
     --notes-file)
       NOTES_FILE=${2:?--notes-file needs a file}
       shift
@@ -76,7 +83,7 @@ fail() {
 ok() { echo "  ok    $*"; }
 warn() { echo "  warn  $*" >&2; }
 
-for tool in jq git; do
+for tool in jq git node; do
   command -v "$tool" > /dev/null || {
     echo "needs $tool" >&2
     exit 1
@@ -105,9 +112,22 @@ echo "Release $tag ($REPO)"
 
 echo "Version"
 pkg_version=$(jq -r .version package.json)
-lib_version=$(jq -r .version src/package.json)
 if [[ "$version" == "$pkg_version" ]]; then ok "index.json $version = package.json"; else fail "index.json says $version, package.json $pkg_version"; fi
-if [[ "$version" == "$lib_version" ]]; then ok "src/package.json $lib_version"; else warn "src/package.json is $lib_version (the npm package version is separate, but usually the same)"; fi
+
+# The versions, the changelog, the tag and the examples: scripts/check-release.mjs,
+# the check the Release check workflow repeats on the pushed tag. The npm
+# package version must be the release version unless --files-only says that
+# this release has no npm package.
+echo "Versions, changelog and examples"
+release_args=(--root "$ROOT" --tag "$tag" --lines)
+$FILES_ONLY && release_args+=(--files-only)
+release_lines=$(node "$ROOT/scripts/check-release.mjs" "${release_args[@]}") && release_status=0 || release_status=$?
+release_failed=$(grep -c '^  FAIL  ' <<< "$release_lines" || true)
+grep -v '^  FAIL  ' <<< "$release_lines" || true
+grep '^  FAIL  ' <<< "$release_lines" >&2 || true
+errors=$((errors + release_failed))
+# No lines at all, or a failure without a FAIL line, means the check itself did not run.
+if [[ -z "$release_lines" ]] || ((release_status != 0 && release_failed == 0)); then fail "scripts/check-release.mjs did not run (exit $release_status)"; fi
 
 echo "Archives"
 files=()
@@ -176,16 +196,6 @@ if [[ "$stale" == 0 ]]; then ok "report.json matches index.json file by file"; e
 stale_avatars=$(jq -r '.stale // [] | map(.name) | join(", ")' "$REPORT")
 if [[ -z "$stale_avatars" ]]; then ok "no stale avatars in report.json"; else fail "report.json lists stale avatars (rebuild them, then npm run package): $stale_avatars"; fi
 files+=("$INDEX" "$REPORT")
-
-echo "Changelog"
-latest=$(awk '/^## \[[0-9][^]]*\]/ { sub(/^## \[/, ""); sub(/\].*/, ""); print; exit }' CHANGELOG.md)
-if [[ -z "$latest" ]]; then
-  fail "CHANGELOG.md has no version heading"
-elif awk -v v="$latest" 'index($0, "[" v "]: ") == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
-  ok "CHANGELOG.md has a link for [$latest]"
-else
-  fail "CHANGELOG.md has no link definition for [$latest]"
-fi
 
 echo "Notes"
 notes=$(mktemp)

@@ -57,36 +57,6 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
-## Tagging a release
-
-A release is the tag `v<version>` on a commit whose files all say `<version>`. `v0.1.1` was tagged while `src/package.json` still said 0.1.0, so 0.1.1 never reached npm; the steps below and the Release check workflow are there to stop that.
-
-1. Set the version in `package.json`, `src/package.json` and `package-lock.json` (`npm version <version> --no-git-tag-version --workspaces --include-workspace-root` writes all three).
-2. In [CHANGELOG.md](CHANGELOG.md), turn **Unreleased** into `## [<version>] - <date>`, and add its link definition at the end of the file: `[<version>]: https://github.com/ch-bas/rocketbox-threejs/compare/v<previous>...v<version>`.
-3. Check the release commit before anything is tagged:
-
-   ```bash
-   node scripts/check-release.mjs --tag v<version>
-   ```
-
-   It compares the three versions, the newest changelog heading and its link definition, and the tag; and it checks that every example that pins `rocketbox-threejs` pins an exact version that is published on npm, the one in its lockfile (an example that links `file:../../src` has nothing to look up). `--offline` leaves the npm lookup out. The same check runs from the Actions tab: Release check > Run workflow, on the release branch, with the tag you are about to push.
-4. Create the release and its tag with `scripts/publish-release.sh` (see the top of that file), and publish the npm package from `src/`.
-
-When the tag is pushed, the Release check workflow (`.github/workflows/release-check.yml`) runs the script again on the tagged commit with the tag's own name and fails if anything disagrees. The script's tests: `node --test scripts/check-release.test.mjs`.
-## The demo checks (`demo/`)
-
-The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
-
-```bash
-npx playwright install chromium webkit   # once
-npm run demo:test:scroll                 # scroll position and focus when an avatar opens and closes
-BROWSER=webkit npm run demo:test:scroll  # the same in WebKit
-npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
-BROWSER=webkit npm run demo:test:retry   # the same in WebKit
-```
-
-Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.
-
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
@@ -100,6 +70,23 @@ Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a se
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change users would notice.
 
 ## Releasing
+
+A release is the tag `v<version>` on a commit whose files all say `<version>`, and the npm package has the same version as the release. `v0.1.1` was tagged while `src/package.json` still said 0.1.0, so 0.1.1 never reached npm.
+
+1. Set the version in `package.json`, `src/package.json` and `package-lock.json` (`npm version <version> --no-git-tag-version --workspaces --include-workspace-root` writes all three).
+2. In [CHANGELOG.md](CHANGELOG.md), turn **Unreleased** into `## [<version>] - <date>`, add its link definition at the end of the file (`[<version>]: https://github.com/ch-bas/rocketbox-threejs/compare/v<previous>...v<version>`) and move the `[Unreleased]` link to `compare/v<version>...HEAD`.
+3. Check the release commit:
+
+   ```bash
+   node scripts/check-release.mjs --tag v<version>
+   ```
+
+   It compares the three versions, the newest changelog heading and its link, the `[Unreleased]` link and the tag, and checks that every example pins an exact `rocketbox-threejs` version that is published on npm, the one in its lockfile. `--offline` leaves the npm lookup out. Its tests: `node --test scripts/check-release.test.mjs`.
+4. Create the release and its tag with `scripts/publish-release.sh` (see the top of that file). It runs the same check among its own, in a dry run too, and creates nothing when one fails. Then publish the npm package from `src/`.
+
+When the tag is pushed, the Release check workflow (`.github/workflows/release-check.yml`) runs the check once more on the tagged commit with the tag's own name.
+
+A release of the avatar files alone, with no new npm package, is the exception: pass `--files-only` to `scripts/publish-release.sh` (or to `check-release.mjs`). `src/package.json` may then stay at its version, and the output records that it was not compared. The workflow on the tag does not know about the exception and will fail on such a tag; that is the record that the versions differ.
 
 After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
 

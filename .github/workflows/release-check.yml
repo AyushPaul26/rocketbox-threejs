@@ -6,14 +6,18 @@ name: Release check
 # examples pin (scripts/check-release.mjs). v0.1.1 was tagged while
 # src/package.json still said 0.1.0, so 0.1.1 never reached npm.
 #
-# Before tagging, run it by hand on the release commit (Actions > Release
-# check > Run workflow, with the tag you are about to push), or locally:
+# scripts/publish-release.sh runs the same check before it creates a release,
+# so this run on the tag is the second look, on the commit as tagged. To check
+# a release commit before that, run this by hand (Actions > Release check >
+# Run workflow, with the tag you are about to push), or locally:
 #   node scripts/check-release.mjs --tag v<version>
 #
 # On a branch or pull request that changes the script, its tests run and the
 # check itself only reports: no tag is involved there.
 on:
   push:
+    # GitHub ignores `paths` for a pushed tag: every v<version> tag runs this,
+    # whatever its commit changed. The path filter applies to branches only.
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+*'
     branches:
@@ -45,6 +49,7 @@ jobs:
   release-check:
     name: Release check (tag, versions, changelog, examples)
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

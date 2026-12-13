@@ -1,7 +1,7 @@
 // node --test scripts/check-release.test.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -130,7 +130,10 @@ test('a stale lockfile is reported, part by part', () => {
 
 test('a changelog without the new heading is reported', () => {
   const texts = failures({ edit: (f) => (f['CHANGELOG.md'] = f['CHANGELOG.md'].replace('## [1.2.3] - 2026-12-13\n', '')) });
-  assert.deepEqual(texts, ['CHANGELOG.md: the newest heading is [1.2.2], package.json says 1.2.3']);
+  assert.deepEqual(texts, [
+    'CHANGELOG.md: the newest heading is [1.2.2], package.json says 1.2.3',
+    'CHANGELOG.md: the [Unreleased] link must end in /compare/v1.2.2...HEAD: https://github.com/o/r/compare/v1.2.3...HEAD',
+  ]);
 });
 
 test('a heading without a link definition is reported, and a link to another tag too', () => {
@@ -139,6 +142,40 @@ test('a heading without a link definition is reported, and a link to another tag
   const wrong = failures({ edit: (f) => (f['CHANGELOG.md'] = f['CHANGELOG.md'].replace('v1.2.2...v1.2.3', 'v1.2.1...v1.2.2')) });
   assert.equal(wrong.length, 1);
   assert.match(wrong[0], /the link of \[1\.2\.3\] does not end in v1\.2\.3/);
+});
+
+test('the [Unreleased] link must compare from the newest version tag', () => {
+  assert.ok(check().some((line) => line.ok === true && line.text === 'CHANGELOG.md: [Unreleased] compares from v1.2.3'));
+  // The defect of 0.1.2: the release was added, the Unreleased link still started at the one before.
+  const stale = failures({ edit: (f) => (f['CHANGELOG.md'] = f['CHANGELOG.md'].replace('compare/v1.2.3...HEAD', 'compare/v1.2.2...HEAD')) });
+  assert.deepEqual(stale, ['CHANGELOG.md: the [Unreleased] link must end in /compare/v1.2.3...HEAD: https://github.com/o/r/compare/v1.2.2...HEAD']);
+  const none = failures({ edit: (f) => (f['CHANGELOG.md'] = f['CHANGELOG.md'].replace(/^\[Unreleased\]: .*\n/m, '')) });
+  assert.deepEqual(none, ['CHANGELOG.md: [Unreleased] has no link definition']);
+  const noHeading = check({ edit: (f) => (f['CHANGELOG.md'] = f['CHANGELOG.md'].replace('## [Unreleased]\n', '').replace(/^\[Unreleased\]: .*\n/m, '')) });
+  assert.deepEqual(failed(noHeading), [], 'a changelog without the heading needs no link');
+  assert.ok(!noHeading.some((line) => /Unreleased/.test(line.text)));
+});
+
+test('--files-only: src/package.json may lag, and the output says it was not compared', () => {
+  const behind = (f) => {
+    f['src/package.json'].version = '1.2.2';
+    f['package-lock.json'].packages.src.version = '1.2.2';
+  };
+  assert.deepEqual(failures({ edit: behind }), ['src/package.json says 1.2.2, package.json 1.2.3', 'package-lock.json, the src workspace, says 1.2.2, package.json 1.2.3']);
+  const lines = check({ edit: behind }, { tag: 'v1.2.3', published: PUBLISHED, filesOnly: true });
+  assert.deepEqual(failed(lines), []);
+  const note = lines.find((line) => /files-only release/.test(line.text));
+  assert.equal(note.ok, 'skip');
+  assert.equal(note.text, 'files-only release: src/package.json is 1.2.2, not compared with 1.2.3; no npm package 1.2.3 comes of this release');
+  assert.ok(lines.some((line) => line.text === 'package-lock.json, the src workspace, 1.2.2'));
+});
+
+test('--files-only still wants the root version, the tag and a lockfile in step with src/package.json', () => {
+  const given = { tag: 'v1.2.3', published: PUBLISHED, filesOnly: true };
+  assert.deepEqual(failures({ edit: (f) => (f['src/package.json'].version = '1.2.2') }, given), ['package-lock.json, the src workspace, says 1.2.3, src/package.json 1.2.2']);
+  assert.deepEqual(failures({ edit: (f) => (f['package-lock.json'].version = '1.2.2') }, given), ['package-lock.json says 1.2.2, package.json 1.2.3']);
+  assert.deepEqual(failures({}, { ...given, tag: 'v1.2.4' }), ['the tag is v1.2.4, the files say v1.2.3']);
+  assert.deepEqual(failures({}, given), [], 'equal versions pass with the flag too');
 });
 
 test('missing files are failures, not crashes', () => {
@@ -188,7 +225,9 @@ test('examples: offline, a pin is skipped, not passed', () => {
 });
 
 test('parseArgs reads the options and refuses a tag that is not v<version>', () => {
-  assert.deepEqual(parseArgs([]), { tag: null, root: null, registry: 'https://registry.npmjs.org', offline: false });
+  assert.deepEqual(parseArgs([]), { tag: null, root: null, registry: 'https://registry.npmjs.org', offline: false, filesOnly: false, lines: false });
+  assert.equal(parseArgs(['--files-only']).filesOnly, true);
+  assert.equal(parseArgs(['--lines']).lines, true);
   assert.equal(parseArgs(['--tag', 'v1.2.3']).tag, 'v1.2.3');
   assert.equal(parseArgs(['--tag', 'v1.0.0-rc.1']).tag, 'v1.0.0-rc.1');
   assert.equal(parseArgs([], { RELEASE_TAG: 'v2.0.0' }).tag, 'v2.0.0');
@@ -277,4 +316,40 @@ test('command: --offline skips the registry; linked examples never ask it', asyn
 test('command: exit 2 on a bad tag or option', async () => {
   assert.equal((await cli(['--tag', '1.2.3'])).code, 2);
   assert.equal((await cli(['--frobnicate'])).code, 2);
+});
+
+test('command: --lines prints the check lines alone, with the same exit code', async () => {
+  const good = await cli(['--root', fixture(), '--tag', 'v1.2.3', '--registry', registry, '--lines']);
+  assert.equal(good.code, 0, good.out);
+  assert.doesNotMatch(good.out, /Release check|Everything agrees/);
+  for (const line of good.out.trimEnd().split('\n')) assert.match(line, /^ {2}(ok {4}|skip {2})/);
+  const bad = await cli(['--root', fixture(), '--tag', 'v1.2.4', '--registry', registry, '--lines']);
+  assert.equal(bad.code, 1, bad.out);
+  assert.match(bad.out, /^ {2}FAIL {2}the tag is v1\.2\.4, the files say v1\.2\.3$/m);
+});
+
+test('command: --files-only passes a lagging src/package.json and says so', async () => {
+  const root = fixture({
+    edit: (f) => {
+      f['src/package.json'].version = '1.2.2';
+      f['package-lock.json'].packages.src.version = '1.2.2';
+    },
+  });
+  assert.equal((await cli(['--root', root, '--tag', 'v1.2.3', '--registry', registry])).code, 1);
+  const { code, out } = await cli(['--root', root, '--tag', 'v1.2.3', '--registry', registry, '--files-only']);
+  assert.equal(code, 0, out);
+  assert.match(out, /skip {2}files-only release: src\/package\.json is 1\.2\.2, not compared with 1\.2\.3/);
+});
+
+test('command: it runs when started through a symlinked path', async () => {
+  const link = path.join(tmp, 'linked-scripts');
+  symlinkSync(path.dirname(SCRIPT), link, 'dir');
+  const res = await new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(link, 'check-release.mjs'), '--root', fixture(), '--tag', 'v1.2.3', '--registry', registry]);
+    let out = '';
+    child.stdout.on('data', (chunk) => (out += chunk));
+    child.on('close', (code) => resolve({ code, out }));
+  });
+  assert.equal(res.code, 0, res.out);
+  assert.match(res.out, /Everything agrees\./, 'a silent exit 0 would pass a release unchecked');
 });

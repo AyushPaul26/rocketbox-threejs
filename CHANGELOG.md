@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- CI checks a pushed release tag against the versions in `package.json`, `src/package.json` and the lockfile, the newest changelog heading and its link, and the version the examples pin (`scripts/check-release.mjs`, the Release check workflow) ([#125](https://github.com/ch-bas/rocketbox-threejs/issues/125)).
+- A release is checked against the versions in `package.json`, `src/package.json` and the lockfile, the newest changelog heading and its links, and the version the examples pin: `scripts/publish-release.sh` refuses a release whose npm package version differs (it only warned; `--files-only` for a release without an npm package), and CI repeats the check on the pushed tag (`scripts/check-release.mjs`, the Release check workflow) ([#125](https://github.com/ch-bas/rocketbox-threejs/issues/125)).
+
 ### Fixed
 
 - `scripts/publish-release.sh --dry-run` exits 1 when a check failed, so it can gate a script or a CI job. A release without levels or avatars is a failed check, and so is any answer from `gh` or `origin` other than "there is no such release or tag" (not signed in, no network) ([#68](https://github.com/ch-bas/rocketbox-threejs/issues/68)).
