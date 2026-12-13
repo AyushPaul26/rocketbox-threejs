@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Publish the converted avatars as a GitHub release.
 #
-#   scripts/publish-release.sh --dry-run     check everything, print what it would do
+#   scripts/publish-release.sh --dry-run     check everything, print what it would do;
+#                                            exits 1 when a check failed
 #   scripts/publish-release.sh               create the release as a draft
 #   scripts/publish-release.sh --publish     create it published (not a draft)
 #
@@ -19,7 +20,8 @@
 #
 # It checks out/release/index.json against the files (every archive's size and
 # sha256, the animations archive included, the version against package.json,
-# the avatars against out/report.json), then runs `gh release create
+# the avatars against out/report.json; a release without levels or avatars is
+# refused), then runs `gh release create
 # v<version>` with every zip, index.json and report.json, on the commit at
 # HEAD, which must be on origin.
 # The Pages workflow deploys from the latest published release; run it by hand
@@ -36,7 +38,7 @@ DRY_RUN=false
 DRAFT=true
 NOTES_FILE=
 
-usage() { sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while (($#)); do
   case "$1" in
@@ -109,7 +111,8 @@ if [[ "$version" == "$lib_version" ]]; then ok "src/package.json $lib_version"; 
 
 echo "Archives"
 files=()
-levels=$(jq -r '.levels | keys[]' "$INDEX")
+levels=$(jq -r '.levels // {} | keys[]' "$INDEX")
+[[ -n "$levels" ]] || fail "index.json lists no levels"
 for part in $levels thumbs animations; do
   file=$(jq -r --arg p "$part" '.archives[$p].file // empty' "$INDEX")
   if [[ -z "$file" ]]; then
@@ -150,7 +153,13 @@ echo "Avatars"
 avatars=$(jq '.avatars | length' "$INDEX")
 report_avatars=$(jq '.avatars | length' "$REPORT")
 failed=$(jq '.failed | length' "$REPORT")
-if [[ "$avatars" == "$report_avatars" ]]; then ok "$avatars avatars in index.json and report.json"; else fail "index.json has $avatars avatars, report.json $report_avatars"; fi
+if ((avatars == 0)); then
+  fail "index.json lists no avatars: run npm run build, then npm run package"
+elif [[ "$avatars" == "$report_avatars" ]]; then
+  ok "$avatars avatars in index.json and report.json"
+else
+  fail "index.json has $avatars avatars, report.json $report_avatars"
+fi
 if [[ "$failed" == 0 ]]; then ok "no failed builds in report.json"; else warn "report.json lists $failed failed avatars"; fi
 for part in $levels; do
   entries=$(jq -r --arg p "$part" '.archives[$p].entries' "$INDEX")
@@ -199,19 +208,28 @@ if git fetch --quiet origin 2> /dev/null && [[ -n "$(git branch -r --contains "$
 else
   fail "HEAD $sha is not on origin: push it first"
 fi
-if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag" 2> /dev/null)" ]]; then
+# An answer from origin is needed: a failed request is not "the tag is free".
+if ! remote_tag=$(git ls-remote --tags origin "refs/tags/$tag" 2> /dev/null); then
+  fail "could not ask origin for tag $tag (git ls-remote failed)"
+elif [[ -n "$remote_tag" ]]; then
   fail "tag $tag already exists on origin"
 else
   ok "tag $tag is free"
 fi
 
 if command -v gh > /dev/null; then
-  if gh release view "$tag" --repo "$REPO" > /dev/null 2>&1; then
+  # Only gh's "release not found" means there is none: any other error (not
+  # signed in, no network, a wrong --repo) leaves the question open.
+  if gh_answer=$(gh release view "$tag" --repo "$REPO" 2>&1 > /dev/null); then
     fail "release $tag already exists (a draft counts too)"
-  else
+  elif grep -qi 'release not found' <<< "$gh_answer"; then
     ok "no release $tag yet"
+  else
+    fail "could not ask GitHub for release $tag: $(head -n 1 <<< "$gh_answer")"
   fi
-elif ! $DRY_RUN; then
+elif $DRY_RUN; then
+  warn "no GitHub CLI (gh): not checked whether release $tag exists"
+else
   fail "needs the GitHub CLI (gh)"
 fi
 
@@ -240,7 +258,11 @@ if $DRY_RUN; then
   echo "Release notes:"
   sed 's/^/  | /' "$notes"
   echo
-  echo "Dry run: nothing created.$( ((errors)) && echo " Fix the failed checks first.")"
+  if ((errors)); then
+    echo "Dry run: nothing created. Fix the $errors failed check(s) first." >&2
+    exit 1
+  fi
+  echo "Dry run: nothing created."
   exit 0
 fi
 

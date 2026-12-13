@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/publish-release.sh --dry-run` exits 1 when a check failed, so it can gate a script or a CI job. A release without levels or avatars is a failed check, and so is any answer from `gh` or `origin` other than "there is no such release or tag" (not signed in, no network) ([#68](https://github.com/ch-bas/rocketbox-threejs/issues/68)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
