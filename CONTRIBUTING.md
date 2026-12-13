@@ -87,6 +87,37 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
+## The docs check
+
+```bash
+node scripts/check-docs.mjs             # relative links, anchors, the translated READMEs
+node scripts/check-docs.mjs --external  # every http(s) link; needs the network
+node --test scripts/check-docs.test.mjs # the check's own tests
+```
+
+The first command runs on every push and pull request (`.github/workflows/docs.yml`), needs no install and prints each problem as `file:line: what is wrong`:
+
+- a relative link or image must point at a file that exists, with the same upper and lower case, and an anchor (`#section`) at a heading of that file, by GitHub's anchor rules (also for headings that are not in Latin script);
+- a reference link (`[text][label]`) must have its `[label]: …` definition;
+- a `README.<language>.md` may be behind `README.md`, but must not differ from it. Section by section, everything a translation has must be in the English file: its headings, its code blocks (comments may be translated, the code may not; in a block without a language, the first column), its images and its link targets, in any order within the section. A heading, a changed line of code or a target that the English file does not have fails the check.
+
+What `README.md` has and a translation lacks (a new section, code block, image or link) is only a warning, printed as `README.de.md:248: warning: behind README.md: missing link to docs/api.md#bounds-and-culling, README.md:248` and listed in the job summary. So a pull request may change `README.md` alone: translate what you can, and leave the rest to a later pull request. `--strict` makes the warnings fail; it is run before a release (see Releasing).
+
+External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason.
+## The demo checks (`demo/`)
+
+The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
+
+```bash
+npx playwright install chromium webkit   # once
+npm run demo:test:scroll                 # scroll position and focus when an avatar opens and closes
+BROWSER=webkit npm run demo:test:scroll  # the same in WebKit
+npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
+BROWSER=webkit npm run demo:test:retry   # the same in WebKit
+```
+
+Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.
+
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
@@ -117,6 +148,7 @@ A release is the tag `v<version>` on a commit whose files all say `<version>`, a
 When the tag is pushed, the Release check workflow (`.github/workflows/release-check.yml`) runs the check once more on the tagged commit with the tag's own name.
 
 A release of the avatar files alone, with no new npm package, is the exception: pass `--files-only` to `scripts/publish-release.sh` (or to `check-release.mjs`). `src/package.json` may then stay at its version, and the output records that it was not compared. The workflow on the tag does not know about the exception and will fail on such a tag; that is the record that the versions differ.
+Before tagging, bring the translated READMEs up to date with `README.md`: `node scripts/check-docs.mjs --strict` must pass (without `--strict`, a translation that is behind only warns; see [The docs check](#the-docs-check)).
 
 After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
 
