@@ -129,7 +129,7 @@ The first command runs on every push and pull request (`.github/workflows/docs.y
 
 What `README.md` has and a translation lacks (a new section, code block, image or link) is only a warning, printed as `README.de.md:248: warning: behind README.md: missing link to docs/api.md#bounds-and-culling, README.md:248` and listed in the job summary. So a pull request may change `README.md` alone: translate what you can, and leave the rest to a later pull request. `--strict` makes the warnings fail; it is run before a release (see Releasing).
 
-External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason.
+External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason. A link to this repository's compare, release, tree or blob page for the tag of the version in `package.json` is skipped while that tag does not exist ("skipped: not tagged yet"), and checked once the release is cut.
 ## The demo checks (`demo/`)
 
 The demo has headless browser checks (Playwright). Run as below they use the converted avatars in `out/` (`npm run build`); CI runs them in Chromium on the fixture avatars instead (see [Browser checks without `out/`](#browser-checks-without-out)).

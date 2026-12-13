@@ -9,6 +9,8 @@
 //   --root <dir>      the repository to check (default: this one)
 //   --config <file>   default: scripts/check-docs.config.json under the root
 //   --report <file>   with --external: write the failures there as Markdown
+//   --github <url>    with --external: where the repository's own pages are
+//                     (default: https://github.com)
 //   --strict          a translation that is behind the English README fails
 //   --summary <file>  append the warnings there as Markdown (default:
 //                     $GITHUB_STEP_SUMMARY when it is set)
@@ -27,6 +29,12 @@
 //   - what the English file has and the translation lacks (a section, a code
 //     block, an image, a link) is a warning: a translation may be behind.
 //     With --strict it fails too.
+//
+// With --external, a link to this repository's compare, release, tree or
+// blob page that names the tag of the version in package.json ("v" and the
+// version) is skipped while that tag does not exist: the release notes link
+// to it before the release is cut. One request lists the tags; once the tag
+// is there, or when the tags cannot be read, the links are checked.
 //
 // Each finding is printed as "file:line: what is wrong". Exit code 1 when
 // there is one, 2 for a wrong option.
@@ -750,6 +758,100 @@ export function skipReason(url, config = DEFAULT_CONFIG) {
   return null;
 }
 
+const NOT_TAGGED = 'skipped: not tagged yet';
+
+/** "owner/name" from the `repository` of a package.json, or null. */
+function githubSlug(repository) {
+  const url = typeof repository === 'string' ? repository : repository?.url;
+  const found = typeof url === 'string' ? /(?:^github:|github\.com[/:])([\w.-]+)\/([\w.-]+?)(?:\.git)?$/.exec(url) : null;
+  return found ? `${found[1]}/${found[2]}` : null;
+}
+
+/**
+ * The repository and the tag of its current version, { slug, tag }, from the
+ * package.json at the root and, for the repository, those of its workspaces.
+ * Null when either is not known.
+ */
+export function versionTag(root) {
+  const read = (file) => {
+    try {
+      return JSON.parse(readFileSync(file, 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const top = read(path.join(root, 'package.json'));
+  if (typeof top?.version !== 'string' || !/^\d[\w.+-]*$/.test(top.version)) return null;
+  const workspaces = Array.isArray(top.workspaces) ? top.workspaces.filter((w) => typeof w === 'string' && !/[*?]/.test(w)) : [];
+  for (const pkg of [top, ...workspaces.map((w) => read(path.join(root, w, 'package.json')))]) {
+    const slug = githubSlug(pkg?.repository);
+    if (slug) return { slug, tag: `v${top.version}` };
+  }
+  return null;
+}
+
+/** Whether `url` is a compare, release, tree, blob or archive page of the repository `slug` that names `tag`. */
+export function namesTag(url, { github = 'https://github.com', slug, tag }) {
+  let parsed;
+  let home;
+  try {
+    parsed = new URL(url);
+    home = new URL(github);
+  } catch {
+    return false;
+  }
+  if (/\s/.test(url) || parsed.origin !== home.origin) return false;
+  let parts;
+  try {
+    parts = parsed.pathname.split('/').slice(1).map(decodeURIComponent);
+  } catch {
+    return false;
+  }
+  if (`${parts[0]}/${parts[1]}`.toLowerCase() !== slug.toLowerCase()) return false;
+  const [kind, a, b, c] = parts.slice(2);
+  if (kind === 'compare') return parts.length === 4 && a.split(/\.{2,3}/).includes(tag);
+  if (kind === 'releases') return (a === 'tag' || a === 'download') && b === tag;
+  if (kind === 'tree' || kind === 'blob') return a === tag;
+  if (kind === 'archive') return a === 'refs' && b === 'tags' && (c === `${tag}.zip` || c === `${tag}.tar.gz`);
+  return false;
+}
+
+/**
+ * Whether the repository has the tag: true, false, or null when its refs
+ * cannot be read. One request, the one `git ls-remote` makes.
+ */
+async function tagExists({ github = 'https://github.com', slug, tag }, timeoutMs) {
+  try {
+    const response = await fetch(`${github.replace(/\/+$/, '')}/${slug}.git/info/refs?service=git-upload-pack`, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { 'user-agent': 'git/2.0 (docs-link-check)', accept: '*/*' },
+    });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return null;
+    }
+    const text = await response.text();
+    if (!text.includes('service=git-upload-pack')) return null;
+    // a ref ends its line, or is followed by NUL (capabilities) or "^{}" (the commit of an annotated tag)
+    return text.split(/[\n\0]/).some((line) => line.endsWith(` refs/tags/${tag}`) || line.endsWith(` refs/tags/${tag}^{}`));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The URLs among `urls` that name the tag of the current version while the
+ * repository does not have that tag yet. Empty when the tag exists, when it
+ * cannot be told, or when no URL names it (then nothing is requested).
+ */
+export async function notTaggedYet(urls, root, { github = 'https://github.com', timeoutMs = 20000 } = {}) {
+  const version = versionTag(root);
+  if (!version) return new Set();
+  const naming = [...urls].filter((url) => namesTag(url, { github, ...version }));
+  if (naming.length === 0 || (await tagExists({ github, ...version }, timeoutMs)) !== false) return new Set();
+  return new Set(naming);
+}
+
 async function requestOnce(url, timeoutMs) {
   const response = await fetch(url, {
     redirect: 'follow',
@@ -764,9 +866,9 @@ async function requestOnce(url, timeoutMs) {
  * Requests each URL once (again after a network error, a 429 or a 5xx).
  * Returns { url, places, status } for those that do not answer 2xx.
  */
-export async function checkExternalLinks(byUrl, config = DEFAULT_CONFIG, { concurrency = 6, timeoutMs = 20000, retries = 2, retryDelayMs = 3000, log = () => {} } = {}) {
+export async function checkExternalLinks(byUrl, config = DEFAULT_CONFIG, { concurrency = 6, timeoutMs = 20000, retries = 2, retryDelayMs = 3000, log = () => {}, pending = new Set() } = {}) {
   const queue = [...byUrl.keys()].filter((url) => {
-    const reason = skipReason(url, config);
+    const reason = skipReason(url, config) ?? (pending.has(url) ? NOT_TAGGED : null);
     if (reason) log(`skip  ${url}  (${reason})`);
     return !reason;
   });
@@ -868,6 +970,7 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
   let external = false;
   let strict = false;
   let report;
+  let github = 'https://github.com';
   let summaryFile = env.GITHUB_STEP_SUMMARY;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -880,6 +983,7 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
       if (arg === '--root') root = path.resolve(value());
       else if (arg === '--config') configFile = path.resolve(value());
       else if (arg === '--report') report = path.resolve(value());
+      else if (arg === '--github') github = value();
       else if (arg === '--summary') summaryFile = path.resolve(value());
       else if (arg === '--external') external = true;
       else if (arg === '--strict') strict = true;
@@ -887,7 +991,7 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
         stdout.write(
           `${readFileSync(fileURLToPath(import.meta.url), 'utf8')
             .split('\n')
-            .slice(1, 33)
+            .slice(1, 41)
             .map((l) => l.replace(/^\/\/ ?/, ''))
             .join('\n')}\n`,
         );
@@ -909,8 +1013,13 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
 
   if (external) {
     const byUrl = collectExternalLinks(root, files, config);
-    const failures = await checkExternalLinks(byUrl, config, { log: (line) => stdout.write(`${line}\n`) });
-    const checked = [...byUrl.keys()].filter((url) => !skipReason(url, config)).length;
+    const pending = await notTaggedYet(
+      [...byUrl.keys()].filter((url) => !skipReason(url, config)),
+      root,
+      { github },
+    );
+    const failures = await checkExternalLinks(byUrl, config, { log: (line) => stdout.write(`${line}\n`), pending });
+    const checked = [...byUrl.keys()].filter((url) => !skipReason(url, config) && !pending.has(url)).length;
     if (failures.length === 0) {
       stdout.write(`External links: ${checked} checked in ${files.length} Markdown files, all answer.\n`);
       return 0;

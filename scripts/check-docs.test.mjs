@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeCell, codeSpan, codeWithoutComments, collectExternalLinks, docsSummary, externalReport, isGithubRoute, headingText, listMarkdownFiles, loadConfig, main, parseMarkdown, slugify } from './check-docs.mjs';
+import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeCell, codeSpan, codeWithoutComments, collectExternalLinks, docsSummary, externalReport, isGithubRoute, headingText, listMarkdownFiles, loadConfig, main, namesTag, parseMarkdown, slugify } from './check-docs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -440,11 +440,16 @@ describe('external links', () => {
   let server;
   let base;
   const hits = new Map();
+  /** The refs the stub of the repository "o/r" lists; null: it answers 500. */
+  let refs = [];
   before(async () => {
     server = createServer((req, res) => {
       const n = (hits.get(req.url) ?? 0) + 1;
       hits.set(req.url, n);
-      if (req.url === '/ok') res.writeHead(200).end('ok');
+      if (req.url === '/o/r.git/info/refs?service=git-upload-pack') {
+        if (refs === null) res.writeHead(500).end();
+        else res.writeHead(200, { 'content-type': 'application/x-git-upload-pack-advertisement' }).end(`001e# service=git-upload-pack\n0000${refs.map((ref) => `003d${'0'.repeat(40)} ${ref}\n`).join('')}0000`);
+      } else if (req.url === '/ok' || req.url === '/o/r/compare/v1.2.1...v1.2.2') res.writeHead(200).end('ok');
       else if (req.url === '/moved') res.writeHead(301, { location: '/ok' }).end();
       else if (req.url === '/flaky') res.writeHead(n < 2 ? 503 : 200).end();
       else if (req.url === '/down') res.writeHead(500).end();
@@ -564,6 +569,78 @@ describe('external links', () => {
     const text = docsSummary([{ file: 'a|b.md', line: 3, message: 'no file x|y' }], [], [{ file: 'README.de.md', message: 'behind | by one' }]);
     assert.ok(text.includes('- `a|b.md:3` `no file x|y`'), text);
     assert.ok(text.includes('- `README.de.md` is `behind | by one`'), text);
+  });
+
+  test('which links name the tag of a version of the repository', () => {
+    const of = { github: 'https://github.com', slug: 'o/r', tag: 'v1.2.3' };
+    for (const url of ['https://github.com/o/r/compare/v1.2.2...v1.2.3', 'https://github.com/o/r/compare/v1.2.3...HEAD', 'https://github.com/O/R/compare/v1.2.2..v1.2.3', 'https://github.com/o/r/releases/tag/v1.2.3', 'https://github.com/o/r/releases/download/v1.2.3/a.zip', 'https://github.com/o/r/tree/v1.2.3', 'https://github.com/o/r/tree/v1.2.3/docs', 'https://github.com/o/r/blob/v1.2.3/README.md#top', 'https://github.com/o/r/archive/refs/tags/v1.2.3.zip']) {
+      assert.equal(namesTag(url, of), true, url);
+    }
+    for (const url of ['https://github.com/o/r/compare/v1.2.2...v1.2.30', 'https://github.com/o/r/compare/v1.2.1...v1.2.2', 'https://github.com/o/other/releases/tag/v1.2.3', 'https://github.com/o/r/releases', 'https://github.com/o/r/issues/v1.2.3', 'https://github.com/o/r/blob/main/v1.2.3', 'https://example.org/o/r/releases/tag/v1.2.3', 'https://github.com.example.org/o/r/releases/tag/v1.2.3', 'https://github.com/o/r/releases/tag/v1.2.3 x', 'not a url']) {
+      assert.equal(namesTag(url, of), false, url);
+    }
+  });
+
+  describe('links to the tag of the version in package.json', () => {
+    const pending = () => [`${base}/o/r/compare/v1.2.2...v1.2.3`, `${base}/o/r/releases/tag/v1.2.3`];
+    const files = (extra = '') => ({
+      'package.json': JSON.stringify({ version: '1.2.3', workspaces: ['lib'] }),
+      'lib/package.json': JSON.stringify({ repository: { type: 'git', url: 'git+https://github.com/o/r.git' } }),
+      'CHANGELOG.md': `# C\n\n[1.2.3]: ${pending()[0]}\n[1.2.2]: ${base}/o/r/compare/v1.2.1...v1.2.2\n[r](${pending()[1]})\n${extra}`,
+    });
+    const refsPath = '/o/r.git/info/refs?service=git-upload-pack';
+
+    test('are skipped while the tag does not exist: one request for the tags, none for the links', async () => {
+      hits.clear();
+      refs = ['refs/heads/main', 'refs/tags/v1.2.2', 'refs/tags/v1.2.30', 'refs/tags/v1.2.3-rc.1'];
+      const result = await run(['--root', repo(files()), '--external', '--github', base]);
+      assert.equal(result.code, 0, result.err);
+      for (const url of pending()) assert.ok(result.out.includes(`skip  ${url}  (skipped: not tagged yet)`), result.out);
+      assert.ok(result.out.includes('External links: 1 checked in 1 Markdown files, all answer.'), result.out);
+      assert.deepEqual([...hits].sort(), [
+        [refsPath, 1],
+        ['/o/r/compare/v1.2.1...v1.2.2', 1],
+      ]);
+    });
+
+    test('are checked once the tag exists', async () => {
+      hits.clear();
+      refs = ['refs/tags/v1.2.2', 'refs/tags/v1.2.3', 'refs/tags/v1.2.3^{}'];
+      const result = await run(['--root', repo(files()), '--external', '--github', base]);
+      assert.equal(result.code, 1);
+      assert.ok(result.err.includes(`CHANGELOG.md:3: ${pending()[0]}: HTTP 404`), result.err);
+      assert.ok(result.err.includes('External links: 2 of 3 did not answer.'), result.err);
+      assert.equal(result.out.includes('not tagged yet'), false);
+    });
+
+    test('are checked when the tags cannot be read', async () => {
+      hits.clear();
+      refs = null;
+      const result = await run(['--root', repo(files()), '--external', '--github', base]);
+      assert.equal(result.code, 1);
+      assert.ok(result.err.includes('External links: 2 of 3 did not answer.'), result.err);
+      refs = [];
+    });
+
+    test('a link to that tag in another repository, or to another missing tag, is not skipped', async () => {
+      hits.clear();
+      refs = [];
+      const result = await run(['--root', repo(files(`[x](${base}/o/x/releases/tag/v1.2.3)\n[y](${base}/o/r/releases/tag/v9.9.9)\n`)), '--external', '--github', base]);
+      assert.equal(result.code, 1);
+      assert.ok(result.err.includes(`CHANGELOG.md:6: ${base}/o/x/releases/tag/v1.2.3: HTTP 404`), result.err);
+      assert.ok(result.err.includes(`CHANGELOG.md:7: ${base}/o/r/releases/tag/v9.9.9: HTTP 404`), result.err);
+      assert.ok(result.err.includes('External links: 2 of 3 did not answer.'), result.err);
+    });
+
+    test('no request for the tags when no link names the version, or the repository is not known', async () => {
+      hits.clear();
+      const none = await run(['--root', repo({ ...files(), 'CHANGELOG.md': `[ok](${base}/ok)\n` }), '--external', '--github', base]);
+      assert.equal(none.code, 0);
+      assert.equal(hits.has(refsPath), false);
+      const unknown = await run(['--root', repo({ ...files(), 'lib/package.json': '{}' }), '--external', '--github', base]);
+      assert.equal(unknown.code, 1);
+      assert.equal(hits.has(refsPath), false);
+    });
   });
 
   test('the command line: exit 1, file and line, and a report for the issue', async () => {
