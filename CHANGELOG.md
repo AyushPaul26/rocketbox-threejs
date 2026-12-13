@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Stopping the face-tracking camera resets its status, and switching to fake input cancels a camera that is still starting.
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
