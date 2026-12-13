@@ -56,15 +56,6 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
-## The live check
-
-```bash
-node scripts/check-live.mjs              # the public site and the latest release
-node --test scripts/check-live.test.mjs  # the check's own tests, against a local stub server
-```
-
-`.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
-
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
@@ -76,6 +67,15 @@ node --test scripts/check-live.test.mjs  # the check's own tests, against a loca
 - Commit messages: a short summary in the imperative, sentence case, no prefix or trailing full stop, for example `Keep the ARKit and viseme face shapes by default`. Add a body when the reason is not obvious.
 - Fill in the pull request template, and link the issue it fixes (`Closes #12`, one line per issue).
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change users would notice.
+
+## The live check
+
+```bash
+node scripts/check-live.mjs              # the public site and the latest release
+node --test scripts/check-live.test.mjs  # the check's own tests, against a local stub server
+```
+
+`.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
 
 ## Licence
 
