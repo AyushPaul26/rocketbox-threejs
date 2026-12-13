@@ -112,6 +112,12 @@ export class AvatarAnimator {
    * own first frame: a restart plays a copy and fades the old run out.
    */
   private readonly copies = new WeakMap<AnimationClip, AnimationClip[]>();
+  /**
+   * Runs that fade out under a new run of the same clip. `update` holds one
+   * where it is before it would end or wrap, so the mixer's `finished` and
+   * `loop` events come from the new run only.
+   */
+  private readonly superseded = new Set<AnimationAction>();
   /** Weight ramps run by `update`: crossfades and fade-outs. */
   private readonly ramps = new Map<AnimationAction, Ramp>();
   private active: AnimationAction | null = null;
@@ -239,11 +245,20 @@ export class AvatarAnimator {
 
     // Taken back while fading out: keep its time and weight.
     const takeBack = !options.restart && this.ramps.has(action) && action.isRunning();
-    const others = [...this.playing()].filter((a) => a !== action);
+    const others: AnimationAction[] = [];
+    for (const other of [...this.playing()]) {
+      if (other === action) continue;
+      // started in this very frame and never shown: nothing to fade from
+      if (other.getEffectiveWeight() <= 0) this.halt(other);
+      else others.push(other);
+    }
+    this.superseded.delete(action);
     if (!takeBack) {
       action.reset();
       action.setEffectiveWeight(fade > 0 && others.length ? 0 : 1);
       action.play();
+      // the runs of this clip that fade out under the new one
+      for (const other of others) if (this.copies.get(bound)?.includes(other.getClip())) this.superseded.add(other);
     }
     if (fade > 0) {
       this.rampTo(action, 1, fade);
@@ -279,11 +294,16 @@ export class AvatarAnimator {
       this.ramps.delete(action);
       if (ramp.to === 0) this.halt(action);
     }
+    for (const action of this.superseded) {
+      const next = action.time + delta * action.getEffectiveTimeScale() * this.mixer.timeScale;
+      if (next >= action.getClip().duration || next < 0) action.paused = true;
+    }
     this.mixer.update(delta);
   }
 
   /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
   dispose(): void {
+    this.superseded.clear();
     this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
@@ -344,12 +364,17 @@ export class AvatarAnimator {
     return this.mixer.clipAction(copy);
   }
 
-  /** Actions that contribute to the pose now. */
+  /**
+   * Actions that hold part of the pose now, or are about to: one that has
+   * just been started fades in from weight 0, and counts.
+   */
   private *playing(): Iterable<AnimationAction> {
     const seen = new Set<AnimationAction>();
     if (this.active) seen.add(this.active);
     for (const action of this.ramps.keys()) seen.add(action);
-    for (const action of seen) if (action.isScheduled() && action.getEffectiveWeight() > 0) yield action;
+    for (const action of seen) {
+      if (action.isScheduled() && (action.getEffectiveWeight() > 0 || this.ramps.has(action))) yield action;
+    }
   }
 
   private rampTo(action: AnimationAction, to: number, duration: number): void {
@@ -359,6 +384,7 @@ export class AvatarAnimator {
 
   private halt(action: AnimationAction): void {
     this.ramps.delete(action);
+    this.superseded.delete(action);
     action.setEffectiveWeight(0);
     action.stop();
   }

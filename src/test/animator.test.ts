@@ -460,3 +460,81 @@ describe('AvatarAnimator restarts, review fixes', () => {
     expect(first.getEffectiveWeight()).toBe(1);
   });
 });
+
+describe('AvatarAnimator restarts, second review', () => {
+  const hold = (name: string, angle: number, duration = 9) =>
+    new AnimationClip(name, duration, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, duration], [...q(angle), ...q(angle)]),
+    ]);
+  /** Every action the mixer is blending, as `name:weight`. */
+  const runs = (animator: AvatarAnimator): string[] =>
+    (animator.mixer as unknown as { _actions: AnimationAction[] })._actions
+      .filter((a) => a.isScheduled())
+      .map((a) => `${a.getClip().name}:${a.getEffectiveWeight().toFixed(3)}`);
+
+  it('playing a clip again right after its restart keeps the restart and one run', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const A = hold('A', 0.8);
+    const first = animator.play(A, { fade: 0 });
+    animator.update(0.5);
+    const restarted = animator.play(A, { restart: true });
+    expect(animator.play(A)).toBe(restarted); // in the same frame: the new run is the one playing
+    expect(animator.current).toBe(restarted);
+    animator.update(0.2);
+    expect(runs(animator).sort()).toEqual(['A:0.500', 'A:0.500']);
+    animator.update(0.3);
+    expect(runs(animator)).toEqual(['A:1.000']);
+    expect(first.isRunning()).toBe(false);
+    expect(restarted.time).toBeCloseTo(0.5);
+    // and nothing of A is left behind once another clip has taken over
+    animator.play(hold('C', 0.1));
+    animator.update(0.5);
+    expect(runs(animator)).toEqual(['C:1.000']);
+  });
+
+  it('a clip played and replaced in one frame leaves no ghost', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const A = hold('A', 0.8);
+    const B = hold('B', 0.2);
+    const a = animator.play(A, { fade: 0 });
+    animator.update(0.5);
+    animator.play(B);
+    expect(animator.play(A)).toBe(a); // B never got to show
+    expect(runs(animator)).toEqual(['A:1.000']);
+    animator.update(1);
+    expect(runs(animator)).toEqual(['A:1.000']);
+    animator.play(hold('C', 0.1));
+    animator.update(0.2);
+    expect(runs(animator).sort()).toEqual(['A:0.500', 'C:0.500']);
+    animator.update(0.5);
+    expect(runs(animator)).toEqual(['C:1.000']);
+  });
+
+  it('a restart just before the end of a play-once clip finishes once, for the current action', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const wave = hold('wave', 0.8, 1);
+    animator.play(wave, { loop: false, fade: 0 });
+    animator.update(0.9);
+    const finished: AnimationAction[] = [];
+    animator.mixer.addEventListener('finished', (event) => finished.push(event.action));
+    const again = animator.play(wave, { loop: false, restart: true });
+    for (let step = 0; step < 40; step++) animator.update(0.05);
+    expect(finished).toEqual([again]);
+    expect(animator.current).toBe(again);
+    expect(runs(animator)).toEqual(['wave:1.000']);
+  });
+
+  it('a restart just before a looping clip wraps fires no loop event for the old run', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const walk = hold('walk', 0.8, 1);
+    animator.play(walk, { fade: 0 });
+    animator.update(0.9);
+    const looped: AnimationAction[] = [];
+    animator.mixer.addEventListener('loop', (event) => looped.push(event.action));
+    const again = animator.play(walk, { restart: true });
+    for (let step = 0; step < 10; step++) animator.update(0.05);
+    expect(looped).toEqual([]);
+    for (let step = 0; step < 12; step++) animator.update(0.05);
+    expect(looped).toEqual([again]);
+  });
+});
