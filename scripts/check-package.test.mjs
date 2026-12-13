@@ -1,8 +1,11 @@
 // node --test scripts/check-package.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { TOOL_PROJECT, compareFileLists, consumerFiles, describeDifference, fileListFailure, parseFileList } from './check-package.mjs';
 
 test('parseFileList drops comments, blank lines and trailing spaces', () => {
@@ -68,4 +71,16 @@ test('the consumer files import loadAvatar by the package name and check its typ
   assert.equal(JSON.parse(files['tsconfig.node.json']).compilerOptions.moduleResolution, 'NodeNext');
   assert.equal(JSON.parse(files['tsconfig.bundler.json']).compilerOptions.moduleResolution, 'Bundler');
   assert.equal(JSON.parse(files['tsconfig.bundler.json']).compilerOptions.skipLibCheck, false);
+});
+
+test('the command runs when started through a symlinked path', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'linked-scripts-'));
+  try {
+    symlinkSync(path.dirname(fileURLToPath(import.meta.url)), path.join(dir, 'scripts'), 'dir');
+    const res = spawnSync(process.execPath, [path.join(dir, 'scripts', 'check-package.mjs'), '--no-such-option'], { encoding: 'utf8' });
+    assert.equal(res.status, 2, 'a silent exit 0 would mean nothing was checked');
+    assert.match(res.stderr, /unknown option: --no-such-option/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
