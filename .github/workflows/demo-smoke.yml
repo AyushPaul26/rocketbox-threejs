@@ -1,9 +1,14 @@
 name: Demo smoke test
 
 # Opens the built demo in headless Chromium, with the fixture avatars in
-# demo/fixture/ in place of out/ (the converted avatars are not in git). The
-# runner has no GPU: WebGL runs on SwiftShader. No path filter, so the check
-# can be made required without leaving other pull requests waiting for it.
+# demo/fixture/ in place of out/ (the converted avatars are not in git), and
+# runs the demo's browser checks on it. The runner has no GPU: WebGL runs on
+# SwiftShader. No path filter, so the check can be made required without
+# leaving other pull requests waiting for it.
+#
+# The Demo build workflow builds the demo too. It owns the unit tests and the
+# build's verdict; here the build is only what the browser opens. It takes a
+# fraction of a second, less than passing an artifact between two workflows.
 on:
   push:
   pull_request:
@@ -22,6 +27,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -50,7 +57,9 @@ jobs:
 
       # As the Pages workflow builds it: under the site's path, not at the root.
       - name: Build the demo
-        run: npm run demo:build -- --base /rocketbox-threejs/
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: npm run demo:build -- --base "$BASE_PATH/"
 
       - name: Smoke test
         run: npm run demo:smoke
@@ -58,3 +67,12 @@ jobs:
       # Avatar and level switches must free what they loaded.
       - name: Leak check
         run: node demo/leak-test.mjs --fixture
+
+      # A failed load of the viewer script, offline, no WebGL.
+      - name: Retry check
+        run: node demo/test-site.mjs -- npm run demo:test:retry
+
+      # Scroll position and focus when an avatar far down the gallery opens
+      # and closes: the fixture's two avatars under every name of the catalogue.
+      - name: Scroll check
+        run: node demo/test-site.mjs --avatars all -- npm run demo:test:scroll

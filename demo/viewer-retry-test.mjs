@@ -23,6 +23,7 @@
 
 import { join, resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
+import { browserArgs } from './test-site.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const SIZES = [
@@ -221,8 +222,8 @@ try {
       ? await webkit.launch({ headless: true })
       : await chromium.launch({
           headless: true,
-          // The GPU flags of the other demo scripts; Metal is macOS's backend.
-          args: [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist'],
+          // The GPU on macOS, SwiftShader elsewhere (a CI runner has no GPU); DEMO_GL picks another.
+          args: browserArgs(),
           ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
         });
   for (const size of SIZES) {
