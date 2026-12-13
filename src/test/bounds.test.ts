@@ -1,5 +1,6 @@
 import {
   AnimationClip,
+  Box3,
   Frustum,
   Matrix4,
   type Object3D,
@@ -143,10 +144,100 @@ describe('AvatarAnimator bounds', () => {
       const from = aim.clone().add(new Vector3(0.3, 0.2, 5));
       return new Raycaster(from, aim.sub(from).normalize()).intersectObject(body).length;
     };
+    // what a viewer does to frame an avatar: three computes each mesh's boundingBox here, in this pose,
+    // and SkinnedMesh.raycast turns a ray away on a box once there is one
+    pose(avatar);
+    expect(new Box3().setFromObject(avatar.scene).isEmpty()).toBe(false);
+    expect(body.boundingBox).not.toBeNull();
     expect(hits()).toBe(1); // three takes the sphere here when the animator does not keep it
     animator.play(walkClip(), { loop: false });
     animator.update(1);
     expect(hits()).toBe(1);
+  });
+
+  it('a box three computed is dropped, so the next one is taken in the pose of the moment', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0 });
+    pose(avatar);
+    const before = new Box3().setFromObject(avatar.scene);
+    animator.play(walkClip(), { loop: false });
+    animator.update(1);
+    expect(avatar.skinnedMeshes.map((mesh) => mesh.boundingBox)).toEqual([null, null]);
+    pose(avatar);
+    const after = new Box3().setFromObject(avatar.scene).expandByScalar(1e-6);
+    for (const mesh of avatar.skinnedMeshes) {
+      for (let i = 0; i < 3; i++) {
+        expect(after.containsPoint(vertexWorld(mesh, i))).toBe(true);
+        expect(before.containsPoint(vertexWorld(mesh, i))).toBe(false);
+      }
+    }
+    // left alone without the bounds
+    const other = await loadFixture();
+    const plain = new AvatarAnimator(other, { fade: 0, bounds: false });
+    new Box3().setFromObject(other.scene);
+    plain.update(1);
+    expect(other.skinnedMeshes.every((mesh) => mesh.boundingBox !== null)).toBe(true);
+  });
+
+  /** The worst vertex distance / sphere radius over 200 random poses. */
+  const worstOver = (avatar: Avatar, animator: AvatarAnimator): number => {
+    const bones: Object3D[] = [...(avatar.skeleton?.bones ?? [])];
+    const root = avatar.scene.getObjectByName('Bip01');
+    if (root && !bones.includes(root)) bones.push(root);
+    let seed = 11;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const vertex = new Vector3();
+    let worst = 0;
+    for (let round = 0; round < 200; round++) {
+      for (const bone of bones) {
+        bone.quaternion.set(random() - 0.5, random() - 0.5, random() - 0.5, random() - 0.5).normalize();
+      }
+      animator.update(0);
+      pose(avatar);
+      for (const mesh of avatar.skinnedMeshes) {
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
+          mesh.getVertexPosition(i, vertex);
+          worst = Math.max(worst, vertex.distanceTo(mesh.boundingSphere.center) / mesh.boundingSphere.radius);
+        }
+      }
+    }
+    return worst;
+  };
+
+  it.each([
+    ['Bip01', false],
+    ['Bip01', true],
+    ['Bip01 Pelvis', false],
+    ['Bip01 Pelvis', true],
+  ])(
+    'grows with a scale set on %s after the animator is made (Bip01 as armature: %s)',
+    async (name, bip01AsArmature) => {
+      const avatar = await loadFixture({ bip01AsArmature });
+      const animator = new AvatarAnimator(avatar);
+      expect(worstOver(avatar, animator)).toBeLessThanOrEqual(1);
+      const node = avatar.scene.getObjectByName(name.replace(' ', '_')) ?? avatar.scene.getObjectByName(name);
+      if (!node) throw new Error(`no ${name}`);
+      node.scale.setScalar(2.5);
+      const worst = worstOver(avatar, animator);
+      expect(worst).toBeLessThanOrEqual(1);
+      expect(worst).toBeGreaterThan(0.4);
+    },
+  );
+
+  it('a clone with another Bip01 scale gets a radius of its own from the shared measure', async () => {
+    const avatar = await loadFixture({ bip01AsArmature: true });
+    const first = new AvatarAnimator(avatar); // measures the reach, which the clone reuses
+    const copy = avatar.clone();
+    copy.scene.getObjectByName('Bip01')?.scale.setScalar(3);
+    const second = new AvatarAnimator(copy);
+    expect(worstOver(copy, second)).toBeLessThanOrEqual(1);
+    expect(worstOver(avatar, first)).toBeLessThanOrEqual(1);
+    const [mesh] = avatar.skinnedMeshes;
+    const [copied] = copy.skinnedMeshes;
+    // in the world: the meshes hang under Bip01, so their own space is scaled with it
+    const worldRadius = (m: SkinnedMesh | undefined) =>
+      m ? m.boundingSphere.radius * m.matrixWorld.getMaxScaleOnAxis() : NaN;
+    expect(worldRadius(copied)).toBeCloseTo(worldRadius(mesh) * 3, 5);
   });
 
   it('gives each clone its own spheres', async () => {

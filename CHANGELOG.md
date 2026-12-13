@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- A walking or seated avatar seen from close by no longer loses its head or vanishes, and a `Raycaster` finds it where it is. three keeps a skinned mesh's bounding sphere where the first frame was drawn; `AvatarAnimator` now keeps one sphere per mesh around the pelvis and moves it in `update` (0.05 ms a frame for 200 avatars). The new `bounds: false` option leaves the bounds to you ([#53](https://github.com/ch-bas/rocketbox-threejs/issues/53)).
+- A walking or seated avatar seen from close by no longer loses its head or vanishes, and a `Raycaster` finds it where it is. three keeps a skinned mesh's bounding sphere where the first frame was drawn; `AvatarAnimator` now keeps one sphere per mesh around the pelvis and moves it in `update` (0.05 ms a frame for 200 avatars). A mesh's stale `boundingBox` (left by `Box3.setFromObject`) is dropped too, since a `Raycaster` rejects on it. The new `bounds: false` option leaves the bounds to you ([#53](https://github.com/ch-bas/rocketbox-threejs/issues/53)).
 
 ## [0.1.2] - 2026-12-12
 

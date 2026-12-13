@@ -1,4 +1,13 @@
-import { type BufferGeometry, Matrix4, type Object3D, Quaternion, type SkinnedMesh, Sphere, Vector3 } from 'three';
+import {
+  type Box3,
+  type BufferGeometry,
+  Matrix4,
+  type Object3D,
+  Quaternion,
+  type SkinnedMesh,
+  Sphere,
+  Vector3,
+} from 'three';
 
 /** Room for what the bones do not move: the face shapes shift vertices by a few centimetres. */
 const MARGIN = 1.05;
@@ -7,13 +16,17 @@ interface Tracked {
   mesh: SkinnedMesh;
   /** The sphere this class put on the mesh. */
   sphere: Sphere;
-  /** How far a vertex of this mesh can get from the anchor, in the root's units. */
+  /** How far a vertex of this mesh can get from the anchor, in the root's units, before the anchor path's scale. */
   reach: number;
   /** The nodes from below the root down to the mesh. */
   chain: Object3D[];
 }
 
-/** Reach by geometry and anchor name: the clones of an avatar share their geometries. */
+/**
+ * Reach by geometry and anchor name: the clones of an avatar share their
+ * geometries. Stored without the scale of the nodes above the bones (see
+ * `pathScale`), which a clone may set differently and anyone may change.
+ */
 const reaches = new WeakMap<BufferGeometry, Map<string, number>>();
 
 const point = new Vector3();
@@ -29,6 +42,23 @@ function pathTo(root: Object3D, object: Object3D): Object3D[] | null {
     path.push(node);
   }
   return path;
+}
+
+/**
+ * How much the scales of the nodes from the root down to the anchor (a path
+ * from the anchor up, as `pathTo` gives it) stretch what hangs below them:
+ * the largest product of the scales from the top down to any node of the
+ * path, so a part bound to a bone above the anchor is covered too.
+ */
+function pathScale(path: readonly Object3D[]): number {
+  let product = 1;
+  let largest = 0;
+  for (let i = path.length - 1; i >= 0; i--) {
+    const s = path[i]?.scale;
+    if (s) product *= Math.max(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z));
+    largest = Math.max(largest, product);
+  }
+  return largest || 1;
 }
 
 /**
@@ -123,7 +153,8 @@ function measureReach(mesh: SkinnedMesh, root: Object3D, anchor: Object3D): numb
  * matrices and no vertices.
  *
  * The reach assumes the bones keep their lengths, as they do unless clips
- * move or scale bones below the anchor (`rootPositionOnly: false`).
+ * move or scale bones below the anchor (`rootPositionOnly: false`). Scales
+ * on the anchor and on the nodes above it are read in `update`.
  */
 export class BodyBounds {
   /** The nodes from the anchor up to below the root. */
@@ -146,7 +177,9 @@ export class BodyBounds {
       if (!known) reaches.set(mesh.geometry, (known = new Map()));
       const key = `${anchor.name}/${mesh.skeleton.bones.length}`;
       let reach = known.get(key);
-      if (reach === undefined) known.set(key, (reach = measureReach(mesh, root, anchor) * MARGIN));
+      if (reach === undefined) {
+        known.set(key, (reach = (measureReach(mesh, root, anchor) * MARGIN) / pathScale(this.anchorPath)));
+      }
       this.tracked.push({ mesh, sphere: new Sphere(), reach, chain: path.reverse() });
     });
     this.update();
@@ -157,6 +190,7 @@ export class BodyBounds {
     // the anchor in the root's space
     point.set(0, 0, 0);
     for (const node of this.anchorPath) point.multiply(node.scale).applyQuaternion(node.quaternion).add(node.position);
+    const stretch = pathScale(this.anchorPath);
     for (const { mesh, sphere, reach, chain } of this.tracked) {
       // and from there into the mesh's own space, where three keeps the sphere
       local.copy(point);
@@ -167,8 +201,12 @@ export class BodyBounds {
         scale *= Math.min(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z));
       }
       sphere.center.copy(local);
-      sphere.radius = scale > 0 ? reach / scale : Infinity;
+      sphere.radius = scale > 0 ? (reach * stretch) / scale : Infinity;
       mesh.boundingSphere = sphere;
+      // A box three computed (Box3.setFromObject does) is of the pose it was
+      // taken in, and SkinnedMesh.raycast turns rays away on it. Without one
+      // three uses the sphere, and computes a box again when asked for it.
+      if (mesh.boundingBox !== null) mesh.boundingBox = null as unknown as Box3;
     }
   }
 
