@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI packs the npm package on every pull request and checks its file list, `publint`, `@arethetypeswrong/cli` and an import of the installed tarball with types (`scripts/check-package.mjs`, the Package workflow) ([#123](https://github.com/ch-bas/rocketbox-threejs/issues/123)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
