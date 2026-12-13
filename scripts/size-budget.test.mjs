@@ -1,9 +1,11 @@
 // node --test scripts/size-budget.test.mjs
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { BUNDLE, budgetFrom, bundle, compare, exitCode, gzipLimit, markdown, measureDist, problems, sizeOf } from './size-budget.mjs';
 
@@ -141,4 +143,12 @@ test('a file without a budget is new and a budget without a file is gone: listed
   assert.match(text, /\| `dist\/a\.js` \| \(was 3000\) \| \(was 1000\) \| {2}\| gone \|/);
   assert.match(text, /Nothing is over its limit\./);
   assert.match(text, /`dist\/new\.js` \(new\), `dist\/a\.js` \(gone\)\. This is not a failure/);
+});
+
+test('the command runs when started through a symlinked path', () => {
+  const linked = path.join(dir, 'scripts');
+  symlinkSync(path.dirname(fileURLToPath(import.meta.url)), linked, 'dir');
+  const res = spawnSync(process.execPath, [path.join(linked, 'size-budget.mjs'), '--no-such-option'], { encoding: 'utf8' });
+  assert.equal(res.status, 2, 'a silent exit 0 would mean nothing was measured');
+  assert.match(res.stderr, /unknown option: --no-such-option/);
 });
