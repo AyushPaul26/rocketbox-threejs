@@ -1,0 +1,16 @@
+{
+  "name": "rocketbox-threejs-package-check",
+  "private": true,
+  "description": "The tools of scripts/check-package.mjs and the project the packed library is installed into, at locked versions",
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "publint": "0.3.25",
+    "typescript": "7.0.2"
+  }
+}

@@ -62,6 +62,18 @@ updates:
       # repository (CONTRIBUTING.md, "Releasing"), not with Dependabot.
       - dependency-name: rocketbox-threejs
 
+  # The locked tools of scripts/check-package.mjs (publint, attw, esbuild,
+  # TypeScript) and the three it installs the packed library beside.
+  - package-ecosystem: npm
+    directory: /scripts/package-check
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

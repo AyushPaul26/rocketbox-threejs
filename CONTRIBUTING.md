@@ -42,6 +42,21 @@ CI runs lint, typecheck, test (on the latest and on the lowest supported three) 
 - Add or update a test in `src/test/` for any behaviour change. The tests build a tiny skinned avatar in memory (`src/test/fixture.ts`), so they need no converted files.
 - A change to the public API must update [docs/api.md](docs/api.md) and the README's quick start if it is affected.
 
+### The npm package
+
+The Package workflow (`.github/workflows/package.yml`) packs the library the way `npm publish` would and checks the result on every push and pull request that touches `src/`:
+
+```bash
+node scripts/check-package.mjs            # all the checks, about 20 s
+node --test scripts/check-package.test.mjs
+```
+
+- `npm pack --dry-run` in `src/`: the file list must equal [scripts/package-files.txt](scripts/package-files.txt). A difference is expected when you add, remove or rename a source file: run `node scripts/check-package.mjs --update` and commit the list.
+- [publint](https://publint.dev/) (`--strict`) and [@arethetypeswrong/cli](https://github.com/arethetypeswrong/arethetypeswrong.github.io) (`--profile esm-only`, since the package has no CommonJS build) on the packed tarball.
+- The tarball is installed into an empty project beside `three`, which is a peer dependency. There `import { loadAvatar } from 'rocketbox-threejs'` must run in Node, bundle with esbuild, and typecheck under the `nodenext` and the `bundler` module resolution.
+
+The tools (publint, attw, esbuild, TypeScript) and the project's `three` and `@types/three` are in [scripts/package-check/](scripts/package-check/package.json): exact versions with a lockfile, so every run installs the same tree, and installed with `npm ci --ignore-scripts`, so no dependency's install script runs on your machine. Dependabot updates that folder. `--keep` leaves the temporary project in place to look at.
+
 ## The pipeline (`pipeline/`)
 
 The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` to its executable if it is not in one of the usual places (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`). The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
