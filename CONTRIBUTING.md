@@ -56,6 +56,18 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
+## The demo checks (`demo/`)
+
+The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
+
+```bash
+npx playwright install chromium webkit   # once
+npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
+BROWSER=webkit npm run demo:test:retry   # the same in WebKit
+```
+
+Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.
+
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
