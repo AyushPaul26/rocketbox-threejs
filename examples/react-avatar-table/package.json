@@ -4,14 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:source": "vite --mode source",
     "build": "tsc --noEmit && vite build",
+    "build:source": "tsc --noEmit -p tsconfig.source.json && vite build --mode source",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "rocketbox-threejs": "file:../../src",
+    "rocketbox-threejs": "0.1.2",
     "three": "0.187.0"
   },
   "devDependencies": {

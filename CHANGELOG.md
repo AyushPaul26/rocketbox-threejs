@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- The Vite examples (`vite-library`, `react-three-fiber`, `react-avatar-table`) run from a fresh clone with `npm install && npm run dev`: they depend on the published `rocketbox-threejs` 0.1.2 instead of a link to `src/`, which had no `dist/` until the library was built at the root. `npm run dev:source` and `npm run build:source` (Vite's `--mode source`) run them on the repository's `src/lib/` instead, and the Pages workflow builds them that way ([#94](https://github.com/ch-bas/rocketbox-threejs/issues/94)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

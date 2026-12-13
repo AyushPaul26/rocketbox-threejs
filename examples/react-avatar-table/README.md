@@ -53,12 +53,7 @@ The `tabs` and `settings-panel` patterns were looked at too: under `-f react-mui
 
 ## Run it
 
-This project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`), so that it follows the loader's changes; in your own app, `npm install rocketbox-threejs three` instead. Build the library first, from the repository root:
-
-```bash
-npm install
-npm run build:lib          # writes src/dist/
-```
+`npm install` takes `rocketbox-threejs` from npm, at the version pinned in `package.json`, as your own app would (`npm install rocketbox-threejs three`). Nothing has to be built at the repository root.
 
 The avatars come from the repository's `out/` folder: build it (see "Building from source" in the main README), or unzip the release zips into it (`rocketbox-threejs-mid.zip` and `rocketbox-threejs-thumbs.zip` into `out/`, `rocketbox-threejs-animations.zip` into `out/animations/`). Then, in this folder:
 
@@ -69,6 +64,16 @@ npm install && npm run dev
 In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json` (the release manifest, or one made from `out/report.json`), the `.glb` files of every level, `thumbs/` and `animations/`. Files you put in `public/avatars/` win.
 
 `npm run build` type-checks and writes `dist/`; it copies no avatars.
+
+### Against the loader in this repository
+
+When you work on the loader (`src/`), run the example on its source instead of the npm package:
+
+```bash
+npm run dev:source         # or: npm run build:source
+```
+
+That is Vite's `--mode source`: `vite.config.js` then points `rocketbox-threejs` at `../../src/lib/index.ts`, so a change in `src/lib/` shows at once, with no `npm run build:lib` and no install at the repository root. `resolve.dedupe: ['three']` makes the loader's source use this project's copy of three.js. `npm run build:source` type-checks against that source too (`tsconfig.source.json`). The project's site (the Pages workflow) builds the examples this way.
 
 ## Where the files come from
 
