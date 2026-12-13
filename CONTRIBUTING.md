@@ -31,10 +31,11 @@ npm run lint       # ESLint on src/, demo/ and pipeline/*.mjs; Prettier on src/
 npm run format     # Prettier --write (src/ only)
 npm run typecheck
 npm test           # Vitest, no browser or GPU needed
+npm run test:min   # the same tests on three r160, the lowest supported
 npm run build:lib  # src/dist/
 ```
 
-CI runs lint, typecheck, test and build on every push and pull request; all four must pass.
+CI runs lint, typecheck, test (on the latest and on the lowest supported three) and build on every push and pull request; all must pass.
 
 - TypeScript is strict (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`). Avoid `any`.
 - The loader builds with TypeScript 7. ESLint parses with the TypeScript 5.9 installed at the root, because typescript-eslint does not support 7 yet; that copy is for linting only.
@@ -43,7 +44,7 @@ CI runs lint, typecheck, test and build on every push and pull request; all four
 
 ## The pipeline (`pipeline/`)
 
-The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
+The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` to its executable if it is not in one of the usual places (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`). The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
 
 ```bash
 node pipeline/download.mjs                 # sources into cache/ (several GB for the whole library)
@@ -55,6 +56,20 @@ node pipeline/build.mjs --skip-blender     # re-optimise from out/raw/ without B
 Never commit the downloaded sources (`cache/`) or the build output (`out/`); both are in `.gitignore`. Converted `.glb` files are published as release assets.
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
+
+## The demo checks (`demo/`)
+
+The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
+
+```bash
+npx playwright install chromium webkit   # once
+npm run demo:test:scroll                 # scroll position and focus when an avatar opens and closes
+BROWSER=webkit npm run demo:test:scroll  # the same in WebKit
+npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
+BROWSER=webkit npm run demo:test:retry   # the same in WebKit
+```
+
+Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.
 
 ## Code style
 
@@ -76,6 +91,18 @@ node --test scripts/check-live.test.mjs  # the check's own tests, against a loca
 ```
 
 `.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The example pages it expects are those the live home page links to and the folders of `examples/` at the release's tag. A site that is one release behind is not a failure while the release is younger than 30 minutes or a run of the Pages workflow is queued or in progress; the summary says so. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
+## Releasing
+
+After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
+
+```bash
+for name in vite-library react-three-fiber react-avatar-table; do
+  (cd examples/$name && npm install rocketbox-threejs@<version> --save-exact)
+done
+node --test examples/examples.test.mjs
+```
+
+Commit the three `package.json` and `package-lock.json` files. The site does not wait for this: the Pages workflow builds the examples on the repository's `src/lib/` (`--mode source`).
 
 ## Licence
 

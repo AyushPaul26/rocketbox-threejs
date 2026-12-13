@@ -24,8 +24,11 @@ interface Accessor {
  * With `bip01AsArmature`, the layout the current converter writes: the
  * armature node is named `Bip01` and is not a bone; the bones start at
  * `Bip01 Pelvis` (Bip01 Pelvis → Bip01 Spine → Bip01 Neck).
+ *
+ * With `clipExtras`, the file carries two clips as the animation build
+ * writes them: `walk` and `wave`, each with its info in the glTF extras.
  */
-export function buildFixtureGlb({ bip01AsArmature = false } = {}): ArrayBuffer {
+export function buildFixtureGlb({ bip01AsArmature = false, clipExtras = false } = {}): ArrayBuffer {
   const chunks: Uint8Array[] = [];
   const bufferViews: { buffer: 0; byteOffset: number; byteLength: number }[] = [];
   const accessors: Accessor[] = [];
@@ -76,6 +79,18 @@ export function buildFixtureGlb({ bip01AsArmature = false } = {}): ArrayBuffer {
   const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const ibm = add(new Float32Array([...identity, ...identity, ...identity]), FLOAT, 'MAT4', 3);
 
+  // one moving track (node 2's translation), shared by both clips
+  const clipTimes = add(new Float32Array([0, 1]), FLOAT, 'SCALAR', 2);
+  const clipValues = add(new Float32Array([0, 0, 0.1, 0, 0.5, 0.1]), FLOAT, 'VEC3', 2);
+  const timesAccessor = accessors[clipTimes];
+  if (timesAccessor) Object.assign(timesAccessor, { min: [0], max: [1] });
+  const clip = (name: string, extras: Record<string, unknown>) => ({
+    name,
+    extras,
+    samplers: [{ input: clipTimes, output: clipValues, interpolation: 'LINEAR' }],
+    channels: [{ sampler: 0, target: { node: 2, path: 'translation' } }],
+  });
+
   const s = Math.SQRT1_2;
   const names = bip01AsArmature
     ? ['Bip01', 'Bip01 Pelvis', 'Bip01 Spine', 'Bip01 Neck']
@@ -120,6 +135,14 @@ export function buildFixtureGlb({ bip01AsArmature = false } = {}): ArrayBuffer {
         extras: { targetNames: ['AK_25_JawOpen', 'AK_09_EyeBlinkLeft'] },
       },
     ],
+    ...(clipExtras
+      ? {
+          animations: [
+            clip('walk', { category: 'walk', loop: true, rootMotion: 'xy', speed: 1.25, source: 'f_walk_neutral_01' }),
+            clip('wave', { category: 'actions', loop: false, rootMotion: 'none', speed: null, source: 'f_wave_01' }),
+          ],
+        }
+      : {}),
     accessors,
     bufferViews,
     buffers: [{ byteLength: offset }],
