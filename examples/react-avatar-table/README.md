@@ -82,6 +82,10 @@ The list offers only the levels whose `.glb` is there, so with the `mid` zip alo
 
 The base URL is, in order: `?base=<url>` on the page URL, the `VITE_AVATAR_BASE` environment variable at build time, or `./avatars/`. That folder holds what the unzipped release zips hold: `index.json`, `<Name>.<level>.glb`, `thumbs/<Name>.webp` and `animations/rocketbox-anims-{female,male}.glb`. The page reads the avatar list, and the levels each avatar has, from `index.json`: the level switch offers only the levels listed there.
 
+## Checking the layout
+
+`node screenshots.mjs` opens the page in headless Chromium at nine sizes from 390 × 844 to 1440 × 900 (the first and last width of each layout among them) and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 600 px; narrower, the table scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size, and `--base https://ch-bas.github.io/rocketbox-threejs/` runs it on the avatars of the project's site, with no `out/` folder. It needs Playwright, which `npm install` at the repository root installs.
+
 ## Versions
 
 React 19.3.1, three.js 0.187.0, Vite 8.4.2, `@vitejs/plugin-react` 6.3.1, TypeScript 7.0.2. No UI library: the ejected FrontFamily files are plain React with inline styles, and the rest is plain CSS (`src/styles.css`).
