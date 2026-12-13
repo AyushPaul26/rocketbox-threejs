@@ -71,6 +71,15 @@ It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a mi
 - **What counts as over:** only the gzip size, and only past the growth the budget file allows (`allow`): a file may grow by 10% or by 500 bytes, whichever is more, and the bundle by 10%. Smaller growth shows as a difference, without a warning. A file that is not in the budget yet is listed as new, and a budget whose file is gone as gone; neither is a failure.
 - **Updating the budget:** when the growth is meant, or to record a new file, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit `scripts/size-budget.json` in the same pull request, with the reason in its description. `--update` writes the sizes as measured.
 - **Report only, for now:** the job passes whatever the sizes; it warns and marks the rows that are over their limit. To make it fail, set `SIZE_BUDGET_ENFORCE: 'true'` in `.github/workflows/size.yml` (locally: `node scripts/size-budget.mjs --enforce`).
+## The demo (`demo/`)
+
+```bash
+npm run demo                     # the dev server, with the avatars in out/
+npm run demo:build               # the production build into dist/
+node --test 'demo/*.test.mjs'    # the demo's unit tests
+```
+
+CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): the tests first, then `npm run demo:build -- --base /rocketbox-threejs/`, the base path the Pages deploy builds with. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails when Vite warns that something the page needs is missing. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. Other warnings (a chunk over the size limit, for one) are printed, and shown as annotations on the run, without failing it. The build needs no avatars: without `out/` it writes the site alone.
 
 ## The pipeline (`pipeline/`)
 
