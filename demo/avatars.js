@@ -45,9 +45,20 @@ export function facets(avatars) {
   return { gender: uniq('gender'), age: uniq('age'), profession: uniq('profession') };
 }
 
+const SEARCH_ALIASES = new Map([
+  ['man', ['male', 'adult']], ['men', ['male', 'adult']],
+  ['woman', ['female', 'adult']], ['women', ['female', 'adult']],
+  ['boy', ['male', 'child']], ['boys', ['male', 'child']],
+  ['girl', ['female', 'child']], ['girls', ['female', 'child']],
+  ['kid', ['child']], ['kids', ['child']], ['children', ['child']],
+  ['doctor', ['medical']], ['doctors', ['medical']],
+  ['nurse', ['medical']], ['nurses', ['medical']],
+]);
+const searchWords = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
 /** Avatars matching a filter `{ q, gender, age, profession }` (empty fields match all). */
 export function filterAvatars(avatars, filter) {
-  const words = (filter.q ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(filter.q ?? '').flatMap((word) => SEARCH_ALIASES.get(word) ?? word);
   return avatars.filter((a) => {
     for (const key of ['gender', 'age']) {
       if (filter[key] && a[key] !== filter[key]) return false;
@@ -56,8 +67,8 @@ export function filterAvatars(avatars, filter) {
       return false;
     }
     if (words.length === 0) return true;
-    const hay = [a.id, a.name, a.gender, a.age, a.profession].filter(Boolean).join(' ').toLowerCase();
-    return words.every((w) => hay.includes(w));
+    const terms = searchWords([a.id, a.name, a.gender, a.age, a.profession].join(' '));
+    return words.every((word) => terms.some((term) => term.startsWith(word)));
   });
 }
 

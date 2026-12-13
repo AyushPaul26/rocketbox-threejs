@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { animParams, filterAvatars, groupMorphs, mergeAvatars, morphLabel, paramOff, resolveRequest, snippet, viewFor } from './avatars.js';
 
 const catalog = [
@@ -40,6 +41,35 @@ test('filterAvatars matches facets and every search word', () => {
   assert.deepEqual(filterAvatars(avatars, { profession: 'none' }).map((a) => a.id), ['Female_Adult_01']);
   assert.deepEqual(filterAvatars(avatars, { profession: 'Chef' }).map((a) => a.id), ['Chef_Female_09']);
   assert.deepEqual(filterAvatars(avatars, { age: 'child' }), []);
+});
+
+const fullCatalog = JSON.parse(readFileSync(new URL('../pipeline/avatars.json', import.meta.url), 'utf8')).avatars
+  .map(({ id, category, gender, age, profession }) => ({ id, category, gender, age, profession }));
+const gallery = mergeAvatars(fullCatalog, { avatars: fullCatalog.map((avatar) => ({ name: avatar.id, lods: lods('mid') })) });
+
+test('search matches the beginning of a word without matching male inside female', () => {
+  assert.equal(filterAvatars(gallery, { q: 'male' }).length, 74);
+  assert.equal(filterAvatars(gallery, { q: 'female' }).length, 41);
+  assert.ok(filterAvatars(gallery, { q: 'business male' }).length > 0);
+  assert.ok(filterAvatars(gallery, { q: 'business male' }).every((a) => a.gender === 'male'));
+  assert.deepEqual(filterAvatars(gallery, { q: 'bus' }), filterAvatars(gallery, { profession: 'Business' }));
+  assert.deepEqual(filterAvatars(gallery, { q: 'male adult' }), filterAvatars(gallery, { gender: 'male', age: 'adult' }));
+});
+
+test('search recognizes everyday words for gallery facets', () => {
+  const examples = [
+    ['man', { gender: 'male', age: 'adult' }],
+    ['woman', { gender: 'female', age: 'adult' }],
+    ['boy', { gender: 'male', age: 'child' }],
+    ['girl', { gender: 'female', age: 'child' }],
+    ['kid', { age: 'child' }],
+    ['doctor', { profession: 'Medical' }],
+    ['nurse', { profession: 'Medical' }],
+    ['nurses', { profession: 'Medical' }],
+  ];
+  for (const [q, facet] of examples) {
+    assert.deepEqual(filterAvatars(gallery, { q }), filterAvatars(gallery, facet), q);
+  }
 });
 
 test('resolveRequest falls back for unknown avatars and levels', () => {
