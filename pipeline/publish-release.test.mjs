@@ -36,7 +36,7 @@ function git(cwd, ...argv) {
 }
 
 // A release of one avatar at one level, complete unless `index` or `report` say otherwise.
-function fixture(t, { index = {}, report = {} } = {}) {
+function fixture(t, { index = {}, report = {}, changelogLink = true } = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'rocketbox-release-'));
   t.after(() => rmSync(tmp, { recursive: true, force: true }));
   const root = join(tmp, 'repo');
@@ -46,7 +46,8 @@ function fixture(t, { index = {}, report = {} } = {}) {
   mkdirSync(join(root, 'src'));
   cpSync(SCRIPT, join(root, 'scripts', 'publish-release.sh'));
   for (const dir of ['', 'src']) writeFileSync(join(root, dir, 'package.json'), JSON.stringify({ version: VERSION }));
-  writeFileSync(join(root, 'CHANGELOG.md'), `# Changelog\n\n## [${VERSION}] - 2026-01-01\n\n- A fixture.\n`);
+  const link = changelogLink ? `\n[${VERSION}]: https://example.invalid/releases/tag/v${VERSION}\n` : '';
+  writeFileSync(join(root, 'CHANGELOG.md'), `# Changelog\n\n## [${VERSION}] - 2026-01-01\n\n- A fixture.\n${link}`);
   writeFileSync(join(root, '.gitignore'), 'out/\n');
 
   const archive = (part, entries) => {
@@ -100,8 +101,15 @@ test('a dry run of a complete release passes and exits 0', (t) => {
   assert.equal(res.status, 0, res.text);
   assert.doesNotMatch(res.text, /FAIL/);
   assert.match(res.text, /ok {4}1 avatars in index\.json and report\.json/);
+  assert.match(res.text, /ok {4}CHANGELOG\.md has a link for \[9\.9\.9\]/);
   assert.match(res.text, /ok {4}no release v9\.9\.9 yet/);
   assert.match(res.text, /Dry run: nothing created\./);
+});
+
+test('a newest changelog heading without a link definition fails the dry run', (t) => {
+  const res = dryRun(fixture(t, { changelogLink: false }));
+  assert.equal(res.status, 1, res.text);
+  assert.match(res.text, /FAIL {2}CHANGELOG\.md has no link definition for \[9\.9\.9\]/);
 });
 
 test('a dry run with a failed check exits 1', (t) => {
