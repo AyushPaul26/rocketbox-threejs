@@ -10,6 +10,7 @@ const FILTER_KEYS = ['q', 'age', 'gender', 'profession'];
 let avatars = [];
 let viewer = null; // the viewer module's handle, once loaded
 let viewerLoading = null;
+let viewerFailures = 0; // loads of the viewer script that failed in a row
 let lastCardId = null;
 let examplesOpener = null; // the link that opened the examples, focused again on the way back
 
@@ -127,10 +128,42 @@ function navigate(href, { replace = false } = {}) {
   return route();
 }
 
+// A load of the viewer script that failed (a network blip, or a hashed file
+// that a newer deploy removed) is dropped, so that the next avatar asks again.
 async function ensureViewer() {
-  viewerLoading ??= import('./viewer.js').then((m) => m.createViewer({ avatars, navigate, avatarTags, viewerHref }));
+  viewerLoading ??= import('./viewer.js').then(
+    (m) => {
+      viewerFailures = 0;
+      return m.createViewer({ avatars, navigate, avatarTags, viewerHref });
+    },
+    (err) => {
+      viewerLoading = null;
+      viewerFailures += 1;
+      throw Object.assign(err, { viewerScript: true });
+    },
+  );
   viewer = await viewerLoading;
   return viewer;
+}
+
+// The stage's error for a viewer script that did not load. The second failure
+// in a row is taken for a file that is gone, which only a reload gets past.
+function showViewerScriptError(err) {
+  const box = $('error');
+  if (viewerFailures < 2) {
+    box.textContent = `Could not open the viewer: ${err.message}`;
+  } else {
+    const reload = document.createElement('button');
+    reload.type = 'button';
+    reload.className = 'btn btn-small';
+    reload.textContent = 'Reload the page';
+    reload.addEventListener('click', () => location.reload());
+    box.replaceChildren('Could not open the viewer again. This page may be out of date. ', reload);
+    box.hidden = false;
+    // The one thing left to do here: the keyboard is put on it.
+    if (document.body.dataset.view === 'viewer') reload.focus({ preventScroll: true });
+  }
+  box.hidden = false;
 }
 
 // Analytics (GoatCounter, no cookies, no personal data). GoatCounter counts
@@ -215,12 +248,14 @@ async function route() {
   document.title = `${avatar.name} · rocketbox-threejs`;
   lastCardId = avatar.id;
   try {
+    if (!viewer) $('error').hidden = true; // a failed script load's message, while it is asked for again
     const v = await ensureViewer();
     await v.show(avatar, lod, params);
   } catch (err) {
     console.error(err);
     const box = $('error');
-    if (box.hidden) {
+    if (err?.viewerScript) showViewerScriptError(err);
+    else if (box.hidden) {
       box.textContent = `Could not open the viewer: ${err.message}`;
       box.hidden = false;
     }

@@ -225,6 +225,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
   padding: 12px 14px; border-radius: 10px; border: 1px solid #7a3a32;
   background: rgb(40 16 14 / 0.94); color: var(--error);
 }
+.error .btn { margin: 6px 0 0; vertical-align: baseline; }
 
 .panel {
   min-height: 0; overflow-y: auto; overscroll-behavior: contain;

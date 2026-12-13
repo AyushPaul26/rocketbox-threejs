@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Demo: after a failed load of the viewer script, the next avatar asks for it again instead of repeating the error until a reload. When it fails twice in a row (the file is gone after a newer deploy), the error offers "Reload the page" ([#84](https://github.com/ch-bas/rocketbox-threejs/issues/84)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
