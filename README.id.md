@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` juga dapat memutar `AnimationClip` lain yang track-nya menggunakan nama tulang Biped (`Bip01 Pelvis` atau `Bip01_Pelvis`, …). `Timer` menggantikan `Clock`, yang dinyatakan usang di three.js r187 (dan memunculkan peringatan).
 
+Animator juga menjaga bounding sphere setiap mesh tetap di sekitar tubuh selama klip menggerakkannya, sehingga avatar yang berjalan menjauh dari titik awalnya tetap digambar dan dapat dipilih di sana; `bounds: false` menonaktifkannya ([caranya](docs/api.md#bounds-and-culling)).
+
 ### Berganti level detail
 
 ```ts
@@ -317,7 +319,7 @@ Hal-hal yang perlu diketahui:
 Persyaratan:
 
 - Node 22.12 atau yang lebih baru;
-- [Blender](https://www.blender.org/) 4.2 atau yang lebih baru (diuji dengan 5.3.1), dijalankan tanpa jendela. Atur `BLENDER` jika Blender tidak berada di `/Applications/Blender.app/Contents/MacOS/Blender`;
+- [Blender](https://www.blender.org/) 4.2 atau yang lebih baru (diuji dengan 5.3.1), dijalankan tanpa jendela. Atur `BLENDER` ke berkas executable-nya jika Blender tidak berada di salah satu lokasi yang umum (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`);
 - ruang disk: 10.24 GB untuk berkas sumber dan sekitar 6 GB untuk hasil build (4.7 GB di antaranya adalah ekspor mentah Blender di `out/raw/`).
 
 ```bash
@@ -336,7 +338,7 @@ Proses build terdiri dari dua langkah:
 1. `pipeline/convert.py` (Blender): FBX ke glTF. Membangun ulang material dari tekstur di disk, menerapkan skala dan rotasi armature agar rest pose berdiri di atas tanah dalam satuan meter, membatasi bobot skin hingga 4 per vertex, dan mengekspor shape key sebagai morph target.
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): untuk setiap level, memindahkan tubuh ke mesh tanpa morph target, mempertahankan bentuk wajah yang dipilih, menyederhanakan mesh `low`, mengubah ukuran tekstur dan mengodekannya sebagai WebP, lalu melakukan kuantisasi dan mengompresi geometri dengan meshopt.
 
-Build memproses beberapa avatar sekaligus; avatar yang gagal dicantumkan di bawah `failed` dalam laporan dan membuat proses keluar dengan kode 1, tanpa menghentikan avatar lainnya. Seluruh pustaka membutuhkan sekitar 4 menit dengan `--jobs 4` pada Apple M3 Pro. Opsi:
+Build memproses beberapa avatar sekaligus; avatar yang gagal membuat proses keluar dengan kode 1, tanpa menghentikan avatar lainnya. Build tidak pernah menghapus keluaran yang tidak dapat digantinya: avatar yang sumbernya tidak ada dilewati, dan avatar yang gagal dibangun ulang tetap menyimpan berkas sebelumnya. Laporan mencantumkan avatar tanpa keluaran di bawah `failed` dan avatar yang berkasnya berasal dari build sebelumnya di bawah `stale`; `npm run package` menolak keduanya. Seluruh pustaka membutuhkan sekitar 4 menit dengan `--jobs 4` pada Apple M3 Pro. Opsi:
 
 ```bash
 npm run build -- --only Male_Adult_01          # satu avatar, salah satu dari 115

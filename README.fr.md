@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` joue aussi tout autre `AnimationClip` dont les pistes utilisent les noms d’os Biped (`Bip01 Pelvis` ou `Bip01_Pelvis`, …). `Timer` remplace `Clock`, que three.js r187 déclare obsolète (il affiche un avertissement).
 
+L’animateur maintient aussi la sphère englobante de chaque maillage autour du corps pendant qu’un clip le déplace : un avatar qui s’éloigne de son point de départ reste donc dessiné et sélectionnable là où il se trouve ; `bounds: false` désactive ce comportement ([comment](docs/api.md#bounds-and-culling)).
+
 ### Changer de niveau de détail
 
 ```ts
@@ -317,7 +319,7 @@ gltf.scene.traverse((object) => {
 Prérequis :
 
 - Node 22.12 ou ultérieur ;
-- [Blender](https://www.blender.org/) 4.2 ou ultérieur (testé avec 5.3.1), exécuté sans fenêtre. Définissez `BLENDER` s’il ne se trouve pas dans `/Applications/Blender.app/Contents/MacOS/Blender` ;
+- [Blender](https://www.blender.org/) 4.2 ou ultérieur (testé avec 5.3.1), exécuté sans fenêtre. Définissez `BLENDER` avec le chemin de son exécutable s’il ne se trouve pas à l’un des emplacements habituels (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`) ;
 - espace disque : 10.24 GB pour les sources et environ 6 GB pour la sortie du build (dont 4.7 GB d’exports bruts de Blender dans `out/raw/`).
 
 ```bash
@@ -336,7 +338,7 @@ Le build comporte deux étapes :
 1. `pipeline/convert.py` (Blender) : de FBX à glTF. Reconstruit les matériaux à partir des textures présentes sur le disque, applique l’échelle et la rotation de l’armature pour que la pose de repos se tienne en mètres sur le sol, limite les poids de skin à 4 par sommet et exporte les shape keys en morph targets.
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp) : pour chaque niveau, déplace le corps dans un maillage sans morph targets, conserve les blendshapes choisies, simplifie le maillage `low`, redimensionne les textures et les encode en WebP, puis quantifie et compresse la géométrie avec meshopt.
 
-Le build traite plusieurs avatars en parallèle ; un avatar en échec est listé sous `failed` dans le rapport et fait sortir l’exécution avec le code 1, sans interrompre les autres. La bibliothèque complète prend environ 4 minutes avec `--jobs 4` sur un Apple M3 Pro. Options :
+Le build traite plusieurs avatars en parallèle ; un avatar en échec fait sortir l’exécution avec le code 1, sans interrompre les autres. Un build ne supprime jamais une sortie qu’il ne peut pas remplacer : un avatar dont les sources manquent est ignoré, et un avatar dont la reconstruction échoue conserve ses fichiers précédents. Le rapport liste les avatars sans sortie sous `failed` et ceux dont les fichiers proviennent d’un build antérieur sous `stale` ; `npm run package` refuse les deux. La bibliothèque complète prend environ 4 minutes avec `--jobs 4` sur un Apple M3 Pro. Options :
 
 ```bash
 npm run build -- --only Male_Adult_01          # un seul avatar, n'importe lequel des 115
