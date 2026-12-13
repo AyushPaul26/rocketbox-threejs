@@ -286,6 +286,10 @@ export class AvatarAnimator {
    * Runs the crossfades too, and stops an action once it has faded out.
    */
   update(delta: number): void {
+    for (const action of this.superseded) {
+      const next = action.time + delta * action.getEffectiveTimeScale() * this.mixer.timeScale;
+      if (next >= action.getClip().duration || next < 0) action.paused = true;
+    }
     for (const [action, ramp] of this.ramps) {
       ramp.elapsed += delta;
       const t = ramp.duration > 0 ? Math.min(1, ramp.elapsed / ramp.duration) : 1;
@@ -294,20 +298,16 @@ export class AvatarAnimator {
       this.ramps.delete(action);
       if (ramp.to === 0) this.halt(action);
     }
-    for (const action of this.superseded) {
-      const next = action.time + delta * action.getEffectiveTimeScale() * this.mixer.timeScale;
-      if (next >= action.getClip().duration || next < 0) action.paused = true;
-    }
     this.mixer.update(delta);
   }
 
   /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
   dispose(): void {
-    this.superseded.clear();
     this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.active = null;
+    this.superseded.clear();
   }
 
   /**
