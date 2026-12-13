@@ -4,6 +4,7 @@ import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { SharedResources } from './dispose.js';
 import { boneKey } from './names.js';
+import { joinAssetUrl } from './asset-url.js';
 
 /**
  * The detail levels the pipeline writes for every avatar, as
@@ -92,11 +93,7 @@ export function avatarUrl(ref: AvatarRef): string {
     throw new Error(`rocketbox-threejs: unknown level ${JSON.stringify(lod)}; expected ${LEVELS.join(', ')}`);
   }
   const file = `${encodeURIComponent(ref.id)}.${lod}.glb`;
-  const base = ref.baseUrl ?? '';
-  const suffix = base.search(/[?#]/);
-  const path = suffix < 0 ? base : base.slice(0, suffix);
-  const separator = path === '' || path.endsWith('/') ? '' : '/';
-  return path + separator + file + base.slice(path.length);
+  return joinAssetUrl(ref.baseUrl ?? '', file);
 }
 
 let sharedLoader: GLTFLoader | undefined;

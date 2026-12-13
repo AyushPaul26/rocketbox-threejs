@@ -13,6 +13,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Avatar } from './avatar.js';
 import { boneKey } from './names.js';
+import { joinAssetUrl } from './asset-url.js';
 
 /** The two skeletons the Rocketbox clips were made on. */
 export type ClipSkeleton = 'female' | 'male';
@@ -45,10 +46,9 @@ const PELVIS = boneKey('Bip01 Pelvis');
 const FOOT = boneKey('Bip01 L Foot');
 const TOE = boneKey('Bip01 L Toe0');
 
-/** The file name of a skeleton's clip set: `<baseUrl>rocketbox-anims-<skeleton>.glb`. */
+/** The clip set URL, with the file name before any query string or fragment. */
 export function clipSetUrl(skeleton: ClipSkeleton, baseUrl = './animations/'): string {
-  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  return `${base}rocketbox-anims-${skeleton}.glb`;
+  return joinAssetUrl(baseUrl, `rocketbox-anims-${skeleton}.glb`);
 }
 
 /** A clip's `userData`; three before r180 has none on `AnimationClip`. */
