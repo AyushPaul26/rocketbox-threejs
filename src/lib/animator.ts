@@ -15,6 +15,7 @@ import {
 import { Avatar } from './avatar.js';
 import { clipInfo } from './clips.js';
 import { boneKey } from './names.js';
+import { BodyBounds } from './skin-bounds.js';
 
 export interface AvatarAnimatorOptions {
   /**
@@ -33,6 +34,15 @@ export interface AvatarAnimatorOptions {
    * made on. Set false to apply every position track.
    */
   rootPositionOnly?: boolean;
+  /**
+   * Keep the skinned meshes' bounding spheres around the body (default
+   * true): one sphere per mesh, centred on `Bip01 Pelvis` and as large as the
+   * mesh can reach from it, moved in `update`. Without it three keeps the
+   * spheres of the first frame drawn, and a clip that carries the pelvis
+   * away (a walk, sitting down) gets the avatar culled while it is in view.
+   * Set false to manage the bounds yourself.
+   */
+  bounds?: boolean;
 }
 
 export interface PlayOptions {
@@ -99,7 +109,9 @@ function trackNodeName(node: Object3D): string {
 export class AvatarAnimator {
   readonly mixer: AnimationMixer;
   readonly root: Object3D;
-  private readonly options: Required<Omit<AvatarAnimatorOptions, 'rootBone'>>;
+  private readonly options: Required<Omit<AvatarAnimatorOptions, 'rootBone' | 'bounds'>>;
+  /** The meshes' bounding spheres, kept around the pelvis; null when `bounds` is false or the target has no bones. */
+  private readonly bounds: BodyBounds | null;
   /** Bones (and the root node) by `boneKey`. */
   private readonly nodes = new Map<string, Object3D>();
   /** Nodes whose position tracks carry the travel: the root node and the top bone(s). */
@@ -164,6 +176,11 @@ export class AvatarAnimator {
       }
       this.restUp.set(node, up);
     }
+
+    // The bone the bounds follow: the pelvis, or the top bone of a rig without one.
+    const anchor =
+      this.nodes.get(boneKey('Bip01 Pelvis')) ?? [...this.motionNodes].find((node) => (node as Bone).isBone);
+    this.bounds = options.bounds !== false && anchor ? new BodyBounds(this.root, anchor) : null;
   }
 
   /** The action playing now (or fading in), if any. */
@@ -284,7 +301,9 @@ export class AvatarAnimator {
 
   /**
    * Advances the animation; call once per frame with seconds since the last.
-   * Runs the crossfades too, and stops an action once it has faded out.
+   * Runs the crossfades too, stops an action once it has faded out, and
+   * moves the meshes' bounding spheres to where the pelvis is now (see the
+   * `bounds` option).
    */
   update(delta: number): void {
     for (const action of this.superseded) {
@@ -300,10 +319,16 @@ export class AvatarAnimator {
       if (ramp.to === 0) this.halt(action);
     }
     this.mixer.update(delta);
+    this.bounds?.update();
   }
 
-  /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
+  /**
+   * Stops everything and frees the mixer's cached bindings. The avatar itself
+   * is untouched, but for its bounding spheres: three computes them again
+   * when it next draws the avatar.
+   */
   dispose(): void {
+    this.bounds?.dispose();
     this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
