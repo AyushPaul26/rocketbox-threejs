@@ -56,6 +56,23 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
+## The docs check
+
+```bash
+node scripts/check-docs.mjs             # relative links, anchors, the translated READMEs
+node scripts/check-docs.mjs --external  # every http(s) link; needs the network
+node --test scripts/check-docs.test.mjs # the check's own tests
+```
+
+The first command runs on every push and pull request (`.github/workflows/docs.yml`), needs no install and prints each problem as `file:line: what is wrong`:
+
+- a relative link or image must point at a file that exists, with the same upper and lower case, and an anchor (`#section`) at a heading of that file, by GitHub's anchor rules (also for headings that are not in Latin script);
+- each `README.<language>.md` must have the headings of `README.md` (same number, same levels, same order), the same code blocks (comments may be translated, the code may not; in a block without a language, the first column), the same images and the same link targets in the same order, and link to every other language.
+
+When you change `README.md`, make the same change in every translation; if you cannot translate a new section, say so in the pull request rather than leaving it out.
+
+External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason.
+
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.

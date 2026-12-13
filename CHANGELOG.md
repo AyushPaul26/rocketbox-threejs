@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI checks the Markdown files: relative links and anchors on every pull request, the nine translated READMEs against the English one (headings, code blocks, image and link targets), and external links every Monday, which open one issue when they fail (`scripts/check-docs.mjs`).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

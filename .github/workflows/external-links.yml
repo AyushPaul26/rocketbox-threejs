@@ -1,0 +1,82 @@
+name: External links
+
+# Requests every http(s) link of the Markdown files
+# (scripts/check-docs.mjs --external). Not on pull requests: another site
+# being down must not block a change here. A failure opens one issue, or
+# updates the one that is open; a later run that passes closes it.
+on:
+  schedule:
+    - cron: '23 5 * * 1' # Mondays, 05:23 UTC
+  workflow_dispatch:
+  # A change to the check itself is tried at once; that run files no issue.
+  push:
+    paths:
+      - '.github/workflows/external-links.yml'
+      - 'scripts/check-docs.mjs'
+      - 'scripts/check-docs.config.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-links-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ISSUE_TITLE: External links check failed
+
+jobs:
+  links:
+    name: External links
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write # the one issue below
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check the external links
+        id: links
+        run: |
+          if node scripts/check-docs.mjs --external --report "$RUNNER_TEMP/external-links.md"; then
+            echo "All external links answer." >> "$GITHUB_STEP_SUMMARY"
+          else
+            if [[ ! -s "$RUNNER_TEMP/external-links.md" ]]; then
+              echo "The check did not finish: see the log of the run." > "$RUNNER_TEMP/external-links.md"
+            fi
+            cat "$RUNNER_TEMP/external-links.md" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Open, update or close the issue
+        if: always() && github.event_name != 'push' && (steps.links.outcome == 'success' || steps.links.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.links.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label ci --limit 200 --json number,title \
+            --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+
+          if [[ "$OUTCOME" == success ]]; then
+            if [[ -n "$number" ]]; then
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Every external link answers again: $RUN_URL"
+            fi
+            exit 0
+          fi
+
+          {
+            cat "$RUNNER_TEMP/external-links.md"
+            echo
+            echo "Last checked by $RUN_URL (this text is replaced by each run that fails; the issue is closed by the first run that passes)."
+          } > "$RUNNER_TEMP/issue.md"
+          if [[ -n "$number" ]]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/issue.md"
+            echo "Updated issue #$number"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --label ci --label documentation --body-file "$RUNNER_TEMP/issue.md"
+          fi
