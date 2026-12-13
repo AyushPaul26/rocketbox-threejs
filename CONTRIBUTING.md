@@ -31,10 +31,11 @@ npm run lint       # ESLint on src/, demo/ and pipeline/*.mjs; Prettier on src/
 npm run format     # Prettier --write (src/ only)
 npm run typecheck
 npm test           # Vitest, no browser or GPU needed
+npm run test:min   # the same tests on three r160, the lowest supported
 npm run build:lib  # src/dist/
 ```
 
-CI runs lint, typecheck, test and build on every push and pull request; all four must pass.
+CI runs lint, typecheck, test (on the latest and on the lowest supported three) and build on every push and pull request; all must pass.
 
 - TypeScript is strict (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`). Avoid `any`.
 - The loader builds with TypeScript 7. ESLint parses with the TypeScript 5.9 installed at the root, because typescript-eslint does not support 7 yet; that copy is for linting only.
@@ -59,7 +60,7 @@ It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a mi
 
 ## The pipeline (`pipeline/`)
 
-The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
+The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` to its executable if it is not in one of the usual places (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`). The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
 
 ```bash
 node pipeline/download.mjs                 # sources into cache/ (several GB for the whole library)
@@ -72,6 +73,20 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
+## The demo checks (`demo/`)
+
+The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
+
+```bash
+npx playwright install chromium webkit   # once
+npm run demo:test:scroll                 # scroll position and focus when an avatar opens and closes
+BROWSER=webkit npm run demo:test:scroll  # the same in WebKit
+npm run demo:test:retry                  # a viewer script that fails to load, offline, no WebGL
+BROWSER=webkit npm run demo:test:retry   # the same in WebKit
+```
+
+Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a server that is already running.
+
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
@@ -83,6 +98,19 @@ When a change affects the output, say so in the pull request with numbers: file 
 - Commit messages: a short summary in the imperative, sentence case, no prefix or trailing full stop, for example `Keep the ARKit and viseme face shapes by default`. Add a body when the reason is not obvious.
 - Fill in the pull request template, and link the issue it fixes (`Closes #12`, one line per issue).
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change users would notice.
+
+## Releasing
+
+After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
+
+```bash
+for name in vite-library react-three-fiber react-avatar-table; do
+  (cd examples/$name && npm install rocketbox-threejs@<version> --save-exact)
+done
+node --test examples/examples.test.mjs
+```
+
+Commit the three `package.json` and `package-lock.json` files. The site does not wait for this: the Pages workflow builds the examples on the repository's `src/lib/` (`--mode source`).
 
 ## Licence
 

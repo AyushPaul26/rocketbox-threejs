@@ -6,16 +6,16 @@
   },
   "sizes": {
     "dist/animator.js": {
-      "raw": 10963,
-      "gzip": 3616
+      "raw": 16630,
+      "gzip": 5116
     },
     "dist/avatar.js": {
       "raw": 10113,
       "gzip": 3418
     },
     "dist/clips.js": {
-      "raw": 9169,
-      "gzip": 3285
+      "raw": 10410,
+      "gzip": 3706
     },
     "dist/dispose.js": {
       "raw": 2730,
@@ -32,6 +32,10 @@
     "dist/names.js": {
       "raw": 567,
       "gzip": 388
+    },
+    "dist/skin-bounds.js": {
+      "raw": 8823,
+      "gzip": 3068
     },
     "bundle: import { loadAvatar }": {
       "raw": 5718,
