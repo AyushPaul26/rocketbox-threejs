@@ -14,6 +14,7 @@
     "package": "node pipeline/package.mjs",
     "demo": "vite demo",
     "demo:build": "vite build demo",
+    "demo:test:scroll": "node demo/open-scroll-test.mjs",
     "screenshots": "node demo/screenshots.mjs",
     "readme-images": "node scripts/readme-images.mjs && node demo/showcase-screenshots.mjs",
     "typecheck": "npm run typecheck --workspace rocketbox-threejs",
