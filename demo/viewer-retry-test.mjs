@@ -104,9 +104,12 @@ async function open(size, failures) {
     e.buttonInView &&
     e.shell.length === 0 &&
     e.back;
-  const backToGallery = async () => {
+  // Back to the gallery; the id of the card that has the focus once `id`'s card took it (or did not).
+  const backToGallery = async (id) => {
     await page.goBack();
     await page.waitForFunction(() => document.body.dataset.view === 'gallery');
+    await page.waitForFunction((name) => document.activeElement?.dataset?.id === name, id, { timeout: 5_000 }).catch(() => {});
+    return page.evaluate(() => document.activeElement?.dataset?.id);
   };
   // True once the avatar shows, with the panel back and the error gone.
   const opened = async (id) => {
@@ -125,19 +128,17 @@ async function open(size, failures) {
 }
 
 async function failsOnceThenNextAvatar(size) {
-  const { context, page, seen, ids, click, error, plain, backToGallery, opened } = await open(size, 1);
+  const { context, seen, ids, click, error, plain, backToGallery, opened } = await open(size, 1);
   await click(ids[0]);
   const e = await error('Try again');
   check(size, 'a failed load of the viewer script: plain words, Try again with focus, no dead controls', plain(e, 'Try again') && e.text === 'The viewer did not load.', e);
-  await backToGallery();
-  let focus = await page.evaluate(() => document.activeElement?.dataset?.id);
+  let focus = await backToGallery(ids[0]);
   check(size, 'back from the failed viewer lands on the card', focus === ids[0], { focus });
   await click(ids[1]);
   const o = await opened(ids[1]);
   check(size, 'the next avatar click asks for the script again, by a new URL', seen.requests === 2 && seen.urls[0] !== seen.urls[1], seen);
   check(size, 'and the viewer opens, with its panel and focus on the avatar name', o.ok && o.focus === 'viewer-title', o);
-  await backToGallery();
-  focus = await page.evaluate(() => document.activeElement?.dataset?.id);
+  focus = await backToGallery(ids[1]);
   check(size, 'back from the viewer lands on the card', focus === ids[1], { focus });
   await context.close();
 }
@@ -160,7 +161,7 @@ async function failsTwice(size) {
   const { context, page, seen, ids, click, error, plain, backToGallery, opened } = await open(size, 2);
   await click(ids[0]);
   await error('Try again');
-  await backToGallery();
+  await backToGallery(ids[0]);
   await click(ids[1]);
   const e = await error('Reload the page');
   check(size, 'second failure: the script was asked for again', seen.requests === 2, seen);
