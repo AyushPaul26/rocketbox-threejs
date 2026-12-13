@@ -51,10 +51,11 @@ node scripts/size-budget.mjs              # measure and compare with scripts/siz
 node --test scripts/size-budget.test.mjs
 ```
 
-It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a minified bundle that imports only `loadAvatar` with `three` left external (built with the root's Vite), which shows what tree shaking leaves. [scripts/size-budget.json](scripts/size-budget.json) holds the largest size allowed for each. A file over its budget, a new file without one and a budget whose file is gone are all reported.
+It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a minified bundle that imports only `loadAvatar` with `three` left external (built with the root's Vite), which shows what tree shaking leaves. [scripts/size-budget.json](scripts/size-budget.json) holds the sizes at the last update, and the table shows each change against them.
 
-- **Updating the budget:** when the growth is meant, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit `scripts/size-budget.json` in the same pull request, with the reason in its description. `--update` writes the measured sizes plus the file's `headroomPercent` (2%), rounded up to 10 bytes.
-- **Report only, for now:** the job passes whatever the sizes; it warns and marks the rows in the summary. To make it fail, set `SIZE_BUDGET_ENFORCE: 'true'` in `.github/workflows/size.yml` (locally: `node scripts/size-budget.mjs --enforce`).
+- **What counts as over:** only the gzip size, and only past the growth the budget file allows (`allow`): a file may grow by 10% or by 500 bytes, whichever is more, and the bundle by 10%. Smaller growth shows as a difference, without a warning. A file that is not in the budget yet is listed as new, and a budget whose file is gone as gone; neither is a failure.
+- **Updating the budget:** when the growth is meant, or to record a new file, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit `scripts/size-budget.json` in the same pull request, with the reason in its description. `--update` writes the sizes as measured.
+- **Report only, for now:** the job passes whatever the sizes; it warns and marks the rows that are over their limit. To make it fail, set `SIZE_BUDGET_ENFORCE: 'true'` in `.github/workflows/size.yml` (locally: `node scripts/size-budget.mjs --enforce`).
 
 ## The pipeline (`pipeline/`)
 

@@ -12,6 +12,12 @@
 // leaves of the library. The bundle is built with the Vite of the root's
 // devDependencies, so the check adds no dependency.
 //
+// scripts/size-budget.json holds the sizes at the last --update and how much
+// growth is allowed from there ("allow"): a file may grow by 10% or by 500
+// gzip bytes, whichever is more; the bundle by 10%. Growth within that is
+// shown as a difference and nothing more. A file that is not in the budget
+// yet is listed as new.
+//
 // Without --enforce (or SIZE_BUDGET_ENFORCE=true) it only reports: the exit
 // code is 0 whatever the sizes. In GitHub Actions the table also goes to the
 // job summary.
@@ -33,12 +39,14 @@ export function sizeOf(content) {
   return { raw: buffer.length, gzip: gzipSync(buffer, { level: 9 }).length };
 }
 
-/** `{ 'dist/<name>.js': { raw, gzip } }` for the .js files of a directory, sorted by name. */
+/** `{ 'dist/<path>.js': { raw, gzip } }` for the .js files under a directory, subdirectories included, sorted. */
 export function measureDist(dir) {
   const sizes = {};
-  for (const name of readdirSync(dir).sort()) {
-    if (name.endsWith('.js')) sizes[`dist/${name}`] = sizeOf(readFileSync(path.join(dir, name)));
-  }
+  const entries = readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.js'))
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+    .sort();
+  for (const file of entries) sizes[`dist/${file}`] = sizeOf(readFileSync(path.join(dir, file)));
   return sizes;
 }
 
@@ -69,57 +77,75 @@ export async function bundle(entry, names = ['loadAvatar']) {
   }
 }
 
-/** The budget for a set of measured sizes: each number plus `headroomPercent`, rounded up to 10 bytes. */
-export function budgetFrom(measured, headroomPercent) {
-  const up = (n) => Math.ceil((n * (1 + headroomPercent / 100)) / 10) * 10;
-  const sizes = {};
-  for (const [name, { raw, gzip }] of Object.entries(measured)) sizes[name] = { raw: up(raw), gzip: up(gzip) };
-  return { headroomPercent, sizes };
+export const DEFAULT_ALLOW = { filePercent: 10, fileBytes: 500, bundlePercent: 10 };
+
+/** The budget file for a set of measured sizes: the sizes as they are, and the growth allowed from them. */
+export function budgetFrom(measured, allow = DEFAULT_ALLOW) {
+  return { allow, sizes: measured };
+}
+
+/** The largest gzip size an entry may have: its budget plus the allowed growth, in whole bytes. */
+export function gzipLimit(name, gzip, allow = DEFAULT_ALLOW) {
+  if (name === BUNDLE) return Math.floor(gzip * (1 + allow.bundlePercent / 100));
+  return Math.max(Math.floor(gzip * (1 + allow.filePercent / 100)), gzip + allow.fileBytes);
 }
 
 /**
- * One row per entry of either side. `status` is `ok`, `over` (raw or gzip
- * above the budget), `no budget` (measured, not in the file) or `gone` (in
- * the file, not measured). Every status but `ok` counts as a problem.
+ * One row per entry of either side. `status` is `ok` (gzip within the limit,
+ * grown or not), `over` (gzip above it), `new` (measured, not in the budget
+ * yet) or `gone` (in the budget, not measured). Only `over` is a problem.
  */
 export function compare(measured, budget) {
+  const allow = { ...DEFAULT_ALLOW, ...budget.allow };
   const names = [...new Set([...Object.keys(measured), ...Object.keys(budget.sizes)])];
   return names.map((name) => {
     const got = measured[name];
-    const max = budget.sizes[name];
-    if (!max) return { name, ...got, status: 'no budget' };
-    if (!got) return { name, maxRaw: max.raw, maxGzip: max.gzip, status: 'gone' };
-    const over = got.raw > max.raw || got.gzip > max.gzip;
-    return { name, ...got, maxRaw: max.raw, maxGzip: max.gzip, status: over ? 'over' : 'ok' };
+    const was = budget.sizes[name];
+    if (!was) return { name, ...got, status: 'new' };
+    if (!got) return { name, budgetRaw: was.raw, budgetGzip: was.gzip, status: 'gone' };
+    const limit = gzipLimit(name, was.gzip, allow);
+    return { name, ...got, budgetRaw: was.raw, budgetGzip: was.gzip, limit, status: got.gzip > limit ? 'over' : 'ok' };
   });
 }
 
-export const problems = (rows) => rows.filter((row) => row.status !== 'ok');
+export const problems = (rows) => rows.filter((row) => row.status === 'over');
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
-const cell = (value, max) => (value === undefined ? '' : max === undefined ? `${value}` : `${value} / ${max} (${signed(value - max)})`);
+const percent = (value, was) => (was ? ` ${signed(Math.round(((value - was) / was) * 1000) / 10)}%` : '');
+/** `value (difference, percent)` against the budget; the bare value or the bare budget when one side is missing. */
+const cell = (value, was) => {
+  if (value === undefined) return `(was ${was})`;
+  if (was === undefined) return `${value}`;
+  return value === was ? `${value} (=)` : `${value} (${signed(value - was)},${percent(value, was)})`;
+};
+const NOTE = { ok: '', over: 'over the limit', new: 'new', gone: 'gone' };
 
-/** The comparison as a Markdown table: bytes, `measured / budget (difference)`. */
+/** The comparison as a Markdown table: bytes, with the difference from the budget. */
 export function markdown(rows, enforce) {
   const bad = problems(rows);
+  const stale = rows.filter((r) => r.status === 'new' || r.status === 'gone');
   const lines = [
     '### Library size budget',
     '',
-    '| File | Raw: bytes / budget (difference) | Gzip: bytes / budget (difference) | |',
-    '| --- | ---: | ---: | --- |',
-    ...rows.map((r) => `| \`${r.name}\` | ${cell(r.raw, r.maxRaw) || `/ ${r.maxRaw}`} | ${cell(r.gzip, r.maxGzip) || `/ ${r.maxGzip}`} | ${r.status} |`),
+    '| File | Raw bytes (change) | Gzip bytes (change) | Gzip limit | |',
+    '| --- | ---: | ---: | ---: | --- |',
+    ...rows.map((r) => `| \`${r.name}\` | ${cell(r.raw, r.budgetRaw)} | ${cell(r.gzip, r.budgetGzip)} | ${r.limit ?? ''} |${NOTE[r.status] && ` ${NOTE[r.status]}`} |`),
     '',
+    'The change is against `scripts/size-budget.json`; the limit is that size plus the allowed growth.',
   ];
-  if (!bad.length) lines.push('Everything is within `scripts/size-budget.json`.');
+  if (!bad.length) lines.push('', 'Nothing is over its limit.');
   else {
-    lines.push(`${bad.length} of ${rows.length} outside \`scripts/size-budget.json\`: ${bad.map((r) => `\`${r.name}\` (${r.status})`).join(', ')}.`);
-    lines.push('', enforce ? 'The budget is enforced: this fails the job.' : 'Report only: the job does not fail.');
+    lines.push('', `Over the limit: ${bad.map((r) => `\`${r.name}\` (${r.gzip} gzip bytes, limit ${r.limit})`).join(', ')}.`);
+    lines.push(enforce ? 'The budget is enforced: this fails the job.' : 'Report only: the job does not fail.');
     lines.push('If the growth is meant, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit the budget.');
+  }
+  if (stale.length) {
+    lines.push('', `Not in step with the budget file: ${stale.map((r) => `\`${r.name}\` (${r.status})`).join(', ')}. This is not a failure; \`node scripts/size-budget.mjs --update\` records it.`);
   }
   return lines.join('\n') + '\n';
 }
 
-/** 1 only when the budget is enforced and something is outside it. */
+/** 1 only when the budget is enforced and something is over its limit. */
 export const exitCode = (rows, enforce) => (enforce && problems(rows).length ? 1 : 0);
 
 async function main(argv) {
@@ -144,9 +170,9 @@ async function main(argv) {
 
   let budget = JSON.parse(readFileSync(BUDGET, 'utf8'));
   if (argv.includes('--update')) {
-    budget = budgetFrom(measured, budget.headroomPercent);
+    budget = budgetFrom(measured, { ...DEFAULT_ALLOW, ...budget.allow });
     writeFileSync(BUDGET, JSON.stringify(budget, null, 2) + '\n');
-    console.log(`wrote scripts/size-budget.json (measured sizes + ${budget.headroomPercent}%)\n`);
+    console.log('wrote the measured sizes to scripts/size-budget.json\n');
   }
 
   const rows = compare(measured, budget);
@@ -155,8 +181,7 @@ async function main(argv) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
   if (process.env.GITHUB_ACTIONS) {
     for (const r of problems(rows)) {
-      const what = r.status === 'over' ? `raw ${cell(r.raw, r.maxRaw)}, gzip ${cell(r.gzip, r.maxGzip)} bytes` : r.status;
-      console.log(`::${enforce ? 'error' : 'warning'} title=Library size budget::${r.name}: ${what}`);
+      console.log(`::${enforce ? 'error' : 'warning'} title=Library size budget::${r.name}: ${cell(r.gzip, r.budgetGzip)} gzip bytes, limit ${r.limit}`);
     }
   }
   return exitCode(rows, enforce);

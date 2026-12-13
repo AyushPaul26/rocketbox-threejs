@@ -29,15 +29,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Report only: the job passes whatever the sizes, and says what is over the
-  # budget in its summary and in warnings. Set this to 'true' to make a size
-  # over the budget fail the job.
+  # Report only: the job passes whatever the sizes. Its summary shows every
+  # change against the budget; only growth past the allowed limit gets a
+  # warning. Set this to 'true' to make a size over its limit fail the job.
   SIZE_BUDGET_ENFORCE: 'false'
 
 jobs:
   size:
     name: Size budget (report only)
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     env:
       # The root's devDependencies include Playwright; this job needs no browsers.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
