@@ -48,7 +48,11 @@ test('the bundle holds only what the import needs, and leaves three out', async 
       "import { Object3D } from 'three';",
       "import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';",
       "export function loadAvatar() { return [new GLTFLoader(), new Object3D(), 'kept-marker']; }",
-      `export function heavy() { return ${JSON.stringify('dropped-marker '.repeat(200))}; }`,
+      // 200 lines of plain source: nothing is built from a value
+      'export function heavy() {',
+      '  return [',
+      "    'dropped-marker',\n".repeat(200) + '  ];',
+      '}',
       '',
     ].join('\n'),
   );

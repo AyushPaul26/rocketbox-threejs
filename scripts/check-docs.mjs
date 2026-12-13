@@ -65,19 +65,58 @@ export function slugify(text) {
     .replace(/ /g, '-');
 }
 
+/**
+ * `text` without what lies between each `open` and the next `close`, both
+ * included. An `open` that is never closed stays.
+ */
+function withoutSpans(text, open, close, minInside = 0) {
+  let out = '';
+  let at = 0;
+  for (;;) {
+    const start = text.indexOf(open, at);
+    if (start === -1) break;
+    const end = text.indexOf(close, start + open.length);
+    if (end === -1) break;
+    if (end - start - open.length < minInside) {
+      out += text.slice(at, start + open.length);
+      at = start + open.length;
+    } else {
+      out += text.slice(at, start);
+      at = end + close.length;
+    }
+  }
+  return out + text.slice(at);
+}
+
+/** `text` without its HTML comments, also the ones that taking a comment out puts together. */
+function withoutHtmlComments(text) {
+  let body = text;
+  for (;;) {
+    const next = withoutSpans(body, '<!--', '-->');
+    if (next === body) return body;
+    body = next;
+  }
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' };
+
 /** The text of a heading as GitHub renders it, without the Markdown and HTML around it. */
 export function headingText(raw) {
   let s = raw;
-  // images and links: keep the text
+  // images and links: keep the text. In the text a backslash takes the next
+  // character with it, so each character can be read in one way only.
   for (let i = 0; i < 4; i += 1) {
-    s = s.replace(/!?\[((?:[^[\]]|\\.)*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1').replace(/!?\[((?:[^[\]]|\\.)*)\]\[[^\]]*\]/g, '$1');
+    s = s.replace(/!?\[((?:[^[\]\\]|\\.)*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1').replace(/!?\[((?:[^[\]\\]|\\.)*)\]\[[^\]]*\]/g, '$1');
   }
-  s = s.replace(/<[^>]+>/g, '');
+  // tags: "<" up to the next ">", with something in between. What is left
+  // holds no tag: a "<" stays only before ">" or when no ">" follows.
+  s = withoutSpans(s, '<', '>', 1);
   s = s.replace(/`+/g, '');
   s = s.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2');
   s = s.replace(/(?<![\p{L}\p{N}])([*_])(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}])/gu, '$2');
   s = s.replace(/~~(.+?)~~/g, '$1');
-  s = s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ');
+  // one pass: "&amp;lt;" is the text "&lt;", not "<"
+  s = s.replace(/&(amp|lt|gt|quot|nbsp);/g, (_, name) => ENTITIES[name]);
   s = s.replace(/\\([!-/:-@[-`{-~])/g, '$1');
   return s.trim();
 }
@@ -474,7 +513,7 @@ export function codeWithoutComments(lang, text) {
       .map((line) => line.split(/\s+/)[0]);
   }
   let body = text;
-  if (HTML_COMMENT.has(l) || SLASH_COMMENT.has(l)) body = body.replace(/<!--[\s\S]*?-->/g, '');
+  if (HTML_COMMENT.has(l) || SLASH_COMMENT.has(l)) body = withoutHtmlComments(body);
   if (SLASH_COMMENT.has(l) || HTML_COMMENT.has(l)) body = body.replace(/\/\*[\s\S]*?\*\//g, '');
   const out = [];
   for (let line of body.split('\n')) {
@@ -767,26 +806,34 @@ export async function checkExternalLinks(byUrl, config = DEFAULT_CONFIG, { concu
 }
 
 /**
- * `text` as a Markdown code span for a table cell. The report becomes the
- * body of an issue, and a link target is whatever a pull request wrote: in a
- * code span it cannot mention anyone, show an image or start a link.
+ * `text` as a Markdown code span. The report becomes the body of an issue,
+ * and a link target is whatever a pull request wrote: in a code span it
+ * cannot mention anyone, show an image or start a link.
  */
 export function codeSpan(text) {
-  const clean = String(text)
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
-    .replace(/\|/g, '\\|');
+  // eslint-disable-next-line no-control-regex
+  const clean = String(text).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ');
   const longest = Math.max(0, ...(clean.match(/`+/g) ?? []).map((run) => run.length));
   const fence = '`'.repeat(longest + 1);
   const pad = longest > 0 || clean.startsWith(' ') || clean.endsWith(' ') ? ' ' : '';
   return `${fence}${pad}${clean}${pad}${fence}`;
 }
 
+/**
+ * `text` as a code span in a cell of a table. GitHub reads the cells first:
+ * a "|" after a backslash does not end the cell, and that one backslash is
+ * taken out before the code span is read. Every other backslash is shown as
+ * written, so none is added: "a\|b" is written "a\\|b" and shown "a\|b".
+ */
+export function codeCell(text) {
+  return codeSpan(text).split('|').join('\\|');
+}
+
 /** The failures as the body of an issue. */
 export function externalReport(failures, checked) {
   const lines = [`${failures.length} of ${checked} external links in the Markdown files did not answer.`, '', '| Link | Result | Used in |', '| --- | --- | --- |'];
   for (const f of failures) {
-    lines.push(`| ${codeSpan(f.url)} | ${codeSpan(f.status)} | ${f.places.map((p) => codeSpan(`${p.file}:${p.line}`)).join(', ')} |`);
+    lines.push(`| ${codeCell(f.url)} | ${codeCell(f.status)} | ${f.places.map((p) => codeCell(`${p.file}:${p.line}`)).join(', ')} |`);
   }
   lines.push('', 'Fix the link, or, when the site only refuses automated requests, add it to `externalSkip` in `scripts/check-docs.config.json` with the reason.', 'Run it locally with `node scripts/check-docs.mjs --external`.');
   return `${lines.join('\n')}\n`;

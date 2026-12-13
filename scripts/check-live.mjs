@@ -229,7 +229,8 @@ export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, ap
 export function summary({ checks }, site) {
   const failed = checks.filter((c) => !c.ok);
   const tolerated = checks.filter((c) => c.tolerated);
-  const cell = (s) => String(s).replace(/\|/g, '\\|');
+  // a backslash first, or the one put before a "|" would be doubled too
+  const cell = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
   const lines = [];
   if (failed.length === 0) {
     lines.push(`### Live check: passed${tolerated.length > 0 ? ', the site is being rebuilt' : ''}`, '', `${checks.length} checks of ${site} and its release passed.`, '');

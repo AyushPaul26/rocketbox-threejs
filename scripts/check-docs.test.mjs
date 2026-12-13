@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeSpan, codeWithoutComments, collectExternalLinks, externalReport, isGithubRoute, headingText, listMarkdownFiles, loadConfig, main, parseMarkdown, slugify } from './check-docs.mjs';
+import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeCell, codeSpan, codeWithoutComments, collectExternalLinks, docsSummary, externalReport, isGithubRoute, headingText, listMarkdownFiles, loadConfig, main, parseMarkdown, slugify } from './check-docs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -65,6 +65,37 @@ describe('heading anchors', () => {
     assert.equal(headingText('The `loadAvatar()` **loader** and [the docs](docs/api.md)'), 'The loadAvatar() loader and the docs');
     assert.equal(headingText('A <sub>small</sub> note &amp; more'), 'A small note & more');
     assert.equal(headingText('snake_case_name stays'), 'snake_case_name stays');
+  });
+
+  test('an escaped bracket does not end the text of a link', () => {
+    assert.equal(headingText('See [a\\]b](docs/api.md) now'), 'See a]b now');
+    assert.equal(headingText('Not a link: [a\\](docs/api.md)'), 'Not a link: [a](docs/api.md)');
+    assert.equal(headingText('![logo \\[x\\]](a.png) and [ref \\\\][r]'), 'logo [x] and ref \\');
+  });
+
+  test('a long line of escapes after "[" is read in linear time', () => {
+    const lines = ['\\[' + '\\\\Z'.repeat(16666), '[' + '\\\\Z'.repeat(16666), '[a](' + '\\\\Z'.repeat(16666), '[' + '\\]'.repeat(25000)];
+    for (const line of lines) {
+      assert.ok(line.length >= 49999, `${line.length} characters`);
+      const before = process.cpuUsage();
+      headingText(line);
+      const { user, system } = process.cpuUsage(before);
+      assert.ok((user + system) / 1000 < 2000, `${Math.round((user + system) / 1000)} ms of CPU for ${line.slice(0, 8)}…`);
+    }
+  });
+
+  test('no tag is left in the text of a heading, however the tags are nested', () => {
+    assert.equal(headingText('A <span class="x">b</span> c <br/>'), 'A b c');
+    assert.equal(headingText('1 < 2 and 3 > 2'), '1  2');
+    assert.equal(headingText('empty <> stays, open < stays'), 'empty <> stays, open < stays');
+    for (const raw of ['<scr<script>ipt>x</scr</script>ipt>', '<<b>script>x', '<<>script>x<', '<><script>x', '<scr<>ipt>']) {
+      assert.doesNotMatch(headingText(raw), /<[^>]+>/, raw);
+    }
+  });
+
+  test('a character reference is decoded once', () => {
+    assert.equal(headingText('&lt;b&gt; &quot;x&quot;&nbsp;&amp; y'), '<b> "x" & y');
+    assert.equal(headingText('write &amp;lt; for &lt; and &amp;amp; for &amp;'), 'write &lt; for < and &amp; for &');
   });
 
   test('a repeated heading gets -1, -2', () => {
@@ -397,6 +428,12 @@ describe('translated READMEs', () => {
     assert.deepEqual(codeWithoutComments('ts', "/* a\n block */\nconst url = 'https://example.org'; // why\n"), ["const url = 'https://example.org';"]);
     assert.deepEqual(codeWithoutComments('html', '<!-- note -->\n<script type="module">\n  go(); // now\n</script>\n'), ['<script type="module">', 'go();', '</script>']);
   });
+
+  test('no HTML comment is left where taking one out closes another', () => {
+    assert.deepEqual(codeWithoutComments('html', '<p>a</p>\n<!-<!-- one -->- two -->\n<p>b</p>\n'), ['<p>a</p>', '<p>b</p>']);
+    assert.deepEqual(codeWithoutComments('html', '<!--a--><!--b-->x<!---->y\n<!-- open\n'), ['xy', '<!-- open']);
+    assert.deepEqual(codeWithoutComments('html', `${'<!-'.repeat(200)}<!-- x -->${'- y -->'.repeat(200)}z\n`), ['z']);
+  });
 });
 
 describe('external links', () => {
@@ -503,7 +540,8 @@ describe('external links', () => {
       ],
       3,
     );
-    const rows = report.split('\n').filter((l) => l.startsWith('| ') && l.includes('example.org'));
+    // the rows after the two header lines of the table
+    const rows = report.split('\n').filter((l) => l.startsWith('| `'));
     assert.deepEqual(rows, [
       '| `https://example.org/@octocat` | `HTTP 404` | `` a`b.md:1 `` |',
       '| `` https://example.org/`@octocat`![x](https://example.org/x.png) `` | `HTTP 404` | `` a`b.md:1 `` |',
@@ -513,6 +551,19 @@ describe('external links', () => {
     for (const row of rows) assert.equal(row.replace(/(`+) ?.*? ?\1/g, '').includes('@'), false, row);
     assert.equal(codeSpan('plain'), '`plain`');
     assert.equal(codeSpan('line\nbreak'), '`line break`');
+  });
+
+  test('"|" is escaped in a table cell only, and a backslash is left as written', () => {
+    // GitHub takes "\|" out of a cell before it reads the code span, and
+    // nothing else: a doubled backslash would be shown doubled.
+    assert.equal(codeCell('a|b'), '`a\\|b`');
+    assert.equal(codeCell('C:\\dir\\file'), '`C:\\dir\\file`');
+    assert.equal(codeCell('a\\|b'), '`a\\\\|b`');
+    assert.equal(codeCell('a`|`b'), '`` a`\\|`b ``');
+    assert.equal(codeSpan('a|b'), '`a|b`');
+    const text = docsSummary([{ file: 'a|b.md', line: 3, message: 'no file x|y' }], [], [{ file: 'README.de.md', message: 'behind | by one' }]);
+    assert.ok(text.includes('- `a|b.md:3` `no file x|y`'), text);
+    assert.ok(text.includes('- `README.de.md` is `behind | by one`'), text);
   });
 
   test('the command line: exit 1, file and line, and a report for the issue', async () => {

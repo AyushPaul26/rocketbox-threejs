@@ -317,4 +317,11 @@ describe('helpers', () => {
     assert.ok(text.includes('| a | http://x/a\\|b | HTTP 404 |'));
     assert.ok(text.includes('| ok | b | http://x/b | 200 |'));
   });
+
+  test('the summary escapes a backslash before it escapes "|"', () => {
+    const text = summary({ checks: [{ name: 'a\\b', url: 'http://x/a\\|b', ok: false, detail: 'ends in \\' }] }, 'http://x/');
+    assert.ok(text.includes('| a\\\\b | http://x/a\\\\\\|b | ends in \\\\ |'), text);
+    const passed = summary({ checks: [{ name: 'a', url: 'http://x/', ok: true, tolerated: true, detail: 'old\\|new' }] }, 'http://x/');
+    assert.ok(passed.includes('Not a failure yet: old\\\\\\|new.'), passed);
+  });
 });
