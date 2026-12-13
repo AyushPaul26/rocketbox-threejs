@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A daily check of the live site and the release: the home page, `index.json`, an avatar, a thumbnail, the clip set and every example page must answer, the site's version must be the latest release's tag and the release must hold all its assets (`scripts/check-live.mjs`, also Actions > Live check > Run workflow).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
