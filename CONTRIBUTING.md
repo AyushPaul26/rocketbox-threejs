@@ -130,6 +130,14 @@ Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a se
 - Fill in the pull request template, and link the issue it fixes (`Closes #12`, one line per issue).
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for any change users would notice.
 
+## The live check
+
+```bash
+node scripts/check-live.mjs              # the public site and the latest release
+node --test scripts/check-live.test.mjs  # the check's own tests, against a local stub server
+```
+
+`.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The example pages it expects are those the live home page links to and the folders of `examples/` at the release's tag. A site that is one release behind is not a failure while the release is younger than 30 minutes or a run of the Pages workflow is queued or in progress; the summary says so. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
 ## Releasing
 
 A release is the tag `v<version>` on a commit whose files all say `<version>`, and the npm package has the same version as the release. `v0.1.1` was tagged while `src/package.json` still said 0.1.0, so 0.1.1 never reached npm.

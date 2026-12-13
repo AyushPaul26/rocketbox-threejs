@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A release is checked against the versions in `package.json`, `src/package.json` and the lockfile, the newest changelog heading and its links, and the version the examples pin: `scripts/publish-release.sh` refuses a release whose npm package version differs (it only warned; `--files-only` for a release without an npm package), and CI repeats the check on the pushed tag (`scripts/check-release.mjs`, the Release check workflow) ([#125](https://github.com/ch-bas/rocketbox-threejs/issues/125)).
 
 - CI checks the Markdown files: relative links and anchors on every pull request, the nine translated READMEs against the English one (headings, code blocks, image and link targets), and external links every Monday, which open one issue when they fail (`scripts/check-docs.mjs`).
+- A daily check of the live site and the release: the home page, `index.json`, an avatar, a thumbnail, the clip set and every example page must answer, the site's version must be the latest release's tag and the release must hold all its assets (`scripts/check-live.mjs`, also Actions > Live check > Run workflow).
 ### Fixed
 
 - `scripts/publish-release.sh --dry-run` exits 1 when a check failed, so it can gate a script or a CI job. A release without levels or avatars is a failed check, and so is any answer from `gh` or `origin` other than "there is no such release or tag" (not signed in, no network) ([#68](https://github.com/ch-bas/rocketbox-threejs/issues/68)).
