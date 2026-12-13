@@ -1,10 +1,10 @@
 // node --test 'demo/*.test.mjs'
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { SITE_PATH, browserArgs, canvasVerdict, resolveFile, serveFixtureSite, serveStatic, upperRows } from './test-site.mjs';
+import { FIXTURE, SITE_PATH, browserArgs, canvasVerdict, fixtureGallery, fixtureReport, parseArgs, resolveFile, serveFixtureSite, serveStatic, upperRows } from './test-site.mjs';
 
 const dirs = [];
 const closers = [];
@@ -108,6 +108,96 @@ test('serveFixtureSite serves a built site with the fixture in front, and says w
 
   await assert.rejects(serveFixtureSite({ dist: folder({}) }), /npm run demo:build/);
   await assert.rejects(serveFixtureSite({ dist, fixture: folder({}) }), /the fixture is missing/);
+});
+
+test('serveStatic answers from `virtual` before the roots: another file, or a body', async () => {
+  const root = folder({ 'report.json': '{"from":"disk"}', 'A.mid.glb': 'glTF-A' });
+  const site = await serve({
+    roots: [root],
+    virtual: (path) =>
+      path === 'report.json' ? { body: '{"from":"memory"}', type: 'application/json; charset=utf-8' } : path === 'B.mid.glb' ? { file: join(root, 'A.mid.glb') } : null,
+  });
+  assert.deepEqual(await (await fetch(new URL('report.json', site.url))).json(), { from: 'memory' });
+  const alias = await fetch(new URL('B.mid.glb', site.url));
+  assert.equal(alias.headers.get('content-type'), 'model/gltf-binary');
+  assert.equal(await alias.text(), 'glTF-A');
+  assert.equal(await (await fetch(new URL('A.mid.glb', site.url))).text(), 'glTF-A', 'the roots still answer the rest');
+  assert.equal((await fetch(new URL('C.mid.glb', site.url))).status, 404);
+});
+
+const CATALOGUE = [
+  { id: 'Business_Female_01', category: 'professions', gender: 'female', age: 'adult', profession: 'Business' },
+  { id: 'Female_Adult_01', category: 'adults', gender: 'female', age: 'adult', profession: null },
+  { id: 'Male_Adult_01', category: 'adults', gender: 'male', age: 'adult', profession: null },
+  { id: 'Male_Child_01', category: 'children', gender: 'male', age: 'child', profession: null },
+  { id: 'Sports_Male_01', category: 'professions', gender: 'male', age: 'adult', profession: 'Sports' },
+];
+
+test('fixtureGallery lists catalogue avatars that are the fixture files under other names', () => {
+  const report = fixtureReport();
+  const gallery = fixtureGallery(report, CATALOGUE, 5);
+  assert.deepEqual(gallery.report.avatars.map((a) => a.name), CATALOGUE.map((a) => a.id));
+  assert.equal(gallery.report.totals.mid.avatars, 5);
+  const sports = gallery.report.avatars[4];
+  assert.equal(sports.profession, 'Sports');
+  assert.equal(sports.category, 'professions');
+  assert.equal(sports.thumbnail, 'thumbs/Sports_Male_01.webp');
+  assert.deepEqual(Object.keys(sports.lods), ['mid', 'low']);
+  assert.equal(sports.lods.mid.file, 'Sports_Male_01.mid.glb');
+  const male = report.avatars.find((a) => a.name === 'Male_Adult_01');
+  assert.equal(sports.lods.mid.bytes, male.lods.mid.bytes, 'the figures of the file it is');
+  // each name leads to a file of the fixture, by gender
+  assert.equal(gallery.files.get('Sports_Male_01.mid.glb'), 'Male_Adult_01.mid.glb');
+  assert.equal(gallery.files.get('Male_Child_01.low.glb'), 'Male_Adult_01.low.glb');
+  assert.equal(gallery.files.get('thumbs/Business_Female_01.webp'), 'thumbs/Female_Adult_01.webp');
+  assert.equal(gallery.files.get('Business_Female_01.mid.glb'), 'Female_Adult_01.mid.glb');
+  // the fixture's own two are themselves
+  assert.equal(gallery.files.has('Female_Adult_01.mid.glb'), false);
+  assert.deepEqual(gallery.report.avatars[1], report.avatars[0]);
+  // the fixture's report is not touched
+  assert.deepEqual(report, fixtureReport());
+});
+
+test('fixtureGallery: a count, all of the catalogue, and what it refuses', () => {
+  const report = fixtureReport();
+  assert.deepEqual(fixtureGallery(report, CATALOGUE, 2).report.avatars.map((a) => a.name), ['Business_Female_01', 'Female_Adult_01']);
+  assert.equal(fixtureGallery(report, CATALOGUE, 'all').report.avatars.length, 5);
+  assert.throws(() => fixtureGallery(report, CATALOGUE, 6), /5 avatars/);
+  assert.throws(() => fixtureGallery(report, CATALOGUE, 0), /whole number from 1/);
+  assert.throws(() => fixtureGallery(report, CATALOGUE, 2.5), /whole number from 1/);
+  assert.throws(() => fixtureGallery(report, [{ id: '../x', gender: 'male' }], 1), /avatar id/);
+});
+
+test('serveFixtureSite with `avatars` serves a long gallery from the same few files', async () => {
+  const dist = folder({ 'index.html': '<p>demo</p>' });
+  const site = await serveFixtureSite({ dist, avatars: 'all' });
+  closers.push(site.close);
+  const catalogue = JSON.parse(readFileSync(new URL('../pipeline/avatars.json', import.meta.url), 'utf8')).avatars;
+  assert.equal(site.report.avatars.length, catalogue.length);
+  const served = await (await fetch(new URL('report.json', site.url))).json();
+  assert.deepEqual(served, site.report);
+  assert.ok(served.avatars.some((a) => a.name === 'Sports_Male_01'));
+  const last = served.avatars.at(-1);
+  for (const level of Object.values(last.lods)) {
+    const glb = await fetch(new URL(level.file, site.url));
+    assert.equal(glb.status, 200, level.file);
+    assert.equal((await glb.arrayBuffer()).byteLength, level.bytes, level.file);
+  }
+  const thumb = await fetch(new URL(last.thumbnail, site.url));
+  assert.equal(thumb.headers.get('content-type'), 'image/webp');
+  await thumb.arrayBuffer();
+  assert.equal((await fetch(new URL('Nobody_01.mid.glb', site.url))).status, 404);
+  // nothing new on disk: the fixture's report still lists its own two
+  assert.equal(JSON.parse(readFileSync(join(FIXTURE, 'report.json'), 'utf8')).avatars.length, 2);
+});
+
+test('parseArgs: --port, --avatars and the command after --', () => {
+  assert.deepEqual(parseArgs([]), { port: 0, avatars: null, command: [] });
+  assert.deepEqual(parseArgs(['--avatars', 'all', '--', 'npm', 'run', 'demo:test:scroll']), { port: 0, avatars: 'all', command: ['npm', 'run', 'demo:test:scroll'] });
+  assert.deepEqual(parseArgs(['--avatars=40', '--port', '5180']), { port: 5180, avatars: 40, command: [] });
+  assert.deepEqual(parseArgs(['--', 'node', 'x.mjs', '--avatars', '3']), { port: 0, avatars: null, command: ['node', 'x.mjs', '--avatars', '3'] });
+  assert.throws(() => parseArgs(['--avatars', 'many']), /--avatars takes a number or "all"/);
+  assert.throws(() => parseArgs(['--open']), /unknown argument --open/);
 });
 
 test('browserArgs: the GPU on macOS, SwiftShader elsewhere, DEMO_GL over both', () => {
