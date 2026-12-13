@@ -13,6 +13,7 @@ import {
   Vector3,
 } from 'three';
 import { Avatar } from './avatar.js';
+import { clipInfo } from './clips.js';
 import { boneKey } from './names.js';
 
 export interface AvatarAnimatorOptions {
@@ -214,7 +215,7 @@ export class AvatarAnimator {
     const previous = this.active;
     if (previous === action && action.isRunning() && !options.restart) return action;
 
-    const loop = options.loop ?? true;
+    const loop = options.loop ?? clipInfo(clip)?.loop ?? true;
     action.setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
     action.clampWhenFinished = !loop;
     action.timeScale = options.timeScale ?? 1;
