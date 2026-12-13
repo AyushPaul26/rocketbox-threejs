@@ -102,6 +102,8 @@ Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a se
 
 ## Releasing
 
+Before tagging, bring the translated READMEs up to date with `README.md`: `node scripts/check-docs.mjs --strict` must pass (without `--strict`, a translation that is behind only warns; see [The docs check](#the-docs-check)).
+
 After `npm publish` of a new `rocketbox-threejs` version, move the three Vite examples (`examples/vite-library`, `examples/react-three-fiber` and `examples/react-avatar-table`) to it. Each pins the published version in its `package.json` and lockfile, so that it runs from a fresh clone:
 
 ```bash
