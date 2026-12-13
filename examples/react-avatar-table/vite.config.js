@@ -79,9 +79,7 @@ function serveOut() {
 // the project's site. In any other mode it does nothing.
 function loaderSource(mode) {
   if (mode !== 'source') return {};
-  const entry = resolve(import.meta.dirname, '../../src/lib/index.ts');
-  if (!existsSync(entry)) throw new Error(`--mode source needs the rocketbox-threejs repository around this folder: ${entry} is missing`);
-  return { 'rocketbox-threejs': entry };
+  return { 'rocketbox-threejs': resolve(import.meta.dirname, '../../src/lib/index.ts') };
 }
 
 export default defineConfig(({ mode }) => ({
