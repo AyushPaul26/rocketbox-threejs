@@ -49,7 +49,7 @@ npm run demo:build               # the production build into dist/
 node --test 'demo/*.test.mjs'    # the demo's unit tests
 ```
 
-CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): it runs the two commands above, the tests first. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails on a warning. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. The build needs no avatars: without `out/` it writes the site alone.
+CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): the tests first, then `npm run demo:build -- --base /rocketbox-threejs/`, the base path the Pages deploy builds with. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails when Vite warns that something the page needs is missing. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. Other warnings (a chunk over the size limit, for one) are printed, and shown as annotations on the run, without failing it. The build needs no avatars: without `out/` it writes the site alone.
 
 ### Browser smoke test
 
