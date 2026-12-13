@@ -123,6 +123,19 @@ Each starts the demo on a free port; `DEMO_URL=http://localhost:5173/` uses a se
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
 - Plain, precise English in comments and docs. Measured numbers over adjectives.
 
+## Workflows, shell scripts and labels
+
+A change under `.github/workflows/` or to `scripts/*.sh` is checked by `.github/workflows/lint-workflows.yml` with [actionlint](https://github.com/rhysd/actionlint) 1.7.12 and [ShellCheck](https://github.com/koalaman/shellcheck) 0.12.0. To run them locally, download both from their release pages (or use your package manager), put them on your `PATH` and run, from the repository root:
+
+```bash
+actionlint                  # every workflow file; with shellcheck on the PATH, their run: scripts too
+shellcheck scripts/*.sh
+```
+
+In a workflow, pin every action by its full commit SHA with the version in a comment, as the existing ones do.
+
+A pull request gets its area labels (`library`, `demo`, `pipeline`, `examples`, `documentation`, `ci`) from the paths it changes: `.github/labeler.yml` maps paths to labels, and `.github/workflows/labeler.yml` applies them. That workflow runs on `pull_request_target`, so it must never check out or run the pull request's code. Labels are only added; remove a wrong one by hand.
+
 ## Commits and pull requests
 
 - One topic per commit and per pull request.
