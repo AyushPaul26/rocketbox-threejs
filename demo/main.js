@@ -119,38 +119,76 @@ function buildGallery() {
 
 // ---------- routing ----------
 
-// The gallery's history entry carries the scroll position the visitor left it
-// at: opening an avatar scrolls the page to the top, and back or forward to
-// the gallery returns to that position. It is written when a link leaves the
-// gallery and shortly after each scroll (for a leave by the forward button).
+// The gallery's scroll position. Opening an avatar scrolls the page to the top,
+// and back or forward to the gallery returns to where the visitor left it. Its
+// history entry carries the position (`galleryScroll`), written when a link
+// leaves the gallery, when the page is hidden, and at most once a second while
+// it scrolls. An entry left by back or forward can no longer be written, so
+// that position is kept here by the entry's key (`galleryKey`).
+let galleryY = 0; // the last position seen while the gallery showed
+let galleryKey = null; // the key of the gallery entry on screen
+const leftAt = new Map(); // key → position, for entries left by back or forward
 let scrollSaver = 0;
+
+const onGallery = () => document.body.dataset.view === 'gallery' && viewFor(location.search, location.hash) === 'gallery';
+
+// Browsers cap how often the history may be written (Safari: 100 times in
+// 30 s) and throw past it: false then.
+function writeHistory(push, state, href) {
+  try {
+    if (push) history.pushState(state, '', href);
+    else if (href === undefined) history.replaceState(state, '');
+    else history.replaceState(state, '', href);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function saveGalleryScroll() {
   clearTimeout(scrollSaver);
   scrollSaver = 0;
-  if (document.body.dataset.view !== 'gallery' || viewFor(location.search, location.hash) !== 'gallery') return;
-  try {
-    history.replaceState({ ...history.state, galleryScroll: window.scrollY }, '');
-  } catch {
-    // Browsers cap how often the history may be written: the next scroll saves again.
-  }
+  if (!onGallery()) return;
+  galleryY = window.scrollY;
+  writeHistory(false, { ...history.state, galleryKey, galleryScroll: galleryY });
 }
 addEventListener(
   'scroll',
   () => {
-    if (document.body.dataset.view !== 'gallery') return;
-    clearTimeout(scrollSaver);
-    scrollSaver = setTimeout(saveGalleryScroll, 200);
+    if (!onGallery()) return;
+    galleryY = window.scrollY;
+    scrollSaver ||= setTimeout(saveGalleryScroll, 1000);
   },
   { passive: true },
 );
+addEventListener('pagehide', saveGalleryScroll);
+
+// Back or forward away from the gallery (called before the new view shows).
+function leaveGalleryByTraversal() {
+  clearTimeout(scrollSaver);
+  scrollSaver = 0;
+  if (document.body.dataset.view === 'gallery' && galleryKey) leftAt.set(galleryKey, galleryY);
+}
+
+// The gallery entry now on screen: its key (a new entry gets one) and position.
+function enterGallery() {
+  galleryKey = history.state?.galleryKey ?? null;
+  if (!galleryKey) {
+    galleryKey = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    writeHistory(false, { ...history.state, galleryKey });
+  }
+  galleryY = window.scrollY;
+}
 
 // Changes the URL and shows what it asks for. `replace` swaps the history
 // entry (level changes); the returned promise settles when the view is shown.
+// When the history cannot be written, the browser loads the URL instead.
 function navigate(href, { replace = false } = {}) {
-  if (replace) history.replaceState(null, '', href);
-  else {
-    saveGalleryScroll();
-    history.pushState(null, '', href);
+  if (!replace) saveGalleryScroll();
+  if (!writeHistory(!replace, null, href)) {
+    if (replace) location.replace(href);
+    else location.assign(href);
+    return Promise.resolve();
   }
   return route();
 }
@@ -300,23 +338,36 @@ function showGallery(traversal = false) {
   $('gallery').hidden = false;
   document.body.dataset.view = 'gallery';
   document.title = 'rocketbox-threejs: Rocketbox avatars for three.js';
+  const link = lastCardId && from === 'viewer' ? $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`) : null;
   if (from === 'examples' && document.body.dataset.app === 'ready') {
     // Back from the examples: to the top, on the link that opened them (or the title).
     const target = examplesOpener?.isConnected && !examplesOpener.closest('[hidden]') ? examplesOpener : $('gallery-title');
     examplesOpener = null;
     window.scrollTo(0, 0);
     target.focus({ preventScroll: true });
-  } else if (lastCardId || (traversal && from === 'viewer')) {
-    // Back from the viewer: focus the card that opened it. Back and forward
-    // return to the scroll position the gallery was left at; a link (All
-    // avatars, Escape), or a card that position no longer shows, centres the card.
-    const link = lastCardId ? $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`) : null;
+  } else if (traversal && from === 'viewer') {
+    // Back or forward from the viewer: the scroll position the gallery was
+    // left at. The card that opened the viewer takes the focus only if that
+    // position shows it (checked a frame later, when a scroll the browser
+    // restores itself has landed): focus on a card far off screen would make
+    // the next Tab jump the page.
     lastCardId = null;
-    const left = traversal ? history.state?.galleryScroll : null;
-    link?.focus({ preventScroll: true });
+    const key = history.state?.galleryKey;
+    const left = leftAt.get(key) ?? history.state?.galleryScroll;
+    leftAt.delete(key);
     if (typeof left === 'number') window.scrollTo(0, left);
-    if (link && (typeof left !== 'number' || !inView(link))) link.scrollIntoView({ block: 'center' });
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && $('viewer').contains(active)) active.blur();
+    requestAnimationFrame(() => {
+      if (link && onGallery() && document.activeElement === document.body && inView(link)) link.focus({ preventScroll: true });
+    });
+  } else if (link) {
+    // All avatars or Escape: on the card of the avatar that was showing, centred.
+    lastCardId = null;
+    link.focus({ preventScroll: true });
+    link.scrollIntoView({ block: 'center' });
   }
+  enterGallery();
 }
 
 // ---------- start ----------
@@ -361,7 +412,10 @@ async function init() {
     e.preventDefault();
     $('main').focus();
   });
-  addEventListener('popstate', () => route({ traversal: true }));
+  addEventListener('popstate', () => {
+    leaveGalleryByTraversal();
+    return route({ traversal: true });
+  });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.dataset.view !== 'viewer' || e.defaultPrevented) return;
     const t = e.target;

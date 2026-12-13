@@ -7,18 +7,23 @@
 // - browser back returns the gallery to the scroll position it was left at,
 //   with focus on the card that was opened; forward returns the viewer to
 //   where it was left;
-// - "All avatars" and Escape land on the card as well.
+// - a gallery left by the forward button comes back where it was scrolled to,
+//   also when it was scrolled a moment before, and without focus on a card
+//   that is far off screen;
+// - "All avatars" and Escape land on the card as well;
+// - when the history cannot be written, a card opens by a page load.
 //
-//   node demo/open-scroll-test.mjs            starts Vite on a free port itself
-//   DEMO_URL=http://localhost:5173/ node demo/open-scroll-test.mjs
-//   CHROMIUM_PATH=…                           another Chromium than Playwright's own
+//   npm run demo:test:scroll                    starts Vite on a free port itself
+//   DEMO_URL=http://localhost:5173/ npm run demo:test:scroll
+//   BROWSER=webkit npm run demo:test:scroll     chromium (default) or webkit
+//   CHROMIUM_PATH=…                             another Chromium than Playwright's own
 //
 // Exits 1 when a check fails. Needs out/ from `npm run build`.
 
-/* global document, window, requestAnimationFrame */
+/* global document, window, history, requestAnimationFrame */
 
 import { join, resolve } from 'node:path';
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const SIZES = [
@@ -29,25 +34,15 @@ const SIZES = [
 ];
 const WANTED = 'Sports_Male_01'; // far down the gallery; the last card when it is not there
 
+const ENGINE = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium';
 let server = null;
+let browser = null;
 let base = process.env.DEMO_URL;
-if (!base) {
-  const { createServer } = await import('vite');
-  server = await createServer({ configFile: join(ROOT, 'demo', 'vite.config.js'), server: { port: 0 }, logLevel: 'warn' });
-  await server.listen();
-  base = server.resolvedUrls.local[0];
-}
-
-const browser = await chromium.launch({
-  headless: true,
-  args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
-  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
-});
 
 let failed = false;
 function check(size, what, ok, detail) {
   if (!ok) failed = true;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${size.width}x${size.height} ${what}${ok ? '' : `: ${JSON.stringify(detail)}`}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${ENGINE} ${size.width}x${size.height} ${what}${ok ? '' : `: ${JSON.stringify(detail)}`}`);
 }
 
 async function run(size) {
@@ -163,18 +158,43 @@ async function run(size) {
   s = await state();
   check(size, 'back after forward returns to the same scroll position', Math.abs(s.y - left) <= 1, { ...s, left });
 
-  // Scroll the gallery, leave it with the forward button, come back: the new position.
-  const moved = await page.evaluate(() => {
-    window.scrollBy(0, -120);
+  // Scroll the gallery a little and leave it with the forward button at once
+  // (no time for a delayed save); come back: the new position, focus still on
+  // the card, which that position shows.
+  let moved = await page.evaluate(() => {
+    window.scrollBy(0, -60);
     return Math.round(window.scrollY);
   });
-  await page.waitForTimeout(400);
   await page.goForward();
   await view('viewer');
   await page.goBack();
   await view('gallery');
   s = await state();
-  check(size, 'a position scrolled to before going forward is the one back returns to', Math.abs(s.y - moved) <= 1, { ...s, moved });
+  check(size, 'a position scrolled to just before going forward is the one back returns to', Math.abs(s.y - moved) <= 1, { ...s, moved });
+  check(size, 'with focus on the card, which is in view', s.focus === id && s.focusInView, s);
+
+  // The same with a large move: the card is far off screen, so it does not
+  // take the focus (the next Tab would jump the page to it).
+  moved = await page.evaluate(() => {
+    window.scrollTo(0, 2000);
+    return Math.round(window.scrollY);
+  });
+  await page.waitForTimeout(300);
+  await page.goForward();
+  await view('viewer');
+  await page.goBack();
+  await view('gallery');
+  s = await state();
+  check(size, 'a gallery scrolled far away comes back there', Math.abs(s.y - moved) <= 1, { ...s, moved });
+  check(size, 'and the card, off screen, does not take the focus', s.focus === 'BODY', s);
+
+  // Back on the card for the keyboard checks.
+  await page.evaluate((name) => {
+    const card = document.querySelector(`#grid a.avatar-card[data-id="${name}"]`);
+    card.scrollIntoView({ block: 'center' });
+    card.focus({ preventScroll: true });
+  }, id);
+  await settle();
 
   // Open with the keyboard, close with Escape: the card has focus and is in view.
   await page.keyboard.press('Enter');
@@ -194,13 +214,46 @@ async function run(size) {
   s = await state();
   check(size, '"All avatars" lands on the card that was opened', s.focus === id && s.focusInView, s);
 
+  // The history refuses to be written (Safari caps the writes): the card opens by a page load.
+  await page.evaluate(() => {
+    const refuse = () => {
+      throw new DOMException('Too many calls', 'SecurityError');
+    };
+    history.pushState = refuse;
+    history.replaceState = refuse;
+  });
+  await page.keyboard.press('Enter');
+  const reloaded = await page
+    .waitForFunction((name) => document.body.dataset.ready === name && typeof history.pushState === 'function' && !Object.hasOwn(history, 'pushState'), id, { timeout: 30_000 })
+    .then(() => true, () => false);
+  s = await state();
+  check(size, 'a card opens by a page load when the history cannot be written', reloaded && new URL(page.url()).searchParams.get('avatar') === id && stageAtTop(s), { reloaded, url: page.url(), ...s });
+
   await context.close();
 }
 
 try {
+  if (!base) {
+    const { createServer } = await import('vite');
+    server = await createServer({ configFile: join(ROOT, 'demo', 'vite.config.js'), server: { port: 0 }, logLevel: 'warn' });
+    await server.listen();
+    base = server.resolvedUrls.local[0];
+  }
+  browser =
+    ENGINE === 'webkit'
+      ? await webkit.launch({ headless: true })
+      : await chromium.launch({
+          headless: true,
+          // The GPU flags of the other demo scripts; Metal is macOS's backend.
+          args: [...(process.platform === 'darwin' ? ['--use-angle=metal'] : []), '--enable-gpu', '--ignore-gpu-blocklist'],
+          ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+        });
   for (const size of SIZES) await run(size);
+} catch (err) {
+  console.error(err);
+  failed = true;
 } finally {
-  await browser.close();
+  await browser?.close();
   await server?.close();
 }
 console.log(failed ? 'OPEN AND SCROLL CHECK FAILED' : 'Open and scroll check passed');
