@@ -551,17 +551,20 @@ describe('the command line', () => {
     const config = loadConfig(REPO);
     const translations = Object.keys(files).filter((f) => /^README\..+\.md$/.test(f));
     assert.ok(translations.length > 0);
+    const before = new Set(checkTranslations(repo(files), config).map((f) => `${f.file}: ${f.message}`));
     for (const name of translations) {
       const lines = files[name].split('\n');
       const doc = parseMarkdown(files[name]);
       // drop the section under the last heading but one
       const from = doc.headings.at(-2).line - 1;
       const to = doc.headings.at(-1).line - 1;
-      const behind = checkTranslations(repo({ ...files, [name]: [...lines.slice(0, from), ...lines.slice(to)].join('\n') }), config);
+      // (the translations may already be behind README.md: only what the change adds counts)
+      const added = (found) => found.filter((f) => !before.has(`${f.file}: ${f.message}`));
+      const behind = added(checkTranslations(repo({ ...files, [name]: [...lines.slice(0, from), ...lines.slice(to)].join('\n') }), config));
       assert.ok(behind.length > 0 && behind.every((f) => f.warning && f.file === name), JSON.stringify(behind));
       assert.match(behind[0].message, /^behind README\.md: missing section "Privacy", README\.md:\d+$/);
       // change a line of code
-      const changed = checkTranslations(repo({ ...files, [name]: files[name].replace('npm run build:lib ', 'npm run build-lib ') }), config).filter((f) => !f.warning);
+      const changed = added(checkTranslations(repo({ ...files, [name]: files[name].replace('npm run build:lib ', 'npm run build-lib ') }), config)).filter((f) => !f.warning);
       assert.equal(changed.length, 1, name);
       assert.match(changed[0].message, /^code block differs from README\.md:\d+ at its code line 2: "npm run build-lib" instead of "npm run build:lib"$/);
     }
