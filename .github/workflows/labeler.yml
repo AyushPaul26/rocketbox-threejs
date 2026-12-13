@@ -24,6 +24,7 @@ jobs:
   label:
     name: Label by path
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       contents: read # .github/labeler.yml, through the API
       pull-requests: write # add the labels
