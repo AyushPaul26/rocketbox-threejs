@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI checks a pushed release tag against the versions in `package.json`, `src/package.json` and the lockfile, the newest changelog heading and its link, and the version the examples pin (`scripts/check-release.mjs`, the Release check workflow) ([#125](https://github.com/ch-bas/rocketbox-threejs/issues/125)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

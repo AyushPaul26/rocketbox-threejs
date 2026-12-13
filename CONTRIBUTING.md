@@ -56,6 +56,23 @@ Never commit the downloaded sources (`cache/`) or the build output (`out/`); bot
 
 When a change affects the output, say so in the pull request with numbers: file sizes from `out/report.json` before and after, and, for anything visible, a screenshot from the demo (`npm run demo`, `npm run screenshots`).
 
+## Tagging a release
+
+A release is the tag `v<version>` on a commit whose files all say `<version>`. `v0.1.1` was tagged while `src/package.json` still said 0.1.0, so 0.1.1 never reached npm; the steps below and the Release check workflow are there to stop that.
+
+1. Set the version in `package.json`, `src/package.json` and `package-lock.json` (`npm version <version> --no-git-tag-version --workspaces --include-workspace-root` writes all three).
+2. In [CHANGELOG.md](CHANGELOG.md), turn **Unreleased** into `## [<version>] - <date>`, and add its link definition at the end of the file: `[<version>]: https://github.com/ch-bas/rocketbox-threejs/compare/v<previous>...v<version>`.
+3. Check the release commit before anything is tagged:
+
+   ```bash
+   node scripts/check-release.mjs --tag v<version>
+   ```
+
+   It compares the three versions, the newest changelog heading and its link definition, and the tag; and it checks that every example that pins `rocketbox-threejs` pins an exact version that is published on npm, the one in its lockfile (an example that links `file:../../src` has nothing to look up). `--offline` leaves the npm lookup out. The same check runs from the Actions tab: Release check > Run workflow, on the release branch, with the tag you are about to push.
+4. Create the release and its tag with `scripts/publish-release.sh` (see the top of that file), and publish the npm package from `src/`.
+
+When the tag is pushed, the Release check workflow (`.github/workflows/release-check.yml`) runs the script again on the tagged commit with the tag's own name and fails if anything disagrees. The script's tests: `node --test scripts/check-release.test.mjs`.
+
 ## Code style
 
 - ESLint and Prettier settings are in `eslint.config.mjs`, `.prettierrc.json` and `.editorconfig`. Prettier formats only `src/`; keep the hand formatting of the pipeline and demo files you touch.
