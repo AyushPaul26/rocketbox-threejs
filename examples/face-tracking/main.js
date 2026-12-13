@@ -144,62 +144,77 @@ function updateAvatar(delta) {
 // --- input 1: the webcam through MediaPipe Face Landmarker -----------------------
 
 let source = null; // { next(time): void, stop(): void }
+let pendingCamera = null;
+
+function releaseCamera(stream) {
+  for (const track of stream.getTracks()) track.stop();
+  if (video.srcObject === stream) {
+    video.srcObject = null;
+    video.hidden = true;
+  }
+}
 
 async function startCamera() {
   stopSource();
+  const request = { stream: null };
+  pendingCamera = request;
   cameraButton.disabled = true;
   status.textContent = 'Asking for the camera…';
-  let stream;
+  let failure = 'No camera';
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
-  } catch (error) {
-    status.textContent = `No camera: ${error.message ?? error}. Try the fake input instead.`;
-    cameraButton.disabled = false;
-    return;
-  }
-  video.srcObject = stream;
-  video.hidden = false;
-  await video.play();
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+    if (pendingCamera !== request) {
+      releaseCamera(stream);
+      return;
+    }
+    request.stream = stream;
+    video.srcObject = stream;
+    video.hidden = false;
+    failure = 'The video did not start';
+    await video.play();
+    if (pendingCamera !== request) return;
 
-  status.textContent = 'Loading MediaPipe…';
-  let landmarker;
-  try {
+    status.textContent = 'Loading MediaPipe…';
+    failure = 'MediaPipe did not load';
     const { FaceLandmarker, FilesetResolver } = await import(`${MEDIAPIPE}/vision_bundle.mjs`);
+    if (pendingCamera !== request) return;
     const fileset = await FilesetResolver.forVisionTasks(`${MEDIAPIPE}/wasm`);
-    landmarker = await FaceLandmarker.createFromOptions(fileset, {
+    if (pendingCamera !== request) return;
+    const landmarker = await FaceLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: FACE_MODEL, delegate: 'GPU' },
       runningMode: 'VIDEO',
       numFaces: 1,
       outputFaceBlendshapes: true,
       outputFacialTransformationMatrixes: true,
     });
-  } catch (error) {
-    for (const track of stream.getTracks()) track.stop();
-    video.hidden = true;
-    status.textContent = `MediaPipe did not load: ${error.message ?? error}`;
-    cameraButton.disabled = false;
-    return;
-  }
-
-  let lastVideoTime = -1;
-  source = {
-    next(time) {
-      if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
-      lastVideoTime = video.currentTime;
-      const result = landmarker.detectForVideo(video, time);
-      const categories = result.faceBlendshapes[0]?.categories;
-      if (categories) applyTrackerFrame(categories, result.facialTransformationMatrixes[0]?.data);
-    },
-    stop() {
-      for (const track of stream.getTracks()) track.stop();
-      video.srcObject = null;
-      video.hidden = true;
+    if (pendingCamera !== request) {
       landmarker.close();
-    },
-  };
-  status.textContent = 'Tracking your face. The video stays on this device.';
-  cameraButton.textContent = 'Stop camera';
-  cameraButton.disabled = false;
+      return;
+    }
+
+    let lastVideoTime = -1;
+    source = {
+      next(time) {
+        if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
+        lastVideoTime = video.currentTime;
+        const result = landmarker.detectForVideo(video, time);
+        const categories = result.faceBlendshapes[0]?.categories;
+        if (categories) applyTrackerFrame(categories, result.facialTransformationMatrixes[0]?.data);
+      },
+      stop() {
+        releaseCamera(stream);
+        landmarker.close();
+      },
+    };
+    pendingCamera = null;
+    status.textContent = 'Tracking your face. The video stays on this device.';
+    cameraButton.textContent = 'Stop camera';
+    cameraButton.disabled = false;
+  } catch (error) {
+    if (pendingCamera !== request) return;
+    stopSource();
+    status.textContent = `${failure}: ${error.message ?? error}. Try the fake input instead.`;
+  }
 }
 
 // --- input 2: fake blendshapes, no camera ----------------------------------------
@@ -239,11 +254,16 @@ function startFake() {
 }
 
 function stopSource() {
+  const pendingStream = pendingCamera?.stream;
+  pendingCamera = null;
+  if (pendingStream) releaseCamera(pendingStream);
   source?.stop();
   source = null;
   targets.clear();
   headTarget.identity();
   cameraButton.textContent = 'Start camera';
+  cameraButton.disabled = false;
+  status.textContent = `${AVATAR} is ready.`;
 }
 
 cameraButton.addEventListener('click', () => (source && !video.hidden ? stopSource() : startCamera()));

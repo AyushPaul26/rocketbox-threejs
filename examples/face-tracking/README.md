@@ -29,9 +29,19 @@ npx serve .        # any static server; the camera needs localhost or https
 
 `?base=<url>` loads the avatar from another folder or server (it must allow cross-origin requests). The `.glb` files will be downloadable from the project's GitHub releases and GitHub Pages.
 
+## Check it
+
+From the repository root, with Chromium installed for Playwright:
+
+```bash
+FACE_AVATAR=/path/to/Male_Adult_01.mid.glb node examples/face-tracking/smoke.mjs
+```
+
+You can omit `FACE_AVATAR` if the avatar is in `out/`. The check runs the camera start, stop, and source switching with Chromium's fake camera and a local tracker stub. It doesn't use a webcam or send frames anywhere.
+
 ## Notes
 
 - **Mirror** (on by default) swaps `Left` and `Right` and flips the head's turn and tilt, so the avatar moves like your reflection. Off, it moves like a person facing you.
 - Face shapes do not turn the head: the head transform goes on the `Bip01 Head` bone (`Bip01_Head` after GLTFLoader), as a world-space turn expressed in the bone's own frame, limited to about 50°.
 - The scores are smoothed exponentially; raw tracker output twitches.
-- The camera path needs a real camera to test; the fake input runs the same mapping and was checked headless.
+- A real camera is still needed to check MediaPipe detection quality; the smoke test verifies the camera controls headlessly.
