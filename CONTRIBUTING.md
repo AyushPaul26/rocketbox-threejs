@@ -81,6 +81,23 @@ node --test 'demo/*.test.mjs'    # the demo's unit tests
 
 CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): the tests first, then `npm run demo:build -- --base /rocketbox-threejs/`, the base path the Pages deploy builds with. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails when Vite warns that something the page needs is missing. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. Other warnings (a chunk over the size limit, for one) are printed, and shown as annotations on the run, without failing it. The build needs no avatars: without `out/` it writes the site alone.
 
+### Browser checks without `out/`
+
+```bash
+npx playwright install chromium --only-shell   # once per Playwright version
+npm run demo:build
+npm run demo:smoke                                               # demo/smoke-test.mjs
+node demo/leak-test.mjs --fixture                                # the leak check
+node demo/test-site.mjs -- npm run demo:test:retry               # the retry check
+node demo/test-site.mjs --avatars all -- npm run demo:test:scroll  # the scroll check
+```
+
+CI runs these on every push and pull request (the **Demo (browser smoke test)** check, `.github/workflows/demo-smoke.yml`). The smoke test opens the gallery in headless Chromium, opens an avatar from its card, waits for the viewer's first frame, steps to the next avatar and goes back. It fails on a console error, a page error, a request that fails or is refused, a thumbnail that does not load, or a canvas that is empty or shows no avatar (it reads the pixels back). The other three are [the demo checks](#the-demo-checks-demo) below.
+
+None needs `out/`: `demo/test-site.mjs` serves `dist/` with the avatars of [demo/fixture/](demo/fixture/README.md), two reduced avatars and three clips (0.5 MB), under `/rocketbox-threejs/` as on GitHub Pages. `node demo/test-site.mjs -- <command>` runs any check that takes `DEMO_URL` on that site. `--avatars <n|all>` makes the gallery long, which the scroll check needs: the first n avatars of the catalogue, each one the fixture's female or male files under its own name, listed in memory (nothing is written). WebGL runs on the GPU on macOS and on SwiftShader, Chromium's software renderer, elsewhere, as on the CI runner; `DEMO_GL=swiftshader` forces it.
+
+The fixture is committed. After a change to the build's output that the demo depends on, rebuild it from a real build with `node demo/make-fixture.mjs` and commit the result; `node --test 'demo/*.test.mjs'` checks the files against their manifests.
+
 ## The pipeline (`pipeline/`)
 
 The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` to its executable if it is not in one of the usual places (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`). The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
@@ -115,7 +132,7 @@ What `README.md` has and a translation lacks (a new section, code block, image o
 External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason.
 ## The demo checks (`demo/`)
 
-The demo has headless browser checks (Playwright). They need the converted avatars in `out/` (`npm run build`), so CI does not run them: run them yourself when you change `demo/`.
+The demo has headless browser checks (Playwright). Run as below they use the converted avatars in `out/` (`npm run build`); CI runs them in Chromium on the fixture avatars instead (see [Browser checks without `out/`](#browser-checks-without-out)).
 
 ```bash
 npx playwright install chromium webkit   # once

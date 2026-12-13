@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - CI checks the Markdown files: relative links and anchors on every pull request, the nine translated READMEs against the English one (headings, code blocks, image and link targets), and external links every Monday, which open one issue when they fail (`scripts/check-docs.mjs`).
 - A daily check of the live site and the release: the home page, `index.json`, an avatar, a thumbnail, the clip set and every example page must answer, the site's version must be the latest release's tag and the release must hold all its assets (`scripts/check-live.mjs`, also Actions > Live check > Run workflow).
 - CI lints the workflow files with actionlint and `scripts/*.sh` with ShellCheck, and labels pull requests by the paths they change (`.github/labeler.yml`).
+- CI builds the demo on every push and pull request, and the build (`npm run demo:build`) now fails on a Vite warning as well as on an error ([#121](https://github.com/ch-bas/rocketbox-threejs/issues/121)).
+- CI opens the built demo in headless Chromium with a small committed avatar fixture (`npm run demo:smoke`), and runs the viewer's leak, retry and scroll checks on it ([#122](https://github.com/ch-bas/rocketbox-threejs/issues/122)).
 - CI builds the demo on every push and pull request, and the build (`npm run demo:build`) now fails when Vite warns of a missing export or file, not only on an error ([#121](https://github.com/ch-bas/rocketbox-threejs/issues/121)).
 
 ### Fixed

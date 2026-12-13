@@ -14,6 +14,7 @@
     "package": "node pipeline/package.mjs",
     "demo": "vite demo",
     "demo:build": "node demo/build.mjs",
+    "demo:smoke": "node demo/smoke-test.mjs",
     "demo:test:scroll": "node demo/open-scroll-test.mjs",
     "screenshots": "node demo/screenshots.mjs",
     "demo:test:retry": "node demo/viewer-retry-test.mjs",
