@@ -170,6 +170,7 @@ async function startCamera() {
     request.stream = stream;
     video.srcObject = stream;
     video.hidden = false;
+    failure = 'The video did not start';
     await video.play();
     if (pendingCamera !== request) return;
 

@@ -1,0 +1,145 @@
+{
+  "name": "rocketbox-threejs",
+  "version": "0.1.2",
+  "upstream": {
+    "repository": "microsoft/Microsoft-Rocketbox",
+    "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9"
+  },
+  "copyright": "Copyright (c) 2020 Microsoft. Microsoft Rocketbox, MIT License",
+  "license": "MIT (see LICENSE-ROCKETBOX.md)",
+  "textureFormat": "webp",
+  "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_mesh_quantization"
+  ],
+  "levels": {
+    "mid": {
+      "texture": 64,
+      "simplify": {
+        "ratio": 0.05,
+        "error": 0.1
+      },
+      "morphs": [
+        "fixture"
+      ],
+      "archive": "rocketbox-threejs-mid.zip"
+    },
+    "low": {
+      "texture": 32,
+      "simplify": {
+        "ratio": 0.02,
+        "error": 1
+      },
+      "morphs": [
+        "fixture"
+      ],
+      "archive": "rocketbox-threejs-low.zip"
+    }
+  },
+  "animations": {
+    "archive": "rocketbox-threejs-animations.zip",
+    "fps": 5,
+    "sourceBytes": 140292112,
+    "clips": [
+      "idle",
+      "walk",
+      "wave"
+    ],
+    "files": [
+      {
+        "file": "rocketbox-anims-female.glb",
+        "skeleton": "female",
+        "rig": "Female_Adult_01",
+        "bytes": 70896,
+        "gzipBytes": 24979,
+        "sha256": "7d6bf2463fd818e54f8e360a763d3531c71789e409b61926a23d8895f3700025"
+      },
+      {
+        "file": "rocketbox-anims-male.glb",
+        "skeleton": "male",
+        "rig": "Male_Adult_01",
+        "bytes": 66432,
+        "gzipBytes": 22394,
+        "sha256": "041b797f5363e2955cb01aa8a08dfaac2bf589a48afc3ce09efa9787d84e177f"
+      },
+      {
+        "file": "index.json",
+        "bytes": 4691,
+        "sha256": "d8208fd9f7f01f1bb86436baf54231c0d58eaa9499297d9dbfb9cd4943e34f98"
+      }
+    ]
+  },
+  "avatars": [
+    {
+      "id": "Female_Adult_01",
+      "category": "adults",
+      "gender": "female",
+      "age": "adult",
+      "profession": null,
+      "bones": 80,
+      "thumbnail": {
+        "file": "thumbs/Female_Adult_01.webp",
+        "bytes": 3034,
+        "sha256": "360e366405c3b3af70de89fe429acf07d03331f648a81ffa950c115ffaa02cbd"
+      },
+      "levels": {
+        "mid": {
+          "file": "Female_Adult_01.mid.glb",
+          "bytes": 79312,
+          "gzipBytes": 35207,
+          "sha256": "6fd0e33ab25bf08b8af748fea8f88b49e00ac14aeb949028c90c2fcc4acc98ff",
+          "triangles": 435,
+          "vertices": 464,
+          "morphTargets": 20,
+          "textures": 7
+        },
+        "low": {
+          "file": "Female_Adult_01.low.glb",
+          "bytes": 73760,
+          "gzipBytes": 30300,
+          "sha256": "83432e1e36e6081025c3ea2f84f34f9950744cf4342dbd45ad1fd4769fa11777",
+          "triangles": 351,
+          "vertices": 398,
+          "morphTargets": 20,
+          "textures": 7
+        }
+      }
+    },
+    {
+      "id": "Male_Adult_01",
+      "category": "adults",
+      "gender": "male",
+      "age": "adult",
+      "profession": null,
+      "bones": 80,
+      "thumbnail": {
+        "file": "thumbs/Male_Adult_01.webp",
+        "bytes": 3888,
+        "sha256": "019d9f03940a40373e6a32834c24484ef785a128838c7ced479998a92c6f39b8"
+      },
+      "levels": {
+        "mid": {
+          "file": "Male_Adult_01.mid.glb",
+          "bytes": 81956,
+          "gzipBytes": 36653,
+          "sha256": "39c16e4e40e8e5c3ef34252df03e297210fe4e9e1e8e2377b04947b812366652",
+          "triangles": 403,
+          "vertices": 519,
+          "morphTargets": 20,
+          "textures": 7
+        },
+        "low": {
+          "file": "Male_Adult_01.low.glb",
+          "bytes": 74956,
+          "gzipBytes": 31054,
+          "sha256": "764daa9c34236c16a9c1fb37165fb6480512a6219ecde0280d0577c9773ea836",
+          "triangles": 329,
+          "vertices": 444,
+          "morphTargets": 20,
+          "textures": 7
+        }
+      }
+    }
+  ]
+}

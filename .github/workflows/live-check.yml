@@ -1,0 +1,51 @@
+name: Live check
+
+# Looks at the public site and the release it is built from, once a day
+# (scripts/check-live.mjs): the home page, index.json, an avatar, a
+# thumbnail, the clip set and each example page must answer 200 with the
+# right content type; index.json's version must be the latest release's tag;
+# and the release must hold all its assets. The job summary names what failed.
+on:
+  schedule:
+    - cron: '41 6 * * *' # every day, 06:41 UTC
+  workflow_dispatch:
+  # A change to the check itself is tried at once.
+  push:
+    paths:
+      - '.github/workflows/live-check.yml'
+      - 'scripts/check-live.mjs'
+      - 'scripts/check-live.test.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live site and release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # is a run of the Pages workflow in progress?
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # The script has no dependencies: nothing to install.
+      - name: Test the check
+        run: node --test scripts/check-live.test.mjs
+
+      # Writes the result, with each failing URL, to the job summary.
+      - name: Check the site and the release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-live.mjs --repo "$GITHUB_REPOSITORY"

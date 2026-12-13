@@ -1,0 +1,46 @@
+# The files of the rocketbox-threejs npm package, one per line.
+# scripts/check-package.mjs compares `npm pack --dry-run` in src/ with this list;
+# `node scripts/check-package.mjs --update` rewrites it.
+LICENSE
+README.md
+dist/animator.d.ts
+dist/animator.d.ts.map
+dist/animator.js
+dist/animator.js.map
+dist/avatar.d.ts
+dist/avatar.d.ts.map
+dist/avatar.js
+dist/avatar.js.map
+dist/clips.d.ts
+dist/clips.d.ts.map
+dist/clips.js
+dist/clips.js.map
+dist/dispose.d.ts
+dist/dispose.d.ts.map
+dist/dispose.js
+dist/dispose.js.map
+dist/index.d.ts
+dist/index.d.ts.map
+dist/index.js
+dist/index.js.map
+dist/lod.d.ts
+dist/lod.d.ts.map
+dist/lod.js
+dist/lod.js.map
+dist/names.d.ts
+dist/names.d.ts.map
+dist/names.js
+dist/names.js.map
+dist/skin-bounds.d.ts
+dist/skin-bounds.d.ts.map
+dist/skin-bounds.js
+dist/skin-bounds.js.map
+lib/animator.ts
+lib/avatar.ts
+lib/clips.ts
+lib/dispose.ts
+lib/index.ts
+lib/lod.ts
+lib/names.ts
+lib/skin-bounds.ts
+package.json

@@ -1,0 +1,39 @@
+# Area labels by changed path, for .github/workflows/labeler.yml
+# (actions/labeler). Each key is a label that exists in the repository; a
+# pull request gets every label one of whose patterns matches a changed file.
+# Patterns are minimatch globs; a leading dot needs no special care.
+
+library:
+  - changed-files:
+      - any-glob-to-any-file: 'src/**'
+
+demo:
+  - changed-files:
+      - any-glob-to-any-file: 'demo/**'
+
+pipeline:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'pipeline/**'
+          - 'scripts/publish-release.sh'
+
+examples:
+  - changed-files:
+      - any-glob-to-any-file: 'examples/**'
+
+# Any Markdown file but the changelog, which nearly every pull request
+# touches, and everything under docs/.
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: 'docs/**'
+      - all-globs-to-any-file:
+          - '**/*.md'
+          - '!CHANGELOG.md'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/actionlint.yaml'
+          - '.github/dependabot.yml'
+          - '.github/labeler.yml'

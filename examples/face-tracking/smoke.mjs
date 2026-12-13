@@ -9,7 +9,14 @@ import { chromium } from 'playwright';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(here, '../..');
-const avatar = await readFile(process.env.FACE_AVATAR ?? resolve(root, 'out/Male_Adult_01.mid.glb'));
+let avatar;
+try {
+  avatar = await readFile(process.env.FACE_AVATAR ?? resolve(root, 'out/Male_Adult_01.mid.glb'));
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error;
+  console.error('No avatar: build one (npm run build) or set FACE_AVATAR=/path/to/Male_Adult_01.mid.glb');
+  process.exit(1);
+}
 const mediaOrigin = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
 const threeOrigin = 'https://cdn.jsdelivr.net/npm/three@0.187.0';
 const tracker = `

@@ -13,7 +13,9 @@ import {
   Vector3,
 } from 'three';
 import { Avatar } from './avatar.js';
+import { clipInfo } from './clips.js';
 import { boneKey } from './names.js';
+import { BodyBounds } from './skin-bounds.js';
 
 export interface AvatarAnimatorOptions {
   /**
@@ -32,6 +34,15 @@ export interface AvatarAnimatorOptions {
    * made on. Set false to apply every position track.
    */
   rootPositionOnly?: boolean;
+  /**
+   * Keep the skinned meshes' bounding spheres around the body (default
+   * true): one sphere per mesh, centred on `Bip01 Pelvis` and as large as the
+   * mesh can reach from it, moved in `update`. Without it three keeps the
+   * spheres of the first frame drawn, and a clip that carries the pelvis
+   * away (a walk, sitting down) gets the avatar culled while it is in view.
+   * Set false to manage the bounds yourself.
+   */
+  bounds?: boolean;
 }
 
 export interface PlayOptions {
@@ -43,7 +54,10 @@ export interface PlayOptions {
   inPlace?: boolean;
   /** Playback speed; 1 by default. */
   timeScale?: number;
-  /** Start again from the first frame when this clip is already playing. */
+  /**
+   * Start again from the first frame when this clip is already playing,
+   * crossfading from the pose it is in over `fade`.
+   */
   restart?: boolean;
 }
 
@@ -58,6 +72,9 @@ interface Ramp {
   duration: number;
   elapsed: number;
 }
+
+/** The share of the pose (action weight) under which a fading run is not seen. */
+const FAINT = 0.05;
 
 type TrackConstructor = new (
   name: string,
@@ -92,7 +109,9 @@ function trackNodeName(node: Object3D): string {
 export class AvatarAnimator {
   readonly mixer: AnimationMixer;
   readonly root: Object3D;
-  private readonly options: Required<Omit<AvatarAnimatorOptions, 'rootBone'>>;
+  private readonly options: Required<Omit<AvatarAnimatorOptions, 'rootBone' | 'bounds'>>;
+  /** The meshes' bounding spheres, kept around the pelvis; null when `bounds` is false or the target has no bones. */
+  private readonly bounds: BodyBounds | null;
   /** Bones (and the root node) by `boneKey`. */
   private readonly nodes = new Map<string, Object3D>();
   /** Nodes whose position tracks carry the travel: the root node and the top bone(s). */
@@ -100,6 +119,18 @@ export class AvatarAnimator {
   /** Each motion node's "up", in its parent's space, captured at rest in the constructor. */
   private readonly restUp = new Map<Object3D, Vector3>();
   private readonly bound = new WeakMap<AnimationClip, Bound>();
+  /**
+   * A bound clip and its copies (the same tracks under another clip object).
+   * The mixer keeps one action per clip, and an action cannot fade into its
+   * own first frame: a restart plays a copy and fades the old run out.
+   */
+  private readonly copies = new WeakMap<AnimationClip, AnimationClip[]>();
+  /**
+   * Runs that fade out under a new run of the same clip. `update` holds one
+   * where it is before it would end or wrap, so the mixer's `finished` and
+   * `loop` events come from the new run only.
+   */
+  private readonly superseded = new Set<AnimationAction>();
   /** Weight ramps run by `update`: crossfades and fade-outs. */
   private readonly ramps = new Map<AnimationAction, Ramp>();
   private active: AnimationAction | null = null;
@@ -145,6 +176,11 @@ export class AvatarAnimator {
       }
       this.restUp.set(node, up);
     }
+
+    // The bone the bounds follow: the pelvis, or the top bone of a rig without one.
+    const anchor =
+      this.nodes.get(boneKey('Bip01 Pelvis')) ?? [...this.motionNodes].find((node) => (node as Bone).isBone);
+    this.bounds = options.bounds !== false && anchor ? new BodyBounds(this.root, anchor) : null;
   }
 
   /** The action playing now (or fading in), if any. */
@@ -207,25 +243,40 @@ export class AvatarAnimator {
    * where it is, without starting over. Playing the clip that is already
    * playing changes nothing (not even `loop` or `timeScale`) unless
    * `restart` is set.
+   *
+   * A restart, and playing a play-once clip again after it has finished,
+   * crossfade too: from the pose the clip is in to its first frame. The new
+   * run is a second action on the same clip, so the action returned (and
+   * `current`) is not always the one an earlier `play` of this clip gave.
    */
   play(clip: AnimationClip, options: PlayOptions = {}): AnimationAction {
     const fade = Math.max(0, options.fade ?? this.options.fade);
-    const action = this.mixer.clipAction(this.bind(clip, options.inPlace ?? this.options.inPlace));
+    const bound = this.bind(clip, options.inPlace ?? this.options.inPlace);
+    const action = this.actionFor(bound, fade > 0, options.restart === true);
     const previous = this.active;
     if (previous === action && action.isRunning() && !options.restart) return action;
 
-    const loop = options.loop ?? true;
+    const loop = options.loop ?? clipInfo(clip)?.loop ?? true;
     action.setLoop(loop ? LoopRepeat : LoopOnce, Infinity);
     action.clampWhenFinished = !loop;
     action.timeScale = options.timeScale ?? 1;
 
     // Taken back while fading out: keep its time and weight.
     const takeBack = !options.restart && this.ramps.has(action) && action.isRunning();
-    const others = [...this.playing()].filter((a) => a !== action);
+    const others: AnimationAction[] = [];
+    for (const other of [...this.playing()]) {
+      if (other === action) continue;
+      // started in this very frame and never shown: nothing to fade from
+      if (other.getEffectiveWeight() <= 0) this.halt(other);
+      else others.push(other);
+    }
+    this.superseded.delete(action);
     if (!takeBack) {
       action.reset();
       action.setEffectiveWeight(fade > 0 && others.length ? 0 : 1);
       action.play();
+      // the runs of this clip that fade out under the new one
+      for (const other of others) if (this.copies.get(bound)?.includes(other.getClip())) this.superseded.add(other);
     }
     if (fade > 0) {
       this.rampTo(action, 1, fade);
@@ -250,9 +301,15 @@ export class AvatarAnimator {
 
   /**
    * Advances the animation; call once per frame with seconds since the last.
-   * Runs the crossfades too, and stops an action once it has faded out.
+   * Runs the crossfades too, stops an action once it has faded out, and
+   * moves the meshes' bounding spheres to where the pelvis is now (see the
+   * `bounds` option).
    */
   update(delta: number): void {
+    for (const action of this.superseded) {
+      const next = action.time + delta * action.getEffectiveTimeScale() * this.mixer.timeScale;
+      if (next >= action.getClip().duration || next < 0) action.paused = true;
+    }
     for (const [action, ramp] of this.ramps) {
       ramp.elapsed += delta;
       const t = ramp.duration > 0 ? Math.min(1, ramp.elapsed / ramp.duration) : 1;
@@ -262,22 +319,88 @@ export class AvatarAnimator {
       if (ramp.to === 0) this.halt(action);
     }
     this.mixer.update(delta);
+    this.bounds?.update();
   }
 
-  /** Stops everything and frees the mixer's cached bindings. The avatar itself is untouched. */
+  /**
+   * Stops everything and frees the mixer's cached bindings. The avatar itself
+   * is untouched, but for its bounding spheres: three computes them again
+   * when it next draws the avatar.
+   */
   dispose(): void {
+    this.bounds?.dispose();
     this.ramps.clear();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.root);
     this.active = null;
+    this.superseded.clear();
   }
 
-  /** Actions that contribute to the pose now. */
+  /**
+   * The action `play` uses for a bound clip. Without `restart`, the run that
+   * is going on: the current action, or one that is fading out (it is taken
+   * back). Otherwise an action that can start from the first frame. With a
+   * fade that must be one that holds no part of the pose now, so the runs
+   * that do can fade out under it: the clip's own action when it is free,
+   * else a copy of the clip (made once, then reused).
+   */
+  private actionFor(bound: AnimationClip, fading: boolean, restart: boolean): AnimationAction {
+    let copies = this.copies.get(bound);
+    if (!copies) this.copies.set(bound, (copies = [bound]));
+    const busy = new Set(this.playing());
+    if (!restart) {
+      let running: AnimationAction | null = null;
+      for (const action of busy) {
+        if (!copies.includes(action.getClip()) || !action.isRunning()) continue;
+        if (action === this.active) return action;
+        // fading out: the run that holds most of the pose is taken back
+        if (this.ramps.has(action) && (!running || action.getEffectiveWeight() > running.getEffectiveWeight())) {
+          running = action;
+        }
+      }
+      if (running) return running;
+    }
+    if (!fading) return this.mixer.clipAction(bound);
+    let faintest: AnimationAction | null = null;
+    let heaviest: AnimationAction | null = null;
+    for (const copy of copies) {
+      const action = this.mixer.clipAction(copy);
+      if (!busy.has(action)) return action;
+      if (!faintest || action.getEffectiveWeight() < faintest.getEffectiveWeight()) faintest = action;
+    }
+    // Every copy still holds part of the pose (restarts faster than the fade).
+    // A run that holds next to nothing hands its share to the heaviest run and
+    // starts over, so the copies stay a handful and the weights still sum to 1.
+    if (faintest && faintest.getEffectiveWeight() <= FAINT) {
+      for (const action of busy) {
+        if (action !== faintest && (!heaviest || action.getEffectiveWeight() > heaviest.getEffectiveWeight())) {
+          heaviest = action;
+        }
+      }
+      if (heaviest) {
+        // `play` ramps every run again from the weight it has now
+        heaviest.setEffectiveWeight(heaviest.getEffectiveWeight() + faintest.getEffectiveWeight());
+        this.halt(faintest);
+        return faintest;
+      }
+    }
+    const copy = new AnimationClip(bound.name, bound.duration, bound.tracks, bound.blendMode);
+    copy.userData = { ...bound.userData };
+    copies.push(copy);
+    return this.mixer.clipAction(copy);
+  }
+
+  /**
+   * Actions that hold part of the pose now, or are about to: one that has
+   * just been started fades in from weight 0, and counts.
+   */
   private *playing(): Iterable<AnimationAction> {
     const seen = new Set<AnimationAction>();
     if (this.active) seen.add(this.active);
     for (const action of this.ramps.keys()) seen.add(action);
-    for (const action of seen) if (action.isScheduled() && action.getEffectiveWeight() > 0) yield action;
+    for (const action of seen) {
+      if (action.isScheduled() && (action.getEffectiveWeight() > 0 || this.ramps.has(action))) yield action;
+    }
   }
 
   private rampTo(action: AnimationAction, to: number, duration: number): void {
@@ -287,6 +410,7 @@ export class AvatarAnimator {
 
   private halt(action: AnimationAction): void {
     this.ramps.delete(action);
+    this.superseded.delete(action);
     action.setEffectiveWeight(0);
     action.stop();
   }
