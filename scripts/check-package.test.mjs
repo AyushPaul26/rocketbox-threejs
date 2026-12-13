@@ -1,7 +1,9 @@
 // node --test scripts/check-package.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
-import { TOOLS, compareFileLists, consumerFiles, describeDifference, parseFileList } from './check-package.mjs';
+import { TOOL_PROJECT, compareFileLists, consumerFiles, describeDifference, fileListFailure, parseFileList } from './check-package.mjs';
 
 test('parseFileList drops comments, blank lines and trailing spaces', () => {
   assert.deepEqual(parseFileList('# the files\n\nLICENSE\r\ndist/index.js  \n  # more\npackage.json\n'), [
@@ -32,17 +34,35 @@ test('a file the package lost is reported', () => {
   assert.match(describeDifference(diff)[0], /not in the package: dist\/index\.d\.ts$/);
 });
 
-test('the tools are pinned to exact versions', () => {
-  for (const [name, version] of Object.entries(TOOLS)) assert.match(version, /^\d+\.\d+\.\d+$/, name);
+test('the file-list failure says what to run and that a new source file makes it expected', () => {
+  assert.deepEqual(fileListFailure({ unexpected: [], missing: [] }), []);
+  const text = fileListFailure(compareFileLists(['dist/index.js'], ['dist/index.js', 'dist/new.js', 'lib/new.ts'])).join('\n');
+  assert.match(text, /in the package, not in scripts\/package-files\.txt: dist\/new\.js/);
+  assert.match(text, /expected when a source file was added, removed or renamed in src\/lib\//);
+  assert.match(text, /^ {2}node scripts\/check-package\.mjs --update$/m);
+  assert.match(text, /commit scripts\/package-files\.txt/);
 });
 
-test('the consumer project pins its dependencies and imports loadAvatar by the package name', () => {
-  const files = consumerFiles({ three: '0.187.0', '@types/three': '0.187.0', typescript: '7.0.2' });
-  const pkg = JSON.parse(files['package.json']);
-  assert.equal(pkg.type, 'module');
-  assert.equal(pkg.dependencies.three, '0.187.0');
-  assert.deepEqual(Object.keys(pkg.devDependencies), ['@types/three', 'esbuild', 'typescript']);
-  assert.equal(pkg.dependencies['rocketbox-threejs'], undefined, 'the tarball is installed, not a registry version');
+test('the tool project pins exact versions, and its lockfile holds the same ones', () => {
+  const pkg = JSON.parse(readFileSync(path.join(TOOL_PROJECT, 'package.json'), 'utf8'));
+  const lock = JSON.parse(readFileSync(path.join(TOOL_PROJECT, 'package-lock.json'), 'utf8'));
+  const all = { ...pkg.dependencies, ...pkg.devDependencies };
+  assert.deepEqual(Object.keys(all).sort(), ['@arethetypeswrong/cli', '@types/three', 'esbuild', 'publint', 'three', 'typescript']);
+  for (const [name, version] of Object.entries(all)) {
+    assert.match(version, /^\d+\.\d+\.\d+$/, `${name} is pinned`);
+    assert.equal(lock.packages[`node_modules/${name}`]?.version, version, `${name} in the lockfile`);
+  }
+  assert.deepEqual({ ...lock.packages[''].dependencies, ...lock.packages[''].devDependencies }, all, 'the lockfile was made from this package.json');
+  assert.equal(all['rocketbox-threejs'], undefined, 'the library comes from the tarball');
+  for (const [where, entry] of Object.entries(lock.packages)) {
+    if (where) assert.match(entry.resolved ?? '', /^https:\/\/registry\.npmjs\.org\//, `${where} comes from the npm registry`);
+    if (where) assert.ok(entry.integrity, `${where} has an integrity hash`);
+  }
+});
+
+test('the consumer files import loadAvatar by the package name and check its types strictly', () => {
+  const files = consumerFiles();
+  assert.deepEqual(Object.keys(files), ['run.mjs', 'types.ts', 'tsconfig.node.json', 'tsconfig.bundler.json']);
   for (const name of ['run.mjs', 'types.ts']) assert.match(files[name], /import \{ loadAvatar.*\} from 'rocketbox-threejs';/);
   assert.match(files['types.ts'], /@ts-expect-error/);
   assert.equal(JSON.parse(files['tsconfig.node.json']).compilerOptions.moduleResolution, 'NodeNext');

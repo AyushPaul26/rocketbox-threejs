@@ -50,11 +50,11 @@ node scripts/check-package.mjs            # all the checks, about 20 s
 node --test scripts/check-package.test.mjs
 ```
 
-- `npm pack --dry-run` in `src/`: the file list must equal [scripts/package-files.txt](scripts/package-files.txt). When you add or remove a module, run `node scripts/check-package.mjs --update` and commit the list.
+- `npm pack --dry-run` in `src/`: the file list must equal [scripts/package-files.txt](scripts/package-files.txt). A difference is expected when you add, remove or rename a source file: run `node scripts/check-package.mjs --update` and commit the list.
 - [publint](https://publint.dev/) (`--strict`) and [@arethetypeswrong/cli](https://github.com/arethetypeswrong/arethetypeswrong.github.io) (`--profile esm-only`, since the package has no CommonJS build) on the packed tarball.
 - The tarball is installed into an empty project beside `three`, which is a peer dependency. There `import { loadAvatar } from 'rocketbox-threejs'` must run in Node, bundle with esbuild, and typecheck under the `nodenext` and the `bundler` module resolution.
 
-publint, attw and esbuild run through `npx` at the exact versions in `TOOLS` at the top of the script; `three`, `@types/three` and TypeScript are the versions in `src/package.json`. `--keep` leaves the temporary project in place to look at.
+The tools (publint, attw, esbuild, TypeScript) and the project's `three` and `@types/three` are in [scripts/package-check/](scripts/package-check/package.json): exact versions with a lockfile, so every run installs the same tree, and installed with `npm ci --ignore-scripts`, so no dependency's install script runs on your machine. Dependabot updates that folder. `--keep` leaves the temporary project in place to look at.
 
 ## The pipeline (`pipeline/`)
 

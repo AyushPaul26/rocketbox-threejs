@@ -12,24 +12,22 @@
 //    must run in Node, bundle with esbuild, and typecheck under the
 //    `nodenext` and the `bundler` module resolution.
 //
-// The tools run through npx at the exact versions below; nothing is added to
-// the repository's dependencies.
+// The tools (publint, attw, esbuild, TypeScript) and the project's three and
+// @types/three come from scripts/package-check/: a package.json with exact
+// versions and its package-lock.json, so every run installs the same tree,
+// transitive dependencies included. It is installed with
+// `npm ci --ignore-scripts`: no install script of a dependency runs.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const TOOLS = {
-  publint: '0.3.25',
-  '@arethetypeswrong/cli': '0.18.6',
-  esbuild: '0.28.2',
-};
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 const EXPECTED = path.join(ROOT, 'scripts', 'package-files.txt');
+export const TOOL_PROJECT = path.join(ROOT, 'scripts', 'package-check');
 
 /** The paths of a file list: one per line, `#` comments and blank lines dropped. */
 export function parseFileList(text) {
@@ -57,8 +55,23 @@ export function describeDifference({ unexpected, missing }) {
   ];
 }
 
-/** The consumer project's files. `versions` gives three, @types/three and typescript. */
-export function consumerFiles(versions) {
+/** What to print when the lists differ: the differences, then what to do about them. */
+export function fileListFailure(difference) {
+  const lines = describeDifference(difference);
+  if (!lines.length) return [];
+  return [
+    ...lines,
+    '',
+    'This is expected when a source file was added, removed or renamed in src/lib/. Then run',
+    '  node scripts/check-package.mjs --update',
+    'and commit scripts/package-files.txt with the change.',
+    'If nothing was meant to change in the package, a file is shipped or left out by mistake:',
+    'look at "files" in src/package.json and at the build.',
+  ];
+}
+
+/** The files written into the consumer project, beside the tool project's package.json and lockfile. */
+export function consumerFiles() {
   const tsconfig = (module, moduleResolution) =>
     JSON.stringify(
       {
@@ -78,21 +91,6 @@ export function consumerFiles(versions) {
       2,
     );
   return {
-    'package.json': JSON.stringify(
-      {
-        name: 'rocketbox-threejs-consumer',
-        private: true,
-        type: 'module',
-        devDependencies: {
-          '@types/three': versions['@types/three'],
-          esbuild: TOOLS.esbuild,
-          typescript: versions.typescript,
-        },
-        dependencies: { three: versions.three },
-      },
-      null,
-      2,
-    ),
     'run.mjs': [
       "import { loadAvatar } from 'rocketbox-threejs';",
       "if (typeof loadAvatar !== 'function') throw new Error('loadAvatar is ' + typeof loadAvatar);",
@@ -136,7 +134,6 @@ function main(argv) {
     return 2;
   }
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
   step('File list (npm pack --dry-run)');
   const dry = JSON.parse(run(npm, ['pack', '--dry-run', '--json'], SRC, { capture: true }));
@@ -150,10 +147,9 @@ function main(argv) {
     writeFileSync(EXPECTED, [...header, ...actual, ''].join('\n'));
     console.log(`wrote ${actual.length} paths to scripts/package-files.txt`);
   }
-  const lines = describeDifference(compareFileLists(parseFileList(readFileSync(EXPECTED, 'utf8')), actual));
+  const lines = fileListFailure(compareFileLists(parseFileList(readFileSync(EXPECTED, 'utf8')), actual));
   if (lines.length) {
-    for (const line of lines) console.error(`  FAIL  ${line}`);
-    console.error('If the change is meant, run: node scripts/check-package.mjs --update');
+    for (const line of lines) console.error(line && `  FAIL  ${line}`);
     return 1;
   }
   console.log(`  ok    ${actual.length} files, as listed in scripts/package-files.txt`);
@@ -165,35 +161,40 @@ function main(argv) {
     const tarball = path.join(dir, packed[0].filename);
     console.log(`  ok    ${packed[0].filename}, ${packed[0].size} bytes packed, ${packed[0].unpackedSize} unpacked`);
 
-    step(`publint ${TOOLS.publint}`);
-    run(npx, ['--yes', `publint@${TOOLS.publint}`, '--strict', tarball], dir);
+    step('Install the tools and an empty project from scripts/package-check (npm ci --ignore-scripts)');
+    const project = path.join(dir, 'consumer');
+    mkdirSync(project);
+    for (const name of ['package.json', 'package-lock.json']) copyFileSync(path.join(TOOL_PROJECT, name), path.join(project, name));
+    for (const [name, text] of Object.entries(consumerFiles())) writeFileSync(path.join(project, name), text);
+    run(npm, ['ci', '--ignore-scripts'], project);
+    const tool = (name) => path.join(project, 'node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name);
+
+    step('publint');
+    run(tool('publint'), ['--strict', tarball], project);
 
     // The package is ESM only, so the one resolution attw may not flag is
     // `require` from CommonJS under node16; `--profile esm-only` leaves it out.
-    step(`@arethetypeswrong/cli ${TOOLS['@arethetypeswrong/cli']}`);
-    run(npx, ['--yes', `@arethetypeswrong/cli@${TOOLS['@arethetypeswrong/cli']}`, '--profile', 'esm-only', tarball], dir);
+    step('@arethetypeswrong/cli');
+    run(tool('attw'), ['--profile', 'esm-only', tarball], project);
 
-    step('Install the tarball into an empty project');
-    const lib = JSON.parse(readFileSync(path.join(SRC, 'package.json'), 'utf8'));
-    const project = path.join(dir, 'consumer');
-    const files = consumerFiles(lib.devDependencies);
-    mkdirSync(project, { recursive: true });
-    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(project, name), text);
-    run(npm, ['install', '--save-exact', tarball], project);
+    // The library has no dependencies of its own and its peers are already
+    // there, so this adds the one package and resolves nothing else.
+    step('Install the tarball into the project');
+    run(npm, ['install', '--no-save', '--ignore-scripts', tarball], project);
 
     step('Node ESM: import and run');
     run(process.execPath, ['run.mjs'], project);
 
-    step(`Bundler: esbuild ${TOOLS.esbuild}`);
-    run(npx, ['--no-install', 'esbuild', 'run.mjs', '--bundle', '--format=esm', '--external:three', '--outfile=bundle.mjs', '--log-level=warning'], project);
+    step('Bundler: esbuild');
+    run(tool('esbuild'), ['run.mjs', '--bundle', '--format=esm', '--external:three', '--outfile=bundle.mjs', '--log-level=warning'], project);
     run(process.execPath, ['bundle.mjs'], project);
 
     step('Types: moduleResolution nodenext');
-    run(npx, ['--no-install', 'tsc', '-p', 'tsconfig.node.json'], project);
+    run(tool('tsc'), ['-p', 'tsconfig.node.json'], project);
     console.log('  ok');
 
     step('Types: moduleResolution bundler');
-    run(npx, ['--no-install', 'tsc', '-p', 'tsconfig.bundler.json'], project);
+    run(tool('tsc'), ['-p', 'tsconfig.bundler.json'], project);
     console.log('  ok');
 
     console.log('\nThe package is fine.');

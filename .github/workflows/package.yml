@@ -12,6 +12,7 @@ on:
       - 'scripts/check-package.mjs'
       - 'scripts/check-package.test.mjs'
       - 'scripts/package-files.txt'
+      - 'scripts/package-check/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/package.yml'
@@ -21,6 +22,7 @@ on:
       - 'scripts/check-package.mjs'
       - 'scripts/check-package.test.mjs'
       - 'scripts/package-files.txt'
+      - 'scripts/package-check/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/package.yml'
@@ -36,6 +38,7 @@ jobs:
   package:
     name: Package (pack, publint, types, install)
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     env:
       # The root's devDependencies include Playwright; this job needs no browsers.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
