@@ -41,6 +41,21 @@ CI runs lint, typecheck, test and build on every push and pull request; all four
 - Add or update a test in `src/test/` for any behaviour change. The tests build a tiny skinned avatar in memory (`src/test/fixture.ts`), so they need no converted files.
 - A change to the public API must update [docs/api.md](docs/api.md) and the README's quick start if it is affected.
 
+### The size budget
+
+The Size workflow (`.github/workflows/size.yml`) measures the built library on every push and pull request that touches `src/` and writes a table to the job summary:
+
+```bash
+npm run build:lib
+node scripts/size-budget.mjs              # measure and compare with scripts/size-budget.json
+node --test scripts/size-budget.test.mjs
+```
+
+It takes the raw and the gzip size of each `.js` file in `src/dist`, and of a minified bundle that imports only `loadAvatar` with `three` left external (built with the root's Vite), which shows what tree shaking leaves. [scripts/size-budget.json](scripts/size-budget.json) holds the largest size allowed for each. A file over its budget, a new file without one and a budget whose file is gone are all reported.
+
+- **Updating the budget:** when the growth is meant, run `npm run build:lib && node scripts/size-budget.mjs --update` and commit `scripts/size-budget.json` in the same pull request, with the reason in its description. `--update` writes the measured sizes plus the file's `headroomPercent` (2%), rounded up to 10 bytes.
+- **Report only, for now:** the job passes whatever the sizes; it warns and marks the rows in the summary. To make it fail, set `SIZE_BUDGET_ENFORCE: 'true'` in `.github/workflows/size.yml` (locally: `node scripts/size-budget.mjs --enforce`).
+
 ## The pipeline (`pipeline/`)
 
 The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.

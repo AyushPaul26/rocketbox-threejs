@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI measures the raw and gzip size of the built library and of a bundle that imports only `loadAvatar`, and reports the difference from a committed budget in the job summary (`scripts/size-budget.mjs`, the Size workflow; report only for now) ([#124](https://github.com/ch-bas/rocketbox-threejs/issues/124)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

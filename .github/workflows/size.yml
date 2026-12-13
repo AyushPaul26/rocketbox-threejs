@@ -1,0 +1,64 @@
+name: Size
+
+# Measures the built library (raw and gzip size of each file in src/dist, and
+# of a bundle that imports only loadAvatar) and compares the numbers with
+# scripts/size-budget.json. The table is in the job summary.
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'scripts/size-budget.mjs'
+      - 'scripts/size-budget.test.mjs'
+      - 'scripts/size-budget.json'
+      - 'package-lock.json'
+      - '.github/workflows/size.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/size-budget.mjs'
+      - 'scripts/size-budget.test.mjs'
+      - 'scripts/size-budget.json'
+      - 'package-lock.json'
+      - '.github/workflows/size.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: size-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Report only: the job passes whatever the sizes, and says what is over the
+  # budget in its summary and in warnings. Set this to 'true' to make a size
+  # over the budget fail the job.
+  SIZE_BUDGET_ENFORCE: 'false'
+
+jobs:
+  size:
+    name: Size budget (report only)
+    runs-on: ubuntu-24.04
+    env:
+      # The root's devDependencies include Playwright; this job needs no browsers.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test the script
+        run: node --test scripts/size-budget.test.mjs
+
+      - name: Build
+        run: npm run build --workspace rocketbox-threejs
+
+      - name: Compare the sizes with the budget
+        run: node scripts/size-budget.mjs

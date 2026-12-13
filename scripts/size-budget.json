@@ -1,0 +1,37 @@
+{
+  "headroomPercent": 2,
+  "sizes": {
+    "dist/animator.js": {
+      "raw": 11190,
+      "gzip": 3690
+    },
+    "dist/avatar.js": {
+      "raw": 10320,
+      "gzip": 3490
+    },
+    "dist/clips.js": {
+      "raw": 9360,
+      "gzip": 3360
+    },
+    "dist/dispose.js": {
+      "raw": 2790,
+      "gzip": 1100
+    },
+    "dist/index.js": {
+      "raw": 290,
+      "gzip": 180
+    },
+    "dist/lod.js": {
+      "raw": 1860,
+      "gzip": 890
+    },
+    "dist/names.js": {
+      "raw": 580,
+      "gzip": 400
+    },
+    "bundle: import { loadAvatar }": {
+      "raw": 5840,
+      "gzip": 2270
+    }
+  }
+}
