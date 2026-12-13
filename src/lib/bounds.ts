@@ -1,0 +1,182 @@
+import { type BufferGeometry, Matrix4, type Object3D, Quaternion, type SkinnedMesh, Sphere, Vector3 } from 'three';
+
+/** Room for what the bones do not move: the face shapes shift vertices by a few centimetres. */
+const MARGIN = 1.05;
+
+interface Tracked {
+  mesh: SkinnedMesh;
+  /** The sphere this class put on the mesh. */
+  sphere: Sphere;
+  /** How far a vertex of this mesh can get from the anchor, in the root's units. */
+  reach: number;
+  /** The nodes from below the root down to the mesh. */
+  chain: Object3D[];
+}
+
+/** Reach by geometry and anchor name: the clones of an avatar share their geometries. */
+const reaches = new WeakMap<BufferGeometry, Map<string, number>>();
+
+const point = new Vector3();
+const local = new Vector3();
+const scratch = new Matrix4();
+const conjugate = new Quaternion();
+
+/** The nodes from `object` up to, not including, `root`; null when `root` is not above it. */
+function pathTo(root: Object3D, object: Object3D): Object3D[] | null {
+  const path: Object3D[] = [];
+  for (let node: Object3D | null = object; node !== root; node = node.parent) {
+    if (!node) return null;
+    path.push(node);
+  }
+  return path;
+}
+
+/**
+ * How far a vertex of the mesh can get from the anchor bone, whatever the
+ * bones' rotations: for each vertex and each bone that moves it, the length
+ * of the bone chain from the anchor to that bone, plus the vertex's distance
+ * from that bone in the bind pose. A blended vertex lies between the places
+ * its bones would put it, so the largest of these bounds it. Lengths are in
+ * the root's units, taken from the world matrices (update them first).
+ */
+function measureReach(mesh: SkinnedMesh, root: Object3D, anchor: Object3D): number {
+  const { skeleton, geometry } = mesh;
+  const position = geometry.getAttribute('position');
+  const skinIndex = geometry.getAttribute('skinIndex');
+  const skinWeight = geometry.getAttribute('skinWeight');
+  const unit = 1 / (root.matrixWorld.getMaxScaleOnAxis() || 1);
+
+  // Distance along the bones from every node above the anchor to the anchor.
+  const above = new Map<Object3D, number>();
+  const anchorWorld = new Vector3().setFromMatrixPosition(anchor.matrixWorld);
+  let walked = 0;
+  const from = anchorWorld.clone();
+  const to = new Vector3();
+  for (let node: Object3D | null = anchor; node; node = node.parent) {
+    to.setFromMatrixPosition(node.matrixWorld);
+    walked += from.distanceTo(to);
+    above.set(node, walked);
+    from.copy(to);
+    if (node === root) break;
+  }
+
+  // Each bone: its chain length to the anchor, its place in the bind pose and
+  // the scale from bind space to the root's units.
+  const chains: number[] = [];
+  const binds: Vector3[] = [];
+  const scales: number[] = [];
+  skeleton.bones.forEach((bone, index) => {
+    let chain = 0;
+    let node: Object3D | null = bone;
+    from.setFromMatrixPosition(bone.matrixWorld);
+    while (node && !above.has(node)) {
+      node = node.parent;
+      if (!node) break;
+      to.setFromMatrixPosition(node.matrixWorld);
+      chain += from.distanceTo(to);
+      from.copy(to);
+    }
+    // not under the root's bones at all: the straight line stands in
+    chain = node
+      ? chain + (above.get(node) ?? 0)
+      : from.setFromMatrixPosition(bone.matrixWorld).distanceTo(anchorWorld);
+    chains.push(chain * unit);
+    const inverse = skeleton.boneInverses[index];
+    if (!inverse) {
+      binds.push(new Vector3());
+      scales.push(unit);
+      return;
+    }
+    binds.push(new Vector3().setFromMatrixPosition(scratch.copy(inverse).invert()));
+    scales.push(scratch.multiplyMatrices(bone.matrixWorld, inverse).getMaxScaleOnAxis() * unit);
+  });
+
+  let reach = 0;
+  if (!position || !skinIndex || !skinWeight) return Math.max(0, ...chains);
+  for (let i = 0; i < position.count; i++) {
+    local.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix);
+    for (let k = 0; k < skinIndex.itemSize; k++) {
+      if (skinWeight.getComponent(i, k) <= 0) continue;
+      const bone = skinIndex.getComponent(i, k);
+      const bind = binds[bone];
+      if (!bind) continue;
+      const distance = (chains[bone] ?? 0) + local.distanceTo(bind) * (scales[bone] ?? unit);
+      if (distance > reach) reach = distance;
+    }
+  }
+  return reach;
+}
+
+/**
+ * Keeps the bounding spheres of an avatar's skinned meshes around its body.
+ *
+ * three computes a skinned mesh's bounding sphere once, in the pose of the
+ * first frame it is drawn, and never again: a clip that carries the pelvis
+ * away leaves the sphere behind, and the mesh is culled while it is in view
+ * (and missed by a Raycaster). Skinning every vertex again each frame would
+ * be exact and far too slow (0.8 ms per avatar and frame, measured), and
+ * switching culling off draws every avatar that is off screen. Instead each
+ * mesh gets one sphere centred on
+ * the anchor bone (the pelvis), as large as the mesh can reach from it in
+ * any pose (see `measureReach`), and `update` moves the centre with the
+ * bone: three vector operations per node between the root and the bone, no
+ * matrices and no vertices.
+ *
+ * The reach assumes the bones keep their lengths, as they do unless clips
+ * move or scale bones below the anchor (`rootPositionOnly: false`).
+ */
+export class BodyBounds {
+  /** The nodes from the anchor up to below the root. */
+  private readonly anchorPath: Object3D[];
+  private readonly tracked: Tracked[] = [];
+
+  /**
+   * @param root the avatar's root; world matrices must be up to date
+   * @param anchor the bone the spheres follow: the pelvis
+   */
+  constructor(root: Object3D, anchor: Object3D) {
+    this.anchorPath = pathTo(root, anchor) ?? [];
+    root.traverse((object) => {
+      const mesh = object as SkinnedMesh;
+      // a detached mesh is not skinned in its own space: left to three
+      if (!mesh.isSkinnedMesh || mesh.bindMode !== 'attached') return;
+      const path = pathTo(root, mesh);
+      if (!path) return;
+      let known = reaches.get(mesh.geometry);
+      if (!known) reaches.set(mesh.geometry, (known = new Map()));
+      const key = `${anchor.name}/${mesh.skeleton.bones.length}`;
+      let reach = known.get(key);
+      if (reach === undefined) known.set(key, (reach = measureReach(mesh, root, anchor) * MARGIN));
+      this.tracked.push({ mesh, sphere: new Sphere(), reach, chain: path.reverse() });
+    });
+    this.update();
+  }
+
+  /** Moves every sphere to where the anchor bone is now. Reads positions, rotations and scales, not matrices. */
+  update(): void {
+    // the anchor in the root's space
+    point.set(0, 0, 0);
+    for (const node of this.anchorPath) point.multiply(node.scale).applyQuaternion(node.quaternion).add(node.position);
+    for (const { mesh, sphere, reach, chain } of this.tracked) {
+      // and from there into the mesh's own space, where three keeps the sphere
+      local.copy(point);
+      let scale = 1;
+      for (const node of chain) {
+        const s = node.scale;
+        local.sub(node.position).applyQuaternion(conjugate.copy(node.quaternion).conjugate()).divide(s);
+        scale *= Math.min(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z));
+      }
+      sphere.center.copy(local);
+      sphere.radius = scale > 0 ? reach / scale : Infinity;
+      mesh.boundingSphere = sphere;
+    }
+  }
+
+  /** Gives the spheres back to three: it computes them again, in the pose of the next frame drawn. */
+  dispose(): void {
+    for (const { mesh, sphere } of this.tracked) {
+      if (mesh.boundingSphere === sphere) mesh.boundingSphere = null as unknown as Sphere;
+    }
+    this.tracked.length = 0;
+  }
+}

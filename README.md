@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` also plays any other `AnimationClip` whose tracks use the Biped bone names (`Bip01 Pelvis` or `Bip01_Pelvis`, …). `Timer` replaces `Clock`, which three.js r187 deprecates (it logs a warning).
 
+The animator also keeps each mesh's bounding sphere around the body while a clip moves it, so an avatar that walks away from where it started is still drawn and picked there; `bounds: false` turns that off ([how](docs/api.md#bounds-and-culling)).
+
 ### Switch detail levels
 
 ```ts
