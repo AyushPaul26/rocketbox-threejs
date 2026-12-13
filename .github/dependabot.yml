@@ -15,6 +15,9 @@ updates:
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
+      # three-min is three r160, the lowest version the package supports:
+      # `npm run test:min` runs the tests on it, so it must stay where it is.
+      - dependency-name: three-min
 
   # The avatar table example has its own package.json and lockfile.
   - package-ecosystem: npm

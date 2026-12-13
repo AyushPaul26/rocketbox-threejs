@@ -262,18 +262,23 @@ export interface ClipSetSource {
   scene: Object3D;
   animations: readonly AnimationClip[];
   /** GLTFLoader's parser: its JSON holds each clip's extras, which three before r180 leaves there. */
-  parser?: { json?: { animations?: readonly { extras?: unknown }[] } };
+  parser?: { json?: { animations?: readonly { name?: string; extras?: unknown }[] } };
 }
 
 /**
  * Three before r180 does not copy an animation's glTF extras to the clip:
- * they are taken from the file's JSON, by index, for every clip that has no
- * info yet.
+ * they are taken from the file's JSON for every clip that has no info yet.
+ * A clip is matched by the name GLTFLoader gave it (the animation's own, or
+ * `animation_<index>`): the one at the clip's own place when its name
+ * agrees, else the first of that name, so a list the caller filtered or
+ * reordered never gets another clip's info.
  */
 function restoreClipExtras(gltf: ClipSetSource): void {
   const stored = gltf.parser?.json?.animations;
   if (!stored) return;
-  gltf.animations.forEach((clip, index) => {
+  const nameAt = (index: number) => stored[index]?.name ?? `animation_${index}`;
+  gltf.animations.forEach((clip, place) => {
+    const index = nameAt(place) === clip.name ? place : stored.findIndex((_, i) => nameAt(i) === clip.name);
     const extras = stored[index]?.extras;
     if (!extras || typeof extras !== 'object' || clipInfo(clip)) return;
     clip.userData = { ...extras, ...userDataOf(clip) };

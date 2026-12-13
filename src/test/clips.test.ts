@@ -361,16 +361,39 @@ describe('clip info on three before r180 (no AnimationClip.userData)', () => {
 
   it('takes the info from the glTF JSON when the clips carry none', () => {
     const clips = [bare(walk()), bare(walk())];
-    const json = { animations: [{ extras: { category: 'walk', loop: false, speed: 2 } }, { name: 'no extras' }] };
+    if (clips[1]) clips[1].name = 'idle';
+    const json = {
+      animations: [{ name: 'walk', extras: { category: 'walk', loop: false, speed: 2 } }, { name: 'idle' }],
+    };
     clipSetFromGltf({ scene: new Group(), animations: clips, parser: { json } });
     const [first, second] = clips;
     expect(first && clipInfo(first)).toMatchObject({ category: 'walk', loop: false, speed: 2 });
     expect(second && clipInfo(second)).toBeNull();
   });
 
+  it('matches a filtered or reordered list by name, never by place alone', () => {
+    const named = (name: string) => {
+      const clip = bare(walk());
+      clip.name = name;
+      return clip;
+    };
+    const json = {
+      animations: [
+        { name: 'idle', extras: { category: 'idle', source: 'f_idle' } },
+        { name: 'walk', extras: { category: 'walk', source: 'f_walk' } },
+        { extras: { category: 'actions', source: 'f_wave' } }, // unnamed: GLTFLoader calls it animation_2
+        { name: 'sit', extras: { category: 'actions', source: 'f_sit' } },
+      ],
+    };
+    // the caller kept three of the four, in another order, and added a clip of its own
+    const clips = [named('walk'), named('animation_2'), named('sit'), named('mine')];
+    clipSetFromGltf({ scene: new Group(), animations: clips, parser: { json } });
+    expect(clips.map((clip) => clipInfo(clip)?.source ?? null)).toEqual(['f_walk', 'f_wave', 'f_sit', null]);
+  });
+
   it('leaves the info a clip already has', () => {
     const clip = walk();
-    const json = { animations: [{ extras: { category: 'other', speed: 9 } }] };
+    const json = { animations: [{ name: 'walk', extras: { category: 'other', speed: 9 } }] };
     clipSetFromGltf({ scene: new Group(), animations: [clip], parser: { json } });
     expect(clipInfo(clip)).toMatchObject({ category: 'walk', speed: 1.2 });
   });
@@ -391,7 +414,7 @@ describe('clip info on three before r180 (no AnimationClip.userData)', () => {
 
   it('scales the speed of a fitted clip whose info came from the JSON', () => {
     const clip = bare(walk());
-    const json = { animations: [{ extras: { category: 'walk', rootMotion: 'xy', speed: 1.2 } }] };
+    const json = { animations: [{ name: 'walk', extras: { category: 'walk', rootMotion: 'xy', speed: 1.2 } }] };
     const { root, bones } = leg(0.9);
     skin(root, bones);
     const set = clipSetFromGltf({ scene: root, animations: [clip], parser: { json } });

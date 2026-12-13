@@ -371,6 +371,18 @@ interface AvatarLodDistances {
 }
 ```
 
+### `ClipSetSource`
+
+What [`clipSetFromGltf`](#loadclipseturl-options) reads of a loaded glTF; the object GLTFLoader returns fits. On three before r180 the clips' info comes from `parser.json`, matched to each clip by name, so a filtered or reordered `animations` list is fine; without `parser` those clips have no info there.
+
+```ts
+interface ClipSetSource {
+  scene: Object3D;
+  animations: readonly AnimationClip[];
+  parser?: { json?: { animations?: readonly { name?: string; extras?: unknown }[] } };
+}
+```
+
 ## Clip sets
 
 The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
