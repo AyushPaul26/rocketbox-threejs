@@ -172,6 +172,9 @@ stale=$(jq -n --slurpfile i "$INDEX" --slurpfile r "$REPORT" '
      | select(($rep[$a.id][.key].bytes // -1) != .value.bytes) | "\($a.id).\(.key)"]
   | length')
 if [[ "$stale" == 0 ]]; then ok "report.json matches index.json file by file"; else fail "report.json differs from index.json for $stale files: run npm run package again"; fi
+# A stale avatar's files are from an earlier build: its last rebuild failed.
+stale_avatars=$(jq -r '.stale // [] | map(.name) | join(", ")' "$REPORT")
+if [[ -z "$stale_avatars" ]]; then ok "no stale avatars in report.json"; else fail "report.json lists stale avatars (rebuild them, then npm run package): $stale_avatars"; fi
 files+=("$INDEX" "$REPORT")
 
 echo "Changelog"

@@ -317,7 +317,7 @@ Things to know:
 Requirements:
 
 - Node 22.12 or later;
-- [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`;
+- [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` to its executable if it is not in one of the usual places (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`);
 - disk space: 10.24 GB for the sources and about 6 GB for the build output (4.7 GB of it Blender's raw exports in `out/raw/`).
 
 ```bash
@@ -336,7 +336,7 @@ The build has two steps:
 1. `pipeline/convert.py` (Blender): FBX to glTF. Rebuilds the materials from the textures on disk, applies the armature's scale and turn so the rest pose stands in metres on the ground, limits skin weights to 4 per vertex and exports the shape keys as morph targets.
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): per level, moves the body into a mesh without morph targets, keeps the chosen face shapes, simplifies the `low` mesh, resizes the textures and encodes them as WebP, then quantises and compresses the geometry with meshopt.
 
-The build runs several avatars at once; one that fails is listed under `failed` in the report and makes the run exit 1, without stopping the others. The whole library takes about 4 minutes with `--jobs 4` on an Apple M3 Pro. Options:
+The build runs several avatars at once; one that fails makes the run exit 1, without stopping the others. A build never deletes output it cannot replace: an avatar whose sources are missing is skipped, and one whose rebuild fails keeps its earlier files. The report lists avatars without output under `failed` and avatars whose files are from an earlier build under `stale`; `npm run package` refuses both. The whole library takes about 4 minutes with `--jobs 4` on an Apple M3 Pro. Options:
 
 ```bash
 npm run build -- --only Male_Adult_01          # one avatar, any of the 115
