@@ -80,6 +80,18 @@ describe('clip info', () => {
     expect(clipSetUrl('male', 'https://cdn.example/anims')).toBe('https://cdn.example/anims/rocketbox-anims-male.glb');
   });
 
+  it.each([
+    ['/animations?v=2', '/animations/rocketbox-anims-female.glb?v=2'],
+    ['./animations/#pose', './animations/rocketbox-anims-female.glb#pose'],
+    ['/animations/?v=2#pose', '/animations/rocketbox-anims-female.glb?v=2#pose'],
+  ])('joins the clip file before the query or fragment in %s', (baseUrl, expected) => {
+    expect(clipSetUrl('female', baseUrl)).toBe(expected);
+  });
+
+  it('retains the root path for an explicitly empty clip base', () => {
+    expect(clipSetUrl('male', '')).toBe('/rocketbox-anims-male.glb');
+  });
+
   it('reads the stored info and refuses clips from elsewhere', () => {
     expect(clipInfo(walk())).toEqual({
       category: 'walk',

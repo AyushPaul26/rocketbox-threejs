@@ -391,7 +391,7 @@ Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoad
 
 ### `clipSetUrl(skeleton, baseUrl?)`
 
-`<baseUrl>rocketbox-anims-<skeleton>.glb`; `baseUrl` defaults to `./animations/`.
+Joins the base path and `rocketbox-anims-<skeleton>.glb`, keeping any query string or fragment after the file name. `baseUrl` defaults to `./animations/`.
 
 ### `clipSkeletonFor(avatar)`
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- `clipSetUrl` keeps a base URL's query string or fragment after the animation file name.
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
