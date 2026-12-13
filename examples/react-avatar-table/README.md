@@ -66,7 +66,15 @@ The avatars come from the repository's `out/` folder: build it (see "Building fr
 npm install && npm run dev
 ```
 
-In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json` (the release manifest, or one made from `out/report.json`), the `.glb` files of every level, `thumbs/` and `animations/`. Files you put in `public/avatars/` win.
+In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json`, the `.glb` files of every level, `thumbs/` and `animations/`. Files you put in `public/avatars/` win. The avatar list is the first of these that exists (`avatar-manifest.js`; `npm test` checks the order):
+
+1. `out/index.json`, which the release zips unpack;
+2. `out/release/index.json`, which `npm run package` writes;
+3. `out/report.json`, from a pipeline build, slimmed to the same shape.
+
+So a release unzipped into `out/` leaves an `out/index.json` that keeps winning over a later `npm run build` or `npm run package`: delete it to see the build's list.
+
+The list offers only the levels whose `.glb` is there, so with the `mid` zip alone the level switch shows `mid` only. With none of the three files, `./avatars/index.json` answers 404 and the page says where it looked; a file that is cut short answers 500 and the page names it. Any other file missing under `./avatars/` answers 404.
 
 `npm run build` type-checks and writes `dist/`; it copies no avatars.
 
