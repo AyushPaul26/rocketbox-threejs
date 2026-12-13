@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- On three r160 to r179, clips loaded with `loadClipSet` or `clipSetFromGltf` keep their info (`clipInfo` returned null for every clip), and `clips.clipFor()` no longer throws for an avatar that needs the pelvis scaled, such as a child. CI runs the tests on three r160 as well as on the latest ([#5](https://github.com/ch-bas/rocketbox-threejs/issues/5)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

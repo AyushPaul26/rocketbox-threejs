@@ -18,6 +18,7 @@
     "readme-images": "node scripts/readme-images.mjs && node demo/showcase-screenshots.mjs",
     "typecheck": "npm run typecheck --workspace rocketbox-threejs",
     "test": "npm run test --workspace rocketbox-threejs",
+    "test:min": "npm run test:min --workspace rocketbox-threejs",
     "build:lib": "npm run build --workspace rocketbox-threejs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."

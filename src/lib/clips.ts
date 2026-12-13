@@ -20,7 +20,11 @@ export type ClipSkeleton = 'female' | 'male';
 /** How a clip's pelvis moves: in place, along the ground, or in height too (sitting down). */
 export type RootMotion = 'none' | 'xy' | 'xyz';
 
-/** What the build stored with each clip (GLTFLoader puts it in `clip.userData`). */
+/**
+ * What the build stored with each clip, in the glTF extras. GLTFLoader puts
+ * them in `clip.userData` from three r180; on older three `clipSetFromGltf`
+ * does.
+ */
 export interface ClipInfo {
   category: string;
   /** Meant to loop (idles, walks) or to play once (sit down, wave). */
@@ -47,10 +51,15 @@ export function clipSetUrl(skeleton: ClipSkeleton, baseUrl = './animations/'): s
   return `${base}rocketbox-anims-${skeleton}.glb`;
 }
 
+/** A clip's `userData`; three before r180 has none on `AnimationClip`. */
+function userDataOf(clip: AnimationClip): Record<string, unknown> {
+  return (clip as { userData?: Record<string, unknown> }).userData ?? {};
+}
+
 /** The info the build stored on a clip, or null for a clip from elsewhere. */
 export function clipInfo(clip: AnimationClip): ClipInfo | null {
-  const data = clip.userData as Partial<ClipInfo> | undefined;
-  if (!data || typeof data.category !== 'string') return null;
+  const data = userDataOf(clip) as Partial<ClipInfo>;
+  if (typeof data.category !== 'string') return null;
   return {
     category: data.category,
     loop: data.loop !== false,
@@ -171,9 +180,9 @@ export function scaleRootMotion(clip: AnimationClip, scale: number): AnimationCl
     );
   });
   const copy = new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
-  copy.userData = { ...clip.userData };
-  const speed = (clip.userData as { speed?: unknown }).speed;
-  if (typeof speed === 'number') copy.userData['speed'] = speed * scale;
+  const data = { ...userDataOf(clip) };
+  if (typeof data['speed'] === 'number') data['speed'] *= scale;
+  copy.userData = data;
   return copy;
 }
 
@@ -248,8 +257,36 @@ export class ClipSet {
   }
 }
 
-/** A ClipSet from a loaded GLTF (`rocketbox-anims-*.glb`). */
-export function clipSetFromGltf(gltf: { scene: Object3D; animations: readonly AnimationClip[] } | GLTF): ClipSet {
+/** The part of a loaded GLTF that `clipSetFromGltf` reads. */
+export interface ClipSetSource {
+  scene: Object3D;
+  animations: readonly AnimationClip[];
+  /** GLTFLoader's parser: its JSON holds each clip's extras, which three before r180 leaves there. */
+  parser?: { json?: { animations?: readonly { extras?: unknown }[] } };
+}
+
+/**
+ * Three before r180 does not copy an animation's glTF extras to the clip:
+ * they are taken from the file's JSON, by index, for every clip that has no
+ * info yet.
+ */
+function restoreClipExtras(gltf: ClipSetSource): void {
+  const stored = gltf.parser?.json?.animations;
+  if (!stored) return;
+  gltf.animations.forEach((clip, index) => {
+    const extras = stored[index]?.extras;
+    if (!extras || typeof extras !== 'object' || clipInfo(clip)) return;
+    clip.userData = { ...extras, ...userDataOf(clip) };
+  });
+}
+
+/**
+ * A ClipSet from a loaded GLTF (`rocketbox-anims-*.glb`). Pass the whole
+ * object GLTFLoader gives: on three before r180 the clips' info is read from
+ * its `parser.json`.
+ */
+export function clipSetFromGltf(gltf: ClipSetSource | GLTF): ClipSet {
+  restoreClipExtras(gltf as ClipSetSource);
   const extras = (gltf.scene.userData as { rocketbox?: { restPelvisHeight?: unknown; skeleton?: unknown } }).rocketbox;
   let height = typeof extras?.restPelvisHeight === 'number' ? extras.restPelvisHeight : null;
   if (height === null) {
