@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- React avatar table example: release zips unzipped into `out/`, as its README says, gave a 500 in development, because the dev server never read the `out/index.json` they unpack. It now takes `out/index.json` first, then `out/release/index.json`, then `out/report.json`; with none, the request answers 404 and the page names the three places ([#95](https://github.com/ch-bas/rocketbox-threejs/issues/95)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
