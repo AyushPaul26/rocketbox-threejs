@@ -24,8 +24,14 @@ const GH = {
   offline: 'echo "error connecting to api.github.com" >&2; exit 1',
 };
 
+// The throwaway repository reads no git settings of the developer or the
+// machine (signing, hooks, templates, a default branch), nor the repository
+// the tests are started from.
+const ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+for (const name of Object.keys(ENV)) if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|CONFIG_COUNT|CONFIG_PARAMETERS)$/.test(name)) delete ENV[name];
+
 function git(cwd, ...argv) {
-  const res = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...argv], { cwd, encoding: 'utf8' });
+  const res = spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...argv], { cwd, encoding: 'utf8', env: ENV });
   assert.equal(res.status, 0, `git ${argv.join(' ')}: ${res.stderr}`);
 }
 
@@ -83,7 +89,7 @@ exit 1
   const res = spawnSync('bash', [join(root, 'scripts', 'publish-release.sh'), '--dry-run'], {
     cwd: root,
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}`, GIT_DIR: undefined, GIT_WORK_TREE: undefined },
+    env: { ...ENV, PATH: `${bin}${delimiter}${ENV.PATH}` },
   });
   assert.ok(!existsSync(created), 'a dry run must not call gh for anything but `release view`');
   return { status: res.status, text: `${res.stdout}${res.stderr}` };
