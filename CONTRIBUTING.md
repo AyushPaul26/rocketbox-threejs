@@ -67,9 +67,10 @@ node --test scripts/check-docs.test.mjs # the check's own tests
 The first command runs on every push and pull request (`.github/workflows/docs.yml`), needs no install and prints each problem as `file:line: what is wrong`:
 
 - a relative link or image must point at a file that exists, with the same upper and lower case, and an anchor (`#section`) at a heading of that file, by GitHub's anchor rules (also for headings that are not in Latin script);
-- each `README.<language>.md` must have the headings of `README.md` (same number, same levels, same order), the same code blocks (comments may be translated, the code may not; in a block without a language, the first column), the same images and the same link targets in the same order, and link to every other language.
+- a reference link (`[text][label]`) must have its `[label]: …` definition;
+- a `README.<language>.md` may be behind `README.md`, but must not differ from it. Section by section, everything a translation has must be in the English file: its headings, its code blocks (comments may be translated, the code may not; in a block without a language, the first column), its images and its link targets, in any order within the section. A heading, a changed line of code or a target that the English file does not have fails the check.
 
-When you change `README.md`, make the same change in every translation; if you cannot translate a new section, say so in the pull request rather than leaving it out.
+What `README.md` has and a translation lacks (a new section, code block, image or link) is only a warning, printed as `README.de.md:248: warning: behind README.md: missing link to docs/api.md#bounds-and-culling, README.md:248` and listed in the job summary. So a pull request may change `README.md` alone: translate what you can, and leave the rest to a later pull request. `--strict` makes the warnings fail; it is run before a release (see Releasing).
 
 External links are checked every Monday (`.github/workflows/external-links.yml`), not on pull requests. A failure opens the issue "External links check failed" or updates it; the first run that passes closes it. A site that only refuses automated requests goes into `externalSkip` in `scripts/check-docs.config.json`, with the reason.
 

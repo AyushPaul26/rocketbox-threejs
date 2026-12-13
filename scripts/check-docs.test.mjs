@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeWithoutComments, collectExternalLinks, externalReport, headingText, listMarkdownFiles, loadConfig, main, parseMarkdown, slugify } from './check-docs.mjs';
+import { DEFAULT_CONFIG, checkExternalLinks, checkLocalLinks, checkTranslations, codeSpan, codeWithoutComments, collectExternalLinks, externalReport, isGithubRoute, headingText, listMarkdownFiles, loadConfig, main, parseMarkdown, slugify } from './check-docs.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -26,13 +26,13 @@ after(() => {
   for (const dir of made) rmSync(dir, { recursive: true, force: true });
 });
 
-const messages = (findings) => findings.map((f) => `${f.file}:${f.line}: ${f.message}`);
+const messages = (findings) => findings.map((f) => `${f.file}:${f.line}: ${f.warning ? 'warning: ' : ''}${f.message}`);
 
 /** Runs the command line and collects what it prints. */
 async function run(args) {
   let out = '';
   let err = '';
-  const code = await main(args, { stdout: { write: (s) => (out += s) }, stderr: { write: (s) => (err += s) } });
+  const code = await main(args, { stdout: { write: (s) => (out += s) }, stderr: { write: (s) => (err += s) }, env: {} });
   return { code, out, err };
 }
 
@@ -168,6 +168,35 @@ describe('relative links and anchors', () => {
     assert.deepEqual(messages(checkLocalLinks(root, ['README.hi.md'])), ['README.hi.md:5: anchor "#क्विक_स्टार्ट": no such heading in this file']);
   });
 
+  test('links to the pages of the repository on github.com are accepted, other ways out are not', () => {
+    const root = repo({
+      'README.md': '[issues](../../issues) [new](../../issues/new?template=bug.yml) [pr](../../pull/12) [home](../..) [rel](../../releases/latest)\n[out](../../other-repo) [up](../README.md) [far](../../../issues)\n',
+      'docs/a.md': '[issues](../../../issues) [wiki](../../../wiki/Home#top)\n[not from here](../../issues)\n',
+    });
+    assert.deepEqual(messages(checkLocalLinks(root, listMarkdownFiles(root))), [
+      'README.md:2: link "../../other-repo" leaves the repository',
+      'README.md:2: link "../README.md" leaves the repository',
+      'README.md:2: link "../../../issues" leaves the repository',
+      'docs/a.md:2: link "../../issues" leaves the repository',
+    ]);
+    assert.equal(isGithubRoute('../../issues'), true);
+    assert.equal(isGithubRoute('../issues'), false);
+  });
+
+  test('links in an indented code block are not read; an indented list paragraph is', () => {
+    const root = repo({
+      'README.md': ['# T', '', 'Example:', '', '    [not a link](nowhere.md)', '', '    <img src="nothing.png">', '', 'Text [real](gone.md).', '', '- item', '', '    [in a list](missing.md)', '', '<table>', '    <td><img src="lost.png"></td>', '</table>', ''].join('\n'),
+    });
+    assert.deepEqual(messages(checkLocalLinks(root, ['README.md'])), ['README.md:9: link "gone.md": no file gone.md', 'README.md:13: link "missing.md": no file missing.md', 'README.md:16: link "lost.png": no file lost.png']);
+  });
+
+  test('a reference link needs its definition', () => {
+    const root = repo({
+      'README.md': ['See [the docs][docs], [Other][], [b][undefined-ref] and [Mixed Case][DOCS].', 'Not links: `[a][b]`, items[0][1], a footnote[^1][^2] and [x](README.md)[y].', '', '[docs]: README.md', '[other]: README.md', ''].join('\n'),
+    });
+    assert.deepEqual(messages(checkLocalLinks(root, ['README.md'])), ['README.md:1: reference link "[undefined-ref]": no "[undefined-ref]: …" definition in this file']);
+  });
+
   test('wiki pages link to each other without ".md"', () => {
     const config = { ...DEFAULT_CONFIG, wikiDirs: ['docs/wiki'] };
     const root = repo({
@@ -243,51 +272,86 @@ describe('translated READMEs', () => {
     );
     return lines.map((l) => l.replace(from, to));
   };
-  const check = (de, ja) => messages(checkTranslations(repo(files(de, ja))));
+  // failures first, then warnings
+  const check = (de, ja) => {
+    const found = checkTranslations(repo(files(de, ja)));
+    return messages([...found.filter((f) => !f.warning), ...found.filter((f) => f.warning)]);
+  };
 
   test('translated text, comments and anchors are not differences', () => {
     assert.deepEqual(check(), []);
   });
 
-  test('a missing section', () => {
-    const without = german.slice(0, 9).concat(german.slice(10));
-    assert.deepEqual(check(without).slice(0, 1), ['README.de.md:6: 3 headings, README.md has 4: the first section without a counterpart seems to be README.md:10 "Load"']);
+  // What the English file has and the translation lacks: a warning.
+
+  test('behind: a missing section is a warning, and names the section', () => {
+    const without = german.slice(0, 9).concat(['']);
+    assert.deepEqual(check(without), ['README.de.md:6: warning: behind README.md: missing section "Load", README.md:10']);
   });
 
-  test('a heading at another level', () => {
-    assert.deepEqual(check(change(german, '### Laden', '## Laden')), ['README.de.md:10: heading 4 "Laden" is level 2; README.md:10 "Load" is level 3']);
-  });
-
-  test('an extra heading', () => {
-    const extra = [...german.slice(0, -1), '## Hinweis', ''];
-    assert.deepEqual(check(extra), ['README.de.md:20: 5 headings, README.md has 4: the first section without a counterpart seems to be "Hinweis"']);
-  });
-
-  test('changed code, in a shell block, a script block and a listing', () => {
-    assert.deepEqual(check(change(german, 'npm install project ', 'npm install projekt ')), ['README.de.md:7: code block 1 differs from README.md:7 at its code line 1: "npm install projekt" instead of "npm install project"']);
-    assert.deepEqual(check(change(german, "loadAvatar('a')", "ladeAvatar('a')")), [`README.de.md:11: code block 2 differs from README.md:11 at its code line 1: "const avatar = await ladeAvatar('a');" instead of "const avatar = await loadAvatar('a');"`]);
-    assert.deepEqual(check(change(german, 'out/b.json ', 'out/c.json ')), ['README.de.md:16: code block 3 differs from README.md:15 at its code line 2: "out/c.json" instead of "out/b.json"']);
-  });
-
-  test('a code block in another language, a missing code block', () => {
-    assert.deepEqual(check(change(german, '```bash', '```sh')), ['README.de.md:7: code block 1 is "sh"; README.md:7 is "bash"']);
+  test('behind: a missing link, image, code block and switcher entry are warnings', () => {
+    assert.deepEqual(check(change(german, ' und den [Schnellstart](#schnellstart)', '')), ['README.de.md:4: warning: behind README.md: missing link to #quick-start, README.md:5']);
+    assert.deepEqual(check(change(german, '![Titelbild](docs/hero.webp)', '')), ['README.de.md:2: warning: behind README.md: missing image to docs/hero.webp, README.md:3']);
     const without = german.slice(0, 15).concat(german.slice(19));
-    assert.deepEqual(check(without), ['README.de.md:11: 2 code blocks, README.md has 3: the first one missing is README.md:15']);
+    assert.deepEqual(check(without), ['README.de.md:11: warning: behind README.md: missing code block, README.md:15']);
+    const withoutFirst = german.slice(0, 10).concat(german.slice(15));
+    assert.deepEqual(check(withoutFirst), ['README.de.md:11: warning: behind README.md: missing code block, README.md:11']);
+    assert.deepEqual(check(change(german, ' · <a href="README.ja.md">日本語</a>', '')), ['README.de.md:1: warning: behind README.md: missing link to README.ja.md in the language switcher']);
   });
 
-  test('another image, another link target, a missing link', () => {
-    assert.deepEqual(check(change(german, 'docs/hero.webp', 'docs/held.webp')), ['README.de.md:3: image 1 points at docs/held.webp; README.md:3 points at docs/hero.webp']);
-    assert.deepEqual(check(change(german, 'https://example.org/releases', 'https://example.org/de/releases')), ['README.de.md:5: link 1 points at https://example.org/de/releases; README.md:5 points at https://example.org/releases']);
-    assert.deepEqual(check(change(german, ' und den [Schnellstart](#schnellstart)', '')), ['README.de.md:5: 1 links, README.md has 2: the first one missing is README.md:5 #quick-start (heading 3)']);
+  test('behind: the English file gains a link, a code block and a section that no translation has yet', () => {
+    const newer = [...english.slice(0, 5), 'New: the [API](docs/api.md#bounds).', ...english.slice(5, 9), '```bash', 'npm test', '```', ...english.slice(9), '## Privacy', 'See [the policy](PRIVACY.md).', ''];
+    const root = repo({ ...files(), 'README.md': newer.join('\n') });
+    assert.deepEqual(messages(checkTranslations(root)).filter((m) => m.startsWith('README.de.md')), [
+      'README.de.md:4: warning: behind README.md: missing link to docs/api.md#bounds, README.md:6',
+      'README.de.md:7: warning: behind README.md: missing code block, README.md:11',
+      'README.de.md:10: warning: behind README.md: missing section "Privacy", README.md:25',
+    ]);
+    assert.ok(checkTranslations(root).every((f) => f.warning));
   });
 
-  test('an anchor that points at another section than the English one', () => {
-    assert.deepEqual(check(change(german, '(#schnellstart)', '(#herunterladen)')), ['README.de.md:5: link 2 points at #herunterladen (heading 2); README.md:5 points at #quick-start (heading 3)']);
-    assert.deepEqual(check(german, change(japanese, '(#クイックスタート)', '(#クイック)')), ['README.ja.md:5: link 2 points at #クイック; README.md:5 points at #quick-start (heading 3)']);
+  test('links in another order within a section are not a difference', () => {
+    const reordered = change(german, 'Siehe die [Releases](https://example.org/releases) und den [Schnellstart](#schnellstart).', 'Den [Schnellstart](#schnellstart) und die [Releases](https://example.org/releases) ansehen.');
+    assert.deepEqual(check(reordered), []);
   });
 
-  test('the language switcher must list every other README', () => {
-    assert.deepEqual(check(change(german, ' · <a href="README.ja.md">日本語</a>', '')), ['README.de.md:1: no link to README.ja.md (the language switcher lists every other README)']);
+  test('a link that the English file has in another section is a warning', () => {
+    const moved = change(change(german, 'Siehe die [Releases](https://example.org/releases) und', 'Siehe'), '### Laden', '### Laden [Releases](https://example.org/releases)');
+    assert.deepEqual(check(moved), ['README.de.md:4: warning: behind README.md: missing link to https://example.org/releases, README.md:5', 'README.de.md:10: warning: behind README.md: link to https://example.org/releases is not, or not that often, in section "Load", README.md:10']);
+  });
+
+  // What the translation has and the English file does not: a failure.
+
+  test('wrong: a heading the English file does not have, or at another level', () => {
+    const extra = [...german.slice(0, -1), '## Hinweis', ''];
+    assert.deepEqual(check(extra), ['README.de.md:20: heading "Hinweis" (level 2) has no counterpart in README.md']);
+    assert.deepEqual(check(change(german, '### Laden', '## Laden')), ['README.de.md:10: heading "Laden" (level 2) has no counterpart in README.md', 'README.de.md:10: warning: behind README.md: missing section "Load", README.md:10']);
+  });
+
+  test('wrong: changed code, in a shell block, a script block and a listing', () => {
+    assert.deepEqual(check(change(german, 'npm install project ', 'npm install projekt ')), ['README.de.md:7: code block differs from README.md:7 at its code line 1: "npm install projekt" instead of "npm install project"']);
+    assert.deepEqual(check(change(german, "loadAvatar('a')", "ladeAvatar('a')")), [`README.de.md:11: code block differs from README.md:11 at its code line 1: "const avatar = await ladeAvatar('a');" instead of "const avatar = await loadAvatar('a');"`]);
+    assert.deepEqual(check(change(german, 'out/b.json ', 'out/c.json ')), ['README.de.md:16: code block differs from README.md:15 at its code line 2: "out/c.json" instead of "out/b.json"']);
+  });
+
+  test('wrong: a code block in another language, a code block the English section does not have', () => {
+    assert.deepEqual(check(change(german, '```bash', '```sh')), ['README.de.md:7: code block is "sh"; README.md:7 is "bash"']);
+    const extra = [...german.slice(0, 9), '```bash', 'rm -rf /', '```', ...german.slice(9)];
+    assert.deepEqual(check(extra), ['README.de.md:10: code block is not in section "Quick start" of README.md']);
+  });
+
+  test('wrong: an image or a link target that the English file does not have', () => {
+    assert.deepEqual(check(change(german, 'docs/hero.webp', 'docs/held.webp')), ['README.de.md:3: image to docs/held.webp is not in README.md', 'README.de.md:2: warning: behind README.md: missing image to docs/hero.webp, README.md:3']);
+    assert.deepEqual(check(change(german, 'https://example.org/releases', 'https://example.org/de/releases')), ['README.de.md:5: link to https://example.org/de/releases is not in README.md', 'README.de.md:4: warning: behind README.md: missing link to https://example.org/releases, README.md:5']);
+  });
+
+  test('wrong: an anchor to a section the English file does not link there', () => {
+    assert.deepEqual(check(change(german, '(#schnellstart)', '(#projekt)')), ['README.de.md:5: link to #projekt (README.md: #project) is not in README.md', 'README.de.md:4: warning: behind README.md: missing link to #quick-start, README.md:5']);
+    // an anchor that matches no heading is the link check's finding
+    assert.deepEqual(check(german, change(japanese, '(#クイックスタート)', '(#クイック)')), ['README.ja.md:4: warning: behind README.md: missing link to #quick-start, README.md:5']);
+  });
+
+  test('wrong: the English file does not list a translation in its switcher', () => {
     const root = repo({ ...files(), 'README.fr.md': german.join('\n') });
     assert.deepEqual(
       messages(checkTranslations(root)).filter((m) => m.startsWith('README.md')),
@@ -295,10 +359,33 @@ describe('translated READMEs', () => {
     );
   });
 
+  test('the command line: lag passes with warnings in the output and the summary; --strict fails', async () => {
+    const root = repo({ ...files(change(german, ' und den [Schnellstart](#schnellstart)', '')), 'docs/hero.webp': 'x' });
+    const summary = path.join(repo({}), 'summary.md');
+    const lax = await run(['--root', root, '--summary', summary]);
+    assert.equal(lax.code, 0, lax.err);
+    assert.ok(lax.out.includes('README.de.md:4: warning: behind README.md: missing link to #quick-start, README.md:5'));
+    assert.match(lax.out, /1 warning\(s\): 1 translated README\(s\) behind README\.md/);
+    const text = readFileSync(summary, 'utf8');
+    assert.match(text, /^### Docs check: passed/);
+    assert.ok(text.includes('- `README.de.md` is `behind README.md: missing link to #quick-start, README.md:5`'));
+    const strict = await run(['--root', root, '--strict']);
+    assert.equal(strict.code, 1);
+    assert.ok(strict.err.includes('README.de.md:4: behind README.md: missing link to #quick-start, README.md:5'));
+    // a real difference fails without --strict, and is in the summary
+    const wrong = repo({ ...files(change(german, 'npm install project ', 'npm install projekt ')), 'docs/hero.webp': 'x' });
+    const result = await run(['--root', wrong, '--summary', summary]);
+    assert.equal(result.code, 1);
+    assert.match(readFileSync(summary, 'utf8'), /### Docs check: 1 problem\(s\)\n\n- `README\.de\.md:7` `code block differs/);
+  });
+
   test('an allowed difference needs its file and a reason', () => {
     const root = repo(files(change(german, 'https://example.org/releases', 'https://example.org/de/releases')));
-    const config = { ...DEFAULT_CONFIG, translationAllow: [{ file: 'README.de.md', message: 'points at https://example.org/de/releases', reason: 'the German mirror' }] };
-    assert.deepEqual(messages(checkTranslations(root, config)), []);
+    const config = { ...DEFAULT_CONFIG, translationAllow: [{ file: 'README.de.md', message: 'https://example.org/de/releases is not in README.md', reason: 'the German mirror' }] };
+    assert.deepEqual(
+      messages(checkTranslations(root, config)).filter((m) => !m.includes('warning:')),
+      [],
+    );
     writeFileSync(path.join(root, 'bad.json'), JSON.stringify({ translationAllow: [{ file: 'README.de.md', message: 'x' }] }));
     assert.throws(() => loadConfig(root, path.join(root, 'bad.json')), /needs a "reason"/);
     writeFileSync(path.join(root, 'typo.json'), JSON.stringify({ wikiDir: [] }));
@@ -372,7 +459,7 @@ describe('external links', () => {
     assert.equal(hits.get('/down'), 3);
     const report = externalReport(failures, 6);
     assert.match(report, /^3 of 6 external links/);
-    assert.ok(report.includes(`| ${base}/gone | HTTP 404 | \`README.md:3\` |`));
+    assert.ok(report.includes(`| \`${base}/gone\` | \`HTTP 404\` | \`README.md:3\` |`));
   });
 
   test('a skipped link is not requested, and a host that does not exist fails', async () => {
@@ -392,6 +479,40 @@ describe('external links', () => {
     assert.ok(log.includes(`skip  ${base}/gone  (refuses robots)`));
     assert.equal(failures.length, 1);
     assert.match(failures[0].status, /^request failed/);
+  });
+
+  test('a target with white space is not requested and fails', async () => {
+    hits.clear();
+    const root = repo({ 'README.md': `<a href="${base}/ok @someone">x</a> [y](<${base}/ok two>)\n` });
+    const byUrl = collectExternalLinks(root, ['README.md']);
+    const failures = await checkExternalLinks(byUrl, DEFAULT_CONFIG, options);
+    assert.deepEqual(
+      failures.map((f) => f.status),
+      ['not a URL: it has white space', 'not a URL: it has white space'],
+    );
+    assert.equal(hits.size, 0);
+  });
+
+  test('the report quotes every URL as code: no mention, image, link or table cell can come from a target', () => {
+    const places = [{ file: 'a`b.md', line: 1 }];
+    const report = externalReport(
+      [
+        { url: 'https://example.org/@octocat', status: 'HTTP 404', places },
+        { url: 'https://example.org/`@octocat`![x](https://example.org/x.png)', status: 'HTTP 404', places },
+        { url: 'https://example.org/a|b ``` @team/all\u2028[c](d)', status: 'not a URL: it has white space', places },
+      ],
+      3,
+    );
+    const rows = report.split('\n').filter((l) => l.startsWith('| ') && l.includes('example.org'));
+    assert.deepEqual(rows, [
+      '| `https://example.org/@octocat` | `HTTP 404` | `` a`b.md:1 `` |',
+      '| `` https://example.org/`@octocat`![x](https://example.org/x.png) `` | `HTTP 404` | `` a`b.md:1 `` |',
+      '| ```` https://example.org/a\\|b ``` @team/all [c](d) ```` | `not a URL: it has white space` | `` a`b.md:1 `` |',
+    ]);
+    // every "@" and "![" of a row is inside a code span
+    for (const row of rows) assert.equal(row.replace(/(`+) ?.*? ?\1/g, '').includes('@'), false, row);
+    assert.equal(codeSpan('plain'), '`plain`');
+    assert.equal(codeSpan('line\nbreak'), '`line break`');
   });
 
   test('the command line: exit 1, file and line, and a report for the issue', async () => {
@@ -425,10 +546,9 @@ describe('the command line', () => {
     assert.equal(result.code, 0, result.err);
   });
 
-  test('this repository fails when a translation loses a section or a link breaks', async () => {
+  test('on this repository: a translation that loses a section is behind, one with changed code or a dead link fails', () => {
     const files = Object.fromEntries(listMarkdownFiles(REPO).map((f) => [f, readFileSync(path.join(REPO, f), 'utf8')]));
-    const config = readFileSync(path.join(REPO, 'scripts/check-docs.config.json'), 'utf8');
-    const english = parseMarkdown(files['README.md']);
+    const config = loadConfig(REPO);
     const translations = Object.keys(files).filter((f) => /^README\..+\.md$/.test(f));
     assert.ok(translations.length > 0);
     for (const name of translations) {
@@ -437,14 +557,15 @@ describe('the command line', () => {
       // drop the section under the last heading but one
       const from = doc.headings.at(-2).line - 1;
       const to = doc.headings.at(-1).line - 1;
-      const root = repo({ ...files, [name]: [...lines.slice(0, from), ...lines.slice(to)].join('\n'), 'scripts/check-docs.config.json': config });
-      const result = await run(['--root', root]);
-      assert.equal(result.code, 1, name);
-      assert.ok(result.err.includes(`${name}:`) && result.err.includes(`headings, README.md has ${english.headings.length}`), result.err);
+      const behind = checkTranslations(repo({ ...files, [name]: [...lines.slice(0, from), ...lines.slice(to)].join('\n') }), config);
+      assert.ok(behind.length > 0 && behind.every((f) => f.warning && f.file === name), JSON.stringify(behind));
+      assert.match(behind[0].message, /^behind README\.md: missing section "Privacy", README\.md:\d+$/);
+      // change a line of code
+      const changed = checkTranslations(repo({ ...files, [name]: files[name].replace('npm run build:lib ', 'npm run build-lib ') }), config).filter((f) => !f.warning);
+      assert.equal(changed.length, 1, name);
+      assert.match(changed[0].message, /^code block differs from README\.md:\d+ at its code line 2: "npm run build-lib" instead of "npm run build:lib"$/);
     }
-    const root = repo({ ...files, 'CONTRIBUTING.md': files['CONTRIBUTING.md'].replace('](docs/api.md)', '](docs/api-reference.md)'), 'scripts/check-docs.config.json': config });
-    const result = await run(['--root', root]);
-    assert.equal(result.code, 1);
-    assert.match(result.err, /^CONTRIBUTING\.md:\d+: link "docs\/api-reference\.md": no file docs\/api-reference\.md$/m);
+    const root = repo({ ...files, 'CONTRIBUTING.md': files['CONTRIBUTING.md'].replace('](docs/api.md)', '](docs/api-reference.md)') });
+    assert.ok(messages(checkLocalLinks(root, ['CONTRIBUTING.md'], config)).some((m) => /^CONTRIBUTING\.md:\d+: link "docs\/api-reference\.md": no file docs\/api-reference\.md$/.test(m)));
   });
 });

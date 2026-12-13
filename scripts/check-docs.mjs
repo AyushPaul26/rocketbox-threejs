@@ -9,22 +9,30 @@
 //   --root <dir>      the repository to check (default: this one)
 //   --config <file>   default: scripts/check-docs.config.json under the root
 //   --report <file>   with --external: write the failures there as Markdown
+//   --strict          a translation that is behind the English README fails
+//   --summary <file>  append the warnings there as Markdown (default:
+//                     $GITHUB_STEP_SUMMARY when it is set)
 //
 // Offline it checks, for every Markdown file:
 //   - a relative link or image points at a file or folder that exists, with
 //     the same upper and lower case;
 //   - an anchor (#section) exists in the file it points at, by GitHub's rules
 //     for heading anchors;
-// and, for every README.<language>.md next to README.md:
-//   - the same number of headings, with the same levels in the same order;
-//   - the same code blocks (comments may be translated, the code may not);
-//   - the same images and the same link targets, in the same order.
+//   - a reference link ([text][label]) has its definition;
+// and, for every README.<language>.md next to README.md, section by section:
+//   - what the translation has must be in the English file: its headings,
+//     its code blocks (comments may be translated, the code may not), its
+//     images and its link targets (in any order within a section). Anything
+//     else fails;
+//   - what the English file has and the translation lacks (a section, a code
+//     block, an image, a link) is a warning: a translation may be behind.
+//     With --strict it fails too.
 //
 // Each finding is printed as "file:line: what is wrong". Exit code 1 when
 // there is one, 2 for a wrong option.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -144,10 +152,18 @@ export function parseMarkdown(text, { wiki = false } = {}) {
     if (t === '') return;
     links.push({ target: t, kind, line });
   };
+  // [label]: definitions, and the [text][label] links that use them
+  const refs = new Set();
+  const refUses = [];
 
   let fence = null;
   let inComment = false;
   let previous = '';
+  // An indented code block: lines of four spaces or a tab after a blank line,
+  // outside a list (where that indentation continues an item).
+  let afterBlank = true;
+  let inIndented = false;
+  let inList = false;
   for (let n = 0; n < lines.length; n += 1) {
     const lineNo = n + 1;
     let line = lines[n];
@@ -187,6 +203,21 @@ export function parseMarkdown(text, { wiki = false } = {}) {
       inComment = true;
     }
 
+    if (line.trim() === '') {
+      afterBlank = true;
+      previous = line;
+      continue;
+    }
+    if (/^(?: {4}|\t)/.test(line) && !inList && (inIndented || afterBlank)) {
+      inIndented = true;
+      previous = '';
+      continue;
+    }
+    inIndented = false;
+    afterBlank = false;
+    if (/^\s*(?:[-*+]|\d+[.)])\s/.test(line)) inList = true;
+    else if (/^\S/.test(line)) inList = false;
+
     // headings
     const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/.exec(line);
     if (atx) {
@@ -217,8 +248,14 @@ export function parseMarkdown(text, { wiki = false } = {}) {
     // [label]: target
     const ref = /^ {0,3}\[([^\]]+)\]:\s*(?:<([^>]*)>|(\S+))/.exec(plain);
     if (ref) {
+      refs.add(refLabel(ref[1]));
       addLink(ref[2] ?? ref[3], 'link', lineNo);
       blank(0, ref[0].length);
+    }
+    // [text][label] and [label][]
+    for (const m of plain.matchAll(/(?<![\p{L}\p{N}_\]])\[((?:[^[\]\\]|\\.)+)\]\[((?:[^[\]\\]|\\.)*)\]/gu)) {
+      const label = m[2].trim() === '' ? m[1] : m[2];
+      if (!label.startsWith('^')) refUses.push({ label, line: lineNo });
     }
     // href="…" and src="…"
     for (const m of plain.matchAll(/\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
@@ -252,7 +289,12 @@ export function parseMarkdown(text, { wiki = false } = {}) {
     }
   }
   if (fence) codeBlocks.push({ lang: fence.lang, text: fence.body.join('\n'), line: fence.line });
-  return { headings, links, codeBlocks, anchors };
+  return { headings, links, codeBlocks, anchors, refs, refUses };
+}
+
+/** How GitHub matches a reference label: case and the amount of white space do not count. */
+function refLabel(label) {
+  return label.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 // ---------------------------------------------------------------------------
@@ -329,6 +371,17 @@ function safeDecode(s) {
 
 const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
+// On github.com a file is shown at /<owner>/<repo>/blob/<branch>/<path>, so a
+// link that climbs two levels above the repository root lands on the
+// repository's own pages: ../../issues from the root is /<owner>/<repo>/issues.
+const GITHUB_ROUTES = new Set(['actions', 'blob', 'branches', 'commit', 'commits', 'compare', 'contributors', 'discussions', 'forks', 'graphs', 'issues', 'labels', 'milestones', 'network', 'projects', 'pull', 'pulls', 'pulse', 'releases', 'security', 'stargazers', 'tags', 'tree', 'watchers', 'wiki']);
+
+/** Whether `dest` (normalised, starting with "../") is a page of the repository on github.com. */
+export function isGithubRoute(dest) {
+  const parts = dest.split('/');
+  return parts.length >= 2 && parts[0] === '..' && parts[1] === '..' && (parts.length === 2 || parts[2] === '' || GITHUB_ROUTES.has(parts[2]));
+}
+
 // ---------------------------------------------------------------------------
 // Relative links and anchors
 
@@ -347,6 +400,9 @@ export function checkLocalLinks(root, files, config = DEFAULT_CONFIG) {
   for (const file of files) {
     const doc = parse(file);
     const wiki = isWikiPage(file, config);
+    for (const use of doc.refUses) {
+      if (!doc.refs.has(refLabel(use.label))) findings.push({ file, line: use.line, message: `reference link "[${use.label}]": no "[${use.label}]: …" definition in this file` });
+    }
     for (const link of doc.links) {
       const { target, line } = link;
       if (HAS_SCHEME.test(target) || target.startsWith('//')) continue;
@@ -369,6 +425,7 @@ export function checkLocalLinks(root, files, config = DEFAULT_CONFIG) {
           }
         } else {
           dest = rawPath.startsWith('/') ? path.posix.normalize(rawPath.slice(1)) : path.posix.normalize(path.posix.join(dir, rawPath));
+          if (isGithubRoute(dest)) continue; // not a file: nothing to check offline
           if (dest === '..' || dest.startsWith('../')) {
             findings.push({ file, line, message: `link "${target}" leaves the repository` });
             continue;
@@ -429,16 +486,6 @@ export function codeWithoutComments(lang, text) {
   return out;
 }
 
-/** Per heading: its level and how many code blocks, images and links follow it before the next heading. */
-function sectionShapes(doc) {
-  return doc.headings.map((h, i) => {
-    const end = doc.headings[i + 1]?.line ?? Infinity;
-    const inside = (x) => x.line > h.line && x.line < end;
-    const links = doc.links.filter(inside);
-    return [h.level, doc.codeBlocks.filter(inside).length, links.filter((l) => l.kind === 'image').length, links.length].join(' ');
-  });
-}
-
 function translationFiles(root, config) {
   const dir = path.posix.dirname(config.readme);
   const base = path.posix.basename(config.readme, '.md');
@@ -454,8 +501,75 @@ function isAllowed(config, file, message) {
 }
 
 /**
- * Compares each README.<language>.md with the English README.
- * Returns findings: { file, line, message }.
+ * The sections of a file: what stands before the first heading (level 0),
+ * then one per heading, each with its links, images and code blocks.
+ */
+function sectionsOf(doc, isSwitcher) {
+  const starts = [{ level: 0, text: '', slug: null, line: 0 }, ...doc.headings];
+  return starts.map((h, i) => {
+    const end = starts[i + 1]?.line ?? Infinity;
+    const inside = (x) => x.line >= h.line && x.line < end;
+    const links = doc.links.filter(inside);
+    return {
+      ...h,
+      index: i,
+      links: links.filter((l) => l.kind !== 'image' && !isSwitcher(l.target)),
+      images: links.filter((l) => l.kind === 'image'),
+      code: doc.codeBlocks.filter(inside).map((b) => {
+        const lines = codeWithoutComments(b.lang, b.text);
+        return { ...b, lines, key: `${b.lang}\n${lines.join('\n')}` };
+      }),
+    };
+  });
+}
+
+/**
+ * Pairs the sections of a translation with those of the English file: same
+ * level, same order, and as much shared content (targets, code) as possible.
+ * Returns pairs [englishIndex, translationIndex]; -1 where one has no counterpart.
+ */
+function alignSections(english, translation) {
+  const marks = (s) => new Set([...s.links.filter((l) => !l.target.startsWith('#')).map((l) => l.target), ...s.images.map((l) => `!${l.target}`), ...s.code.map((c) => c.key)]);
+  const a = english.map(marks);
+  const b = translation.map(marks);
+  const score = (i, j) => {
+    if (english[i].level !== translation[j].level) return -Infinity;
+    let shared = 0;
+    for (const m of b[j]) if (a[i].has(m)) shared += 1;
+    return 1 + shared;
+  };
+  const n = english.length;
+  const m = translation.length;
+  const best = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i -= 1) {
+    for (let j = m - 1; j >= 0; j -= 1) {
+      best[i][j] = Math.max(best[i + 1][j], best[i][j + 1], score(i, j) + best[i + 1][j + 1]);
+    }
+  }
+  const pairs = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && score(i, j) + best[i + 1][j + 1] >= best[i][j]) {
+      pairs.push([i, j]);
+      i += 1;
+      j += 1;
+    } else if (j < m && (i === n || best[i][j + 1] >= best[i + 1][j])) {
+      pairs.push([-1, j]);
+      j += 1;
+    } else {
+      pairs.push([i, -1]);
+      i += 1;
+    }
+  }
+  return pairs;
+}
+
+/**
+ * Compares each README.<language>.md with the English README, section by section.
+ * Returns findings: { file, line, message, warning? }. A warning is something
+ * the English file has and the translation lacks: the translation is behind.
+ * Anything the translation has and the English file does not is a failure.
  */
 export function checkTranslations(root, config = DEFAULT_CONFIG) {
   dirCache.clear();
@@ -464,116 +578,110 @@ export function checkTranslations(root, config = DEFAULT_CONFIG) {
   const files = translationFiles(root, config);
   const all = [english, ...files];
   const read = (file) => parseMarkdown(readFileSync(path.join(root, file), 'utf8'));
+  // A link to another language's README belongs to the language switcher.
+  const isSwitcher = (target) => all.includes(target.split('#')[0]) && !target.startsWith('#');
   const source = read(english);
+  const sourceSections = sectionsOf(source, isSwitcher);
+  const sourceSwitcher = source.links.filter((l) => l.kind !== 'image' && isSwitcher(l.target));
   const findings = [];
-  const add = (file, line, message) => {
-    if (!isAllowed(config, file, message)) findings.push({ file, line, message });
+  const add = (file, line, message, warning = false) => {
+    if (!isAllowed(config, file, message)) findings.push(warning ? { file, line, message, warning: true } : { file, line, message });
   };
-  // A link to another language's README belongs to the language switcher; an
-  // anchor is compared by the heading it points at, since headings are translated.
-  const isReadme = (target) => all.includes(target.split('#')[0]) && !target.startsWith('#');
-  const describe = (doc, link) => {
-    if (link.target.startsWith('#')) {
-      const anchor = safeDecode(link.target.slice(1));
-      const index = doc.headings.findIndex((h) => h.slug === anchor);
-      return index === -1 ? link.target : `#<heading ${index + 1}>`;
-    }
-    return link.target;
+  const count = (list) => {
+    const counts = new Map();
+    for (const item of list) counts.set(item.target, (counts.get(item.target) ?? 0) + 1);
+    return counts;
   };
-  const shown = (doc, link) => (link.target.startsWith('#') && describe(doc, link) !== link.target ? `${link.target} (${describe(doc, link).slice(2, -1)})` : link.target);
-  const srcLinks = source.links.filter((l) => l.kind !== 'image' && !isReadme(l.target));
-  const srcImages = source.links.filter((l) => l.kind === 'image');
+  const name = (s) => (s.level === 0 ? 'the top of the file' : `"${s.text}"`);
+  const everywhere = { link: count(sourceSections.flatMap((s) => s.links)), image: count(sourceSections.flatMap((s) => s.images)) };
 
   for (const file of files) {
     const doc = read(file);
-    const last = Math.max(1, readFileSync(path.join(root, file), 'utf8').split(/\r?\n/).length);
+    const sections = sectionsOf(doc, isSwitcher);
+    const behind = (line, what) => add(file, line, `behind ${english}: ${what}`, true);
 
-    // the language switcher: every other README, and none twice
-    const others = all.filter((f) => f !== file);
-    const switcher = doc.links.filter((l) => l.kind !== 'image' && isReadme(l.target));
-    for (const other of others) {
-      if (!switcher.some((l) => l.target === path.posix.basename(other))) add(file, 1, `no link to ${other} (the language switcher lists every other README)`);
+    // the language switcher
+    const switcher = doc.links.filter((l) => l.kind !== 'image' && isSwitcher(l.target));
+    for (const other of all.filter((f) => f !== file)) {
+      if (!switcher.some((l) => l.target === path.posix.basename(other))) behind(1, `missing link to ${other} in the language switcher`);
     }
-    const sourceSwitcher = source.links.filter((l) => l.kind !== 'image' && isReadme(l.target));
     if (!sourceSwitcher.some((l) => l.target === path.posix.basename(file))) add(english, 1, `no link to ${file} (the language switcher lists every translation)`);
 
-    // headings
-    const count = Math.min(source.headings.length, doc.headings.length);
-    let headingsDiffer = false;
-    for (let i = 0; i < count; i += 1) {
-      const a = source.headings[i];
-      const b = doc.headings[i];
-      if (a.level !== b.level) {
-        add(file, b.line, `heading ${i + 1} "${b.text}" is level ${b.level}; ${english}:${a.line} "${a.text}" is level ${a.level}`);
-        headingsDiffer = true;
-        break;
-      }
-    }
-    if (!headingsDiffer && source.headings.length !== doc.headings.length) {
-      // Where: the first section whose code blocks, images and links are not those of the English one.
-      const want = sectionShapes(source);
-      const got = sectionShapes(doc);
-      let at = 0;
-      while (at < count && want[at] === got[at]) at += 1;
-      // A heading that went while its text stayed changes the section before it.
-      const [longer, shorter] = want.length > got.length ? [want, got] : [got, want];
-      if (at < count && shorter[at] !== longer[at + 1]) at += 1;
-      if (doc.headings.length < source.headings.length) {
-        const a = source.headings[at];
-        add(file, doc.headings[at]?.line ?? doc.headings[at - 1]?.line ?? last, `${doc.headings.length} headings, ${english} has ${source.headings.length}: the first section without a counterpart seems to be ${english}:${a.line} "${a.text}"`);
-      } else {
-        const b = doc.headings[at];
-        add(file, b.line, `${doc.headings.length} headings, ${english} has ${source.headings.length}: the first section without a counterpart seems to be "${b.text}"`);
-      }
-    }
+    const pairs = alignSections(sourceSections, sections);
+    // An anchor is compared by the heading it points at, since headings are
+    // translated: "#schnellstart" stands for the English "#quick-start".
+    const englishOf = new Map(pairs.filter(([i, j]) => i > 0 && j > 0).map(([i, j]) => [sections[j].slug, sourceSections[i].slug]));
+    const ownAnchors = new Set(doc.headings.map((h) => h.slug));
+    const keyOf = (link) => {
+      if (!link.target.startsWith('#')) return link.target;
+      const anchor = safeDecode(link.target.slice(1));
+      return englishOf.has(anchor) ? `#${englishOf.get(anchor)}` : link.target;
+    };
+    // An anchor that matches no heading here is the link check's finding, not a difference.
+    const comparable = (link) => !link.target.startsWith('#') || ownAnchors.has(safeDecode(link.target.slice(1)));
 
-    // code blocks
-    const blocks = Math.min(source.codeBlocks.length, doc.codeBlocks.length);
-    for (let i = 0; i < blocks; i += 1) {
-      const a = source.codeBlocks[i];
-      const b = doc.codeBlocks[i];
-      if (a.lang !== b.lang) {
-        add(file, b.line, `code block ${i + 1} is "${b.lang || 'plain'}"; ${english}:${a.line} is "${a.lang || 'plain'}"`);
+    let lastLine = 1;
+    for (const [i, j] of pairs) {
+      if (j === -1) {
+        const s = sourceSections[i];
+        behind(lastLine, `missing section "${s.text}", ${english}:${s.line}`);
         continue;
       }
-      const want = codeWithoutComments(a.lang, a.text);
-      const got = codeWithoutComments(b.lang, b.text);
-      const at = want.findIndex((line, j) => line !== got[j]);
-      if (at !== -1 || got.length !== want.length) {
-        const j = at === -1 ? want.length : at;
-        add(file, b.line, `code block ${i + 1} differs from ${english}:${a.line} at its code line ${j + 1}: "${got[j] ?? '(nothing)'}" instead of "${want[j] ?? '(nothing)'}"`);
+      const mine = sections[j];
+      lastLine = Math.max(1, mine.line);
+      if (i === -1) {
+        add(file, mine.line, `heading "${mine.text}" (level ${mine.level}) has no counterpart in ${english}`);
+        continue;
       }
-    }
-    if (source.codeBlocks.length !== doc.codeBlocks.length) {
-      const extra = doc.codeBlocks[blocks];
-      const missing = source.codeBlocks[blocks];
-      add(file, extra?.line ?? doc.codeBlocks[blocks - 1]?.line ?? last, `${doc.codeBlocks.length} code blocks, ${english} has ${source.codeBlocks.length}${missing ? `: the first one missing is ${english}:${missing.line}` : ''}`);
-    }
+      const theirs = sourceSections[i];
 
-    // images and links, in order
-    const compare = (what, want, got) => {
-      const n = Math.min(want.length, got.length);
-      for (let i = 0; i < n; i += 1) {
-        if (describe(source, want[i]) !== describe(doc, got[i])) {
-          add(file, got[i].line, `${what} ${i + 1} points at ${shown(doc, got[i])}; ${english}:${want[i].line} points at ${shown(source, want[i])}`);
-          return;
+      // links and images: the same targets, in any order
+      for (const [what, got, want] of [
+        ['link', mine.links.filter(comparable), theirs.links],
+        ['image', mine.images, theirs.images],
+      ]) {
+        const wanted = count(want);
+        const seen = new Map();
+        for (const link of got) {
+          const key = keyOf(link);
+          seen.set(key, (seen.get(key) ?? 0) + 1);
+          if (seen.get(key) <= (wanted.get(key) ?? 0)) continue;
+          seen.set(key, seen.get(key) - 1);
+          const shownAs = key === link.target ? key : `${link.target} (${english}: ${key})`;
+          if (everywhere[what].has(key)) behind(link.line, `${what} to ${shownAs} is not, or not that often, in section ${name(theirs)}, ${english}:${Math.max(1, theirs.line)}`);
+          else add(file, link.line, `${what} to ${shownAs} is not in ${english}`);
+        }
+        for (const link of want) {
+          const left = seen.get(link.target) ?? 0;
+          if (left > 0) seen.set(link.target, left - 1);
+          else behind(lastLine, `missing ${what} to ${link.target}, ${english}:${link.line}`);
         }
       }
-      if (want.length !== got.length) {
-        if (got.length < want.length) add(file, got[n - 1]?.line ?? last, `${got.length} ${what}s, ${english} has ${want.length}: the first one missing is ${english}:${want[n].line} ${shown(source, want[n])}`);
-        else add(file, got[n].line, `${got.length} ${what}s, ${english} has ${want.length}: ${shown(doc, got[n])} has no counterpart`);
+
+      // code blocks: those of the English section, in order; some may be missing
+      let next = 0;
+      for (const block of mine.code) {
+        const at = theirs.code.findIndex((c, k) => k >= next && c.key === block.key);
+        if (at !== -1) {
+          for (const skipped of theirs.code.slice(next, at)) behind(block.line, `missing code block, ${english}:${skipped.line}`);
+          next = at + 1;
+          continue;
+        }
+        const other = theirs.code[next];
+        if (!other) {
+          add(file, block.line, `code block is not in section ${name(theirs)} of ${english}`);
+        } else if (other.lang !== block.lang) {
+          add(file, block.line, `code block is "${block.lang || 'plain'}"; ${english}:${other.line} is "${other.lang || 'plain'}"`);
+          next += 1;
+        } else {
+          const k = other.lines.findIndex((line, x) => line !== block.lines[x]);
+          const x = k === -1 ? other.lines.length : k;
+          add(file, block.line, `code block differs from ${english}:${other.line} at its code line ${x + 1}: "${block.lines[x] ?? '(nothing)'}" instead of "${other.lines[x] ?? '(nothing)'}"`);
+          next += 1;
+        }
       }
-    };
-    compare(
-      'image',
-      srcImages,
-      doc.links.filter((l) => l.kind === 'image'),
-    );
-    compare(
-      'link',
-      srcLinks,
-      doc.links.filter((l) => l.kind !== 'image' && !isReadme(l.target)),
-    );
+      for (const skipped of theirs.code.slice(next)) behind(mine.code.at(-1)?.line ?? lastLine, `missing code block, ${english}:${skipped.line}`);
+    }
   }
   return findings;
 }
@@ -631,13 +739,21 @@ export async function checkExternalLinks(byUrl, config = DEFAULT_CONFIG, { concu
       next += 1;
       if (url === undefined) return;
       let status = '';
+      if (/\s/.test(url)) {
+        // not requested: nothing a browser would follow, and nothing to quote in a report
+        failures.push({ url, status: 'not a URL: it has white space', places: byUrl.get(url) });
+        log(`FAIL  ${url}  not a URL: it has white space`);
+        continue;
+      }
       for (let attempt = 0; attempt <= retries; attempt += 1) {
         try {
           const code = await requestOnce(url, timeoutMs);
           status = code >= 200 && code < 300 ? 'ok' : `HTTP ${code}`;
           if (status === 'ok' || !(code === 429 || code >= 500)) break;
         } catch (error) {
-          const cause = error?.cause?.code ?? error?.cause?.message ?? error?.name ?? 'error';
+          const cause = String(error?.cause?.code ?? error?.cause?.message ?? error?.name ?? 'error')
+            .replace(/[^\w .:-]/g, '')
+            .slice(0, 80);
           status = error?.name === 'TimeoutError' ? `no answer in ${timeoutMs / 1000} s` : `request failed (${cause})`;
         }
         if (attempt < retries) await new Promise((resolve) => setTimeout(resolve, retryDelayMs * (attempt + 1)));
@@ -650,11 +766,27 @@ export async function checkExternalLinks(byUrl, config = DEFAULT_CONFIG, { concu
   return failures.sort((a, b) => a.url.localeCompare(b.url));
 }
 
+/**
+ * `text` as a Markdown code span for a table cell. The report becomes the
+ * body of an issue, and a link target is whatever a pull request wrote: in a
+ * code span it cannot mention anyone, show an image or start a link.
+ */
+export function codeSpan(text) {
+  const clean = String(text)
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
+    .replace(/\|/g, '\\|');
+  const longest = Math.max(0, ...(clean.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = '`'.repeat(longest + 1);
+  const pad = longest > 0 || clean.startsWith(' ') || clean.endsWith(' ') ? ' ' : '';
+  return `${fence}${pad}${clean}${pad}${fence}`;
+}
+
 /** The failures as the body of an issue. */
 export function externalReport(failures, checked) {
   const lines = [`${failures.length} of ${checked} external links in the Markdown files did not answer.`, '', '| Link | Result | Used in |', '| --- | --- | --- |'];
   for (const f of failures) {
-    lines.push(`| ${f.url.replace(/\|/g, '%7C')} | ${f.status} | ${f.places.map((p) => `\`${p.file}:${p.line}\``).join(', ')} |`);
+    lines.push(`| ${codeSpan(f.url)} | ${codeSpan(f.status)} | ${f.places.map((p) => codeSpan(`${p.file}:${p.line}`)).join(', ')} |`);
   }
   lines.push('', 'Fix the link, or, when the site only refuses automated requests, add it to `externalSkip` in `scripts/check-docs.config.json` with the reason.', 'Run it locally with `node scripts/check-docs.mjs --external`.');
   return `${lines.join('\n')}\n`;
@@ -683,11 +815,13 @@ function printFindings(findings, stream) {
   for (const f of [...findings].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) stream.write(`${f.file}:${f.line}: ${f.message}\n`);
 }
 
-export async function main(argv, { stdout = process.stdout, stderr = process.stderr } = {}) {
+export async function main(argv, { stdout = process.stdout, stderr = process.stderr, env = process.env } = {}) {
   let root = path.resolve(HERE, '..');
   let configFile;
   let external = false;
+  let strict = false;
   let report;
+  let summaryFile = env.GITHUB_STEP_SUMMARY;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const value = () => {
@@ -699,12 +833,14 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
       if (arg === '--root') root = path.resolve(value());
       else if (arg === '--config') configFile = path.resolve(value());
       else if (arg === '--report') report = path.resolve(value());
+      else if (arg === '--summary') summaryFile = path.resolve(value());
       else if (arg === '--external') external = true;
+      else if (arg === '--strict') strict = true;
       else if (arg === '-h' || arg === '--help') {
         stdout.write(
           `${readFileSync(fileURLToPath(import.meta.url), 'utf8')
             .split('\n')
-            .slice(1, 24)
+            .slice(1, 33)
             .map((l) => l.replace(/^\/\/ ?/, ''))
             .join('\n')}\n`,
         );
@@ -740,14 +876,40 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
 
   const linkFindings = checkLocalLinks(root, files, config);
   const translationFindings = checkTranslations(root, config);
-  printFindings([...linkFindings, ...translationFindings], stderr);
+  const warnings = strict ? [] : translationFindings.filter((f) => f.warning);
+  const differences = translationFindings.filter((f) => strict || !f.warning);
   const translations = translationFiles(root, config).length;
-  if (linkFindings.length + translationFindings.length > 0) {
-    stderr.write(`Docs check: ${linkFindings.length} broken links or anchors, ${translationFindings.length} differences in the translated READMEs.\n`);
+  const ordered = (list) => [...list].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+
+  for (const f of ordered(warnings)) stdout.write(`${f.file}:${f.line}: warning: ${f.message}\n`);
+  printFindings([...linkFindings, ...differences], stderr);
+  if (summaryFile) appendFileSync(summaryFile, docsSummary(linkFindings, differences, warnings, config));
+  const lag = warnings.length > 0 ? ` ${warnings.length} warning(s): ${new Set(warnings.map((w) => w.file)).size} translated README(s) behind ${config.readme} (--strict makes that fail).` : '';
+  if (linkFindings.length + differences.length > 0) {
+    stderr.write(`Docs check: ${linkFindings.length} broken links or anchors, ${differences.length} differences in the translated READMEs.${lag}\n`);
     return 1;
   }
-  stdout.write(`Docs check: ${files.length} Markdown files, links and anchors resolve; ${translations} translated READMEs match ${config.readme}.\n`);
+  stdout.write(`Docs check: ${files.length} Markdown files, links and anchors resolve; ${translations} translated READMEs ${warnings.length > 0 ? 'hold nothing that' : 'match'} ${config.readme}${warnings.length > 0 ? ' does not have' : ''}.${lag}\n`);
   return 0;
+}
+
+/** The result for the job summary: failures, then the translations that are behind. */
+export function docsSummary(linkFindings, differences, warnings, config = DEFAULT_CONFIG) {
+  const lines = [];
+  const failed = [...linkFindings, ...differences];
+  if (failed.length > 0) {
+    lines.push(`### Docs check: ${failed.length} problem(s)`, '');
+    for (const f of failed) lines.push(`- ${codeSpan(`${f.file}:${f.line}`)} ${codeSpan(f.message)}`);
+    lines.push('');
+  } else {
+    lines.push('### Docs check: passed', '');
+  }
+  if (warnings.length > 0) {
+    lines.push(`**${warnings.length} warning(s): translations behind ${config.readme}.** They do not fail the check; bring them up to date before a release (\`node scripts/check-docs.mjs --strict\`).`, '');
+    for (const w of warnings) lines.push(`- ${codeSpan(w.file)} is ${codeSpan(w.message)}`);
+    lines.push('');
+  }
+  return `${lines.join('\n')}\n`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
