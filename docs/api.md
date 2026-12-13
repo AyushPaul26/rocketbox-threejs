@@ -191,7 +191,7 @@ Binds the clip (see `bind`) and plays it, crossfading from what plays now. The a
 | [`PlayOptions`](#playoptions) | Default | |
 |---|---|---|
 | `fade` | the animator's `fade` | Crossfade time in seconds; `0` cuts. |
-| `loop` | `true` | `false` plays once and holds the last frame. |
+| `loop` | the clip's own `loop` (`true` when the clip carries none) | `false` plays once and holds the last frame. |
 | `inPlace` | the animator's `inPlace` | Hold the root's horizontal travel. |
 | `timeScale` | `1` | Playback speed. |
 | `restart` | `false` | Start from the first frame when this clip is already playing; otherwise playing it again changes nothing, `loop` and `timeScale` included. |
