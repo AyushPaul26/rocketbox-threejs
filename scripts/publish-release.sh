@@ -165,6 +165,16 @@ stale=$(jq -n --slurpfile i "$INDEX" --slurpfile r "$REPORT" '
 if [[ "$stale" == 0 ]]; then ok "report.json matches index.json file by file"; else fail "report.json differs from index.json for $stale files: run npm run package again"; fi
 files+=("$INDEX" "$REPORT")
 
+echo "Changelog"
+latest=$(awk '/^## \[[0-9][^]]*\]/ { sub(/^## \[/, ""); sub(/\].*/, ""); print; exit }' CHANGELOG.md)
+if [[ -z "$latest" ]]; then
+  fail "CHANGELOG.md has no version heading"
+elif awk -v v="$latest" 'index($0, "[" v "]: ") == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
+  ok "CHANGELOG.md has a link for [$latest]"
+else
+  fail "CHANGELOG.md has no link definition for [$latest]"
+fi
+
 echo "Notes"
 notes=$(mktemp)
 trap 'rm -f "$notes"' EXIT

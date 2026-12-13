@@ -18,6 +18,8 @@ The first fixes from outside contributors.
 
 ## [0.1.1] - 2026-12-12
 
+This release was not published to npm.
+
 ### Added
 
 - The React avatar table example (`examples/react-avatar-table/`) has every control of the demo's viewer: detail levels, Talk, auto-rotate, lighting, every clip with loop, in place, pause and crossfade, face-shape sliders, stats, the copyable code, previous and next, a ⌘K avatar search and the demo's URL parameters. Its table, stats and search are ejected with FrontFamily (`data-grid`, `dashboard-stats`, `command-palette`).
@@ -57,6 +59,7 @@ The first release: all 115 Microsoft Rocketbox avatars as optimised glTF, in fou
 - Demo: URL parameters (`anim`, `inplace`, `animTime`, `view`) apply to the avatar they open, not to every later one; `inplace` takes 0, false, off or no; a finished play-once clip replays on a second click.
 - Samples fall back to the child's gender for the clip set.
 
-[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ch-bas/rocketbox-threejs/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ch-bas/rocketbox-threejs/releases/tag/v0.1.0
