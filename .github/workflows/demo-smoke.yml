@@ -1,0 +1,60 @@
+name: Demo smoke test
+
+# Opens the built demo in headless Chromium, with the fixture avatars in
+# demo/fixture/ in place of out/ (the converted avatars are not in git). The
+# runner has no GPU: WebGL runs on SwiftShader. No path filter, so the check
+# can be made required without leaving other pull requests waiting for it.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke:
+    name: Demo (browser smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      # The browser download (about 100 MB) is kept from run to run, by the
+      # Playwright version: each version wants its own Chromium build.
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browser
+        id: browser-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium-headless-shell
+
+      - name: Download the Playwright browser
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install chromium --only-shell
+
+      # As the Pages workflow builds it: under the site's path, not at the root.
+      - name: Build the demo
+        run: npm run demo:build -- --base /rocketbox-threejs/
+
+      - name: Smoke test
+        run: npm run demo:smoke
+
+      # Avatar and level switches must free what they loaded.
+      - name: Leak check
+        run: node demo/leak-test.mjs --fixture

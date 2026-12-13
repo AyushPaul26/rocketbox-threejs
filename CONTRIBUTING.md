@@ -51,6 +51,21 @@ node --test 'demo/*.test.mjs'    # the demo's unit tests
 
 CI builds the demo on every push and pull request (the **Demo (build)** check, `.github/workflows/demo-build.yml`): it runs the two commands above, the tests first. `npm run demo:build` is `demo/build.mjs`, a `vite build` that also fails on a warning. Vite only warns, and exits 0, when code reads a member a module does not export through a namespace import (`THREE.Something` that a three.js update removed) or when a stylesheet points at a file that is not there; both break the page. The build needs no avatars: without `out/` it writes the site alone.
 
+### Browser smoke test
+
+```bash
+npx playwright install chromium --only-shell   # once per Playwright version
+npm run demo:build
+npm run demo:smoke                 # demo/smoke-test.mjs
+node demo/leak-test.mjs --fixture  # the leak check, on the same avatars
+```
+
+CI runs these three on every push and pull request (the **Demo (browser smoke test)** check, `.github/workflows/demo-smoke.yml`). The smoke test opens the gallery in headless Chromium, opens an avatar from its card, waits for the viewer's first frame, steps to the next avatar and goes back. It fails on a console error, a page error, a request that fails or is refused, a thumbnail that does not load, or a canvas that is empty or shows no avatar (it reads the pixels back).
+
+Neither needs `out/`: `demo/test-site.mjs` serves `dist/` with the avatars of [demo/fixture/](demo/fixture/README.md), two reduced avatars and three clips (0.5 MB), under `/rocketbox-threejs/` as on GitHub Pages. WebGL runs on the GPU on macOS and on SwiftShader, Chromium's software renderer, elsewhere, as on the CI runner; `DEMO_GL=swiftshader` forces it. To run another check that takes `DEMO_URL` on the fixture: `node demo/test-site.mjs -- node demo/<check>.mjs`.
+
+The fixture is committed. After a change to the build's output that the demo depends on, rebuild it from a real build with `node demo/make-fixture.mjs` and commit the result; `node --test 'demo/*.test.mjs'` checks the files against their manifests.
+
 ## The pipeline (`pipeline/`)
 
 The conversion needs [Blender](https://www.blender.org/) 4.2 or later (tested with 5.3.1), run without its window. Set `BLENDER` if it is not at `/Applications/Blender.app/Contents/MacOS/Blender`. The pipeline is developed on macOS. Paths go through `node:path`; Linux and Windows are not tested yet.
