@@ -1,12 +1,33 @@
 # rocketbox-threejs
 
+[![npm](https://img.shields.io/npm/v/rocketbox-threejs.svg)](https://www.npmjs.com/package/rocketbox-threejs) [![CI](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml/badge.svg)](https://github.com/ch-bas/rocketbox-threejs/actions/workflows/ci.yml) [![types: included](https://img.shields.io/npm/types/rocketbox-threejs.svg)](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 ![Rocketbox avatars posed with the converted clips](https://raw.githubusercontent.com/ch-bas/rocketbox-threejs/main/docs/images/hero.webp)
 
-Load the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars, converted to optimised glTF, in three.js: face shapes by name, clips on the Biped skeleton with crossfades and in-place walking, detail levels by distance, and safe disposal of shared GPU resources.
+Load the [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars in three.js: 115 rigged people, converted to optimised glTF, with face shapes, shared animations and detail levels.
+
+**[Try the live demo](https://ch-bas.github.io/rocketbox-threejs/)**: browse the avatars, play the clips and move the face shapes in the browser.
+
+## Features
+
+- **Load by name**: `loadAvatar({ id, lod, baseUrl })` returns the scene, the bones and the face shapes.
+- **Face shapes by name**: the 52 ARKit shapes (`AK_…`), ready for face tracking.
+- **25 shared clips**: idle, walk, sit, talk, wave, phone and more, fitted to each body, with crossfades and in-place walking.
+- **Detail levels**: `high`, `mid`, `low` and `full`, switched by distance with `avatarLod`.
+- **Copies and clean-up**: `clone()` shares the GPU data, `dispose()` frees it with the last user.
+- **Small and typed**: TypeScript types included, no dependencies beyond three.js (r160 or later).
+
+## Install
 
 ```bash
 npm install rocketbox-threejs three
 ```
+
+The package holds the loader only. The `.glb` files (the avatars in each level, and the two clip sets) are zips on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases): download the ones you need and serve them from your own host, for example under `/avatars` and `/animations`.
+
+## Use
+
+Load an avatar and move its face:
 
 ```ts
 import { loadAvatar } from 'rocketbox-threejs';
@@ -16,7 +37,7 @@ scene.add(avatar.scene);
 avatar.setMorph('AK_44_MouthSmileLeft', 0.8);
 ```
 
-Play one of the 25 shared clips (idle, walk, sit, talk, wave, phone…):
+Play a clip:
 
 ```ts
 import { AvatarAnimator, clipSetUrl, clipSkeletonFor, loadClipSet } from 'rocketbox-threejs';
@@ -30,10 +51,21 @@ if (wave) animator.play(wave);
 // every frame: animator.update(delta);
 ```
 
-The package holds the loader only. The `.glb` files (115 avatars, in the levels `high`, `mid`, `low` and `full`, and the two clip sets) are published as zips on the [releases page](https://github.com/ch-bas/rocketbox-threejs/releases); copy the ones you need to your own host. `three` r160 or later is a peer dependency; `@types/three` is an optional one for TypeScript users.
+Free it when you are done:
 
-- [README and quick start](https://github.com/ch-bas/rocketbox-threejs#readme)
+```ts
+animator.dispose();
+avatar.dispose(); // last user: geometries, materials and textures are freed
+```
+
+## Learn more
+
+- [Guide and quick start](https://github.com/ch-bas/rocketbox-threejs#readme): detail levels, bones, copies, the avatar list.
 - [API reference](https://github.com/ch-bas/rocketbox-threejs/blob/main/docs/api.md)
+- [Examples](https://github.com/ch-bas/rocketbox-threejs/tree/main/examples): plain HTML, Vite, React Three Fiber, MediaPipe face tracking and an avatar table. They also run [on the demo site](https://ch-bas.github.io/rocketbox-threejs/#examples).
+- [Changelog](https://github.com/ch-bas/rocketbox-threejs/blob/main/CHANGELOG.md)
 - [Wiki](https://github.com/ch-bas/rocketbox-threejs/wiki)
+
+## Licence
 
 The loader is MIT licensed ([LICENSE](LICENSE)). The avatars are Microsoft's, MIT License, Copyright (c) 2020 Microsoft; ship their licence with the files. This project is not affiliated with or endorsed by Microsoft.
