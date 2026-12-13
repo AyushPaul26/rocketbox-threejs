@@ -108,7 +108,7 @@ code {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 1fr) 372px;
+  grid-template-columns: minmax(0, 576px) minmax(0, 1fr) 372px;
   gap: 16px;
   height: calc(100vh - var(--header-h));
   height: calc(100dvh - var(--header-h));
@@ -672,6 +672,9 @@ input[type='range'] {
     flex-direction: column;
     height: auto;
     min-height: 0;
+    /* not the two-column block's `start`: the viewer pane has no content in
+       the flow, and would be 0 px wide */
+    align-items: stretch;
     gap: 14px;
     padding: 12px;
   }

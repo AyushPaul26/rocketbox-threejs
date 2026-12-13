@@ -101,7 +101,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
   const accentInk = '#1b1305';
   const accentSoft = 'rgba(243,176,74,0.14)';
   const shimmer = 'rgba(255,255,255,0.05)';
-  const cellPad = '8px 10px';
+  const cellPad = '8px';
   const fontSize = '14px';
 
   const columns: { key: SortKey; label: string; width?: string; align?: 'right' }[] = [
@@ -193,7 +193,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
           <table aria-label="Rocketbox avatars" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ padding: cellPad, width: '60px', borderBottom: `2px solid ${borderColor}` }}>
+                <th style={{ padding: cellPad, width: '56px', borderBottom: `2px solid ${borderColor}` }}>
                   <span className="ff-visually-hidden">Preview</span>
                 </th>
                 {columns.map((col) => (
@@ -244,7 +244,7 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
                       transition: 'background 0.15s',
                     }}
                   >
-                    <td style={{ padding: '6px 10px' }}>
+                    <td style={{ padding: '6px 8px' }}>
                       {/* The 256 × 144 full-body preview, cropped to head and shoulders. The posed
                           thumbnails share one scale, so a child's head sits lower in the picture. */}
                       <span style={{ display: 'block', position: 'relative', width: '40px', height: '40px', borderRadius: '8px', overflow: 'hidden', background: '#283039' }}>
