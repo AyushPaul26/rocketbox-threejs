@@ -23,17 +23,32 @@ export function findBlender(env = process.env, exists = existsSync) {
   return found;
 }
 
-/** Runs `<blender> --version`; resolves to its first line, throws when it does not start. */
-export function probeBlender(blender) {
+const PROBE_TIMEOUT_MS = 30_000;
+
+/**
+ * Runs `<blender> --version`; resolves to its first line, throws when it does
+ * not start, fails, or has not answered after `timeoutMs` (30 s).
+ */
+export function probeBlender(blender, timeoutMs = PROBE_TIMEOUT_MS) {
   return new Promise((done, fail) => {
     const no = (why) => fail(new Error(`could not start Blender (${blender}): ${why}. Set BLENDER to its executable`));
     const child = spawn(blender, ['--version'], { stdio: ['ignore', 'pipe', 'pipe'] });
     let output = '';
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, timeoutMs);
     child.stdout.on('data', (c) => (output += c));
     child.stderr.on('data', (c) => (output += c));
-    child.on('error', (err) => no(err.message));
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      no(err.message);
+    });
     child.on('close', (status, signal) => {
-      if (status !== 0) no(`--version exited with ${status ?? signal}`);
+      clearTimeout(timer);
+      if (timedOut) no(`--version gave no answer in ${timeoutMs / 1000} s`);
+      else if (status !== 0) no(`--version exited with ${status ?? signal}`);
       else done(output.split('\n').find((l) => l.trim())?.trim() ?? '');
     });
   });

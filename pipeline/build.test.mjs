@@ -1,9 +1,9 @@
 // node --test 'pipeline/*.test.mjs'
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
   chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync,
-  writeFileSync,
+  utimesSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, win32 } from 'node:path';
@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Document, NodeIO } from '@gltf-transform/core';
 import sharp from 'sharp';
-import { findBlender } from './blender.mjs';
+import { findBlender, probeBlender } from './blender.mjs';
 
 test('the report entry names each level file by its bare basename', () => {
   const source = readFileSync(new URL('./build.mjs', import.meta.url), 'utf8');
@@ -79,8 +79,9 @@ async function fillCache(root, name) {
 }
 
 // A stand-in for Blender: answers --version, then "converts" by copying
-// $FAKE_GLB to --output and writing an empty --report, or fails when
-// $FAKE_BLENDER_FAILS is set.
+// $FAKE_GLB to --output and writing an empty --report, fails when
+// $FAKE_BLENDER_FAILS is set, or writes its pid to the file $FAKE_BLENDER_HANGS
+// and waits.
 async function fakeBlender(root) {
   const doc = new Document();
   const buffer = doc.createBuffer();
@@ -96,6 +97,10 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 const argv = process.argv.slice(2);
 if (argv.includes('--version')) { console.log('Blender 0.0.0 (stand-in)'); process.exit(0); }
 if (process.env.FAKE_BLENDER_FAILS) { console.error('stand-in failure'); process.exit(1); }
+if (process.env.FAKE_BLENDER_HANGS) {
+  writeFileSync(process.env.FAKE_BLENDER_HANGS, String(process.pid));
+  await new Promise((done) => setTimeout(done, 60_000));
+}
 copyFileSync(process.env.FAKE_GLB, argv[argv.indexOf('--output') + 1]);
 writeFileSync(argv[argv.indexOf('--report') + 1], '{}');
 `);
@@ -188,6 +193,16 @@ test('a failed conversion keeps the avatar\'s earlier files and its report entry
   assert.deepEqual(report(root).avatars, before.avatars);
   assert.deepEqual(report(root).failed, []);
   assert.deepEqual(readdirSync(join(root, 'out', 'raw')).filter((f) => f.includes('.new.')), []);
+  // The kept files are from an earlier build: the report says so.
+  assert.deepEqual(report(root).stale.map((f) => [f.name, f.stage]), [[A, 'blender']]);
+  assert.match(report(root).stale[0].reason, /Blender exited with 1/);
+  assert.match(res.stdout, /2 avatars in out\/report\.json, 0 failed, 1 stale/);
+  assert.ok(!existsSync(join(root, 'out', 'report.json.tmp')));
+
+  // A later successful build clears the record.
+  const again = build(root, ['--only', A], await fakeBlender(root));
+  assert.equal(again.status, 0, again.stderr);
+  assert.deepEqual(report(root).stale, []);
 });
 
 test('a build of some avatars keeps the files and report entries of the others', async (t) => {
@@ -216,6 +231,7 @@ test('a build of some avatars keeps the files and report entries of the others',
     assert.equal(entry(after, A).lods[lod].bytes, statSync(file).size);
   }
   // Only the avatars without any output are failures.
+  assert.deepEqual(after.stale, []);
   assert.equal(after.failed.length, 38);
   assert.ok(after.failed.every((f) => f.stage === 'inputs' && ![A, B, C].includes(f.name)));
 });
@@ -233,4 +249,146 @@ test('build.mjs and build-anims.mjs share one findBlender', () => {
     assert.ok(!source.includes('function findBlender'), script);
     assert.ok(!source.includes('process.env.BLENDER'), script);
   }
+});
+
+// --------------------------------------------------------------------------- stale avatars, interrupted runs
+
+const rawFile = (root, name) => join(root, 'out', 'raw', name);
+function writeRaw(root, name, fbx = {}) {
+  mkdirSync(join(root, 'out', 'raw'), { recursive: true });
+  cpSync(join(root, 'fake.glb'), rawFile(root, `${name}.glb`));
+  writeFileSync(rawFile(root, `${name}.json`), JSON.stringify(fbx));
+}
+// The avatar's levels, made an hour ago.
+function ageLevels(root, name) {
+  const then = new Date(Date.now() - 3600_000);
+  for (const lod of LEVELS) utimesSync(join(root, 'out', `${name}.${lod}.glb`), then, then);
+}
+
+test('a failed check keeps levels older than the export, and the report lists them as stale', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A, B, C]);
+  for (const name of [A, B, C]) await fillCache(root, name);
+  const env = await fakeBlender(root);
+  // A and B: a run was killed after the export was replaced, before the levels.
+  // A's export also fails the check. C's levels were made from its export.
+  writeRaw(root, A, { missingColor: ['body'] });
+  writeRaw(root, B);
+  writeRaw(root, C);
+  ageLevels(root, A);
+  ageLevels(root, B);
+  const earlier = new Date(Date.now() - 7200_000);
+  utimesSync(rawFile(root, `${C}.glb`), earlier, earlier);
+  const res = build(root, ['--skip-blender', '--only', A], env);
+  assert.equal(res.status, 1, res.stderr);
+  assert.deepEqual(levelFiles(root, A), oldLevels(A));
+  const after = report(root);
+  assert.deepEqual(after.avatars.map((a) => a.name).sort(), [A, B, C].sort());
+  assert.deepEqual(after.failed, []);
+  assert.deepEqual(after.stale.map((f) => [f.name, f.stage]), [[A, 'check'], [B, 'optimise']]);
+  assert.match(after.stale[1].reason, /levels are older than out\/raw\/Male_Adult_01\.glb/);
+  assert.match(res.stderr, /stale: .*the files in out\/ are from an earlier build/);
+});
+
+test('an export that cannot be moved into place keeps the levels', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A]);
+  await fillCache(root, A);
+  // A folder with a file in it where the export goes: the rename fails.
+  mkdirSync(rawFile(root, `${A}.glb`), { recursive: true });
+  writeFileSync(join(rawFile(root, `${A}.glb`), 'in-the-way'), '');
+  const res = build(root, ['--only', A], await fakeBlender(root));
+  assert.equal(res.status, 1, res.stderr);
+  assert.deepEqual(levelFiles(root, A), oldLevels(A));
+  assert.deepEqual(report(root).avatars.map((a) => a.name), [A]);
+  assert.deepEqual(report(root).stale.map((f) => f.name), [A]);
+  assert.deepEqual(readdirSync(join(root, 'out', 'raw')).filter((f) => f.includes('.new.')), []);
+});
+
+test('temporary exports left by a killed run are finished or removed', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A, B, C]);
+  await fillCache(root, A);
+  const env = await fakeBlender(root);
+  // B: killed between the two renames (the .glb is in place, the report is not).
+  // C: killed while Blender was writing.
+  writeRaw(root, B, { from: 'the old conversion' });
+  writeFileSync(rawFile(root, `${B}.new.json`), JSON.stringify({ from: 'the new conversion' }));
+  writeFileSync(rawFile(root, `${C}.new.glb`), 'half');
+  writeFileSync(rawFile(root, `${C}.new.json`), '{');
+  const res = build(root, ['--only', A], env);
+  assert.equal(res.status, 0, res.stderr);
+  assert.deepEqual(readdirSync(join(root, 'out', 'raw')).filter((f) => f.includes('.new.')), []);
+  assert.deepEqual(JSON.parse(readFileSync(rawFile(root, `${B}.json`), 'utf8')), { from: 'the new conversion' });
+  assert.ok(!existsSync(rawFile(root, `${C}.glb`)));
+  // B's levels were never made from the export that is now in place.
+  assert.deepEqual(report(root).stale.map((f) => f.name), [B]);
+});
+
+test('an avatar of the previous report whose level files are gone is not built', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A, B]);
+  await fillCache(root, A);
+  rmSync(join(root, 'out', `${B}.low.glb`));
+  const res = build(root, ['--only', A], await fakeBlender(root));
+  assert.equal(res.status, 0, res.stderr);
+  assert.deepEqual(report(root).avatars.map((a) => a.name), [A]);
+});
+
+test('a report.json that does not parse stops the build with a clear message', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A]);
+  await fillCache(root, A);
+  writeFileSync(join(root, 'out', 'report.json'), '{"avatars": [{"name": "Fem');
+  const before = snapshot(root);
+  const res = build(root, ['--only', A], await fakeBlender(root));
+  assert.equal(res.status, 1, res.stderr);
+  assert.match(res.stderr, /out\/report\.json cannot be read/);
+  assert.doesNotMatch(res.stderr, /SyntaxError|at JSON\.parse/);
+  assert.deepEqual(Object.keys(snapshot(root)).filter((f) => !f.startsWith('raw')), Object.keys(before));
+  assert.deepEqual(levelFiles(root, A), oldLevels(A));
+});
+
+test('SIGTERM stops the running Blender and still writes the report', async (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A, B]);
+  await fillCache(root, A);
+  const pidFile = join(root, 'blender.pid');
+  const child = spawn(process.execPath, [join(root, 'pipeline', 'build.mjs'), '--only', A], {
+    stdio: 'ignore',
+    env: { ...process.env, ...(await fakeBlender(root)), FAKE_BLENDER_HANGS: pidFile },
+  });
+  const closed = new Promise((done) => child.on('close', (status, signal) => done({ status, signal })));
+  t.after(() => child.kill('SIGKILL'));
+  for (let i = 0; i < 200 && !existsSync(pidFile); i++) await new Promise((done) => setTimeout(done, 50));
+  const blenderPid = Number(readFileSync(pidFile, 'utf8'));
+  t.after(() => { try { process.kill(blenderPid, 'SIGKILL'); } catch { /* already gone */ } });
+  child.kill('SIGTERM');
+  assert.deepEqual(await closed, { status: 143, signal: null });
+  assert.throws(() => process.kill(blenderPid, 0), { code: 'ESRCH' });
+  // Nothing of A was replaced: its files stay, and it is neither failed nor stale.
+  assert.deepEqual(levelFiles(root, A), oldLevels(A));
+  const after = report(root);
+  assert.deepEqual(after.avatars.map((a) => a.name), [A, B]);
+  assert.deepEqual([after.failed, after.stale], [[], []]);
+});
+
+test('probeBlender gives up on a Blender that does not answer', async (t) => {
+  const root = sandbox(t);
+  const silent = join(root, 'silent-blender.mjs');
+  writeFileSync(silent, `#!${process.execPath}\nsetTimeout(() => {}, 60_000);\n`);
+  chmodSync(silent, 0o755);
+  await assert.rejects(probeBlender(silent, 300), /--version gave no answer in 0\.3 s/);
+});
+
+test('npm run package refuses a report with stale avatars', (t) => {
+  const root = sandbox(t);
+  fillOut(root, [A, B]);
+  const file = join(root, 'out', 'report.json');
+  writeFileSync(file, JSON.stringify({ ...report(root), stale: [{ name: B, stage: 'blender', reason: 'Blender exited with 1' }] }));
+  cpSync(join(REPO, 'package.json'), join(root, 'package.json'));
+  const res = spawnSync(process.execPath, [join(root, 'pipeline', 'package.mjs'), '--out', join(root, 'release')], { encoding: 'utf8' });
+  assert.equal(res.status, 1, res.stderr);
+  assert.match(res.stderr, new RegExp(`error: 1 avatar\\(s\\) are stale .*: ${B}`));
+  assert.ok(!existsSync(join(root, 'release')));
 });

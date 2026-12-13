@@ -29,7 +29,12 @@
 // avatar's levels are removed only when a step fails after that, since they
 // would no longer match the export. report.json keeps the entry of every
 // avatar this run did not rebuild, and lists under `failed` the avatars that
-// have no usable output.
+// have no usable output and under `stale` the avatars whose files in out/ are
+// from an earlier build although a rebuild was tried (it failed, and the old
+// files were kept) or although out/raw/ holds a newer export than the levels.
+// `npm run package` and the release script refuse a report with either.
+// report.json is written to a temporary file and renamed. SIGINT and SIGTERM
+// stop the Blender and optimise processes and still write the report.
 //
 // `--resume` skips the steps whose outputs are newer than their inputs (the
 // downloaded FBX and TGA files and convert.py for Blender's export; the
@@ -40,7 +45,9 @@
 // (pipeline/blender.mjs).
 
 import { spawn } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync,
+} from 'node:fs';
 import { cpus, freemem, totalmem } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -384,9 +391,18 @@ async function worker(name, morphs) {
 
 // --------------------------------------------------------------------------- orchestration
 
+// The Blender and optimise processes still running, and the signal that asked
+// the run to stop: after it no new process starts.
+const children = new Set();
+let interrupted = null;
+
 function run(cmd, argv, logFile) {
   return new Promise((done) => {
+    if (interrupted) return done({ status: null, signal: interrupted, output: '', error: null });
     const child = spawn(cmd, argv, { stdio: ['ignore', 'pipe', 'pipe'] });
+    children.add(child);
+    child.on('error', () => children.delete(child));
+    child.on('close', () => children.delete(child));
     const chunks = [];
     child.stdout.on('data', (c) => chunks.push(c));
     child.stderr.on('data', (c) => chunks.push(c));
@@ -405,7 +421,7 @@ const tail = (output, n = 15) => output.split('\n')
 // Blender exports into <Name>.new.glb and <Name>.new.json, which replace the
 // old export only when the conversion succeeded: a stale export must never
 // pass for a fresh one, and a failed run must not cost the old one.
-// `onReplace` is called just before the old export is replaced.
+// `onReplace` is called once the new .glb is in place.
 async function runBlender(avatar, blender, onReplace) {
   const exportDir = join(CACHE, avatar.folder, 'Export');
   const glb = join(RAW, `${avatar.name}.glb`);
@@ -427,10 +443,31 @@ async function runBlender(avatar, blender, onReplace) {
     discard();
     throw new Error(`Blender exited with ${res.status ?? res.signal}:\n${tail(res.output)}`);
   }
+  // The .glb first: a run killed between the two renames leaves <Name>.new.json
+  // alone, which the next run moves into place (finishInterruptedExports).
+  try {
+    renameSync(newGlb, glb);
+  } catch (err) {
+    discard();
+    throw err;
+  }
   onReplace();
-  renameSync(newGlb, glb);
   renameSync(newReport, report);
   return res.output.split('\n').filter((l) => l.startsWith('[convert] warning'));
+}
+
+// Temporary exports left by a run that was killed. <Name>.new.json without
+// <Name>.new.glb means the .glb was already renamed: the report follows it, so
+// the pair in out/raw/ is one conversion again. Anything else is unfinished
+// and removed.
+function finishInterruptedExports() {
+  const left = readdirSync(RAW).filter((f) => /\.new\.(glb|json)$/.test(f));
+  for (const f of left) {
+    const name = f.replace(/\.new\.(glb|json)$/, '');
+    const alone = f.endsWith('.new.json') && !left.includes(`${name}.new.glb`) && existsSync(join(RAW, `${name}.glb`));
+    if (alone) renameSync(join(RAW, f), join(RAW, `${name}.json`));
+    else rmSync(join(RAW, f), { force: true });
+  }
 }
 
 async function runWorker(avatar, morphs) {
@@ -490,6 +527,34 @@ function planAvatar(avatar, args) {
 
 const listSome = (items, n = 3) => (items.length > n ? `${items.slice(0, n).join(', ')} and ${items.length - n} more` : items.join(', '));
 
+// The file names of an entry's levels, all present in out/.
+const hasLevels = (entry) => Object.values(entry.lods ?? {}).length > 0
+  && Object.values(entry.lods).every((l) => typeof l.file === 'string' && existsSync(join(OUT, basename(l.file))));
+
+// An export in out/raw/ newer than a level means the levels were not made
+// from it: a run was stopped after Blender and before the levels.
+function levelsOlderThanExport(entry) {
+  const raw = mtime(join(RAW, `${entry.name}.glb`));
+  return raw > 0 && Object.values(entry.lods ?? {}).some((l) => mtime(join(OUT, basename(l.file))) < raw);
+}
+
+// out/report.json of the last run; {} when there is none. A file that does not
+// parse is an error to settle by hand, not something to overwrite.
+function readReport(file) {
+  if (!existsSync(file)) return {};
+  try {
+    const report = JSON.parse(readFileSync(file, 'utf8'));
+    if (report === null || typeof report !== 'object' || Array.isArray(report)) throw new Error('not an object');
+    return report;
+  } catch (err) {
+    throw new Error(
+      `out/report.json cannot be read (${err.message}). It may be cut short: restore it from a release, ` +
+        'or delete it to have the report rebuilt from the entries in out/raw/. out/ is left as it was.',
+      { cause: err },
+    );
+  }
+}
+
 function semaphore(limit) {
   let active = 0;
   const queue = [];
@@ -540,7 +605,17 @@ async function main() {
     .filter((a) => !args.category || a.category === args.category);
   if (!selected.length) throw new Error('no avatar matches --only/--category');
 
-  // Before anything in out/ is touched: every selected avatar's inputs, then Blender.
+  // Before anything in out/ is touched: the last report, every selected
+  // avatar's inputs, then Blender.
+  const reportFile = join(OUT, 'report.json');
+  let previous;
+  try {
+    previous = readReport(reportFile);
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
   const plans = selected.map((avatar) => planAvatar(avatar, args));
   const skipped = plans.filter((p) => p.missing.length);
   const ready = plans.filter((p) => !p.missing.length);
@@ -565,12 +640,19 @@ async function main() {
   mkdirSync(RAW, { recursive: true });
   mkdirSync(THUMBS, { recursive: true });
   for (const f of NOTICES) copyFileSync(join(ROOT, f), join(OUT, f));
+  finishInterruptedExports();
+  const stop = (signal) => {
+    if (interrupted) return;
+    interrupted = signal;
+    console.error(`\n${signal}: stopping ${children.size} running process(es), then writing the report`);
+    for (const child of children) child.kill('SIGTERM');
+  };
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop(signal));
 
-  const reportFile = join(OUT, 'report.json');
-  const previous = existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : {};
   const blenderSlot = semaphore(args.jobs);
   const optimiseSlot = semaphore(args.jobs);
   const failed = [];
+  const notRun = [];
   const timings = {};
   const t0 = Date.now();
   console.log(`${ready.length} avatars, ${args.jobs} jobs (${cpus().length} cores, ${(freemem() / 2 ** 30).toFixed(1)} of ${(totalmem() / 2 ** 30).toFixed(0)} GB free)`);
@@ -605,6 +687,11 @@ async function main() {
       const ran = t.blender > 0 || t.optimise > 0;
       console.log(`[${++finished}/${ready.length}] ${avatar.name}: ${ran ? `blender ${t.blender} s, optimise ${t.optimise} s` : 'up to date'}`);
     } catch (err) {
+      // Stopped by a signal before any of its output was replaced: not a failure.
+      if (interrupted && !replacing) {
+        notRun.push(avatar.name);
+        return;
+      }
       const error = String(err.message ?? err);
       failed.push({ name: avatar.name, stage, error, kept: !replacing });
       // A failure before any new output was written keeps the old files. After
@@ -621,7 +708,8 @@ async function main() {
   // else its entry in the previous report (an out/ filled from a release has
   // no out/raw/), so a run with --only or --category keeps the others, and a
   // skipped avatar or one that failed before its files were replaced keeps
-  // its own. An avatar whose files this run removed has none.
+  // its own. An avatar whose files this run removed has none, nor has one
+  // whose level files are not all in out/.
   const removed = new Set(failed.filter((f) => !f.kept).map((f) => f.name));
   const before = new Map((previous.avatars ?? []).map((e) => [e.name, e]));
   const entries = all
@@ -630,7 +718,7 @@ async function main() {
       const file = join(RAW, `${a.name}.entry.json`);
       return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : before.get(a.name);
     })
-    .filter(Boolean);
+    .filter((e) => e && hasLevels(e));
   // A step skipped by --resume keeps the time recorded when it last ran.
   for (const e of entries) {
     const earlier = before.get(e.name)?.buildSeconds ?? {};
@@ -640,7 +728,6 @@ async function main() {
       optimise: now.optimise || earlier.optimise || 0,
     };
   }
-  const selectedNames = new Set(selected.map((a) => a.name));
   // `failed` lists the avatars without usable output: this run's failures and
   // skipped avatars that have no entry, and earlier failures still not built.
   const built = new Set(entries.map((e) => e.name));
@@ -650,6 +737,18 @@ async function main() {
   ].filter((f) => !built.has(f.name));
   const keptFailures = (previous.failed ?? [])
     .filter((f) => !built.has(f.name) && !newFailures.some((n) => n.name === f.name));
+  // `stale` lists the avatars whose files in out/ are not the current build:
+  // a rebuild failed and the earlier files were kept, or the levels are older
+  // than the export in out/raw/. An earlier record stays until the avatar is
+  // built again.
+  const rebuilt = new Set(Object.keys(timings));
+  const newStale = [
+    ...failed.filter((f) => f.kept).map(({ name, stage, error }) => ({ name, stage, reason: error.split('\n')[0] })),
+    ...entries.filter(levelsOlderThanExport)
+      .map((e) => ({ name: e.name, stage: 'optimise', reason: `its levels are older than out/raw/${e.name}.glb` })),
+  ].filter((f, i, list) => built.has(f.name) && list.findIndex((o) => o.name === f.name) === i);
+  const keptStale = (previous.stale ?? [])
+    .filter((f) => built.has(f.name) && !rebuilt.has(f.name) && !newStale.some((n) => n.name === f.name));
   const morphSets = [...new Set(entries.map((e) => JSON.stringify(e.morphs)))];
   const report = {
     upstream: { repository: CATALOGUE.repository, commit: CATALOGUE.commit, trial: UPSTREAM.trial },
@@ -661,15 +760,29 @@ async function main() {
     totals: totals(entries),
     avatars: entries,
     failed: [...newFailures, ...keptFailures].sort((a, b) => a.name.localeCompare(b.name)),
+    stale: [...newStale, ...keptStale].sort((a, b) => a.name.localeCompare(b.name)),
   };
   if (report.morphs === 'mixed') console.warn('warning: avatars in out/ were built with different --morphs sets');
-  writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`);
+  // Renamed into place, so a run killed here never leaves half a report.
+  writeFileSync(`${reportFile}.tmp`, `${JSON.stringify(report, null, 2)}\n`);
+  renameSync(`${reportFile}.tmp`, reportFile);
 
-  if (selected.length <= 6) printTable(entries.filter((e) => selectedNames.has(e.name)));
-  console.log(`\n${entries.length} avatars in out/report.json, ${report.failed.length} failed; this run: ${ready.length - failed.length} built, ${failed.length} failed, ${skipped.length} skipped in ${seconds(t0)} s`);
+  // The table shows what this run built or found up to date.
+  if (selected.length <= 6 && rebuilt.size) printTable(entries.filter((e) => rebuilt.has(e.name)));
+  console.log(`\n${entries.length} avatars in out/report.json, ${report.failed.length} failed, ${report.stale.length} stale; this run: ${ready.length - failed.length - notRun.length} built, ${failed.length} failed, ${skipped.length} skipped in ${seconds(t0)} s`);
   for (const [lod, s] of Object.entries(report.totals)) console.log(`  ${lod.padEnd(5)} ${mb(s.bytes).padStart(11)}  gzip ${mb(s.gzipBytes).padStart(11)}`);
   for (const f of failed) console.error(`failed: ${f.name} (${f.stage}): ${f.error}`);
   if (skipped.length) console.error(`skipped for missing inputs (listed above): ${listSome(skipped.map((p) => p.avatar.name), 6)}`);
+  if (report.stale.length) {
+    console.error(
+      `stale: ${listSome(report.stale.map((f) => f.name), 6)}: the files in out/ are from an earlier build. ` +
+        'Rebuild them (--only <Name>); `npm run package` refuses a report with stale avatars.',
+    );
+  }
+  if (interrupted) {
+    console.error(`stopped by ${interrupted}: ${notRun.length} avatar(s) were not built`);
+    process.exit(interrupted === 'SIGINT' ? 130 : 143);
+  }
   if (failed.length || skipped.length) process.exitCode = 1;
   else if (keptFailures.length) {
     console.warn(
