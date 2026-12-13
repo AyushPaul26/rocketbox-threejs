@@ -42,6 +42,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "test:min": "vitest run --config vitest.min.config.mjs",
     "prepack": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && npm run build"
   },
   "peerDependencies": {
@@ -56,6 +57,7 @@
   "devDependencies": {
     "@types/three": "0.187.0",
     "three": "0.187.0",
+    "three-min": "npm:three@0.160.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

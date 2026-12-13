@@ -3,8 +3,8 @@ name: Demo build
 # Builds the demo before the merge, with the flags of the Pages workflow's
 # "Build the demo" step: pages.yml itself runs only after a push to main. The
 # avatars are not here (they come from a release), so this is the site alone.
-# The examples the site links to are not built here: their pull request
-# builds come with #117, as a job of the CI workflow. No path filter, so the check can be
+# The examples the site links to are not built here: the CI workflow builds
+# each one on every pull request (its Example jobs). No path filter, so the check can be
 # made required without leaving pull requests that touch nothing here waiting
 # for it; the job takes well under a minute.
 on:

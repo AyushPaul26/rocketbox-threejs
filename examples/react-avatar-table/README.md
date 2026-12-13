@@ -53,12 +53,7 @@ The `tabs` and `settings-panel` patterns were looked at too: under `-f react-mui
 
 ## Run it
 
-This project depends on the repository's `src/` folder (`"rocketbox-threejs": "file:../../src"`), so that it follows the loader's changes; in your own app, `npm install rocketbox-threejs three` instead. Build the library first, from the repository root:
-
-```bash
-npm install
-npm run build:lib          # writes src/dist/
-```
+`npm install` takes `rocketbox-threejs` from npm, at the version pinned in `package.json`, as your own app would (`npm install rocketbox-threejs three`). Nothing has to be built at the repository root.
 
 The avatars come from the repository's `out/` folder: build it (see "Building from source" in the main README), or unzip the release zips into it (`rocketbox-threejs-mid.zip` and `rocketbox-threejs-thumbs.zip` into `out/`, `rocketbox-threejs-animations.zip` into `out/animations/`). Then, in this folder:
 
@@ -66,13 +61,35 @@ The avatars come from the repository's `out/` folder: build it (see "Building fr
 npm install && npm run dev
 ```
 
-In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json` (the release manifest, or one made from `out/report.json`), the `.glb` files of every level, `thumbs/` and `animations/`. Files you put in `public/avatars/` win.
+In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json`, the `.glb` files of every level, `thumbs/` and `animations/`. Files you put in `public/avatars/` win. The avatar list is the first of these that exists (`avatar-manifest.js`; `npm test` checks the order):
+
+1. `out/index.json`, which the release zips unpack;
+2. `out/release/index.json`, which `npm run package` writes;
+3. `out/report.json`, from a pipeline build, slimmed to the same shape.
+
+So a release unzipped into `out/` leaves an `out/index.json` that keeps winning over a later `npm run build` or `npm run package`: delete it to see the build's list.
+
+The list offers only the levels whose `.glb` is there, so with the `mid` zip alone the level switch shows `mid` only. With none of the three files, `./avatars/index.json` answers 404 and the page says where it looked; a file that is cut short answers 500 and the page names it. Any other file missing under `./avatars/` answers 404.
 
 `npm run build` type-checks and writes `dist/`; it copies no avatars.
+
+### Against the loader in this repository
+
+When you work on the loader (`src/`), run the example on its source instead of the npm package:
+
+```bash
+npm run dev:source         # or: npm run build:source
+```
+
+That is Vite's `--mode source`: `vite.config.js` then points `rocketbox-threejs` at `../../src/lib/index.ts`, so a change in `src/lib/` shows at once, with no `npm run build:lib` and no install at the repository root. `resolve.dedupe: ['three']` makes the loader's source use this project's copy of three.js. `npm run build:source` type-checks against that source too (`tsconfig.source.json`). The project's site (the Pages workflow) builds the examples this way.
 
 ## Where the files come from
 
 The base URL is, in order: `?base=<url>` on the page URL, the `VITE_AVATAR_BASE` environment variable at build time, or `./avatars/`. That folder holds what the unzipped release zips hold: `index.json`, `<Name>.<level>.glb`, `thumbs/<Name>.webp` and `animations/rocketbox-anims-{female,male}.glb`. The page reads the avatar list, and the levels each avatar has, from `index.json`: the level switch offers only the levels listed there.
+
+## Checking the layout
+
+`node screenshots.mjs` opens the page in headless Chromium at nine sizes from 390 × 844 to 1440 × 900 (the first and last width of each layout among them) and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 600 px; narrower, the table scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size, and `--base https://ch-bas.github.io/rocketbox-threejs/` runs it on the avatars of the project's site, with no `out/` folder. It needs Playwright, which `npm install` at the repository root installs.
 
 ## Versions
 
