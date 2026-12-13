@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` 也能播放其他任何轨道使用 Biped 骨骼名称（`Bip01 Pelvis` 或 `Bip01_Pelvis` 等）的 `AnimationClip`。`Timer` 取代了 `Clock`，后者在 three.js r187 中已被弃用（会输出警告）。
 
+动画器还会在片段移动身体时，让每个网格的包围球始终围绕身体，因此从起始位置走开的虚拟形象仍会在所在位置被绘制和拾取；`bounds: false` 可关闭此行为（[原理](docs/api.md#bounds-and-culling)）。
+
 ### 切换细节层级
 
 ```ts
@@ -317,7 +319,7 @@ gltf.scene.traverse((object) => {
 环境要求：
 
 - Node 22.12 或更高版本；
-- [Blender](https://www.blender.org/) 4.2 或更高版本（已在 5.3.1 上测试），以无窗口模式运行。如果它不在 `/Applications/Blender.app/Contents/MacOS/Blender`，请设置 `BLENDER`；
+- [Blender](https://www.blender.org/) 4.2 或更高版本（已在 5.3.1 上测试），以无窗口模式运行。如果它不在常见位置之一（`/Applications/Blender.app/Contents/MacOS/Blender`、`/usr/bin/blender`、`/usr/local/bin/blender`、`/snap/bin/blender`），请将 `BLENDER` 设置为其可执行文件的路径；
 - 磁盘空间：源文件需要 10.24 GB，构建输出约需 6 GB （其中 4.7 GB 是 `out/raw/` 中 Blender 的原始导出）。
 
 ```bash
@@ -336,7 +338,7 @@ npm run package                    # Release 压缩包和 index.json，输出到
 1. `pipeline/convert.py`（Blender）：FBX 转 glTF。根据磁盘上的纹理重建材质，应用骨架的缩放和旋转，使静止姿势以米为单位站在地面上，将每个顶点的蒙皮权重限制为 4 个，并把形态键导出为变形目标。
 2. `pipeline/build.mjs`（glTF-Transform、meshoptimizer、sharp）：针对每个级别，把身体移到不带变形目标的网格中，保留所选的面部形态键，简化 `low` 网格，缩放纹理并编码为 WebP，然后用 meshopt 对几何体进行量化和压缩。
 
-构建会同时处理多个虚拟形象；失败的虚拟形象会列在报告的 `failed` 中，并使本次运行以 1 退出，但不会中断其他虚拟形象。在 Apple M3 Pro 上使用 `--jobs 4` 构建整个库约需 4 分钟。选项：
+构建会同时处理多个虚拟形象；失败的虚拟形象会使本次运行以 1 退出，但不会中断其他虚拟形象。构建绝不会删除它无法替换的输出：缺少源文件的虚拟形象会被跳过，重新构建失败的虚拟形象会保留之前的文件。报告会把没有输出的虚拟形象列在 `failed` 中，把文件来自之前构建的虚拟形象列在 `stale` 中；`npm run package` 对这两种情况都会拒绝。在 Apple M3 Pro 上使用 `--jobs 4` 构建整个库约需 4 分钟。选项：
 
 ```bash
 npm run build -- --only Male_Adult_01          # 单个虚拟形象，115 个中任意一个

@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator`, izleri Biped kemik adlarını (`Bip01 Pelvis` veya `Bip01_Pelvis`, …) kullanan başka herhangi bir `AnimationClip`'i de oynatır. `Timer`, three.js r187'de kullanımdan kaldırılan (uyarı loglayan) `Clock`'un yerini alır.
 
+Animatör ayrıca bir klip gövdeyi hareket ettirirken her mesh'in sınırlayıcı küresini gövdenin çevresinde tutar; böylece başladığı yerden yürüyerek uzaklaşan bir avatar bulunduğu yerde çizilmeye ve seçilebilmeye devam eder; `bounds: false` bunu kapatır ([nasıl](docs/api.md#bounds-and-culling)).
+
 ### Ayrıntı seviyesi değiştirme
 
 ```ts
@@ -317,7 +319,7 @@ Bilinmesi gerekenler:
 Gereksinimler:
 
 - Node 22.12 veya üzeri;
-- [Blender](https://www.blender.org/) 4.2 veya üzeri (5.3.1 ile test edildi), penceresiz çalıştırılır. Blender `/Applications/Blender.app/Contents/MacOS/Blender` konumunda değilse `BLENDER` değişkenini ayarlayın;
+- [Blender](https://www.blender.org/) 4.2 veya üzeri (5.3.1 ile test edildi), penceresiz çalıştırılır. Blender olağan konumlardan birinde (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`) değilse `BLENDER` değişkenini çalıştırılabilir dosyasına ayarlayın;
 - disk alanı: kaynaklar için 10.24 GB ve derleme çıktısı için yaklaşık 6 GB (bunun 4.7 GB'ı `out/raw/` içindeki ham Blender dışa aktarımlarıdır).
 
 ```bash
@@ -336,7 +338,7 @@ Derleme iki adımdan oluşur:
 1. `pipeline/convert.py` (Blender): FBX'ten glTF'e. Malzemeleri diskteki dokulardan yeniden oluşturur, armature'ın ölçeğini ve dönüşünü uygulayarak dinlenme pozunun metre cinsinden zeminde durmasını sağlar, skin ağırlıklarını vertex başına 4 ile sınırlar ve shape key'leri morph target olarak dışa aktarır.
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): her seviye için gövdeyi morph target içermeyen bir mesh'e taşır, seçilen yüz şekillerini korur, `low` mesh'ini sadeleştirir, dokuları yeniden boyutlandırıp WebP olarak kodlar, ardından geometriyi kuantize edip meshopt ile sıkıştırır.
 
-Derleme birden çok avatarı aynı anda işler; başarısız olan bir avatar raporda `failed` altında listelenir ve diğerlerini durdurmadan çalıştırmanın 1 koduyla çıkmasına yol açar. Kütüphanenin tamamı bir Apple M3 Pro'da `--jobs 4` ile yaklaşık 4 dakika sürer. Seçenekler:
+Derleme birden çok avatarı aynı anda işler; başarısız olan bir avatar, diğerlerini durdurmadan çalıştırmanın 1 koduyla çıkmasına yol açar. Derleme, yerine yenisini koyamadığı çıktıyı asla silmez: kaynakları eksik olan bir avatar atlanır, yeniden derlemesi başarısız olan bir avatar ise önceki dosyalarını korur. Rapor, çıktısı olmayan avatarları `failed` altında, dosyaları önceki bir derlemeden kalan avatarları `stale` altında listeler; `npm run package` ikisini de reddeder. Kütüphanenin tamamı bir Apple M3 Pro'da `--jobs 4` ile yaklaşık 4 dakika sürer. Seçenekler:
 
 ```bash
 npm run build -- --only Male_Adult_01          # tek avatar, 115'ten herhangi biri

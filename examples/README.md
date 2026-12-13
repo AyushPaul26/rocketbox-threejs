@@ -26,7 +26,7 @@ The `.glb` files are not in git. Every example loads them from a base URL that d
 - `vite-library/public/avatars/` and `react-three-fiber/public/avatars/` (Vite serves `public/` at the root);
 - `react-avatar-table/` needs no copy in development: its dev server serves the repository's `out/` folder as `./avatars/`.
 
-Copy the files each example names from a build's `out/` folder (see "Building from source" in the main README). Those `avatars/` folders are ignored by git.
+Copy the files each example names from a build's `out/` folder (see "Building from source" in the main README) or from an unzipped release zip. Those `avatars/` folders are ignored by git.
 
 To load from somewhere else, add `?base=<url>` to the page URL, or set `VITE_AVATAR_BASE` when building the Vite examples. The files are in the [release zips](https://github.com/ch-bas/rocketbox-threejs/releases), and every example also runs live on the [demo site](https://ch-bas.github.io/rocketbox-threejs/#examples), which serves them from its root. GitHub Pages allows cross-origin requests, so `?base=https://ch-bas.github.io/rocketbox-threejs/` works from your own page too.
 
@@ -39,14 +39,21 @@ cd examples/plain-html      # or examples/face-tracking
 npx serve .
 ```
 
-The Vite examples depend on the loader in this repository through `file:../../src`, so that they follow its changes; build the loader first:
+The Vite examples take `rocketbox-threejs` from npm, at the version pinned in their `package.json`, so they run from a fresh clone with nothing built at the repository root:
 
 ```bash
-npm install && npm run build:lib    # at the repository root: writes src/dist/
 cd examples/vite-library            # or examples/react-three-fiber, examples/react-avatar-table
 npm install
 npm run dev                         # or: npm run build && npm run preview
 ```
+
+To run one on the loader in this repository instead (`src/lib/`, read as source: no `npm run build:lib` needed), use Vite's `source` mode. The Pages workflow builds the site's copies this way:
+
+```bash
+npm run dev:source                  # or: npm run build:source
+```
+
+`node --test examples/examples.test.mjs` checks that the three examples keep both ways.
 
 Each example installs into its own `node_modules/`; neither those nor `dist/` are committed.
 
@@ -62,4 +69,4 @@ Pinned in each example:
 
 ## How they were checked
 
-Each example was run in headless Chromium against the converted files: the screenshots above are from those runs. The Vite and React Three Fiber examples were built, and their clean-up was checked through `renderer.info.memory` (geometries back to 0 after disposing); the avatar table's GPU counts stay the same after switching between ten avatars and back. The face tracking example was checked with its fake input only; the camera path needs a real camera.
+Each example was run in headless Chromium against the converted files: the screenshots above are from those runs. The Vite and React Three Fiber examples were built, and their clean-up was checked through `renderer.info.memory` (geometries back to 0 after disposing); the avatar table's GPU counts stay the same after switching between ten avatars and back. The face tracking smoke test checks camera start, stop and source switching using Chromium's fake camera; checking actual tracking quality still needs a webcam.

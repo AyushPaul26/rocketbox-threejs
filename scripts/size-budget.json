@@ -1,0 +1,49 @@
+{
+  "allow": {
+    "filePercent": 10,
+    "fileBytes": 500,
+    "bundlePercent": 10
+  },
+  "sizes": {
+    "dist/animator.js": {
+      "raw": 16630,
+      "gzip": 5116
+    },
+    "dist/asset-url.js": {
+      "raw": 312,
+      "gzip": 222
+    },
+    "dist/avatar.js": {
+      "raw": 9944,
+      "gzip": 3336
+    },
+    "dist/clips.js": {
+      "raw": 10398,
+      "gzip": 3703
+    },
+    "dist/dispose.js": {
+      "raw": 2730,
+      "gzip": 1072
+    },
+    "dist/index.js": {
+      "raw": 284,
+      "gzip": 176
+    },
+    "dist/lod.js": {
+      "raw": 1823,
+      "gzip": 867
+    },
+    "dist/names.js": {
+      "raw": 567,
+      "gzip": 388
+    },
+    "dist/skin-bounds.js": {
+      "raw": 8823,
+      "gzip": 3068
+    },
+    "bundle: import { loadAvatar }": {
+      "raw": 5779,
+      "gzip": 2229
+    }
+  }
+}

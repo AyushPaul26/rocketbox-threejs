@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` कोई भी दूसरा `AnimationClip` भी चला सकता है जिसके ट्रैक Biped bone नाम (`Bip01 Pelvis` या `Bip01_Pelvis`, …) इस्तेमाल करते हों। `Timer`, `Clock` की जगह लेता है, जिसे three.js r187 में deprecate कर दिया गया है (यह एक warning लॉग करता है)।
 
+जब कोई क्लिप शरीर को हिलाता है, तब एनिमेटर हर मेश के bounding sphere को भी शरीर के आसपास बनाए रखता है, इसलिए जो अवतार अपनी शुरुआती जगह से चलकर दूर चला जाता है वह वहाँ भी ड्रॉ होता है और pick किया जा सकता है; `bounds: false` इसे बंद कर देता है ([कैसे](docs/api.md#bounds-and-culling))।
+
 ### डिटेल लेवल बदलना
 
 ```ts
@@ -317,7 +319,7 @@ gltf.scene.traverse((object) => {
 ज़रूरतें:
 
 - Node 22.12 या बाद का;
-- [Blender](https://www.blender.org/) 4.2 या बाद का (5.3.1 के साथ टेस्ट किया गया), बिना विंडो के चलाया गया। अगर यह `/Applications/Blender.app/Contents/MacOS/Blender` पर नहीं है तो `BLENDER` सेट करें;
+- [Blender](https://www.blender.org/) 4.2 या बाद का (5.3.1 के साथ टेस्ट किया गया), बिना विंडो के चलाया गया। अगर यह सामान्य जगहों (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`) में से किसी पर नहीं है तो `BLENDER` को इसके executable पर सेट करें;
 - डिस्क स्पेस: सोर्स के लिए 10.24 GB और बिल्ड आउटपुट के लिए लगभग 6 GB (जिसमें से 4.7 GB `out/raw/` में Blender के raw exports हैं)।
 
 ```bash
@@ -336,7 +338,7 @@ npm run package                    # रिलीज़ zip और index.json, o
 1. `pipeline/convert.py` (Blender): FBX से glTF। डिस्क पर मौजूद टेक्सचर से मटीरियल फिर से बनाता है, armature का scale और rotation लागू करता है ताकि rest pose मीटर में ज़मीन पर खड़ा हो, skin weights को प्रति vertex 4 तक सीमित करता है और shape keys को morph targets के रूप में export करता है।
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): हर लेवल के लिए, शरीर को बिना morph targets वाले मेश में ले जाता है, चुने गए फ़ेस शेप रखता है, `low` मेश को सरल करता है, टेक्सचर का साइज़ बदलकर उन्हें WebP में encode करता है, और फिर ज्योमेट्री को quantise करके meshopt से कंप्रेस करता है।
 
-बिल्ड एक साथ कई अवतार चलाता है; जो फ़ेल होता है वह रिपोर्ट में `failed` के अंतर्गत लिखा जाता है और रन को 1 के साथ exit कराता है, बाकी को रोके बिना। Apple M3 Pro पर `--jobs 4` के साथ पूरी लाइब्रेरी में लगभग 4 मिनट लगते हैं। विकल्प:
+बिल्ड एक साथ कई अवतार चलाता है; जो फ़ेल होता है वह रन को 1 के साथ exit कराता है, बाकी को रोके बिना। बिल्ड कभी ऐसा आउटपुट नहीं हटाता जिसे वह बदल नहीं सकता: जिस अवतार के स्रोत मौजूद नहीं हैं उसे छोड़ दिया जाता है, और जिसका दोबारा बिल्ड फ़ेल होता है उसकी पिछली फ़ाइलें बनी रहती हैं। रिपोर्ट बिना आउटपुट वाले अवतारों को `failed` के अंतर्गत और उन अवतारों को `stale` के अंतर्गत लिखती है जिनकी फ़ाइलें किसी पिछले बिल्ड की हैं; `npm run package` दोनों को अस्वीकार करता है। Apple M3 Pro पर `--jobs 4` के साथ पूरी लाइब्रेरी में लगभग 4 मिनट लगते हैं। विकल्प:
 
 ```bash
 npm run build -- --only Male_Adult_01          # एक अवतार, 115 में से कोई भी

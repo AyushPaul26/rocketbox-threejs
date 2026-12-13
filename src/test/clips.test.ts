@@ -7,11 +7,13 @@ import {
   type Object3D,
   Quaternion,
   QuaternionKeyframeTrack,
+  REVISION,
   Skeleton,
   SkinnedMesh,
   Vector3,
   VectorKeyframeTrack,
 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import {
   AvatarAnimator,
@@ -25,6 +27,7 @@ import {
   scaleRootMotion,
 } from '../lib/index.js';
 import { CLIP_RIGS } from './clip-rigs.js';
+import { buildFixtureGlb } from './fixture.js';
 
 // The Biped pelvis rest orientation the converted rigs have (glTF, Y up).
 const PELVIS_Q = new Quaternion(0.5, 0.5, 0.5, 0.5);
@@ -78,6 +81,18 @@ describe('clip info', () => {
   it('names the clip files', () => {
     expect(clipSetUrl('female')).toBe('./animations/rocketbox-anims-female.glb');
     expect(clipSetUrl('male', 'https://cdn.example/anims')).toBe('https://cdn.example/anims/rocketbox-anims-male.glb');
+  });
+
+  it.each([
+    ['/animations?v=2', '/animations/rocketbox-anims-female.glb?v=2'],
+    ['./animations/#pose', './animations/rocketbox-anims-female.glb#pose'],
+    ['/animations/?v=2#pose', '/animations/rocketbox-anims-female.glb?v=2#pose'],
+  ])('joins the clip file before the query or fragment in %s', (baseUrl, expected) => {
+    expect(clipSetUrl('female', baseUrl)).toBe(expected);
+  });
+
+  it('uses a relative path for an explicitly empty clip base', () => {
+    expect(clipSetUrl('male', '')).toBe('rocketbox-anims-male.glb');
   });
 
   it('reads the stored info and refuses clips from elsewhere', () => {
@@ -324,5 +339,101 @@ describe('clipFor with AvatarAnimator', () => {
     expect(walking.getClip().tracks.find((t) => t.name.endsWith('.quaternion'))?.values).toBe(walk.tracks[1]?.values);
     animator.dispose();
     expect(animator.mixer.existingAction(walking.getClip())).toBeNull();
+  });
+});
+
+describe('clip info on three before r180 (no AnimationClip.userData)', () => {
+  /** A clip as three r160 to r179 makes it: no `userData` at all. */
+  const bare = (clip: AnimationClip): AnimationClip => {
+    delete (clip as { userData?: unknown }).userData;
+    return clip;
+  };
+
+  it('runs on the three the run asked for', () => {
+    const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+    if (env['THREE'] === 'min') expect(REVISION).toBe('160');
+    else expect(Number(REVISION)).toBeGreaterThanOrEqual(180);
+  });
+
+  it('reads the info a loaded file carries, on every supported three', async () => {
+    const gltf = await new GLTFLoader().parseAsync(buildFixtureGlb({ clipExtras: true }), '');
+    const set = clipSetFromGltf(gltf);
+    expect(set.names).toEqual(['walk', 'wave']);
+    expect(set.info('walk')).toEqual({
+      category: 'walk',
+      loop: true,
+      rootMotion: 'xy',
+      speed: 1.25,
+      source: 'f_walk_neutral_01',
+    });
+    expect(set.info('wave')).toMatchObject({ category: 'actions', loop: false, speed: null });
+    const wave = set.get('wave');
+    expect(wave && clipInfo(wave)?.loop).toBe(false);
+  });
+
+  it('takes the info from the glTF JSON when the clips carry none', () => {
+    const clips = [bare(walk()), bare(walk())];
+    if (clips[1]) clips[1].name = 'idle';
+    const json = {
+      animations: [{ name: 'walk', extras: { category: 'walk', loop: false, speed: 2 } }, { name: 'idle' }],
+    };
+    clipSetFromGltf({ scene: new Group(), animations: clips, parser: { json } });
+    const [first, second] = clips;
+    expect(first && clipInfo(first)).toMatchObject({ category: 'walk', loop: false, speed: 2 });
+    expect(second && clipInfo(second)).toBeNull();
+  });
+
+  it('matches a filtered or reordered list by name, never by place alone', () => {
+    const named = (name: string) => {
+      const clip = bare(walk());
+      clip.name = name;
+      return clip;
+    };
+    const json = {
+      animations: [
+        { name: 'idle', extras: { category: 'idle', source: 'f_idle' } },
+        { name: 'walk', extras: { category: 'walk', source: 'f_walk' } },
+        { extras: { category: 'actions', source: 'f_wave' } }, // unnamed: GLTFLoader calls it animation_2
+        { name: 'sit', extras: { category: 'actions', source: 'f_sit' } },
+      ],
+    };
+    // the caller kept three of the four, in another order, and added a clip of its own
+    const clips = [named('walk'), named('animation_2'), named('sit'), named('mine')];
+    clipSetFromGltf({ scene: new Group(), animations: clips, parser: { json } });
+    expect(clips.map((clip) => clipInfo(clip)?.source ?? null)).toEqual(['f_walk', 'f_wave', 'f_sit', null]);
+  });
+
+  it('leaves the info a clip already has', () => {
+    const clip = walk();
+    const json = { animations: [{ name: 'walk', extras: { category: 'other', speed: 9 } }] };
+    clipSetFromGltf({ scene: new Group(), animations: [clip], parser: { json } });
+    expect(clipInfo(clip)).toMatchObject({ category: 'walk', speed: 1.2 });
+  });
+
+  it('fits and binds a clip without userData', async () => {
+    const clip = bare(walk());
+    expect(clipInfo(clip)).toBeNull();
+    const scaled = scaleRootMotion(clip, 0.5);
+    expect(scaled).not.toBe(clip);
+    expect(clipInfo(scaled)).toBeNull();
+    expect([...(scaled.tracks[0]?.values ?? [])].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([
+      0, 0.45, 0, 0, 0.44, 0.6,
+    ]);
+    const { root, bones } = leg(0.9);
+    skin(root, bones);
+    expect(() => new AvatarAnimator(root).bind(clip)).not.toThrow();
+  });
+
+  it('scales the speed of a fitted clip whose info came from the JSON', () => {
+    const clip = bare(walk());
+    const json = { animations: [{ name: 'walk', extras: { category: 'walk', rootMotion: 'xy', speed: 1.2 } }] };
+    const { root, bones } = leg(0.9);
+    skin(root, bones);
+    const set = clipSetFromGltf({ scene: root, animations: [clip], parser: { json } });
+    const child = leg(0.6, 2 / 3);
+    skin(child.root, child.bones);
+    const fitted = set.clipFor('walk', child.root);
+    expect(fitted).not.toBe(clip);
+    expect(fitted && clipInfo(fitted)?.speed).toBeCloseTo(1.2 * set.scaleFor(child.root), 6);
   });
 });

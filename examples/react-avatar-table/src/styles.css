@@ -108,7 +108,7 @@ code {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 560px) minmax(0, 1fr) 372px;
+  grid-template-columns: minmax(0, 576px) minmax(0, 1fr) 372px;
   gap: 16px;
   height: calc(100vh - var(--header-h));
   height: calc(100dvh - var(--header-h));
@@ -640,10 +640,12 @@ input[type='range'] {
 
 /* ---------- narrower screens ---------- */
 
-/* table | viewer over panel */
+/* table | viewer over panel. The table keeps the width its columns need
+   (576 px, as in the three-column layout); at 1000 px that leaves 368 px for
+   the viewer and the panel. */
 @media (max-width: 1279px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 576px) minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-items: start;
     height: auto;
@@ -666,12 +668,15 @@ input[type='range'] {
 }
 
 /* one column: viewer, panel, table */
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   .layout {
     display: flex;
     flex-direction: column;
     height: auto;
     min-height: 0;
+    /* not the two-column block's `start`: the viewer pane has no content in
+       the flow, and would be 0 px wide */
+    align-items: stretch;
     gap: 14px;
     padding: 12px;
   }

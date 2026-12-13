@@ -247,6 +247,8 @@ if (walk) {
 
 `AvatarAnimator` también reproduce cualquier otro `AnimationClip` cuyas pistas usen los nombres de huesos de Biped (`Bip01 Pelvis` o `Bip01_Pelvis`, …). `Timer` sustituye a `Clock`, que three.js r187 marca como obsoleto (muestra una advertencia).
 
+El animador también mantiene la esfera envolvente de cada malla alrededor del cuerpo mientras un clip lo mueve, de modo que un avatar que se aleja de donde empezó se sigue dibujando y se puede seleccionar allí; `bounds: false` lo desactiva ([cómo](docs/api.md#bounds-and-culling)).
+
 ### Cambiar el nivel de detalle
 
 ```ts
@@ -319,7 +321,7 @@ Conviene saber:
 Requisitos:
 
 - Node 22.12 o posterior;
-- [Blender](https://www.blender.org/) 4.2 o posterior (probado con 5.3.1), ejecutado sin ventana. Define `BLENDER` si no está en `/Applications/Blender.app/Contents/MacOS/Blender`;
+- [Blender](https://www.blender.org/) 4.2 o posterior (probado con 5.3.1), ejecutado sin ventana. Define `BLENDER` con la ruta de su ejecutable si no está en uno de los lugares habituales (`/Applications/Blender.app/Contents/MacOS/Blender`, `/usr/bin/blender`, `/usr/local/bin/blender`, `/snap/bin/blender`);
 - espacio en disco: 10.24 GB para las fuentes y unos 6 GB para la salida del build (4.7 GB de ellos, exportaciones en bruto de Blender en `out/raw/`).
 
 ```bash
@@ -338,7 +340,7 @@ El build tiene dos pasos:
 1. `pipeline/convert.py` (Blender): de FBX a glTF. Reconstruye los materiales a partir de las texturas del disco, aplica la escala y el giro del armature para que la pose de reposo quede en metros sobre el suelo, limita los pesos de skin a 4 por vértice y exporta las shape keys como morph targets.
 2. `pipeline/build.mjs` (glTF-Transform, meshoptimizer, sharp): para cada nivel, mueve el cuerpo a una malla sin morph targets, conserva las blendshapes elegidas, simplifica la malla `low`, redimensiona las texturas y las codifica en WebP, y después cuantiza y comprime la geometría con meshopt.
 
-El build procesa varios avatares a la vez; uno que falla aparece en `failed` en el informe y hace que la ejecución termine con código 1, sin detener a los demás. La biblioteca completa tarda unos 4 minutos con `--jobs 4` en un Apple M3 Pro. Opciones:
+El build procesa varios avatares a la vez; uno que falla hace que la ejecución termine con código 1, sin detener a los demás. Un build nunca borra una salida que no puede reemplazar: un avatar cuyas fuentes faltan se omite, y uno cuya reconstrucción falla conserva sus archivos anteriores. El informe lista los avatares sin salida en `failed` y aquellos cuyos archivos proceden de un build anterior en `stale`; `npm run package` rechaza ambos casos. La biblioteca completa tarda unos 4 minutos con `--jobs 4` en un Apple M3 Pro. Opciones:
 
 ```bash
 npm run build -- --only Male_Adult_01          # un avatar, cualquiera de los 115

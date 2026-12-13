@@ -245,6 +245,8 @@ if (walk) {
 
 `AvatarAnimator` は、トラックが Biped のボーン名（`Bip01 Pelvis` や `Bip01_Pelvis` など）を使っていれば、ほかの `AnimationClip` も再生できます。`Timer` は `Clock` の代わりです。`Clock` は three.js r187 で非推奨になりました（警告が出力されます）。
 
+アニメーターは、クリップが体を動かしている間、各メッシュのバウンディングスフィアを体の周りに保ちます。そのため、開始位置から歩いて離れたアバターも、その場所で描画され、ピックできます。`bounds: false` でこの動作を無効にできます（[仕組み](docs/api.md#bounds-and-culling)）。
+
 ### 詳細レベルを切り替える
 
 ```ts
@@ -317,7 +319,7 @@ gltf.scene.traverse((object) => {
 必要なもの：
 
 - Node 22.12 以降
-- [Blender](https://www.blender.org/) 4.2 以降（5.3.1 で動作確認済み）。ウィンドウなしで実行します。`/Applications/Blender.app/Contents/MacOS/Blender` にない場合は `BLENDER` を設定してください。
+- [Blender](https://www.blender.org/) 4.2 以降（5.3.1 で動作確認済み）。ウィンドウなしで実行します。通常の場所（`/Applications/Blender.app/Contents/MacOS/Blender`、`/usr/bin/blender`、`/usr/local/bin/blender`、`/snap/bin/blender`）のいずれにもない場合は、`BLENDER` に実行ファイルのパスを設定してください。
 - ディスク容量：ソース用に 10.24 GB、ビルド出力用に約 6 GB （そのうち 4.7 GB は `out/raw/` にある Blender の生エクスポート）。
 
 ```bash
@@ -336,7 +338,7 @@ npm run package                    # リリース zip と index.json を out/rel
 1. `pipeline/convert.py`（Blender）：FBX から glTF へ。ディスク上のテクスチャからマテリアルを再構築し、アーマチュアのスケールと回転を適用してレストポーズがメートル単位で地面に立つようにし、スキンウェイトを 1 頂点あたり 4 つに制限し、シェイプキーをモーフターゲットとしてエクスポートします。
 2. `pipeline/build.mjs`（glTF-Transform、meshoptimizer、sharp）：レベルごとに、体をモーフターゲットのないメッシュへ移し、選択したフェイスシェイプを残し、`low` のメッシュを簡略化し、テクスチャをリサイズして WebP にエンコードし、最後にジオメトリを量子化して meshopt で圧縮します。
 
-ビルドは複数のアバターを並列に処理します。失敗したアバターはレポートの `failed` に記録され、実行は終了コード 1 で終わりますが、ほかのアバターの処理は止まりません。Apple M3 Pro で `--jobs 4` を指定すると、ライブラリ全体で約 4 分かかります。オプション：
+ビルドは複数のアバターを並列に処理します。失敗したアバターがあると実行は終了コード 1 で終わりますが、ほかのアバターの処理は止まりません。ビルドは、置き換えられない出力を削除しません。ソースがないアバターはスキップされ、再ビルドに失敗したアバターは以前のファイルを保持します。レポートには、出力のないアバターが `failed` に、ファイルが以前のビルドのものであるアバターが `stale` に記録されます。`npm run package` はどちらも拒否します。Apple M3 Pro で `--jobs 4` を指定すると、ライブラリ全体で約 4 分かかります。オプション：
 
 ```bash
 npm run build -- --only Male_Adult_01          # 115 体のうち任意の 1 体

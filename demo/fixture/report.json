@@ -1,0 +1,452 @@
+{
+  "upstream": {
+    "repository": "microsoft/Microsoft-Rocketbox",
+    "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9"
+  },
+  "copyright": "Copyright (c) 2020 Microsoft. Microsoft Rocketbox, MIT License",
+  "textureFormat": "webp",
+  "morphs": [
+    "fixture"
+  ],
+  "lods": {
+    "mid": {
+      "texture": 64,
+      "simplify": {
+        "ratio": 0.05,
+        "error": 0.1
+      }
+    },
+    "low": {
+      "texture": 32,
+      "simplify": {
+        "ratio": 0.02,
+        "error": 1
+      }
+    }
+  },
+  "totals": {
+    "mid": {
+      "avatars": 2,
+      "bytes": 161268,
+      "gzipBytes": 71860
+    },
+    "low": {
+      "avatars": 2,
+      "bytes": 148716,
+      "gzipBytes": 61354
+    }
+  },
+  "avatars": [
+    {
+      "name": "Female_Adult_01",
+      "category": "adults",
+      "gender": "female",
+      "age": "adult",
+      "profession": null,
+      "morphs": [
+        "fixture"
+      ],
+      "thumbnail": "thumbs/Female_Adult_01.webp",
+      "raw": {
+        "file": "Female_Adult_01.low.glb",
+        "bones": 80
+      },
+      "lods": {
+        "mid": {
+          "file": "Female_Adult_01.mid.glb",
+          "bytes": 79312,
+          "gzipBytes": 35207,
+          "textureBytes": 5686,
+          "otherBytes": 73626,
+          "triangles": 435,
+          "vertices": 464,
+          "bones": 80,
+          "morphTargets": 20,
+          "morphTargetNames": [
+            "AA_VI_00_Sil",
+            "AA_VI_01_PP",
+            "AA_VI_02_FF",
+            "AA_VI_03_TH",
+            "AA_VI_04_DD",
+            "AA_VI_05_KK",
+            "AA_VI_06_CH",
+            "AA_VI_07_SS",
+            "AA_VI_08_nn",
+            "AA_VI_09_RR",
+            "AA_VI_10_aa",
+            "AA_VI_11_E",
+            "AA_VI_12_I",
+            "AA_VI_13_O",
+            "AA_VI_14_U",
+            "AK_09_EyeBlinkLeft",
+            "AK_10_EyeBlinkRight",
+            "AK_25_JawOpen",
+            "AK_44_MouthSmileLeft",
+            "AK_45_MouthSmileRight"
+          ],
+          "materials": [
+            "f001_body",
+            "f001_head",
+            "f001_opacity"
+          ],
+          "textures": [
+            {
+              "name": "f001_body_normal",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 434
+            },
+            {
+              "name": "f001_body_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 910
+            },
+            {
+              "name": "f001_body_roughness",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 154
+            },
+            {
+              "name": "f001_head_normal",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 360
+            },
+            {
+              "name": "f001_head_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 872
+            },
+            {
+              "name": "f001_head_roughness",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 172
+            },
+            {
+              "name": "f001_opacity_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 2784
+            }
+          ],
+          "extensions": [
+            "EXT_meshopt_compression",
+            "EXT_texture_webp",
+            "KHR_mesh_quantization"
+          ]
+        },
+        "low": {
+          "file": "Female_Adult_01.low.glb",
+          "bytes": 73760,
+          "gzipBytes": 30300,
+          "textureBytes": 2354,
+          "otherBytes": 71406,
+          "triangles": 351,
+          "vertices": 398,
+          "bones": 80,
+          "morphTargets": 20,
+          "morphTargetNames": [
+            "AA_VI_00_Sil",
+            "AA_VI_01_PP",
+            "AA_VI_02_FF",
+            "AA_VI_03_TH",
+            "AA_VI_04_DD",
+            "AA_VI_05_KK",
+            "AA_VI_06_CH",
+            "AA_VI_07_SS",
+            "AA_VI_08_nn",
+            "AA_VI_09_RR",
+            "AA_VI_10_aa",
+            "AA_VI_11_E",
+            "AA_VI_12_I",
+            "AA_VI_13_O",
+            "AA_VI_14_U",
+            "AK_09_EyeBlinkLeft",
+            "AK_10_EyeBlinkRight",
+            "AK_25_JawOpen",
+            "AK_44_MouthSmileLeft",
+            "AK_45_MouthSmileRight"
+          ],
+          "materials": [
+            "f001_body",
+            "f001_head",
+            "f001_opacity"
+          ],
+          "textures": [
+            {
+              "name": "f001_body_normal",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 142
+            },
+            {
+              "name": "f001_body_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 420
+            },
+            {
+              "name": "f001_body_roughness",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 96
+            },
+            {
+              "name": "f001_head_normal",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 118
+            },
+            {
+              "name": "f001_head_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 396
+            },
+            {
+              "name": "f001_head_roughness",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 100
+            },
+            {
+              "name": "f001_opacity_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 1082
+            }
+          ],
+          "extensions": [
+            "EXT_meshopt_compression",
+            "EXT_texture_webp",
+            "KHR_mesh_quantization"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Male_Adult_01",
+      "category": "adults",
+      "gender": "male",
+      "age": "adult",
+      "profession": null,
+      "morphs": [
+        "fixture"
+      ],
+      "thumbnail": "thumbs/Male_Adult_01.webp",
+      "raw": {
+        "file": "Male_Adult_01.low.glb",
+        "bones": 80
+      },
+      "lods": {
+        "mid": {
+          "file": "Male_Adult_01.mid.glb",
+          "bytes": 81956,
+          "gzipBytes": 36653,
+          "textureBytes": 5596,
+          "otherBytes": 76360,
+          "triangles": 403,
+          "vertices": 519,
+          "bones": 80,
+          "morphTargets": 20,
+          "morphTargetNames": [
+            "AA_VI_00_Sil",
+            "AA_VI_01_PP",
+            "AA_VI_02_FF",
+            "AA_VI_03_TH",
+            "AA_VI_04_DD",
+            "AA_VI_05_KK",
+            "AA_VI_06_CH",
+            "AA_VI_07_SS",
+            "AA_VI_08_nn",
+            "AA_VI_09_RR",
+            "AA_VI_10_aa",
+            "AA_VI_11_E",
+            "AA_VI_12_I",
+            "AA_VI_13_O",
+            "AA_VI_14_U",
+            "AK_09_EyeBlinkLeft",
+            "AK_10_EyeBlinkRight",
+            "AK_25_JawOpen",
+            "AK_44_MouthSmileLeft",
+            "AK_45_MouthSmileRight"
+          ],
+          "materials": [
+            "m002_body",
+            "m002_head",
+            "m002_opacity"
+          ],
+          "textures": [
+            {
+              "name": "m002_body_normal",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 328
+            },
+            {
+              "name": "m002_body_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 1012
+            },
+            {
+              "name": "m002_body_roughness",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 194
+            },
+            {
+              "name": "m002_head_normal",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 258
+            },
+            {
+              "name": "m002_head_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 602
+            },
+            {
+              "name": "m002_head_roughness",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 230
+            },
+            {
+              "name": "m002_opacity_color",
+              "mimeType": "image/webp",
+              "width": 64,
+              "height": 64,
+              "bytes": 2972
+            }
+          ],
+          "extensions": [
+            "EXT_meshopt_compression",
+            "EXT_texture_webp",
+            "KHR_mesh_quantization"
+          ]
+        },
+        "low": {
+          "file": "Male_Adult_01.low.glb",
+          "bytes": 74956,
+          "gzipBytes": 31054,
+          "textureBytes": 2134,
+          "otherBytes": 72822,
+          "triangles": 329,
+          "vertices": 444,
+          "bones": 80,
+          "morphTargets": 20,
+          "morphTargetNames": [
+            "AA_VI_00_Sil",
+            "AA_VI_01_PP",
+            "AA_VI_02_FF",
+            "AA_VI_03_TH",
+            "AA_VI_04_DD",
+            "AA_VI_05_KK",
+            "AA_VI_06_CH",
+            "AA_VI_07_SS",
+            "AA_VI_08_nn",
+            "AA_VI_09_RR",
+            "AA_VI_10_aa",
+            "AA_VI_11_E",
+            "AA_VI_12_I",
+            "AA_VI_13_O",
+            "AA_VI_14_U",
+            "AK_09_EyeBlinkLeft",
+            "AK_10_EyeBlinkRight",
+            "AK_25_JawOpen",
+            "AK_44_MouthSmileLeft",
+            "AK_45_MouthSmileRight"
+          ],
+          "materials": [
+            "m002_body",
+            "m002_head",
+            "m002_opacity"
+          ],
+          "textures": [
+            {
+              "name": "m002_body_normal",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 120
+            },
+            {
+              "name": "m002_body_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 398
+            },
+            {
+              "name": "m002_body_roughness",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 110
+            },
+            {
+              "name": "m002_head_normal",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 104
+            },
+            {
+              "name": "m002_head_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 280
+            },
+            {
+              "name": "m002_head_roughness",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 126
+            },
+            {
+              "name": "m002_opacity_color",
+              "mimeType": "image/webp",
+              "width": 32,
+              "height": 32,
+              "bytes": 996
+            }
+          ],
+          "extensions": [
+            "EXT_meshopt_compression",
+            "EXT_texture_webp",
+            "KHR_mesh_quantization"
+          ]
+        }
+      }
+    }
+  ],
+  "failed": []
+}

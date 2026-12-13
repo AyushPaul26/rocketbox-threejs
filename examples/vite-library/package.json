@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:source": "vite --mode source",
     "build": "vite build",
+    "build:source": "vite build --mode source",
     "preview": "vite preview"
   },
   "dependencies": {
-    "rocketbox-threejs": "file:../../src",
+    "rocketbox-threejs": "0.1.2",
     "three": "0.187.0"
   },
   "devDependencies": {
