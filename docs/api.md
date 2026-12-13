@@ -371,6 +371,18 @@ interface AvatarLodDistances {
 }
 ```
 
+### `ClipSetSource`
+
+What [`clipSetFromGltf`](#loadclipseturl-options) reads of a loaded glTF; the object GLTFLoader returns fits. On three before r180 the clips' info comes from `parser.json`, matched to each clip by name, so a filtered or reordered `animations` list is fine; without `parser` those clips have no info there.
+
+```ts
+interface ClipSetSource {
+  scene: Object3D;
+  animations: readonly AnimationClip[];
+  parser?: { json?: { animations?: readonly { name?: string; extras?: unknown }[] } };
+}
+```
+
 ## Clip sets
 
 The shared animation clips (phase 3, [phase3.md](phase3.md)) come as one GLB per skeleton: `rocketbox-anims-female.glb` and `rocketbox-anims-male.glb`.
@@ -387,7 +399,7 @@ new AvatarAnimator(avatar).play(clips.clipFor('idle', avatar)!);
 
 ### `loadClipSet(url, options?)`
 
-Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoader (it needs the meshopt decoder); one with it is made when left out. `clipSetFromGltf(gltf)` does the same for a file you loaded yourself.
+Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoader (it needs the meshopt decoder); one with it is made when left out. `clipSetFromGltf(gltf)` does the same for a file you loaded yourself: pass the whole object GLTFLoader returns (on three before r180 the clips' info is read from its `parser.json`; see `clipInfo`).
 
 ### `clipSetUrl(skeleton, baseUrl?)`
 
@@ -411,6 +423,8 @@ Loads a clip file and returns a `ClipSet`. `options.loader` is your own GLTFLoad
 ### `clipInfo(clip)`
 
 What the build stored on a clip (`clip.userData`): `category`, `loop`, `rootMotion` (`'none'`, `'xy'` or `'xyz'`), `speed` (m/s, `xy` clips) and `source`. Null for a clip from elsewhere.
+
+The info is in the file as glTF extras. GLTFLoader copies them to `clip.userData` from three r180; on r160 to r179 `loadClipSet` and `clipSetFromGltf` copy them, so the result is the same on every supported three. A clip you take from a `GLTFLoader` result yourself on those versions has no info until it has been through `clipSetFromGltf`.
 
 ### `restMeasures(avatar)`
 

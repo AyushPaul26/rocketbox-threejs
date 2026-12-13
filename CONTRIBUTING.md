@@ -31,10 +31,11 @@ npm run lint       # ESLint on src/, demo/ and pipeline/*.mjs; Prettier on src/
 npm run format     # Prettier --write (src/ only)
 npm run typecheck
 npm test           # Vitest, no browser or GPU needed
+npm run test:min   # the same tests on three r160, the lowest supported
 npm run build:lib  # src/dist/
 ```
 
-CI runs lint, typecheck, test and build on every push and pull request; all four must pass.
+CI runs lint, typecheck, test (on the latest and on the lowest supported three) and build on every push and pull request; all must pass.
 
 - TypeScript is strict (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`). Avoid `any`.
 - The loader builds with TypeScript 7. ESLint parses with the TypeScript 5.9 installed at the root, because typescript-eslint does not support 7 yet; that copy is for linting only.
