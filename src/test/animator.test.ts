@@ -1,4 +1,5 @@
 import {
+  type AnimationAction,
   AnimationClip,
   Bone,
   Group,
@@ -122,8 +123,11 @@ describe('AvatarAnimator.play', () => {
     animator.update(0.4);
     expect(animator.play(clip)).toBe(a);
     expect(a.time).toBeCloseTo(0.4);
-    animator.play(clip, { restart: true });
-    expect(a.time).toBe(0);
+    // a restart fades from the run that is going on to a new one
+    const b = animator.play(clip, { restart: true });
+    expect(b.time).toBe(0);
+    expect(animator.current).toBe(b);
+    expect(a.time).toBeCloseTo(0.4);
   });
 
   it('plays once and holds the last frame', async () => {
@@ -340,5 +344,208 @@ describe('AvatarAnimator crossfades, review fixes', () => {
       animator.update(0.5);
     }
     expect(animator.mixer.stats.actions.inUse).toBe(1);
+  });
+});
+
+describe('AvatarAnimator restarts, review fixes', () => {
+  /** A clip that turns the spine from 0 to `angle` over `duration` seconds. */
+  const turn = (name: string, angle: number, duration = 1) =>
+    new AnimationClip(name, duration, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, duration], [...q(0), ...q(angle)]),
+      new VectorKeyframeTrack('Bip01.position', [0, duration], [0, 0, 1, 0, 0, 1 + angle]),
+    ]);
+  const hold = (name: string, angle: number) =>
+    new AnimationClip(name, 9, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, 9], [...q(angle), ...q(angle)]),
+    ]);
+  /** The summed weight of everything the mixer is blending. */
+  const weightSum = (animator: AvatarAnimator, clips: AnimationClip[]): number => {
+    const names = new Set(clips.map((c) => c.name));
+    const actions = (animator.mixer as unknown as { _actions: AnimationAction[] })._actions;
+    return actions
+      .filter((a) => a.isScheduled() && names.has(a.getClip().name))
+      .reduce((sum, a) => sum + a.getEffectiveWeight(), 0);
+  };
+
+  it('replaying a finished play-once clip fades from its last frame to its first', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.4 });
+    const sit = turn('sit_down_chair', 1);
+    animator.play(sit, { loop: false, fade: 0 });
+    animator.update(2); // finished: holds the last frame
+    const root = avatar.getBone('Bip01');
+    const spine = avatar.getBone('Bip01 Spine');
+    expect(root?.position.z).toBeCloseTo(2, 5);
+    const held = spine?.quaternion.clone();
+
+    const again = animator.play(sit, { loop: false });
+    expect(animator.current).toBe(again);
+    animator.update(1e-6);
+    // no jump in the first frame: still (almost) the held pose
+    expect(root?.position.z).toBeCloseTo(2, 3);
+    expect(held && spine ? held.angleTo(spine.quaternion) : NaN).toBeLessThan(0.01);
+    expect(weightSum(animator, [sit])).toBeCloseTo(1, 6);
+    animator.update(0.2);
+    // halfway: between the held last frame (z 2) and the new run (z 1.2 at 0.2 s)
+    expect(root?.position.z).toBeCloseTo((2 + 1.2) / 2, 3);
+    expect(weightSum(animator, [sit])).toBeCloseTo(1, 6);
+    animator.update(0.2);
+    expect(again.getEffectiveWeight()).toBe(1);
+    expect(root?.position.z).toBeCloseTo(1.4, 3);
+    animator.update(1);
+    expect(again.isRunning()).toBe(false);
+    expect(animator.mixer.stats.actions.inUse).toBe(1);
+  });
+
+  it('a restart that interrupts a crossfade keeps the weights at 1', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.4 });
+    const wave = hold('wave', 0.8);
+    const talk = hold('talk', 0.8);
+    animator.play(wave, { fade: 0 });
+    animator.update(1);
+    animator.play(talk);
+    animator.update(0.2);
+    expect(weightSum(animator, [wave, talk])).toBeCloseTo(1, 6);
+    const spine = avatar.getBone('Bip01 Spine');
+    const restarted = animator.play(talk, { restart: true });
+    expect(restarted.time).toBe(0);
+    for (let step = 0; step < 10; step++) {
+      animator.update(0.05);
+      expect(weightSum(animator, [wave, talk])).toBeCloseTo(1, 6);
+      // both clips hold the same angle: the spine never dips toward its bind pose
+      expect(spine?.quaternion.z).toBeCloseTo(Math.sin(0.4), 5);
+    }
+    expect(animator.current).toBe(restarted);
+    expect(restarted.getEffectiveWeight()).toBe(1);
+    expect(animator.mixer.stats.actions.inUse).toBe(1);
+  });
+
+  it('restarting the running clip fades to its first frame', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.4 });
+    const clip = turn('walk', 1, 10);
+    const first = animator.play(clip, { fade: 0 });
+    animator.update(5);
+    const root = avatar.getBone('Bip01');
+    expect(root?.position.z).toBeCloseTo(1.5, 5);
+    const second = animator.play(clip, { restart: true });
+    expect(second).not.toBe(first);
+    expect(second.time).toBe(0);
+    expect(animator.current).toBe(second);
+    animator.update(1e-6);
+    expect(root?.position.z).toBeCloseTo(1.5, 3);
+    animator.update(0.4);
+    expect(first.isRunning()).toBe(false);
+    expect(root?.position.z).toBeCloseTo(1.04, 3);
+    // playing it again without restart still changes nothing
+    expect(animator.play(clip)).toBe(second);
+  });
+
+  it('restarts again and again without a jump or a pile of actions', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0.2 });
+    const clip = hold('wave', 0.8);
+    animator.play(clip, { fade: 0 });
+    animator.update(1);
+    const spine = avatar.getBone('Bip01 Spine');
+    for (let i = 0; i < 30; i++) {
+      animator.play(clip, { restart: true });
+      animator.update(0.1); // every restart interrupts the one before
+      expect(weightSum(animator, [clip])).toBeCloseTo(1, 6);
+      expect(spine?.quaternion.z).toBeCloseTo(Math.sin(0.4), 5);
+    }
+    animator.update(1);
+    expect(animator.mixer.stats.actions.inUse).toBe(1);
+    // the copies are reused: a handful, not one per restart
+    expect(animator.mixer.stats.actions.total).toBeLessThanOrEqual(7);
+  });
+
+  it('a restart with no fade cuts to the first frame on the same action', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0 });
+    const clip = turn('walk', 1, 10);
+    const first = animator.play(clip);
+    animator.update(5);
+    expect(animator.play(clip, { restart: true })).toBe(first);
+    expect(first.time).toBe(0);
+    expect(first.getEffectiveWeight()).toBe(1);
+  });
+});
+
+describe('AvatarAnimator restarts, second review', () => {
+  const hold = (name: string, angle: number, duration = 9) =>
+    new AnimationClip(name, duration, [
+      new QuaternionKeyframeTrack('Bip01 Spine.quaternion', [0, duration], [...q(angle), ...q(angle)]),
+    ]);
+  /** Every action the mixer is blending, as `name:weight`. */
+  const runs = (animator: AvatarAnimator): string[] =>
+    (animator.mixer as unknown as { _actions: AnimationAction[] })._actions
+      .filter((a) => a.isScheduled())
+      .map((a) => `${a.getClip().name}:${a.getEffectiveWeight().toFixed(3)}`);
+
+  it('playing a clip again right after its restart keeps the restart and one run', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const A = hold('A', 0.8);
+    const first = animator.play(A, { fade: 0 });
+    animator.update(0.5);
+    const restarted = animator.play(A, { restart: true });
+    expect(animator.play(A)).toBe(restarted); // in the same frame: the new run is the one playing
+    expect(animator.current).toBe(restarted);
+    animator.update(0.2);
+    expect(runs(animator).sort()).toEqual(['A:0.500', 'A:0.500']);
+    animator.update(0.3);
+    expect(runs(animator)).toEqual(['A:1.000']);
+    expect(first.isRunning()).toBe(false);
+    expect(restarted.time).toBeCloseTo(0.5);
+    // and nothing of A is left behind once another clip has taken over
+    animator.play(hold('C', 0.1));
+    animator.update(0.5);
+    expect(runs(animator)).toEqual(['C:1.000']);
+  });
+
+  it('a clip played and replaced in one frame leaves no ghost', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const A = hold('A', 0.8);
+    const B = hold('B', 0.2);
+    const a = animator.play(A, { fade: 0 });
+    animator.update(0.5);
+    animator.play(B);
+    expect(animator.play(A)).toBe(a); // B never got to show
+    expect(runs(animator)).toEqual(['A:1.000']);
+    animator.update(1);
+    expect(runs(animator)).toEqual(['A:1.000']);
+    animator.play(hold('C', 0.1));
+    animator.update(0.2);
+    expect(runs(animator).sort()).toEqual(['A:0.500', 'C:0.500']);
+    animator.update(0.5);
+    expect(runs(animator)).toEqual(['C:1.000']);
+  });
+
+  it('a restart just before the end of a play-once clip finishes once, for the current action', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const wave = hold('wave', 0.8, 1);
+    animator.play(wave, { loop: false, fade: 0 });
+    animator.update(0.9);
+    const finished: AnimationAction[] = [];
+    animator.mixer.addEventListener('finished', (event) => finished.push(event.action));
+    const again = animator.play(wave, { loop: false, restart: true });
+    for (let step = 0; step < 40; step++) animator.update(0.05);
+    expect(finished).toEqual([again]);
+    expect(animator.current).toBe(again);
+    expect(runs(animator)).toEqual(['wave:1.000']);
+  });
+
+  it('a restart just before a looping clip wraps fires no loop event for the old run', async () => {
+    const animator = new AvatarAnimator(await loadFixture(), { fade: 0.4 });
+    const walk = hold('walk', 0.8, 1);
+    animator.play(walk, { fade: 0 });
+    animator.update(0.9);
+    const looped: AnimationAction[] = [];
+    animator.mixer.addEventListener('loop', (event) => looped.push(event.action));
+    const again = animator.play(walk, { restart: true });
+    for (let step = 0; step < 10; step++) animator.update(0.05);
+    expect(looped).toEqual([]);
+    for (let step = 0; step < 12; step++) animator.update(0.05);
+    expect(looped).toEqual([again]);
   });
 });
