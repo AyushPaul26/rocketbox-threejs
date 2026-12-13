@@ -31,6 +31,10 @@ dist/names.d.ts
 dist/names.d.ts.map
 dist/names.js
 dist/names.js.map
+dist/skin-bounds.d.ts
+dist/skin-bounds.d.ts.map
+dist/skin-bounds.js
+dist/skin-bounds.js.map
 lib/animator.ts
 lib/avatar.ts
 lib/clips.ts
@@ -38,4 +42,5 @@ lib/dispose.ts
 lib/index.ts
 lib/lod.ts
 lib/names.ts
+lib/skin-bounds.ts
 package.json

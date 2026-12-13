@@ -149,7 +149,8 @@ function main(argv) {
   }
   const lines = fileListFailure(compareFileLists(parseFileList(readFileSync(EXPECTED, 'utf8')), actual));
   if (lines.length) {
-    for (const line of lines) console.error(line && `  FAIL  ${line}`);
+    const difference = describeDifference(compareFileLists(parseFileList(readFileSync(EXPECTED, 'utf8')), actual)).length;
+    lines.forEach((line, i) => console.error(i < difference ? `  FAIL  ${line}` : line));
     return 1;
   }
   console.log(`  ok    ${actual.length} files, as listed in scripts/package-files.txt`);

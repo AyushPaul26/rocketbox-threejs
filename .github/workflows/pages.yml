@@ -185,6 +185,8 @@ jobs:
       # files: the .glb files, thumbs/ and animations/ at the site root. The
       # two plain HTML examples take it from ?base=../../ (the home page's
       # links carry it); the Vite ones are built with VITE_AVATAR_BASE.
+      # Their package.json names the published rocketbox-threejs; --mode source
+      # (their vite.config.js) builds them on this commit's src/lib/ instead.
       - name: Build the examples
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
@@ -197,7 +199,7 @@ jobs:
             (
               cd "examples/$name"
               npm ci --no-audit --no-fund
-              VITE_AVATAR_BASE="$BASE_PATH/" npx vite build --base ./
+              VITE_AVATAR_BASE="$BASE_PATH/" npx vite build --base ./ --mode source
             )
             mkdir -p "dist/examples/$name"
             cp -R "examples/$name/dist/." "dist/examples/$name/"
