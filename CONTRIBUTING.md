@@ -75,7 +75,7 @@ node scripts/check-live.mjs              # the public site and the latest releas
 node --test scripts/check-live.test.mjs  # the check's own tests, against a local stub server
 ```
 
-`.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
+`.github/workflows/live-check.yml` runs it every day, and by hand from Actions > Live check > Run workflow. It requests the home page, `index.json`, the first avatar's file, its thumbnail, the clip set and each example page, and fails on anything but a 200 with the expected content type. It also fails when the site's `index.json` version is not the tag of the latest release (run the Pages workflow), or when the release lacks an archive `index.json` lists, `index.json` or `report.json`. The example pages it expects are those the live home page links to and the folders of `examples/` at the release's tag. A site that is one release behind is not a failure while the release is younger than 30 minutes or a run of the Pages workflow is queued or in progress; the summary says so. The job summary of a failed run names each failing URL. `--site`, `--repo` and `--api` point it at another site or a fork.
 
 ## Licence
 

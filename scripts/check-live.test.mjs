@@ -50,6 +50,7 @@ function healthy() {
     },
     release: {
       tag_name: 'v1.2.3',
+      published_at: '2026-01-01T00:00:00Z',
       html_url: 'https://github.example/o/r/releases/tag/v1.2.3',
       assets: [
         { name: 'index.json', size: 9, state: 'uploaded' },
@@ -61,6 +62,13 @@ function healthy() {
       ],
     },
     releaseStatus: 200,
+    // examples/ at the release's tag, and the runs of the Pages workflow
+    examplesAtTag: [
+      { name: 'README.md', type: 'file' },
+      { name: 'plain', type: 'dir' },
+      { name: 'react', type: 'dir' },
+    ],
+    pagesRuns: [{ status: 'completed', conclusion: 'success', html_url: 'https://github.example/o/r/actions/runs/1' }],
   };
 }
 
@@ -77,6 +85,15 @@ describe('the live check', () => {
       requests.push({ url: req.url, authorization: req.headers.authorization });
       if (req.url === '/api/repos/o/r/releases/latest') {
         res.writeHead(world.releaseStatus, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(world.release));
+        return;
+      }
+      if (req.url === '/api/repos/o/r/contents/examples?ref=v1.2.3' || req.url === '/api/repos/o/r/contents/examples?ref=v1.3.0') {
+        const found = world.examplesAtTag !== null;
+        res.writeHead(found ? 200 : 404, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(found ? world.examplesAtTag : { message: 'Not Found' }));
+        return;
+      }
+      if (req.url === '/api/repos/o/r/actions/workflows/pages.yml/runs?per_page=10') {
+        res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify({ workflow_runs: world.pagesRuns }));
         return;
       }
       const entry = req.url.startsWith('/site') ? world.site[req.url.slice('/site'.length)] : undefined;
@@ -102,15 +119,16 @@ describe('the live check', () => {
 
   let runs = 0;
   /** Runs the command line against the stub; returns the exit code, the output and the job summary. */
-  async function run({ examples = 'plain,react', env = {}, site = `${origin}/site/` } = {}) {
+  async function run({ examples = 'plain,react', env = {}, site = `${origin}/site/`, now = Date.parse('2026-02-01T00:00:00Z') } = {}) {
     runs += 1;
     const file = path.join(dir, `summary-${runs}.md`);
     let out = '';
     let err = '';
-    const code = await main(['--site', site, '--api', `${origin}/api`, '--repo', 'o/r', '--examples', examples, '--summary', file], {
+    const code = await main(['--site', site, '--api', `${origin}/api`, '--repo', 'o/r', ...(examples === null ? [] : ['--examples', examples]), '--summary', file], {
       stdout: { write: (s) => (out += s) },
       stderr: { write: (s) => (err += s) },
       env,
+      now,
       retryDelayMs: 1,
       timeoutMs: 2000,
     });
@@ -197,6 +215,52 @@ describe('the live check', () => {
     const result = await run();
     assert.equal(result.code, 1);
     assert.deepEqual(failures(result), ['site version | /site/index.json | index.json says version 1.2.3, the latest release is v1.3.0: run the Pages workflow']);
+  });
+
+  test('a site one release behind is tolerated while the release is younger than 30 minutes', async () => {
+    world.release.tag_name = 'v1.3.0';
+    world.release.published_at = '2026-02-01T00:00:00Z';
+    // the new release's archives have other sizes than the ones the site still lists
+    for (const a of world.release.assets) a.size += 1;
+    const young = await run({ now: Date.parse('2026-02-01T00:29:00Z') });
+    assert.equal(young.code, 0, young.err);
+    assert.match(young.summary, /^### Live check: passed, the site is being rebuilt/);
+    assert.ok(young.summary.includes('Not a failure yet: index.json says version 1.2.3, the latest release is v1.3.0; tolerated: the release is 29 min old, so the site is not rebuilt yet.'));
+    assert.match(young.out, /^wait {2}site version: /m);
+    const old = await run({ now: Date.parse('2026-02-01T00:31:00Z') });
+    assert.equal(old.code, 1);
+    assert.equal(failures(old)[0], 'site version | /site/index.json | index.json says version 1.2.3, the latest release is v1.3.0: run the Pages workflow');
+  });
+
+  test('a site one release behind is tolerated while the Pages workflow runs', async () => {
+    world.release.tag_name = 'v1.3.0';
+    for (const status of ['queued', 'in_progress']) {
+      world.pagesRuns = [{ status, conclusion: null, html_url: 'https://github.example/o/r/actions/runs/7' }, ...healthy().pagesRuns];
+      const result = await run();
+      assert.equal(result.code, 0, result.err);
+      assert.ok(result.summary.includes(`tolerated: a run of pages.yml is ${status.replace('_', ' ')} (https://github.example/o/r/actions/runs/7), so the site is not rebuilt yet.`), result.summary);
+    }
+    // a missing asset still fails while the site is rebuilt
+    world.release.assets = world.release.assets.filter((a) => a.name !== 'pack-low.zip');
+    assert.deepEqual(failures(await run()), ['release assets | https://github.example/o/r/releases/tag/v1.2.3 | pack-low.zip is missing']);
+    // the runs are only asked for when the versions differ
+    world = healthy();
+    requests = [];
+    await run();
+    assert.equal(requests.some((r) => r.url.includes('/actions/')), false);
+  });
+
+  test('the examples expected are those at the release tag and those the home page links to', async () => {
+    // "extra" is live and linked nowhere: not expected. "newer" is at the tag but not live: fails.
+    assert.equal((await run({ examples: null })).code, 0);
+    assert.deepEqual(requests.filter((r) => r.url.startsWith('/site/examples/')).map((r) => r.url), ['/site/examples/plain/', '/site/examples/react/']);
+    world.examplesAtTag.push({ name: 'newer', type: 'dir' });
+    assert.deepEqual(failures(await run({ examples: null })), ['example page (newer) | /site/examples/newer/ | HTTP 404']);
+    // no examples/ at the tag: the home page's links alone
+    world.examplesAtTag = null;
+    requests = [];
+    assert.equal((await run({ examples: null })).code, 0);
+    assert.deepEqual(requests.filter((r) => r.url.startsWith('/site/examples/')).map((r) => r.url), ['/site/examples/plain/', '/site/examples/react/']);
   });
 
   test('a release that lacks an asset, holds a half-uploaded one or one of another size', async () => {

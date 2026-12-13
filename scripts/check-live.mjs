@@ -8,8 +8,11 @@
 //   --repo <owner/name> default: ch-bas/rocketbox-threejs
 //   --api <url>         the GitHub API, default: https://api.github.com
 //   --examples <a,b>    the example pages to expect, default: the folders of
-//                       examples/ in this checkout; the examples the home
-//                       page links to are always checked
+//                       examples/ at the latest release's tag (read through
+//                       the API; an example that is only on a branch is not
+//                       live yet); the examples the home page links to are
+//                       always checked
+//   --pages-workflow <file>  the workflow that deploys the site, default: pages.yml
 //   --summary <file>    append the result there as Markdown, default:
 //                       $GITHUB_STEP_SUMMARY when it is set
 //
@@ -22,22 +25,28 @@
 // index.json lists, index.json and report.json, each fully uploaded and of
 // the listed size.
 //
+// The site is rebuilt after a release, so for a while its version is the
+// older one. That is not a failure while the release is younger than 30
+// minutes or a run of the Pages workflow is queued or in progress; the
+// summary then says so.
+//
 // A GITHUB_TOKEN or GH_TOKEN in the environment is sent to the API (not to
 // the site), which lifts the rate limit of anonymous requests.
 // Exit code 1 when a check fails, 2 for a wrong option.
 
-import { appendFileSync, existsSync, readdirSync } from 'node:fs';
-import path from 'node:path';
+import { appendFileSync } from 'node:fs';
 import process from 'node:process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+import { pathToFileURL } from 'node:url';
 
 export const DEFAULTS = {
   site: 'https://ch-bas.github.io/rocketbox-threejs/',
   repo: 'ch-bas/rocketbox-threejs',
   api: 'https://api.github.com',
+  pagesWorkflow: 'pages.yml',
 };
+
+/** How long after a release the site may still show the version before it. */
+export const REBUILD_GRACE_MS = 30 * 60 * 1000;
 
 const TYPES = {
   html: 'text/html',
@@ -104,12 +113,12 @@ export function exampleLinks(html) {
 /**
  * Runs every check. Returns { checks: [{ name, url, ok, detail }], version, tag }.
  */
-export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, api = DEFAULTS.api, examples = [], token, log = () => {}, ...requestOptions } = {}) {
+export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, api = DEFAULTS.api, pagesWorkflow = DEFAULTS.pagesWorkflow, examples = null, token, now = Date.now(), log = () => {}, ...requestOptions } = {}) {
   const base = site.endsWith('/') ? site : `${site}/`;
   const checks = [];
-  const record = (name, url, ok, detail) => {
-    checks.push({ name, url, ok, detail });
-    log(`${ok ? 'ok   ' : 'FAIL '} ${name}: ${url}  ${detail}`);
+  const record = (name, url, ok, detail, tolerated = false) => {
+    checks.push(tolerated ? { name, url, ok, detail, tolerated } : { name, url, ok, detail });
+    log(`${tolerated ? 'wait ' : ok ? 'ok   ' : 'FAIL '} ${name}: ${url}  ${detail}`);
   };
   const get = async (name, url, options = {}) => {
     const result = await request(url, { ...requestOptions, ...options });
@@ -149,13 +158,9 @@ export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, ap
     }
   }
 
-  const linked = home.ok ? exampleLinks(new TextDecoder().decode(home.body)) : [];
-  const names = [...new Set([...examples, ...linked])].sort();
-  if (home.ok && names.length === 0) record('example pages', base, false, 'the home page links to no example, and none is expected');
-  for (const name of names) await get(`example page (${name})`, new URL(`examples/${name}/`, base).href, { kind: 'html' });
-
   // the release
-  const releaseUrl = `${api.replace(/\/$/, '')}/repos/${repo}/releases/latest`;
+  const apiBase = `${api.replace(/\/$/, '')}/repos/${repo}`;
+  const releaseUrl = `${apiBase}/releases/latest`;
   const headers = { accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', ...(token ? { authorization: `Bearer ${token}` } : {}) };
   const releaseResult = await request(releaseUrl, { ...requestOptions, headers });
   const release = releaseResult.status === 200 ? parseJson(releaseResult) : null;
@@ -167,9 +172,25 @@ export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, ap
     record('latest release', releaseUrl, true, tag);
     if (index) {
       const same = tag === `v${index.version}` || tag === index.version;
-      record('site version', indexUrl, same, same ? `index.json ${index.version} = release ${tag}` : `index.json says version ${index.version}, the latest release is ${tag}: run the Pages workflow`);
+      let rebuilding = null;
+      if (!same) {
+        // The site follows a release: not a failure while it is being rebuilt.
+        const age = now - Date.parse(release.published_at ?? '');
+        if (age >= 0 && age < REBUILD_GRACE_MS) {
+          rebuilding = `the release is ${Math.round(age / 60000)} min old`;
+        } else {
+          const runs = parseJson(await request(`${apiBase}/actions/workflows/${pagesWorkflow}/runs?per_page=10`, { ...requestOptions, headers }));
+          const busy = (runs?.workflow_runs ?? []).find((r) => ['queued', 'in_progress', 'requested', 'waiting', 'pending'].includes(r.status));
+          if (busy) rebuilding = `a run of ${pagesWorkflow} is ${busy.status.replace('_', ' ')}${busy.html_url ? ` (${busy.html_url})` : ''}`;
+        }
+      }
+      if (same) record('site version', indexUrl, true, `index.json ${index.version} = release ${tag}`);
+      else if (rebuilding) record('site version', indexUrl, true, `index.json says version ${index.version}, the latest release is ${tag}; tolerated: ${rebuilding}, so the site is not rebuilt yet`, true);
+      else record('site version', indexUrl, false, `index.json says version ${index.version}, the latest release is ${tag}: run the Pages workflow`);
+
       const assets = new Map((release.assets ?? []).map((a) => [a.name, a]));
-      const wanted = [...Object.values(index.archives ?? {}).map((a) => ({ name: a.file, bytes: a.bytes })), { name: 'index.json' }, { name: 'report.json' }];
+      // While the site still shows the older version, its sizes are not this release's.
+      const wanted = [...Object.values(index.archives ?? {}).map((a) => ({ name: a.file, ...(rebuilding ? {} : { bytes: a.bytes }) })), { name: 'index.json' }, { name: 'report.json' }];
       const htmlUrl = release.html_url ?? releaseUrl;
       const problems = [];
       for (const want of wanted) {
@@ -179,9 +200,27 @@ export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, ap
         else if (want.bytes !== undefined && asset.size !== want.bytes) problems.push(`${want.name} is ${asset.size} bytes, index.json says ${want.bytes}`);
       }
       if (Object.keys(index.archives ?? {}).length === 0) problems.push('index.json lists no archives');
-      record('release assets', htmlUrl, problems.length === 0, problems.length === 0 ? `${wanted.length} assets of ${tag}, sizes match index.json` : problems.join('; '));
+      record('release assets', htmlUrl, problems.length === 0, problems.length === 0 ? `${wanted.length} assets of ${tag}${rebuilding ? '' : ', sizes match index.json'}` : problems.join('; '));
     }
   }
+
+  // The example pages: those the live home page links to, and those that
+  // were in the repository at the release (a new one on a branch is not live).
+  let expected = examples;
+  if (expected === null) {
+    expected = [];
+    if (tag) {
+      const listUrl = `${apiBase}/contents/examples?ref=${encodeURIComponent(tag)}`;
+      const listResult = await request(listUrl, { ...requestOptions, headers });
+      const list = listResult.status === 200 ? parseJson(listResult) : null;
+      if (Array.isArray(list)) expected = list.filter((e) => e.type === 'dir').map((e) => e.name);
+      else if (listResult.status !== 404) record(`examples at ${tag}`, listUrl, false, listResult.problem ?? 'not a folder listing');
+    }
+  }
+  const linked = home.ok ? exampleLinks(new TextDecoder().decode(home.body)) : [];
+  const names = [...new Set([...expected, ...linked])].sort();
+  if (home.ok && names.length === 0) record('example pages', base, false, 'the home page links to no example, and none is expected');
+  for (const name of names) await get(`example page (${name})`, new URL(`examples/${name}/`, base).href, { kind: 'html' });
 
   return { checks, version: index?.version, tag };
 }
@@ -189,27 +228,21 @@ export async function checkLive({ site = DEFAULTS.site, repo = DEFAULTS.repo, ap
 /** The result as Markdown for the job summary: the failing URLs first. */
 export function summary({ checks }, site) {
   const failed = checks.filter((c) => !c.ok);
+  const tolerated = checks.filter((c) => c.tolerated);
   const cell = (s) => String(s).replace(/\|/g, '\\|');
   const lines = [];
   if (failed.length === 0) {
-    lines.push(`### Live check: passed`, '', `${checks.length} checks of ${site} and its release passed.`, '');
+    lines.push(`### Live check: passed${tolerated.length > 0 ? ', the site is being rebuilt' : ''}`, '', `${checks.length} checks of ${site} and its release passed.`, '');
+    for (const c of tolerated) lines.push(`Not a failure yet: ${cell(c.detail)}.`, '');
   } else {
     lines.push(`### Live check: ${failed.length} of ${checks.length} checks failed`, '', '| Check | URL | Problem |', '| --- | --- | --- |');
     for (const c of failed) lines.push(`| ${cell(c.name)} | ${cell(c.url)} | ${cell(c.detail)} |`);
     lines.push('');
   }
   lines.push('<details><summary>Every check</summary>', '', '| | Check | URL | Result |', '| --- | --- | --- | --- |');
-  for (const c of checks) lines.push(`| ${c.ok ? 'ok' : '**FAIL**'} | ${cell(c.name)} | ${cell(c.url)} | ${cell(c.detail)} |`);
+  for (const c of checks) lines.push(`| ${c.tolerated ? 'wait' : c.ok ? 'ok' : '**FAIL**'} | ${cell(c.name)} | ${cell(c.url)} | ${cell(c.detail)} |`);
   lines.push('', '</details>', '');
   return lines.join('\n');
-}
-
-function localExamples() {
-  const dir = path.resolve(HERE, '../examples');
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name);
 }
 
 export async function main(argv, { stdout = process.stdout, stderr = process.stderr, env = process.env, ...requestOptions } = {}) {
@@ -217,10 +250,10 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') {
-      stdout.write('Usage: node scripts/check-live.mjs [--site <url>] [--repo <owner/name>] [--api <url>] [--examples <a,b>] [--summary <file>]\nSee the top of the script.\n');
+      stdout.write('Usage: node scripts/check-live.mjs [--site <url>] [--repo <owner/name>] [--api <url>] [--examples <a,b>] [--pages-workflow <file>] [--summary <file>]\nSee the top of the script.\n');
       return 0;
     }
-    const key = { '--site': 'site', '--repo': 'repo', '--api': 'api', '--examples': 'examples', '--summary': 'summary' }[arg];
+    const key = { '--site': 'site', '--repo': 'repo', '--api': 'api', '--examples': 'examples', '--summary': 'summary', '--pages-workflow': 'pagesWorkflow' }[arg];
     i += 1;
     if (!key || argv[i] === undefined) {
       stderr.write(key ? `${arg} needs a value\n` : `unknown option: ${arg} (see --help)\n`);
@@ -230,13 +263,13 @@ export async function main(argv, { stdout = process.stdout, stderr = process.std
   }
   const examples =
     options.examples === null
-      ? localExamples()
+      ? null
       : options.examples
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean);
 
-  const result = await checkLive({ site: options.site, repo: options.repo, api: options.api, examples, token: env.GITHUB_TOKEN || env.GH_TOKEN, log: (line) => stdout.write(`${line}\n`), ...requestOptions });
+  const result = await checkLive({ site: options.site, repo: options.repo, api: options.api, pagesWorkflow: options.pagesWorkflow, examples, token: env.GITHUB_TOKEN || env.GH_TOKEN, log: (line) => stdout.write(`${line}\n`), ...requestOptions });
   if (options.summary) appendFileSync(options.summary, summary(result, options.site));
   const failed = result.checks.filter((c) => !c.ok);
   if (failed.length === 0) {
