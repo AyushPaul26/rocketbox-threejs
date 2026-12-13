@@ -135,6 +135,17 @@ describe('AvatarAnimator.play', () => {
     expect(avatar.getBone('Bip01')?.position.toArray()).toEqual([2, 1, 1]);
   });
 
+  it('a play-once clip holds the last frame without the loop option', async () => {
+    const avatar = await loadFixture();
+    const animator = new AvatarAnimator(avatar, { fade: 0 });
+    const clip = walkClip();
+    clip.userData = { category: 'actions', loop: false, rootMotion: 'xyz', speed: null, source: 'sit_down_chair' };
+    const action = animator.play(clip);
+    animator.update(5);
+    expect(action.isRunning()).toBe(false);
+    expect(avatar.getBone('Bip01')?.position.toArray()).toEqual([2, 1, 1]);
+  });
+
   it('in place keeps a walk on the spot', async () => {
     const avatar = await loadFixture();
     const animator = new AvatarAnimator(avatar, { inPlace: true, fade: 0 });
