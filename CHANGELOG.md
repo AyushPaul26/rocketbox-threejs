@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- CI lints the workflow files with actionlint and `scripts/*.sh` with ShellCheck, and labels pull requests by the paths they change (`.github/labeler.yml`).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.
