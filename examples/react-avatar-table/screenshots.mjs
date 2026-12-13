@@ -4,12 +4,14 @@
 //   node screenshots.mjs                 checks only; exits 1 when one fails
 //   node screenshots.mjs --out shots     also writes shots/<width>x<height>.jpg
 //   node screenshots.mjs --readme        also rewrites screenshot.jpg (1440 × 900)
+//   node screenshots.mjs --base https://ch-bas.github.io/rocketbox-threejs/
+//                                        the avatars of the project's site (no out/ needed)
 //   EXAMPLE_URL=http://localhost:5173/ node screenshots.mjs
 //   CHROMIUM=/path/to/chrome-headless-shell node screenshots.mjs
 //
 // Starts this folder's Vite server on a free port unless EXAMPLE_URL is set.
-// Needs the avatars (see the README), `npm install` in this folder, and
-// Playwright's Chromium, which the repository root installs.
+// Needs the avatars (out/, see the README, or --base), `npm install` in this
+// folder, and Playwright's Chromium, which the repository root installs.
 
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -18,16 +20,24 @@ import { createServer } from 'vite';
 
 const here = import.meta.dirname;
 
-// Up to 900 px the page is one column; from 1280 px it is table | viewer | panel.
+// Up to 999 px the page is one column; then table | viewer over panel; from
+// 1280 px table | viewer | panel. 601, 999, 1000 and 1280 are the first or
+// last width of a layout.
 const SIZES = [
   { width: 390, height: 844 },
+  { width: 601, height: 900 },
   { width: 768, height: 1024 },
   { width: 900, height: 1024 },
+  { width: 999, height: 800 },
+  { width: 1000, height: 800 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 720 },
   { width: 1440, height: 900 },
 ];
-const ONE_COLUMN_MAX = 900;
-// Up to 560 px the table is wider than the screen and scrolls sideways in its own box.
-const TABLE_SCROLLS_MAX = 560;
+const ONE_COLUMN_MAX = 999;
+// Up to 600 px the table is wider than the screen and scrolls sideways in its
+// own box; above, every column must be in view.
+const TABLE_SCROLLS_MAX = 600;
 // A search that brings up the longest names ("Construction Female 01"), so the widest table.
 const WIDEST_ROWS = 'Construction';
 
@@ -80,6 +90,8 @@ async function main() {
   const outAt = args.indexOf('--out');
   const outDir = outAt >= 0 ? resolve(args[outAt + 1] ?? 'shots') : null;
   const readme = args.includes('--readme');
+  const baseAt = args.indexOf('--base');
+  const query = baseAt >= 0 ? `?base=${encodeURIComponent(args[baseAt + 1])}` : '';
 
   let server = null;
   let url = process.env.EXAMPLE_URL;
@@ -101,7 +113,7 @@ async function main() {
     for (const size of SIZES) {
       const page = await browser.newPage({ viewport: size });
       page.on('pageerror', (e) => console.error('page error:', e.message));
-      await page.goto(url);
+      await page.goto(url + query);
       // the table has its rows, and the first avatar has loaded
       await page.waitForSelector('.table-pane tbody tr[data-id]', { timeout: 60_000 });
       await page.waitForTimeout(500);

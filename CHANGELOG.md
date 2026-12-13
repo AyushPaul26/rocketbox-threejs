@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- React avatar table example: the 3D view was 0 px wide on phones and tablets (up to 900 px) and the page scrolled sideways; the viewer now takes the full width of the column. On desktop the table pane is 16 px wider and its cells 2 px tighter on each side, so the "Mid size" column is no longer cut off. `node screenshots.mjs` in the example checks the stage and table widths at four sizes ([#33](https://github.com/ch-bas/rocketbox-threejs/issues/33)).
+- React avatar table example: the 3D view was 0 px wide on phones and tablets (up to 900 px) and the page scrolled sideways; the viewer now takes the full width of the column. The table pane is 576 px wide from 1000 px up (16 px more on desktop, with cells 2 px tighter on each side), so the "Mid size" column is no longer cut off, and the one-column layout now runs up to 999 px. `node screenshots.mjs` in the example checks the stage and table widths at nine sizes ([#33](https://github.com/ch-bas/rocketbox-threejs/issues/33)).
 
 ## [0.1.2] - 2026-12-12
 

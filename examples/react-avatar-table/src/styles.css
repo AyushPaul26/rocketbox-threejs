@@ -640,10 +640,12 @@ input[type='range'] {
 
 /* ---------- narrower screens ---------- */
 
-/* table | viewer over panel */
+/* table | viewer over panel. The table keeps the width its columns need
+   (576 px, as in the three-column layout); at 1000 px that leaves 368 px for
+   the viewer and the panel. */
 @media (max-width: 1279px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 576px) minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-items: start;
     height: auto;
@@ -666,7 +668,7 @@ input[type='range'] {
 }
 
 /* one column: viewer, panel, table */
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   .layout {
     display: flex;
     flex-direction: column;

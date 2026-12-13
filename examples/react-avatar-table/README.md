@@ -76,7 +76,7 @@ The base URL is, in order: `?base=<url>` on the page URL, the `VITE_AVATAR_BASE`
 
 ## Checking the layout
 
-`node screenshots.mjs` opens the page in headless Chromium at 390 × 844, 768 × 1024, 900 × 1024 and 1440 × 900 and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 560 px, where the table no longer scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size. It needs Playwright, which `npm install` at the repository root installs.
+`node screenshots.mjs` opens the page in headless Chromium at nine sizes from 390 × 844 to 1440 × 900 (the first and last width of each layout among them) and exits with an error when the 3D view is not as wide as its column, the page scrolls sideways, or (above 600 px; narrower, the table scrolls in its own box) a table column is cut off; `--out <folder>` also saves a screenshot of each size, and `--base https://ch-bas.github.io/rocketbox-threejs/` runs it on the avatars of the project's site, with no `out/` folder. It needs Playwright, which `npm install` at the repository root installs.
 
 ## Versions
 
