@@ -72,7 +72,9 @@ In development, `vite.config.js` serves `out/` as `./avatars/`: `index.json`, th
 2. `out/release/index.json`, which `npm run package` writes;
 3. `out/report.json`, from a pipeline build, slimmed to the same shape.
 
-With none of them, `./avatars/index.json` answers 404 and the page says where it looked.
+So a release unzipped into `out/` leaves an `out/index.json` that keeps winning over a later `npm run build` or `npm run package`: delete it to see the build's list.
+
+The list offers only the levels whose `.glb` is there, so with the `mid` zip alone the level switch shows `mid` only. With none of the three files, `./avatars/index.json` answers 404 and the page says where it looked; a file that is cut short answers 500 and the page names it. Any other file missing under `./avatars/` answers 404.
 
 `npm run build` type-checks and writes `dist/`; it copies no avatars.
 

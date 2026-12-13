@@ -41,5 +41,9 @@ jobs:
       - name: Pipeline tests
         run: node --test 'pipeline/*.test.mjs'
 
+      # The avatar table example's dev server: which avatar list it serves, and its 404s.
+      - name: Avatar table example tests
+        run: node --test examples/react-avatar-table/avatar-manifest.test.mjs
+
       - name: Build
         run: npm run build --workspace rocketbox-threejs

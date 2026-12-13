@@ -26,13 +26,15 @@ const ROWS_PER_PAGE = 10;
 export interface DataGridProps {
   data: AvatarRow[];
   uiState: 'default' | 'error' | 'loading';
+  /** With uiState 'error': what is wrong with the index.json found; absent or null when none was found. */
+  unreadable?: string | null;
   selectedId: string | null;
   onSelect: (row: AvatarRow) => void;
   /** The ids in the order shown (search and sort applied). */
   onOrderChange?: (ids: string[]) => void;
 }
 
-export default function DataGridPattern({ data, uiState, selectedId, onSelect, onOrderChange }: DataGridProps) {
+export default function DataGridPattern({ data, uiState, unreadable, selectedId, onSelect, onOrderChange }: DataGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [query, setQuery] = useState('');
@@ -124,15 +126,20 @@ export default function DataGridPattern({ data, uiState, selectedId, onSelect, o
           <div>
             <div style={{ fontWeight: 700, color: '#ffb4a8', fontSize: '15px', marginBottom: '2px' }}>Could not load the avatar list</div>
             <div style={{ color: textSecondary, fontSize: '13px' }}>
-              No <code>index.json</code> at <code>{AVATAR_BASE}</code>.{' '}
-              {FROM_OUT ? (
+              {unreadable ? (
+                <>The avatar list is there, but it cannot be read. {unreadable}</>
+              ) : FROM_OUT ? (
                 <>
-                  The dev server looked in the repository&rsquo;s <code>out/</code> folder for <code>index.json</code> (release
-                  zips unzipped there), <code>release/index.json</code> (<code>npm run package</code>) and{' '}
-                  <code>report.json</code> (<code>npm run build</code>) and found none: see the README.
+                  No <code>index.json</code> at <code>{AVATAR_BASE}</code>. The dev server looked in the repository&rsquo;s{' '}
+                  <code>out/</code> folder for <code>index.json</code> (release zips unzipped there),{' '}
+                  <code>release/index.json</code> (<code>npm run package</code>) and <code>report.json</code> (
+                  <code>npm run build</code>) and found none: see the README.
                 </>
               ) : (
-                <>Serve the unzipped release zips there, or point <code>?base=</code> at where they are (see the README).</>
+                <>
+                  No <code>index.json</code> at <code>{AVATAR_BASE}</code>. Serve the unzipped release zips there, or point{' '}
+                  <code>?base=</code> at where they are (see the README).
+                </>
               )}
             </div>
           </div>

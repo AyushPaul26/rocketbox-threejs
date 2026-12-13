@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- React avatar table example: release zips unzipped into `out/`, as its README says, gave a 500 in development, because the dev server never read the `out/index.json` they unpack. It now takes `out/index.json` first, then `out/release/index.json`, then `out/report.json`; with none, the request answers 404 and the page names the three places ([#95](https://github.com/ch-bas/rocketbox-threejs/issues/95)).
+- React avatar table example: release zips unzipped into `out/`, as its README says, gave a 500 in development, because the dev server never read the `out/index.json` they unpack. It now takes `out/index.json` first, then `out/release/index.json`, then `out/report.json`; with none, the request answers 404 and the page names the three places, and a list that cannot be read is named instead of ending in a stack trace. The list offers only the levels whose `.glb` is on disk, and any file missing under `./avatars/` answers 404 instead of the page's HTML ([#95](https://github.com/ch-bas/rocketbox-threejs/issues/95)).
 
 ## [0.1.2] - 2026-12-12
 
