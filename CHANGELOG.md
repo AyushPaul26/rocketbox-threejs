@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Demo: an avatar opened from far down the gallery shows at the top of the page, with the stage in view, instead of scrolled past it (on a phone the avatar was off screen). Back and forward return the gallery to the scroll position it was left at ([#80](https://github.com/ch-bas/rocketbox-threejs/issues/80)).
+
 ## [0.1.2] - 2026-12-12
 
 The first fixes from outside contributors.

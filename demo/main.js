@@ -119,11 +119,39 @@ function buildGallery() {
 
 // ---------- routing ----------
 
+// The gallery's history entry carries the scroll position the visitor left it
+// at: opening an avatar scrolls the page to the top, and back or forward to
+// the gallery returns to that position. It is written when a link leaves the
+// gallery and shortly after each scroll (for a leave by the forward button).
+let scrollSaver = 0;
+function saveGalleryScroll() {
+  clearTimeout(scrollSaver);
+  scrollSaver = 0;
+  if (document.body.dataset.view !== 'gallery' || viewFor(location.search, location.hash) !== 'gallery') return;
+  try {
+    history.replaceState({ ...history.state, galleryScroll: window.scrollY }, '');
+  } catch {
+    // Browsers cap how often the history may be written: the next scroll saves again.
+  }
+}
+addEventListener(
+  'scroll',
+  () => {
+    if (document.body.dataset.view !== 'gallery') return;
+    clearTimeout(scrollSaver);
+    scrollSaver = setTimeout(saveGalleryScroll, 200);
+  },
+  { passive: true },
+);
+
 // Changes the URL and shows what it asks for. `replace` swaps the history
 // entry (level changes); the returned promise settles when the view is shown.
 function navigate(href, { replace = false } = {}) {
   if (replace) history.replaceState(null, '', href);
-  else history.pushState(null, '', href);
+  else {
+    saveGalleryScroll();
+    history.pushState(null, '', href);
+  }
   return route();
 }
 
@@ -185,7 +213,8 @@ document.addEventListener('change', (e) => {
   else if (el.closest('#filters')) countEvent(el.name === 'q' ? 'search' : `filter:${el.name}:${el.value || 'all'}`);
 });
 
-async function route() {
+// `traversal`: the visitor went back or forward (popstate), not through a link.
+async function route({ traversal = false } = {}) {
   const params = new URLSearchParams(location.search);
   const wanted = params.get('avatar');
   const { avatar, lod } = resolveRequest(avatars, wanted, params.get('lod'));
@@ -197,7 +226,7 @@ async function route() {
     const view = viewFor(location.search, location.hash);
     countVisit(view, null, null);
     if (view === 'examples') showExamples();
-    else showGallery();
+    else showGallery(traversal);
     return;
   }
   countVisit('viewer', avatar, lod);
@@ -210,7 +239,13 @@ async function route() {
   $('examples').hidden = true;
   setExamplesCurrent(false);
   $('viewer').hidden = false;
-  if (fromList && document.body.dataset.app === 'ready') $('viewer-title').focus({ preventScroll: true });
+  if (fromList && document.body.dataset.app === 'ready') {
+    // The viewer is a shorter page than the gallery: left alone, the browser
+    // keeps what it can of the gallery's offset and the stage is off screen.
+    // Forward to a viewer is the browser's to place: where that entry was left.
+    if (!traversal) window.scrollTo(0, 0);
+    $('viewer-title').focus({ preventScroll: true });
+  }
   document.body.dataset.view = 'viewer';
   document.title = `${avatar.name} · rocketbox-threejs`;
   lastCardId = avatar.id;
@@ -248,7 +283,15 @@ function showExamples() {
   }
 }
 
-function showGallery() {
+// True when enough of the element shows under the sticky header to find it.
+function inView(el) {
+  const box = el.getBoundingClientRect();
+  const top = document.querySelector('.site-header').getBoundingClientRect().bottom;
+  const shown = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, top);
+  return shown >= Math.min(box.height, window.innerHeight - top) / 2;
+}
+
+function showGallery(traversal = false) {
   const from = document.body.dataset.view;
   viewer?.hide();
   $('viewer').hidden = true;
@@ -263,14 +306,16 @@ function showGallery() {
     examplesOpener = null;
     window.scrollTo(0, 0);
     target.focus({ preventScroll: true });
-  } else if (lastCardId) {
-    // Back from the viewer: focus the card that opened it.
-    const link = $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`);
+  } else if (lastCardId || (traversal && from === 'viewer')) {
+    // Back from the viewer: focus the card that opened it. Back and forward
+    // return to the scroll position the gallery was left at; a link (All
+    // avatars, Escape), or a card that position no longer shows, centres the card.
+    const link = lastCardId ? $('grid').querySelector(`a[data-id="${CSS.escape(lastCardId)}"]`) : null;
     lastCardId = null;
-    if (link) {
-      link.focus({ preventScroll: true });
-      link.scrollIntoView({ block: 'center' });
-    }
+    const left = traversal ? history.state?.galleryScroll : null;
+    link?.focus({ preventScroll: true });
+    if (typeof left === 'number') window.scrollTo(0, left);
+    if (link && (typeof left !== 'number' || !inView(link))) link.scrollIntoView({ block: 'center' });
   }
 }
 
@@ -316,7 +361,7 @@ async function init() {
     e.preventDefault();
     $('main').focus();
   });
-  addEventListener('popstate', route);
+  addEventListener('popstate', () => route({ traversal: true }));
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || document.body.dataset.view !== 'viewer' || e.defaultPrevented) return;
     const t = e.target;
