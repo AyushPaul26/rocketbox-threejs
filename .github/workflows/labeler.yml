@@ -58,13 +58,13 @@ jobs:
             gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 --json number,headRefOid --jq "$1"
           }
           if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
-            if ! printf '%s' "$HEAD_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
               echo "::error::not a commit id: $HEAD_SHA"
               exit 1
             fi
             numbers=$(open ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number")
           elif [ -n "$TYPED" ]; then
-            if ! printf '%s' "$TYPED" | grep -Eq '^[0-9]+( +[0-9]+)*$'; then
+            if ! [[ "$TYPED" =~ ^[0-9]+(\ +[0-9]+)*$ ]]; then
               echo "::error::expected pull request numbers separated by spaces"
               exit 1
             fi
