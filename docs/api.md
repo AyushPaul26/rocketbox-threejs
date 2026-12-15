@@ -207,6 +207,8 @@ bind(clip: AnimationClip, inPlace?: boolean): AnimationClip;
 
 The clip rewritten for this avatar: track names point at its bones (by uuid when a bone's name holds a character track paths reserve, `[ ] . : /`), tracks for bones it lacks are dropped (a track for a non-bone node is kept when a node of that name exists, such as a face-shape track on a mesh), position tracks stay only on the root nodes unless `rootPositionOnly` is `false`, and with `inPlace` the root's horizontal travel is held at the first frame. Tracks without a node name (`.morphTargetInfluences[…]`) are kept as they are. The rewritten tracks share the source clip's keyframe arrays; only an in-place root position track gets values of its own. "Up" for `inPlace` is taken from the pose the avatar is in when the animator is made, its rest pose on a freshly loaded avatar. The result is cached per clip and per `inPlace` value; the source clip is not changed.
 
+Both `play` and `bind` need an `AnimationClip`, not its name. If `ClipSet.get` or `ClipSet.clipFor` returns `undefined`, check `ClipSet.names` before calling either method.
+
 ### `stop(fade?)`
 
 ```ts

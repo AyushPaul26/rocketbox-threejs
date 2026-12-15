@@ -91,6 +91,17 @@ describe('AvatarAnimator with Bip01 as the armature', () => {
 });
 
 describe('AvatarAnimator.play', () => {
+  it.each([undefined, 'walk', null, {}])('explains invalid clip inputs (%j)', async (input) => {
+    const animator = new AvatarAnimator(await loadFixture());
+    const current = animator.play(idleClip());
+    const invalid = input as unknown as AnimationClip;
+    const message = /rocketbox-threejs: expected an AnimationClip.*ClipSet\.names/;
+
+    expect(() => animator.play(invalid)).toThrow(message);
+    expect(() => animator.bind(invalid)).toThrow(message);
+    expect(animator.current).toBe(current);
+  });
+
   it('moves the bones by name', async () => {
     const avatar = await loadFixture();
     const animator = new AvatarAnimator(avatar);

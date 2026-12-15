@@ -196,6 +196,12 @@ export class AvatarAnimator {
    * Cached per clip.
    */
   bind(clip: AnimationClip, inPlace = this.options.inPlace): AnimationClip {
+    // Check shape rather than instanceof: clips may come from another copy of three.
+    if (!clip || typeof clip !== 'object' || !Array.isArray(clip.tracks)) {
+      throw new TypeError(
+        'rocketbox-threejs: expected an AnimationClip. Pass a clip from ClipSet.get() or ClipSet.clipFor(), not a name; check ClipSet.names for available clips.',
+      );
+    }
     let entry = this.bound.get(clip);
     if (!entry) this.bound.set(clip, (entry = {}));
     const slot = inPlace ? 'inPlace' : 'normal';
